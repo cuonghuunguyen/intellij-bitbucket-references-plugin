@@ -1,0 +1,56 @@
+<idea-plugin version="2">
+    <id>com.atlassian.bitbucket.copyreference</id>
+    <name>Bitbucket Reference</name>
+    <version>1.0</version>
+    <vendor email="support@yourcompany.com" url="https://www.atlassian.com/">YourCompany</vendor>
+
+    <description><![CDATA[
+      Enter short description for your plugin here.<br>
+      <em>most HTML tags may be used</em>
+    ]]></description>
+
+    <change-notes><![CDATA[
+      Add change notes here.<br>
+      <em>most HTML tags may be used</em>
+    ]]>
+    </change-notes>
+
+    <!-- please see https://confluence.jetbrains.com/display/IDEADEV/Build+Number+Ranges for description -->
+    <idea-version since-build="131"/>
+
+    <!-- please see https://confluence.jetbrains.com/display/IDEADEV/Plugin+Compatibility+with+IntelliJ+Platform+Products
+         on how to target different products -->
+    <!-- uncomment to enable plugin in all products
+    <depends>com.intellij.modules.lang</depends>
+    -->
+
+    <extensions defaultExtensionNs="com.intellij">
+        <!-- Add your extensions here -->
+    </extensions>
+
+    <application-components>
+        <!-- Add your application components here -->
+    </application-components>
+
+    <project-components>
+        <!-- Add your project components here -->
+    </project-components>
+
+    <actions>
+        <group id="BitbucketReferenceGroupWithSeparator">
+            <add-to-group group-id="CutCopyPasteGroup" anchor="after" relative-to-action="CopyReference"/>
+            <add-to-group group-id="EditorTabPopupMenu" anchor="after" relative-to-action="CopyReference"/>
+            <add-to-group group-id="EditorPopupMenu" anchor="after" relative-to-action="CopyReference"/>
+
+            <!--<separator/>-->
+            <!--<group id="BitbucketReferenceGroup" text="Copy Bitbucket Reference..." popup="true">-->
+                <action id="Atlassian.CopyBitbucketReference"
+                        class="com.atlassian.bitbucket.idea.CopyBitbucketFileReferenceAction"
+                        text="Copy _Bitbucket Reference"
+                        description="Copy reference to Source view of current file on Bitbucket"
+                        icon="/bitbucket-logo.png"/>
+            <!--</group>-->
+        </group>
+    </actions>
+
+</idea-plugin>
