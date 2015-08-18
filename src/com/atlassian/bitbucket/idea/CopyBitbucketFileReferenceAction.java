@@ -18,13 +18,6 @@ import java.awt.datatransfer.StringSelection;
 
 public class CopyBitbucketFileReferenceAction extends AnAction {
 
-//    public void actionPerformed(AnActionEvent event) {
-//        Project project = event.getData(PlatformDataKeys.PROJECT);
-//        String txt= Messages.showInputDialog(project, "What is your name?", "Input your name", Messages.getQuestionIcon());
-//        Messages.showMessageDialog(project, "Hello, " + txt + "!\n I am glad to see you.", "Information", Messages.getInformationIcon());
-//    }
-//
-
     @Override
     public void actionPerformed(AnActionEvent e) {
         DataContext dataContext = e.getDataContext();
@@ -77,7 +70,7 @@ public class CopyBitbucketFileReferenceAction extends AnAction {
         String basePath = project.getBasePath(); // TODO check in update() for nullness
         String relativeUrl = fileUrl.substring(basePath.length());
 
-        String baseBitbucketUrl = ConstantPropertiesProvider.getInstance().getBitbucketRepositoryBaseURL();
+        String baseBitbucketUrl = PropertiesProviderAccess.getInstance().getBitbucketRepositoryBaseURL();
 
         String toCopy = baseBitbucketUrl + relativeUrl;
         if (lineReference != null) {
@@ -87,16 +80,6 @@ public class CopyBitbucketFileReferenceAction extends AnAction {
         setStatusBarText(project, toCopy + " has been copied");
     }
 
-
-//    @Override
-//    public void update(AnActionEvent anActionEvent) {
-//        final Project project = anActionEvent.getData(CommonDataKeys.PROJECT);
-//        if (project != null)
-//            return;
-//        Object navigatable = anActionEvent.getData(CommonDataKeys.NAVIGATABLE);
-//        anActionEvent.getPresentation().setVisible(navigatable != null);
-//    }
-
     private static void setStatusBarText(Project project, String message) {
         if (project != null) {
             final StatusBarEx statusBar = (StatusBarEx) WindowManager.getInstance().getStatusBar(project);
@@ -105,4 +88,26 @@ public class CopyBitbucketFileReferenceAction extends AnAction {
             }
         }
     }
+
+    @Override
+    public void update(AnActionEvent e) {
+        VirtualFile virtualFile = CommonDataKeys.VIRTUAL_FILE.getData(e.getDataContext());
+        if (virtualFile == null) {
+            e.getPresentation().setEnabledAndVisible(false);
+            return;
+        }
+
+        PropertiesProvider propertiesProvider = PropertiesProviderAccess.getInstance();
+
+        if (propertiesProvider.getRemoteAppType() == PropertiesProvider.RemoteAppType.UNSUPPORTED) {
+            e.getPresentation().setEnabledAndVisible(false);
+            return;
+        }
+
+        // TODO check if file under VCS
+
+        e.getPresentation().setEnabledAndVisible(true);
+    }
+
+
 }
