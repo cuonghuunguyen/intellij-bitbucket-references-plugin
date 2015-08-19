@@ -5,11 +5,11 @@ public class PropertiesProviderAccess implements PropertiesProvider {
 
     private static PropertiesProvider ourInstance = new PropertiesProviderAccess();
 
-    public static PropertiesProvider getInstance() {
-        return ourInstance;
+    private PropertiesProviderAccess() {
     }
 
-    private PropertiesProviderAccess() {
+    public static PropertiesProvider getInstance() {
+        return ourInstance;
     }
 
     @Override

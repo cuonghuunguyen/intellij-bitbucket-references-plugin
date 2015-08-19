@@ -1,5 +1,7 @@
-package com.atlassian.bitbucket.idea;
+package com.atlassian.bitbucket.idea.actions;
 
+import com.atlassian.bitbucket.idea.vcs.VcsInfo;
+import com.atlassian.bitbucket.idea.vcs.VcsInformationProvider;
 import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.actionSystem.CommonDataKeys;
@@ -18,26 +20,42 @@ import java.awt.datatransfer.StringSelection;
 
 public class CopyBitbucketFileReferenceAction extends AnAction {
 
-    @Override
-    public void actionPerformed(AnActionEvent e) {
-        DataContext dataContext = e.getDataContext();
-
-        VirtualFile virtualFile = CommonDataKeys.VIRTUAL_FILE.getData(e.getDataContext());
-        if (virtualFile == null) {
-            throw new IllegalStateException("No Bitbucket reference if no virtual file selected");
-        }
-
-        Project project = CommonDataKeys.PROJECT.getData(dataContext);
-        Editor editor = CommonDataKeys.EDITOR.getData(dataContext);
-
-        if (project != null && editor != null) {
-            generateLinkForEditedFile(project, virtualFile, editor);
-        } else {
-            generateLinkForNonEditedFile(project, virtualFile);
+    private static void setStatusBarText(Project project, String message) {
+        if (project != null) {
+            final StatusBarEx statusBar = (StatusBarEx) WindowManager.getInstance().getStatusBar(project);
+            if (statusBar != null) {
+                statusBar.setInfo(message);
+            }
         }
     }
 
-    private void generateLinkForEditedFile(Project project, VirtualFile file, Editor editor) {
+    @Override
+    public void actionPerformed(AnActionEvent e) {
+        Project project = e.getProject();
+        if (project == null) {
+            throw new IllegalStateException("No project reference on Bitbucket Reference Action call");
+        }
+
+        DataContext dataContext = e.getDataContext();
+        VirtualFile file = CommonDataKeys.VIRTUAL_FILE.getData(e.getDataContext());
+        if (file == null) {
+            throw new IllegalStateException("No virtual file reference on Bitbucket Reference Action call");
+        }
+
+        VcsInfo vcsInfo = getVcsInformationFor(project, file);
+        if (!vcsInfo.isSupported()) {
+            throw new IllegalStateException("VCS is not supported on Bitbucket Reference Action call");
+        }
+
+        Editor editor = CommonDataKeys.EDITOR.getData(dataContext);
+        if (editor != null) {
+            generateLinkForEditedFile(project, vcsInfo, file, editor);
+        } else {
+            generateLinkForNonEditedFile(project, vcsInfo, file);
+        }
+    }
+
+    private void generateLinkForEditedFile(Project project, VcsInfo vcsInfo, VirtualFile file, Editor editor) {
         Document document = editor.getDocument();
 
         SelectionModel selectionModel = editor.getSelectionModel();
@@ -58,21 +76,19 @@ public class CopyBitbucketFileReferenceAction extends AnAction {
         }
 
         String linesReference = sb.toString();
-        generateLinkFor(project, file, linesReference);
+        generateLinkFor(project, vcsInfo, file, linesReference);
     }
 
-    private void generateLinkForNonEditedFile(Project project, VirtualFile file) {
-        generateLinkFor(project, file, null);
+    private void generateLinkForNonEditedFile(Project project, VcsInfo vcsInfo, VirtualFile file) {
+        generateLinkFor(project, vcsInfo, file, null);
     }
 
-    private void generateLinkFor(Project project, VirtualFile file, @Nullable String lineReference) {
+    private void generateLinkFor(Project project, VcsInfo vcsInfo, VirtualFile file, @Nullable String lineReference) {
         String fileUrl = file.getPresentableUrl();
         String basePath = project.getBasePath(); // TODO check in update() for nullness
         String relativeUrl = fileUrl.substring(basePath.length());
 
-        String baseBitbucketUrl = PropertiesProviderAccess.getInstance().getBitbucketRepositoryBaseURL();
-
-        String toCopy = baseBitbucketUrl + relativeUrl;
+        String toCopy = vcsInfo.getRepositoryUrl() + relativeUrl;
         if (lineReference != null) {
             toCopy += "#" + lineReference;
         }
@@ -80,33 +96,21 @@ public class CopyBitbucketFileReferenceAction extends AnAction {
         setStatusBarText(project, toCopy + " has been copied");
     }
 
-    private static void setStatusBarText(Project project, String message) {
-        if (project != null) {
-            final StatusBarEx statusBar = (StatusBarEx) WindowManager.getInstance().getStatusBar(project);
-            if (statusBar != null) {
-                statusBar.setInfo(message);
-            }
+    @Override
+    public void update(AnActionEvent e) {
+        Project project = e.getProject();
+        VirtualFile virtualFile = CommonDataKeys.VIRTUAL_FILE.getData(e.getDataContext());
+        if (project != null && virtualFile != null) {
+            VcsInfo vcsInfo = getVcsInformationFor(project, virtualFile);
+            e.getPresentation().setEnabledAndVisible(vcsInfo.isSupported());
+        } else {
+            e.getPresentation().setEnabledAndVisible(false);
         }
     }
 
-    @Override
-    public void update(AnActionEvent e) {
-        VirtualFile virtualFile = CommonDataKeys.VIRTUAL_FILE.getData(e.getDataContext());
-        if (virtualFile == null) {
-            e.getPresentation().setEnabledAndVisible(false);
-            return;
-        }
-
-        PropertiesProvider propertiesProvider = PropertiesProviderAccess.getInstance();
-
-        if (propertiesProvider.getRemoteAppType() == PropertiesProvider.RemoteAppType.UNSUPPORTED) {
-            e.getPresentation().setEnabledAndVisible(false);
-            return;
-        }
-
-        // TODO check if file under VCS
-
-        e.getPresentation().setEnabledAndVisible(true);
+    private VcsInfo getVcsInformationFor(Project project, VirtualFile file) {
+        VcsInformationProvider vcsInformationProvider = project.getComponent(VcsInformationProvider.class);
+        return vcsInformationProvider.getVcsInformationForFile(file);
     }
 
 

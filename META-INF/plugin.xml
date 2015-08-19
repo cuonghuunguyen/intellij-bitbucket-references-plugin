@@ -31,7 +31,14 @@
     </application-components>
 
     <project-components>
-        <!-- Add your project components here -->
+        <component>
+            <interface-class>com.atlassian.bitbucket.idea.vcs.VcsInformationProvider</interface-class>
+            <implementation-class>com.atlassian.bitbucket.idea.vcs.VcsInformationProviderImpl</implementation-class>
+        </component>
+        <component>
+            <interface-class>com.atlassian.bitbucket.idea.vcs.VcsRootInformationProvider</interface-class>
+            <implementation-class>com.atlassian.bitbucket.idea.vcs.AggregatingVcsRootInformationProvider</implementation-class>
+        </component>
     </project-components>
 
     <actions>
@@ -43,7 +50,7 @@
             <!--<separator/>-->
             <!--<group id="BitbucketReferenceGroup" text="Copy Bitbucket Reference..." popup="true">-->
                 <action id="Atlassian.CopyBitbucketReference"
-                        class="com.atlassian.bitbucket.idea.CopyBitbucketFileReferenceAction"
+                        class="com.atlassian.bitbucket.idea.actions.CopyBitbucketFileReferenceAction"
                         text="Copy _Bitbucket Reference"
                         description="Copy reference to Source view of current file on Bitbucket"
                         icon="/bitbucket-logo.png"/>
