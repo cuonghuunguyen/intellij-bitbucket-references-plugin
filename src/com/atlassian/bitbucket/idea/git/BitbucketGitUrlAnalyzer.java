@@ -70,11 +70,11 @@ public class BitbucketGitUrlAnalyzer {
     }
 
     private BitbucketRemoteInfo createBitbucketCloudUriBuilder(String repoPath) throws URISyntaxException {
-        return new BitbucketCloudRemoteInfo(new URI("https", BITBUCKET_CLOUD_HOST, repoPath + "/src", null));
+        return new BitbucketCloudRemoteInfo(new URI("https", BITBUCKET_CLOUD_HOST, repoPath + "/", null));
     }
 
     private BitbucketRemoteInfo createBitbucketServerUriBuilder(URI serverBaseUri, String projectKey, String repoSlug) throws URISyntaxException {
-        String path = String.format("/projects/%s/repos/%s/browse", projectKey, repoSlug);
+        String path = String.format("/projects/%s/repos/%s/", projectKey, repoSlug);
         URI baseUri = new URI(serverBaseUri.getScheme(), serverBaseUri.getHost(), path, null);
         return new BitbucketServerRemoteInfo(baseUri);
     }
