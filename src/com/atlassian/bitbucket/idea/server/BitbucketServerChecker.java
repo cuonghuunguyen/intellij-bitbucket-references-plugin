@@ -1,4 +1,4 @@
-package com.atlassian.bitbucket.idea.vcs;
+package com.atlassian.bitbucket.idea.server;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

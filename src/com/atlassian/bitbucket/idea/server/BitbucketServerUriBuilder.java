@@ -1,0 +1,60 @@
+package com.atlassian.bitbucket.idea.server;
+
+import com.atlassian.bitbucket.idea.BitbucketUriBuilder;
+import com.atlassian.bitbucket.idea.LinesSelection;
+import com.intellij.openapi.util.text.StringUtil;
+import com.intellij.openapi.vfs.VirtualFile;
+import org.jetbrains.annotations.NotNull;
+
+import java.net.URI;
+import java.util.Collections;
+import java.util.List;
+
+public class BitbucketServerUriBuilder implements BitbucketUriBuilder {
+    private static final String SOURCE_VIEW_RELATIVE_PATH = "browse";
+
+    private final URI baseRepositoryUri;
+    private final VirtualFile rootDirectory;
+
+    public BitbucketServerUriBuilder(URI baseRepositoryUri, VirtualFile rootDirectory) {
+        this.baseRepositoryUri = baseRepositoryUri;
+        this.rootDirectory = rootDirectory;
+    }
+
+    @NotNull
+    @Override
+    public URI sourceView() {
+        return baseRepositoryUri.resolve(SOURCE_VIEW_RELATIVE_PATH);
+    }
+
+    @NotNull
+    @Override
+    public URI sourceViewOfFile(@NotNull VirtualFile file) {
+        return sourceViewOfFileWithSelectedLines(file, Collections.<LinesSelection>emptyList());
+    }
+
+    @NotNull
+    @Override
+    public URI sourceViewOfFileWithSelectedLines(@NotNull VirtualFile file, @NotNull List<LinesSelection> linesSelections) {
+        String linesUriSuffix = "";
+        if (!linesSelections.isEmpty()) {
+            String delimiter = "";
+            StringBuilder linesBuilder = new StringBuilder("#");
+            for (LinesSelection selection : linesSelections) { // TODO fix excessive line number mentions e.g. 1,2,2,2-4
+                linesBuilder.append(delimiter);
+                delimiter = ",";
+
+                linesBuilder.append(selection.getFirstLineNumber());
+                if (selection.getFirstLineNumber() < selection.getLastLineNumber()) {
+                    linesBuilder.append("-").append(selection.getLastLineNumber());
+                }
+            }
+            linesUriSuffix = linesBuilder.toString();
+        }
+        return baseRepositoryUri.resolve(SOURCE_VIEW_RELATIVE_PATH + "/" + getRelativeFilePath(file) + linesUriSuffix);
+    }
+
+    private String getRelativeFilePath(VirtualFile file) {
+        return StringUtil.trimStart(file.getPath(), rootDirectory.getPath());
+    }
+}
