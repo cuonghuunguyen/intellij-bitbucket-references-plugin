@@ -2,15 +2,19 @@ package com.atlassian.bitbucket.idea.cloud;
 
 import com.atlassian.bitbucket.idea.BitbucketUriBuilder;
 import com.atlassian.bitbucket.idea.LinesSelection;
+import com.intellij.openapi.util.text.StringUtil;
 import com.intellij.openapi.vfs.VirtualFile;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.net.URI;
+import java.util.Collections;
 import java.util.List;
 
 // TODO
 public class BitbucketCloudUriBuilder implements BitbucketUriBuilder {
+    private static final String SOURCE_VIEW_RELATIVE_PATH = "src";
+
     private final URI baseRepositoryUri;
     private final VirtualFile rootDirectory;
 
@@ -22,18 +26,43 @@ public class BitbucketCloudUriBuilder implements BitbucketUriBuilder {
     @Nullable
     @Override
     public URI sourceView() {
-        throw new UnsupportedOperationException();
+        return baseRepositoryUri.resolve(SOURCE_VIEW_RELATIVE_PATH);
     }
 
     @Nullable
     @Override
-    public URI sourceViewOfFile(@NotNull VirtualFile file) {
-        throw new UnsupportedOperationException();
+    public URI sourceViewOfFile(@NotNull VirtualFile file, @NotNull String vcsBranchName) {
+        return sourceViewOfFileWithSelectedLines(file, Collections.<LinesSelection>emptyList(), vcsBranchName);
     }
 
     @Nullable
     @Override
-    public URI sourceViewOfFileWithSelectedLines(@NotNull VirtualFile file, @NotNull List<LinesSelection> linesSelections) {
-        throw new UnsupportedOperationException();
+    public URI sourceViewOfFileWithSelectedLines(
+            @NotNull VirtualFile file,
+            @NotNull List<LinesSelection> linesSelections,
+            @NotNull String vcsBranchName) {
+        String linesUriSuffix = "";
+        if (!linesSelections.isEmpty()) {
+            String delimiter = "";
+            StringBuilder linesBuilder = new StringBuilder("#").append(file.getName()).append("-");
+            for (LinesSelection selection : linesSelections) { // TODO fix excessive line number mentions e.g. 1,2,2,2-4
+                linesBuilder.append(delimiter);
+                delimiter = ",";
+
+                linesBuilder.append(selection.getFirstLineNumber());
+                if (selection.getFirstLineNumber() < selection.getLastLineNumber()) {
+                    linesBuilder.append(":").append(selection.getLastLineNumber());
+                }
+            }
+            linesUriSuffix = linesBuilder.toString();
+        }
+
+        return baseRepositoryUri.resolve(
+                String.format("%s/%s/%s%s", SOURCE_VIEW_RELATIVE_PATH, vcsBranchName, getRelativeFilePath(file), linesUriSuffix)
+        );
+    }
+
+    private String getRelativeFilePath(VirtualFile file) {
+        return StringUtil.trimStart(file.getPath(), rootDirectory.getPath());
     }
 }

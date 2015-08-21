@@ -35,6 +35,10 @@
             <interface-class>com.atlassian.bitbucket.idea.components.BitbucketUriBuilderProvider</interface-class>
             <implementation-class>com.atlassian.bitbucket.idea.components.BitbucketUriBuilderProviderComponent</implementation-class>
         </component>
+        <component>
+            <interface-class>com.atlassian.bitbucket.idea.components.VcsContextProvider</interface-class>
+            <implementation-class>com.atlassian.bitbucket.idea.components.VcsContextProviderComponent</implementation-class>
+        </component>
     </project-components>
 
     <actions>

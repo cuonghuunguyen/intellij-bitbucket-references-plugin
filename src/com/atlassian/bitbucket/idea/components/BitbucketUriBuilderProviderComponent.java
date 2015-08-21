@@ -2,7 +2,7 @@ package com.atlassian.bitbucket.idea.components;
 
 import com.atlassian.bitbucket.idea.BitbucketRemoteInfo;
 import com.atlassian.bitbucket.idea.BitbucketUriBuilder;
-import com.atlassian.bitbucket.idea.git.GitRootsAnalyzer;
+import com.atlassian.bitbucket.idea.git.GitRepositoriesAnalyzer;
 import com.google.common.base.Predicates;
 import com.google.common.collect.Maps;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
@@ -21,16 +21,17 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicReference;
 
-public class BitbucketUriBuilderProviderComponent extends AbstractProjectComponent implements BitbucketUriBuilderProvider, VcsListener {
+public class BitbucketUriBuilderProviderComponent extends AbstractProjectComponent
+        implements BitbucketUriBuilderProvider, VcsListener {
     private final AtomicReference<Map<VirtualFile, BitbucketUriBuilder>> buildersRef;
-    private final GitRootsAnalyzer gitRootsAnalyzer;
+    private final GitRepositoriesAnalyzer gitRepositoriesAnalyzer;
     private final ProjectLevelVcsManager vcsManager;
     private final ExecutorService vcsUpdaterService;
 
     protected BitbucketUriBuilderProviderComponent(Project project) {
         super(project);
         this.buildersRef = new AtomicReference<Map<VirtualFile, BitbucketUriBuilder>>(Collections.<VirtualFile, BitbucketUriBuilder>emptyMap());
-        this.gitRootsAnalyzer = new GitRootsAnalyzer(project);
+        this.gitRepositoriesAnalyzer = new GitRepositoriesAnalyzer(project);
         this.vcsManager = ProjectLevelVcsManager.getInstance(project);
         this.vcsUpdaterService = Executors.newSingleThreadExecutor(
                 new ThreadFactoryBuilder()
@@ -52,19 +53,11 @@ public class BitbucketUriBuilderProviderComponent extends AbstractProjectCompone
             @Override
             public void run() {
                 Map<VirtualFile, BitbucketUriBuilder> newBuilders = new HashMap<VirtualFile, BitbucketUriBuilder>();
-                newBuilders.putAll(collectUriBuilders(gitRootsAnalyzer.discoverBitbucketRemotes()));
+                newBuilders.putAll(collectUriBuilders(gitRepositoriesAnalyzer.discoverBitbucketRemotes()));
                 // TODO run hg as well
                 buildersRef.set(newBuilders);
             }
         });
-    }
-
-    @Nullable
-    @Override
-    public BitbucketUriBuilder getBitbucketUriBuilder(VirtualFile file) {
-        VirtualFile vcsRoot = vcsManager.getVcsRootFor(file);
-        // no vcs root or no registered builder for that root <=> vcs is not Bitbucket
-        return buildersRef.get().get(vcsRoot);
     }
 
     private Map<VirtualFile, BitbucketUriBuilder> collectUriBuilders(Map<VirtualFile, BitbucketRemoteInfo> remotesInfos) {
@@ -75,5 +68,13 @@ public class BitbucketUriBuilderProviderComponent extends AbstractProjectCompone
                 return bitbucketRemoteInfo.createBitbucketUriBuilder(root);
             }
         });
+    }
+
+    @Nullable
+    @Override
+    public BitbucketUriBuilder getBitbucketUriBuilder(VirtualFile file) {
+        VirtualFile vcsRoot = vcsManager.getVcsRootFor(file);
+        // no vcs root or no registered builder for that root <=> vcs is not Bitbucket
+        return buildersRef.get().get(vcsRoot);
     }
 }

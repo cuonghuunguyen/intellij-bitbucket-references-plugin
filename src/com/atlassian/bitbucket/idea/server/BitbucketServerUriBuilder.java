@@ -29,13 +29,16 @@ public class BitbucketServerUriBuilder implements BitbucketUriBuilder {
 
     @NotNull
     @Override
-    public URI sourceViewOfFile(@NotNull VirtualFile file) {
-        return sourceViewOfFileWithSelectedLines(file, Collections.<LinesSelection>emptyList());
+    public URI sourceViewOfFile(@NotNull VirtualFile file, @NotNull String vcsBranchName) {
+        return sourceViewOfFileWithSelectedLines(file, Collections.<LinesSelection>emptyList(), vcsBranchName);
     }
 
     @NotNull
     @Override
-    public URI sourceViewOfFileWithSelectedLines(@NotNull VirtualFile file, @NotNull List<LinesSelection> linesSelections) {
+    public URI sourceViewOfFileWithSelectedLines(
+            @NotNull VirtualFile file,
+            @NotNull List<LinesSelection> linesSelections,
+            @NotNull String vcsBranchName) {
         String linesUriSuffix = "";
         if (!linesSelections.isEmpty()) {
             String delimiter = "";
@@ -51,7 +54,10 @@ public class BitbucketServerUriBuilder implements BitbucketUriBuilder {
             }
             linesUriSuffix = linesBuilder.toString();
         }
-        return baseRepositoryUri.resolve(SOURCE_VIEW_RELATIVE_PATH + "/" + getRelativeFilePath(file) + linesUriSuffix);
+
+        return baseRepositoryUri.resolve(
+                String.format("%s/%s%s?at=%s", SOURCE_VIEW_RELATIVE_PATH, getRelativeFilePath(file), linesUriSuffix, vcsBranchName)
+        );
     }
 
     private String getRelativeFilePath(VirtualFile file) {

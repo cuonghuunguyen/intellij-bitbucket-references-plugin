@@ -14,6 +14,7 @@ import java.util.regex.Pattern;
 public class BitbucketGitUrlAnalyzer {
     private static final String BITBUCKET_CLOUD_HOST = "bitbucket.org";
     private static final Pattern BITBUCKET_SERVER_PATH_PATTERN = Pattern.compile("(/scm)?/(.*)/(.*)\\.git");
+    private static final String GIT_REPO_EXTENSION = ".git";
 
     private final BitbucketServerChecker bitbucketServerChecker;
 
@@ -38,6 +39,9 @@ public class BitbucketGitUrlAnalyzer {
 
             String host = remoteUri.getHost();
             String path = remoteUri.getPath();
+            if (path.endsWith(GIT_REPO_EXTENSION)) {
+                path = path.substring(0, path.length() - GIT_REPO_EXTENSION.length());
+            }
 
             // host is null for Bitbucket Cloud SSH URLs
             if (host == null) {
@@ -66,7 +70,7 @@ public class BitbucketGitUrlAnalyzer {
     }
 
     private BitbucketRemoteInfo createBitbucketCloudUriBuilder(String repoPath) throws URISyntaxException {
-        return new BitbucketCloudRemoteInfo(new URI("https", BITBUCKET_CLOUD_HOST, repoPath, null));
+        return new BitbucketCloudRemoteInfo(new URI("https", BITBUCKET_CLOUD_HOST, repoPath + "/src", null));
     }
 
     private BitbucketRemoteInfo createBitbucketServerUriBuilder(URI serverBaseUri, String projectKey, String repoSlug) throws URISyntaxException {

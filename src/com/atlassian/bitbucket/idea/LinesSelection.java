@@ -9,11 +9,6 @@ public class LinesSelection {
         this.lastLineNumber = lastLineNumber;
     }
 
-    private LinesSelection(int firstLineNumber, int lastLineNumber) {
-        this.firstLineNumber = firstLineNumber;
-        this.lastLineNumber = lastLineNumber;
-    }
-
     public static LinesSelection of(int firstLineNumber, int lastLineNumber) {
         return new LinesSelection(firstLineNumber, lastLineNumber);
     }

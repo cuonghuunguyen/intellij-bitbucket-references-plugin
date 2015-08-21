@@ -3,6 +3,7 @@ package com.atlassian.bitbucket.idea.actions;
 import com.atlassian.bitbucket.idea.BitbucketUriBuilder;
 import com.atlassian.bitbucket.idea.LinesSelection;
 import com.atlassian.bitbucket.idea.components.BitbucketUriBuilderProvider;
+import com.atlassian.bitbucket.idea.components.VcsContextProvider;
 import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.actionSystem.CommonDataKeys;
@@ -50,16 +51,22 @@ public class CopyBitbucketFileReferenceAction extends AnAction {
             throw new IllegalStateException("VCS is not supported on Bitbucket Reference Action call");
         }
 
-        URI linkUri = getUriToFileSourceView(uriBuilder, file, CommonDataKeys.EDITOR.getData(dataContext));
+        VcsContextProvider vcsContextProvider = project.getComponent(VcsContextProvider.class);
+        if (vcsContextProvider == null) {
+            throw new IllegalStateException("VCS context unavailable on Bitbucket Reference Action call");
+        }
+
+        String vcsBranchName = vcsContextProvider.getCurrentVcsBranchName(file);
+        URI linkUri = getUriToFileSourceView(uriBuilder, file, CommonDataKeys.EDITOR.getData(dataContext), vcsBranchName);
 
         String toCopy = linkUri.toString();
         CopyPasteManager.getInstance().setContents(new StringSelection(toCopy));
         setStatusBarText(project, toCopy + " has been copied");
     }
 
-    private URI getUriToFileSourceView(BitbucketUriBuilder uriBuilder, VirtualFile file, @Nullable Editor editor) {
+    private URI getUriToFileSourceView(BitbucketUriBuilder uriBuilder, VirtualFile file, @Nullable Editor editor, String vcsBranchName) {
         if (editor == null) {
-            return uriBuilder.sourceViewOfFile(file);
+            return uriBuilder.sourceViewOfFile(file, vcsBranchName);
         }
 
         SelectionModel selectionModel = editor.getSelectionModel();
@@ -74,7 +81,7 @@ public class CopyBitbucketFileReferenceAction extends AnAction {
                             document.getLineNumber(ends[i]))
             );
         }
-        return uriBuilder.sourceViewOfFileWithSelectedLines(file, linesSelections);
+        return uriBuilder.sourceViewOfFileWithSelectedLines(file, linesSelections, vcsBranchName);
     }
 
     @Override

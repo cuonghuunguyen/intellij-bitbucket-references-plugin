@@ -13,8 +13,8 @@ public interface BitbucketUriBuilder {
     URI sourceView();
 
     @Nullable
-    URI sourceViewOfFile(@NotNull VirtualFile file);
+    URI sourceViewOfFile(@NotNull VirtualFile file, @NotNull String vcsBranchName);
 
     @Nullable
-    URI sourceViewOfFileWithSelectedLines(@NotNull VirtualFile file, @NotNull List<LinesSelection> linesSelections);
+    URI sourceViewOfFileWithSelectedLines(@NotNull VirtualFile file, @NotNull List<LinesSelection> linesSelections, @NotNull String vcsBranchName);
 }

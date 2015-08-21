@@ -11,6 +11,7 @@ import com.google.common.collect.Lists;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.vcs.ProjectLevelVcsManager;
 import com.intellij.openapi.vfs.VirtualFile;
+import git4idea.GitLocalBranch;
 import git4idea.GitUtil;
 import git4idea.GitVcs;
 import git4idea.repo.GitBranchTrackInfo;
@@ -21,13 +22,14 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 
-public class GitRootsAnalyzer {
+public class GitRepositoriesAnalyzer implements VcsRepositoriesAnalyzer {
+    public static final String MOST_COMMON_DEFAULT_BRANCH = "master";
     private final GitVcs git;
     private final GitRepositoryManager gitRepoManager;
     private final ProjectLevelVcsManager vcsManager;
     private BitbucketGitUrlAnalyzer urlAnalyzer;
 
-    public GitRootsAnalyzer(Project project) {
+    public GitRepositoriesAnalyzer(Project project) {
         this.git = GitVcs.getInstance(project);
         this.gitRepoManager = GitUtil.getRepositoryManager(project);
         this.vcsManager = ProjectLevelVcsManager.getInstance(project);
@@ -35,6 +37,7 @@ public class GitRootsAnalyzer {
     }
 
     @NotNull
+    @Override
     public Map<VirtualFile, BitbucketRemoteInfo> discoverBitbucketRemotes() {
         if (git == null || vcsManager == null) {
             return Collections.emptyMap();
@@ -59,6 +62,20 @@ public class GitRootsAnalyzer {
                                 remotesOfVcsRoot()
                         )
                 );
+    }
+
+    @NotNull
+    @Override
+    public String getCurrentBranchNameOfRepositoryWithVcsRoot(VirtualFile root) {
+        GitRepository repo = repositoryOfVcsRoot().apply(root);
+        if (repo == null) {
+            return MOST_COMMON_DEFAULT_BRANCH;
+        }
+        GitLocalBranch currentBranch = repo.getCurrentBranch();
+        if (currentBranch == null) {
+            return MOST_COMMON_DEFAULT_BRANCH;
+        }
+        return currentBranch.getName();
     }
 
 
@@ -97,13 +114,18 @@ public class GitRootsAnalyzer {
                         return sortedRemotes;
                     }
                 },
-                new Function<VirtualFile, GitRepository>() {
-                    @Override
-                    public GitRepository apply(VirtualFile root) {
-                        return gitRepoManager.getRepositoryForRoot(root);
-                    }
-                }
+                repositoryOfVcsRoot()
         );
+    }
+
+    @NotNull
+    private Function<VirtualFile, GitRepository> repositoryOfVcsRoot() {
+        return new Function<VirtualFile, GitRepository>() {
+            @Override
+            public GitRepository apply(VirtualFile root) {
+                return gitRepoManager.getRepositoryForRoot(root);
+            }
+        };
     }
 
     private Function<GitRemote, List<String>> urlsOfGitRemote() {
