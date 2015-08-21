@@ -79,9 +79,9 @@ public abstract class AbstractBitbucketReferenceAction extends AnAction {
         ArrayList<LinesSelection> linesSelections = new ArrayList<LinesSelection>(starts.length);
         for (int i = 0; i < starts.length; i++) {
             linesSelections.add(LinesSelection.of(
-                            document.getLineNumber(starts[i]),
-                            document.getLineNumber(ends[i]))
-            );
+                    document.getLineNumber(starts[i]) + 1,
+                    document.getLineNumber(ends[i]) + 1
+            ));
         }
         return uriBuilder.sourceViewOfFileWithSelectedLines(file, linesSelections, vcsBranchName);
     }
