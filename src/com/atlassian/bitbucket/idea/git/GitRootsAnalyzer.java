@@ -1,6 +1,7 @@
 package com.atlassian.bitbucket.idea.git;
 
 import com.atlassian.bitbucket.idea.BitbucketRemoteInfo;
+import com.atlassian.bitbucket.idea.server.BitbucketServerCheckerImpl;
 import com.google.common.base.Function;
 import com.google.common.base.Functions;
 import com.google.common.base.Predicates;
@@ -21,17 +22,16 @@ import org.jetbrains.annotations.NotNull;
 import java.util.*;
 
 public class GitRootsAnalyzer {
-
     private final GitVcs git;
     private final GitRepositoryManager gitRepoManager;
     private final ProjectLevelVcsManager vcsManager;
     private BitbucketGitUrlAnalyzer urlAnalyzer;
 
     public GitRootsAnalyzer(Project project) {
-        this.urlAnalyzer = new BitbucketGitUrlAnalyzer();
         this.git = GitVcs.getInstance(project);
         this.gitRepoManager = GitUtil.getRepositoryManager(project);
         this.vcsManager = ProjectLevelVcsManager.getInstance(project);
+        this.urlAnalyzer = new BitbucketGitUrlAnalyzer(new BitbucketServerCheckerImpl());
     }
 
     @NotNull

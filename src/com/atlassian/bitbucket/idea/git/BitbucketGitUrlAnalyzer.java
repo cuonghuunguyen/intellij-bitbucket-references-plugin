@@ -15,6 +15,12 @@ public class BitbucketGitUrlAnalyzer {
     private static final String BITBUCKET_CLOUD_HOST = "bitbucket.org";
     private static final Pattern BITBUCKET_SERVER_PATH_PATTERN = Pattern.compile("(/scm)?/(.*)/(.*)\\.git");
 
+    private final BitbucketServerChecker bitbucketServerChecker;
+
+    public BitbucketGitUrlAnalyzer(BitbucketServerChecker bitbucketServerChecker) {
+        this.bitbucketServerChecker = bitbucketServerChecker;
+    }
+
     @Nullable
     public BitbucketRemoteInfo getRemoteInfo(String remoteUrl) {
         try {
@@ -45,7 +51,7 @@ public class BitbucketGitUrlAnalyzer {
                     return createBitbucketCloudUriBuilder(path);
                 }
 
-                URI serverBaseUri = BitbucketServerChecker.getBitbucketServerUriIfExists(host);
+                URI serverBaseUri = bitbucketServerChecker.getBitbucketServerUriIfExists(host);
                 if (serverBaseUri != null) {
                     Matcher matcher = BITBUCKET_SERVER_PATH_PATTERN.matcher(path);
                     if (matcher.matches()) {
