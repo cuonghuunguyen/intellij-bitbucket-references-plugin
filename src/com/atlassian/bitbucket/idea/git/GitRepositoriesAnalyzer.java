@@ -6,7 +6,6 @@ import com.google.common.base.Function;
 import com.google.common.base.Functions;
 import com.google.common.base.Predicates;
 import com.google.common.collect.Collections2;
-import com.google.common.collect.FluentIterable;
 import com.google.common.collect.Lists;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.vcs.ProjectLevelVcsManager;
@@ -43,25 +42,19 @@ public class GitRepositoriesAnalyzer implements VcsRepositoriesAnalyzer {
             return Collections.emptyMap();
         }
 
-        return FluentIterable.from(Arrays.asList(vcsManager.getRootsUnderVcs(git)))
-                .toMap(Functions.compose(
-                                new Function<List<GitRemote>, BitbucketRemoteInfo>() {
-                                    @Override
-                                    public BitbucketRemoteInfo apply(List<GitRemote> gitRemotes) {
-                                        for (GitRemote gitRemote : gitRemotes) {
-                                            BitbucketRemoteInfo info = Functions.compose(
-                                                    findBitbucketUrl(), urlsOfGitRemote()
-                                            ).apply(gitRemote);
-                                            if (info != null) {
-                                                return info;
-                                            }
-                                        }
-                                        return null;
-                                    }
-                                },
-                                remotesOfVcsRoot()
-                        )
-                );
+        HashMap<VirtualFile, BitbucketRemoteInfo> remoteInfos = new HashMap<VirtualFile, BitbucketRemoteInfo>();
+        for (VirtualFile root : Arrays.asList(vcsManager.getRootsUnderVcs(git))) {
+            List<GitRemote> remotes = remotesOfVcsRoot().apply(root);
+            for (GitRemote remote : remotes) {
+                BitbucketRemoteInfo info = Functions.compose(findBitbucketUrl(), urlsOfGitRemote()).apply(remote);
+                if (info != null) {
+                    remoteInfos.put(root, info);
+                    break;
+                }
+            }
+        }
+
+        return remoteInfos;
     }
 
     @NotNull

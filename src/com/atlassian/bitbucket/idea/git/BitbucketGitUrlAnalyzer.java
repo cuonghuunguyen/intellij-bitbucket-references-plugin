@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
 
 public class BitbucketGitUrlAnalyzer {
     private static final String BITBUCKET_CLOUD_HOST = "bitbucket.org";
-    private static final Pattern BITBUCKET_SERVER_PATH_PATTERN = Pattern.compile("(/scm)?/(.*)/(.*)\\.git");
+    private static final Pattern BITBUCKET_SERVER_PATH_PATTERN = Pattern.compile("(/scm)?/(.*)/(.*)");
     private static final String GIT_REPO_EXTENSION = ".git";
 
     private final BitbucketServerChecker bitbucketServerChecker;
@@ -39,9 +39,11 @@ public class BitbucketGitUrlAnalyzer {
 
             String host = remoteUri.getHost();
             String path = remoteUri.getPath();
-            if (path.endsWith(GIT_REPO_EXTENSION)) {
-                path = path.substring(0, path.length() - GIT_REPO_EXTENSION.length());
+
+            if (!path.endsWith(GIT_REPO_EXTENSION)) { // all git urls have .git suffix
+                return null;
             }
+            path = path.substring(0, path.length() - GIT_REPO_EXTENSION.length());
 
             // host is null for Bitbucket Cloud SSH URLs
             if (host == null) {
