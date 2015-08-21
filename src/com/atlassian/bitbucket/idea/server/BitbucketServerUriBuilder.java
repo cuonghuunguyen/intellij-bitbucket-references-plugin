@@ -56,7 +56,7 @@ public class BitbucketServerUriBuilder implements BitbucketUriBuilder {
         }
 
         return baseRepositoryUri.resolve(
-                String.format("%s/%s%s?at=%s", SOURCE_VIEW_RELATIVE_PATH, getRelativeFilePath(file), linesUriSuffix, vcsBranchName)
+                String.format("%s/%s?at=%s%s", SOURCE_VIEW_RELATIVE_PATH, getRelativeFilePath(file), vcsBranchName, linesUriSuffix)
         );
     }
 

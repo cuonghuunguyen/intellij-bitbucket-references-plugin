@@ -42,7 +42,7 @@
     </project-components>
 
     <actions>
-        <group id="BitbucketReferenceGroupWithSeparator">
+        <group id="CopyBitbucketReferenceGroup">
             <add-to-group group-id="CutCopyPasteGroup" anchor="after" relative-to-action="CopyReference"/>
             <add-to-group group-id="EditorTabPopupMenu" anchor="after" relative-to-action="CopyReference"/>
             <add-to-group group-id="EditorPopupMenu" anchor="after" relative-to-action="CopyReference"/>
@@ -50,11 +50,20 @@
             <!--<separator/>-->
             <!--<group id="BitbucketReferenceGroup" text="Copy Bitbucket Reference..." popup="true">-->
                 <action id="Atlassian.CopyBitbucketReference"
-                        class="com.atlassian.bitbucket.idea.actions.CopyBitbucketFileReferenceAction"
+                        class="com.atlassian.bitbucket.idea.actions.CopyBitbucketReferenceAction"
                         text="Copy _Bitbucket Reference"
                         description="Copy reference to Source view of current file on Bitbucket"
                         icon="/bitbucket-logo.png"/>
             <!--</group>-->
+        </group>
+
+        <group id="RevealInBitbucketGroup">
+            <add-to-group group-id="ProjectViewPopupMenu" anchor="after" relative-to-action="RevealIn"/>
+            <action id="Atlassian.RevealInBitbucket"
+                    class="com.atlassian.bitbucket.idea.actions.RevealInBitbucketAction"
+                    text="Reveal in B_itbucket"
+                    description="Reveal current file in Source view on Bitbucket"
+                    icon="/bitbucket-logo.png"/>
         </group>
     </actions>
 

@@ -11,28 +11,17 @@ import com.intellij.openapi.actionSystem.DataContext;
 import com.intellij.openapi.editor.Document;
 import com.intellij.openapi.editor.Editor;
 import com.intellij.openapi.editor.SelectionModel;
-import com.intellij.openapi.ide.CopyPasteManager;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.openapi.wm.WindowManager;
 import com.intellij.openapi.wm.ex.StatusBarEx;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.awt.datatransfer.StringSelection;
 import java.net.URI;
 import java.util.ArrayList;
 
-public class CopyBitbucketFileReferenceAction extends AnAction {
-
-    private static void setStatusBarText(Project project, String message) {
-        if (project != null) {
-            final StatusBarEx statusBar = (StatusBarEx) WindowManager.getInstance().getStatusBar(project);
-            if (statusBar != null) {
-                statusBar.setInfo(message);
-            }
-        }
-    }
-
+public abstract class AbstractBitbucketReferenceAction extends AnAction {
     @Override
     public void actionPerformed(AnActionEvent e) {
         Project project = e.getProject();
@@ -59,9 +48,22 @@ public class CopyBitbucketFileReferenceAction extends AnAction {
         String vcsBranchName = vcsContextProvider.getCurrentVcsBranchName(file);
         URI linkUri = getUriToFileSourceView(uriBuilder, file, CommonDataKeys.EDITOR.getData(dataContext), vcsBranchName);
 
-        String toCopy = linkUri.toString();
-        CopyPasteManager.getInstance().setContents(new StringSelection(toCopy));
-        setStatusBarText(project, toCopy + " has been copied");
+        performActionWithUri(project, linkUri);
+    }
+
+    @Override
+    public void update(AnActionEvent e) {
+        Project project = e.getProject();
+        VirtualFile virtualFile = CommonDataKeys.VIRTUAL_FILE.getData(e.getDataContext());
+
+        e.getPresentation().setEnabledAndVisible(
+                project != null && virtualFile != null && getBitbucketUriBuilder(project, virtualFile) != null
+        );
+    }
+
+    private BitbucketUriBuilder getBitbucketUriBuilder(Project project, VirtualFile file) {
+        BitbucketUriBuilderProvider uriBuilderProvider = project.getComponent(BitbucketUriBuilderProvider.class);
+        return uriBuilderProvider.getBitbucketUriBuilder(file);
     }
 
     private URI getUriToFileSourceView(BitbucketUriBuilder uriBuilder, VirtualFile file, @Nullable Editor editor, String vcsBranchName) {
@@ -84,18 +86,12 @@ public class CopyBitbucketFileReferenceAction extends AnAction {
         return uriBuilder.sourceViewOfFileWithSelectedLines(file, linesSelections, vcsBranchName);
     }
 
-    @Override
-    public void update(AnActionEvent e) {
-        Project project = e.getProject();
-        VirtualFile virtualFile = CommonDataKeys.VIRTUAL_FILE.getData(e.getDataContext());
-
-        e.getPresentation().setEnabledAndVisible(
-                project != null && virtualFile != null && getBitbucketUriBuilder(project, virtualFile) != null
-        );
+    protected void setStatusBarText(@NotNull Project project, String message) {
+        StatusBarEx statusBar = (StatusBarEx) WindowManager.getInstance().getStatusBar(project);
+        if (statusBar != null) {
+            statusBar.setInfo(message);
+        }
     }
 
-    private BitbucketUriBuilder getBitbucketUriBuilder(Project project, VirtualFile file) {
-        BitbucketUriBuilderProvider uriBuilderProvider = project.getComponent(BitbucketUriBuilderProvider.class);
-        return uriBuilderProvider.getBitbucketUriBuilder(file);
-    }
+    public abstract void performActionWithUri(@NotNull Project project, URI uri);
 }
