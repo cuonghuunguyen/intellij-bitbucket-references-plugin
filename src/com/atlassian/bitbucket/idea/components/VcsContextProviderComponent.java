@@ -1,6 +1,6 @@
 package com.atlassian.bitbucket.idea.components;
 
-import com.atlassian.bitbucket.idea.git.GitRepositoriesAnalyzer;
+import com.atlassian.bitbucket.idea.vcs.GitRepositoriesAnalyzer;
 import com.intellij.openapi.components.AbstractProjectComponent;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.vcs.ProjectLevelVcsManager;

@@ -1,4 +1,4 @@
-package com.atlassian.bitbucket.idea.git;
+package com.atlassian.bitbucket.idea.vcs;
 
 import com.atlassian.bitbucket.idea.BitbucketRemoteInfo;
 import com.intellij.openapi.vfs.VirtualFile;

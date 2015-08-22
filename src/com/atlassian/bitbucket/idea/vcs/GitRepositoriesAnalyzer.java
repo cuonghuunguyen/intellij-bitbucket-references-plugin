@@ -1,4 +1,4 @@
-package com.atlassian.bitbucket.idea.git;
+package com.atlassian.bitbucket.idea.vcs;
 
 import com.atlassian.bitbucket.idea.BitbucketRemoteInfo;
 import com.atlassian.bitbucket.idea.server.BitbucketServerCheckerImpl;
@@ -26,13 +26,13 @@ public class GitRepositoriesAnalyzer implements VcsRepositoriesAnalyzer {
     private final GitVcs git;
     private final GitRepositoryManager gitRepoManager;
     private final ProjectLevelVcsManager vcsManager;
-    private BitbucketGitUrlAnalyzer urlAnalyzer;
+    private GitBitbucketUrlAnalyzer urlAnalyzer;
 
     public GitRepositoriesAnalyzer(Project project) {
         this.git = GitVcs.getInstance(project);
         this.gitRepoManager = GitUtil.getRepositoryManager(project);
         this.vcsManager = ProjectLevelVcsManager.getInstance(project);
-        this.urlAnalyzer = new BitbucketGitUrlAnalyzer(new BitbucketServerCheckerImpl());
+        this.urlAnalyzer = new GitBitbucketUrlAnalyzer(new BitbucketServerCheckerImpl());
     }
 
     @NotNull

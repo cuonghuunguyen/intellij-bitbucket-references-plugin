@@ -2,7 +2,7 @@ package com.atlassian.bitbucket.idea.components;
 
 import com.atlassian.bitbucket.idea.BitbucketRemoteInfo;
 import com.atlassian.bitbucket.idea.BitbucketUriBuilder;
-import com.atlassian.bitbucket.idea.git.GitRepositoriesAnalyzer;
+import com.atlassian.bitbucket.idea.vcs.GitRepositoriesAnalyzer;
 import com.google.common.base.Predicates;
 import com.google.common.collect.Maps;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;

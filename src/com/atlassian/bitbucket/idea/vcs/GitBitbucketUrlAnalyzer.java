@@ -1,4 +1,4 @@
-package com.atlassian.bitbucket.idea.git;
+package com.atlassian.bitbucket.idea.vcs;
 
 import com.atlassian.bitbucket.idea.BitbucketRemoteInfo;
 import com.atlassian.bitbucket.idea.cloud.BitbucketCloudRemoteInfo;
@@ -11,14 +11,14 @@ import java.net.URISyntaxException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class BitbucketGitUrlAnalyzer {
+public class GitBitbucketUrlAnalyzer {
     private static final String BITBUCKET_CLOUD_HOST = "bitbucket.org";
     private static final Pattern BITBUCKET_SERVER_PATH_PATTERN = Pattern.compile("(/scm)?/(.*)/(.*)");
     private static final String GIT_REPO_EXTENSION = ".git";
 
     private final BitbucketServerChecker bitbucketServerChecker;
 
-    public BitbucketGitUrlAnalyzer(BitbucketServerChecker bitbucketServerChecker) {
+    public GitBitbucketUrlAnalyzer(BitbucketServerChecker bitbucketServerChecker) {
         this.bitbucketServerChecker = bitbucketServerChecker;
     }
 
