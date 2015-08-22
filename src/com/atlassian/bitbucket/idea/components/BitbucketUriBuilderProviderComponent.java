@@ -3,6 +3,7 @@ package com.atlassian.bitbucket.idea.components;
 import com.atlassian.bitbucket.idea.BitbucketRemoteInfo;
 import com.atlassian.bitbucket.idea.BitbucketUriBuilder;
 import com.atlassian.bitbucket.idea.vcs.GitRepositoriesAnalyzer;
+import com.atlassian.bitbucket.idea.vcs.HgRepositoriesAnalyzer;
 import com.google.common.base.Predicates;
 import com.google.common.collect.Maps;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
@@ -24,6 +25,7 @@ import java.util.concurrent.atomic.AtomicReference;
 public class BitbucketUriBuilderProviderComponent extends AbstractProjectComponent
         implements BitbucketUriBuilderProvider, VcsListener {
     private final AtomicReference<Map<VirtualFile, BitbucketUriBuilder>> buildersRef;
+    private final HgRepositoriesAnalyzer hgRepositoriesAnalyzer;
     private final GitRepositoriesAnalyzer gitRepositoriesAnalyzer;
     private final ProjectLevelVcsManager vcsManager;
     private final ExecutorService vcsUpdaterService;
@@ -31,6 +33,7 @@ public class BitbucketUriBuilderProviderComponent extends AbstractProjectCompone
     protected BitbucketUriBuilderProviderComponent(Project project) {
         super(project);
         this.buildersRef = new AtomicReference<Map<VirtualFile, BitbucketUriBuilder>>(Collections.<VirtualFile, BitbucketUriBuilder>emptyMap());
+        this.hgRepositoriesAnalyzer = new HgRepositoriesAnalyzer(project);
         this.gitRepositoriesAnalyzer = new GitRepositoriesAnalyzer(project);
         this.vcsManager = ProjectLevelVcsManager.getInstance(project);
         this.vcsUpdaterService = Executors.newSingleThreadExecutor(
@@ -53,8 +56,8 @@ public class BitbucketUriBuilderProviderComponent extends AbstractProjectCompone
             @Override
             public void run() {
                 Map<VirtualFile, BitbucketUriBuilder> newBuilders = new HashMap<VirtualFile, BitbucketUriBuilder>();
+                newBuilders.putAll(collectUriBuilders(hgRepositoriesAnalyzer.discoverBitbucketRemotes()));
                 newBuilders.putAll(collectUriBuilders(gitRepositoriesAnalyzer.discoverBitbucketRemotes()));
-                // TODO run hg as well
                 buildersRef.set(newBuilders);
             }
         });

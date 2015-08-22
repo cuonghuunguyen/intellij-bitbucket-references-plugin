@@ -100,7 +100,7 @@ public class GitRepositoriesAnalyzer implements VcsRepositoriesAnalyzer {
                             }
                         }
 
-                        ArrayList<GitRemote> sortedRemotes = Lists.<GitRemote>newArrayList();
+                        ArrayList<GitRemote> sortedRemotes = Lists.newArrayList();
                         sortedRemotes.add(mainRemote);
                         sortedRemotes.addAll(Collections2.filter(remotes, Predicates.not(Predicates.equalTo(mainRemote))));
 
