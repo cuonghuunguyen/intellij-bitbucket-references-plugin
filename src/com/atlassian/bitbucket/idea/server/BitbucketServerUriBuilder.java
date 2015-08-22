@@ -5,6 +5,7 @@ import com.atlassian.bitbucket.idea.LinesSelection;
 import com.intellij.openapi.util.text.StringUtil;
 import com.intellij.openapi.vfs.VirtualFile;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.net.URI;
 import java.util.Collections;
@@ -19,6 +20,12 @@ public class BitbucketServerUriBuilder implements BitbucketUriBuilder {
     public BitbucketServerUriBuilder(URI baseRepositoryUri, VirtualFile rootDirectory) {
         this.baseRepositoryUri = baseRepositoryUri;
         this.rootDirectory = rootDirectory;
+    }
+
+    @Nullable
+    @Override
+    public URI commitView(String commitRef) {
+        return baseRepositoryUri.resolve("commits/" + commitRef);
     }
 
     @NotNull

@@ -10,6 +10,9 @@ import java.util.List;
 public interface BitbucketUriBuilder {
 
     @Nullable
+    URI commitView(String commitRef);
+
+    @Nullable
     URI sourceView();
 
     @Nullable

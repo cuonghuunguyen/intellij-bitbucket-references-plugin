@@ -6,7 +6,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.net.URI;
 
-public class RevealInBitbucketAction extends AbstractBitbucketReferenceAction {
+public class RevealFileInBitbucketAction extends AbstractBitbucketFileReferenceAction {
     @Override
     public void performActionWithUri(@NotNull Project project, URI uri) {
         BrowserUtil.browse(uri);

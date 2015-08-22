@@ -1,0 +1,64 @@
+package com.atlassian.bitbucket.idea.actions;
+
+import com.intellij.ide.BrowserUtil;
+import com.intellij.openapi.actionSystem.AnActionEvent;
+import com.intellij.openapi.editor.Document;
+import com.intellij.openapi.fileEditor.FileDocumentManager;
+import com.intellij.openapi.project.Project;
+import com.intellij.openapi.vcs.annotate.FileAnnotation;
+import com.intellij.openapi.vcs.annotate.LineNumberListener;
+import com.intellij.openapi.vcs.history.VcsRevisionNumber;
+import com.intellij.openapi.vcs.impl.UpToDateLineNumberProviderImpl;
+import com.intellij.openapi.vfs.VirtualFile;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.net.URI;
+
+public class RevealCommitInBitbucketAction extends AbstractBitbucketReferenceAction implements LineNumberListener {
+
+    private final FileAnnotation myAnnotation;
+    private int lineNumber = -1;
+
+    public RevealCommitInBitbucketAction(FileAnnotation myAnnotation) {
+        super("Reveal Commit in Bitbucket", "Open selected Commit view on Bitbucket in Browser");
+        this.myAnnotation = myAnnotation;
+    }
+
+    @Override
+    public void consume(Integer integer) {
+        lineNumber = integer;
+    }
+
+    private int getActualLineNumber(@Nullable Project project, @Nullable VirtualFile file, int lineNumber) {
+        if (project == null || file == null) {
+            return -1;
+        }
+        Document document = FileDocumentManager.getInstance().getDocument(file);
+        if (document == null) {
+            return -1;
+        }
+        return new UpToDateLineNumberProviderImpl(document, project).getLineNumber(lineNumber);
+    }
+
+    @Override
+    protected void performActionWithContext(BitbucketReferenceActionContext context) {
+        Project project = context.getProject();
+        int actualLineNumber = getActualLineNumber(project, context.getFile(), lineNumber);
+        if (actualLineNumber >= 0) {
+            final VcsRevisionNumber revisionNumber = myAnnotation.getLineRevisionNumber(actualLineNumber);
+            if (revisionNumber != null) {
+                URI uri = context.getUriBuilder().commitView(revisionNumber.asString());
+                if (uri != null) {
+                    BrowserUtil.browse(uri);
+                    setStatusBarText(project, uri.toString() + " is now being opened in browser");
+                }
+            }
+        }
+    }
+
+    @Override
+    protected boolean shouldBeEnabled(@NotNull Project project, @NotNull VirtualFile file, @NotNull AnActionEvent e) {
+        return super.shouldBeEnabled(project, file, e) && getActualLineNumber(project, file, lineNumber) >= 0;
+    }
+}

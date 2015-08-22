@@ -7,7 +7,7 @@ import org.jetbrains.annotations.NotNull;
 import java.awt.datatransfer.StringSelection;
 import java.net.URI;
 
-public class CopyBitbucketReferenceAction extends AbstractBitbucketReferenceAction {
+public class CopyBitbucketFileReferenceAction extends AbstractBitbucketFileReferenceAction {
     @Override
     public void performActionWithUri(@NotNull Project project, URI uri) {
         String toCopy = uri.toString();

@@ -12,6 +12,7 @@ import com.intellij.openapi.editor.Document;
 import com.intellij.openapi.editor.Editor;
 import com.intellij.openapi.editor.SelectionModel;
 import com.intellij.openapi.project.Project;
+import com.intellij.openapi.util.IconLoader;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.openapi.wm.WindowManager;
 import com.intellij.openapi.wm.ex.StatusBarEx;
@@ -22,15 +23,27 @@ import java.net.URI;
 import java.util.ArrayList;
 
 public abstract class AbstractBitbucketReferenceAction extends AnAction {
+
+    public AbstractBitbucketReferenceAction() {
+    }
+
+    public AbstractBitbucketReferenceAction(@Nullable String text, @Nullable String description) {
+        super(text, description, IconLoader.getIcon("/bitbucket-logo.png"));
+    }
+
     @Override
-    public void actionPerformed(AnActionEvent e) {
+    public final void actionPerformed(AnActionEvent e) {
+        performActionWithContext(prepareActionContext(e));
+    }
+
+    protected BitbucketReferenceActionContext prepareActionContext(AnActionEvent e) {
         Project project = e.getProject();
         if (project == null) {
             throw new IllegalStateException("No project reference on Bitbucket Reference Action call");
         }
 
         DataContext dataContext = e.getDataContext();
-        VirtualFile file = CommonDataKeys.VIRTUAL_FILE.getData(e.getDataContext());
+        VirtualFile file = CommonDataKeys.VIRTUAL_FILE.getData(dataContext);
         if (file == null) {
             throw new IllegalStateException("No virtual file reference on Bitbucket Reference Action call");
         }
@@ -45,20 +58,7 @@ public abstract class AbstractBitbucketReferenceAction extends AnAction {
             throw new IllegalStateException("VCS context unavailable on Bitbucket Reference Action call");
         }
 
-        String vcsBranchName = vcsContextProvider.getCurrentVcsBranchName(file);
-        URI linkUri = getUriToFileSourceView(uriBuilder, file, CommonDataKeys.EDITOR.getData(dataContext), vcsBranchName);
-
-        performActionWithUri(project, linkUri);
-    }
-
-    @Override
-    public void update(AnActionEvent e) {
-        Project project = e.getProject();
-        VirtualFile virtualFile = CommonDataKeys.VIRTUAL_FILE.getData(e.getDataContext());
-
-        e.getPresentation().setEnabledAndVisible(
-                project != null && virtualFile != null && getBitbucketUriBuilder(project, virtualFile) != null
-        );
+        return new BitbucketReferenceActionContext(uriBuilder, dataContext, file, project, vcsContextProvider);
     }
 
     private BitbucketUriBuilder getBitbucketUriBuilder(Project project, VirtualFile file) {
@@ -66,7 +66,7 @@ public abstract class AbstractBitbucketReferenceAction extends AnAction {
         return uriBuilderProvider.getBitbucketUriBuilder(file);
     }
 
-    private URI getUriToFileSourceView(BitbucketUriBuilder uriBuilder, VirtualFile file, @Nullable Editor editor, String vcsBranchName) {
+    protected URI getUriToFileSourceView(BitbucketUriBuilder uriBuilder, VirtualFile file, @Nullable Editor editor, String vcsBranchName) {
         if (editor == null) {
             return uriBuilder.sourceViewOfFile(file, vcsBranchName);
         }
@@ -86,6 +86,8 @@ public abstract class AbstractBitbucketReferenceAction extends AnAction {
         return uriBuilder.sourceViewOfFileWithSelectedLines(file, linesSelections, vcsBranchName);
     }
 
+    protected abstract void performActionWithContext(BitbucketReferenceActionContext context);
+
     protected void setStatusBarText(@NotNull Project project, String message) {
         StatusBarEx statusBar = (StatusBarEx) WindowManager.getInstance().getStatusBar(project);
         if (statusBar != null) {
@@ -93,5 +95,56 @@ public abstract class AbstractBitbucketReferenceAction extends AnAction {
         }
     }
 
-    public abstract void performActionWithUri(@NotNull Project project, URI uri);
+    protected boolean shouldBeEnabled(@NotNull Project project, @NotNull VirtualFile file, @NotNull AnActionEvent e) {
+        return true;
+    }
+
+    @Override
+    public final void update(AnActionEvent e) {
+        Project project = e.getProject();
+        VirtualFile file = CommonDataKeys.VIRTUAL_FILE.getData(e.getDataContext());
+        e.getPresentation().setEnabledAndVisible(project != null && file != null &&
+                getBitbucketUriBuilder(project, file) != null && shouldBeEnabled(project, file, e));
+    }
+
+    protected static class BitbucketReferenceActionContext {
+        private final BitbucketUriBuilder bitbucketUriBuilder;
+        private final DataContext dataContext;
+        private final VirtualFile file;
+        private final Project project;
+        private final VcsContextProvider vcsContextProvider;
+
+        private BitbucketReferenceActionContext(
+                BitbucketUriBuilder bitbucketUriBuilder,
+                DataContext dataContext,
+                VirtualFile file,
+                Project project,
+                VcsContextProvider vcsContextProvider) {
+            this.bitbucketUriBuilder = bitbucketUriBuilder;
+            this.dataContext = dataContext;
+            this.file = file;
+            this.project = project;
+            this.vcsContextProvider = vcsContextProvider;
+        }
+
+        public BitbucketUriBuilder getUriBuilder() {
+            return bitbucketUriBuilder;
+        }
+
+        public DataContext getDataContext() {
+            return dataContext;
+        }
+
+        public VirtualFile getFile() {
+            return file;
+        }
+
+        public Project getProject() {
+            return project;
+        }
+
+        public VcsContextProvider getVcsContextProvider() {
+            return vcsContextProvider;
+        }
+    }
 }

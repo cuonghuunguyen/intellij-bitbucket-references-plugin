@@ -25,6 +25,12 @@ public class BitbucketCloudUriBuilder implements BitbucketUriBuilder {
 
     @Nullable
     @Override
+    public URI commitView(String commitRef) {
+        return baseRepositoryUri.resolve("commits/" + commitRef);
+    }
+
+    @Nullable
+    @Override
     public URI sourceView() {
         return baseRepositoryUri.resolve(SOURCE_VIEW_RELATIVE_PATH);
     }
