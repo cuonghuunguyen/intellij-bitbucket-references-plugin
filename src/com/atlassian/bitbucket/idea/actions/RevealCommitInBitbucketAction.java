@@ -48,13 +48,22 @@ public class RevealCommitInBitbucketAction extends AbstractBitbucketReferenceAct
         if (actualLineNumber >= 0) {
             final VcsRevisionNumber revisionNumber = myAnnotation.getLineRevisionNumber(actualLineNumber);
             if (revisionNumber != null) {
-                URI uri = context.getUriBuilder().commitView(revisionNumber.asString());
+                URI uri = context.getUriBuilder().commitView(prepareRevisionHash(revisionNumber));
                 if (uri != null) {
                     BrowserUtil.browse(uri);
                     setStatusBarText(project, uri.toString() + " is now being opened in browser");
                 }
             }
         }
+    }
+
+    private String prepareRevisionHash(VcsRevisionNumber vcsRevisionNumber) {
+        String revision = vcsRevisionNumber.asString();
+        // hg revision hash is prefixed with revision number separated by colon
+        if (revision.contains(":")) {
+            revision = revision.substring(revision.indexOf(":") + 1);
+        }
+        return revision;
     }
 
     @Override
