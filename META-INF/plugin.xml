@@ -1,22 +1,27 @@
 <idea-plugin version="2">
-    <id>com.atlassian.bitbucket.copyreference</id>
-    <name>Bitbucket Reference</name>
+    <id>com.atlassian.bitbucket.references</id>
+    <name>Bitbucket/Stash References</name>
     <version>1.0</version>
-    <vendor email="support@yourcompany.com" url="https://www.atlassian.com/">YourCompany</vendor>
+    <vendor email="dpenkin@atlassian.com" url="https://www.atlassian.com/">Atlassian</vendor>
 
     <description><![CDATA[
-      Enter short description for your plugin here.<br>
-      <em>most HTML tags may be used</em>
+      Bitbucket References Plugin adds following actions:
+      <ul>
+        <li>copy Bitbucket/Stash link to selected file or selected lines in the file</li>
+        <li>reveal selected file or selected lines in the file in Bitbucket/Stash in your Browser</li>
+        <li>reveal selected commit in Bitbucket/Stash in your Browser</li>
+      </ul>
+      Plugin uses project's VCS settings (supports both Git and Mercurial) to build links
+      to the Bitbucket/Stash repository.
     ]]></description>
 
     <change-notes><![CDATA[
-      Add change notes here.<br>
-      <em>most HTML tags may be used</em>
+      <strong>1.0</strong> 'Reveal' and 'Copy link' and 'Reveal commit' actions implemented.
     ]]>
     </change-notes>
 
     <!-- please see https://confluence.jetbrains.com/display/IDEADEV/Build+Number+Ranges for description -->
-    <idea-version since-build="131"/>
+    <idea-version since-build="123.72"/>
 
     <depends>com.intellij.modules.lang</depends>
     <depends>Git4Idea</depends>
