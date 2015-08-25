@@ -31,8 +31,7 @@ public class ActionsRegistratorComponent implements ApplicationComponent {
         RevealFileInBitbucketAction revealFileAction = new RevealFileInBitbucketAction();
         actionManager.registerAction("Bitbucket.RevealFileInBrowser", revealFileAction);
 
-        Constraints afterRevealIn = new Constraints(Anchor.AFTER, "RevealIn");
-        ((DefaultActionGroup) actionManager.getAction("ProjectViewPopupMenu")).add(revealFileAction, afterRevealIn);
+        ((DefaultActionGroup) actionManager.getAction("VersionControlsGroup")).add(revealFileAction, Constraints.LAST);
     }
 
     @Override
