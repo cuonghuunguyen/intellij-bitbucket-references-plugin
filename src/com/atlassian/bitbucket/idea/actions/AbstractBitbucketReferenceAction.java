@@ -28,7 +28,7 @@ public abstract class AbstractBitbucketReferenceAction extends AnAction {
     }
 
     public AbstractBitbucketReferenceAction(@Nullable String text, @Nullable String description) {
-        super(text, description, IconLoader.getIcon("/bitbucket-logo.png"));
+        super(text, description, IconLoader.getIcon("/bitbucket.png"));
     }
 
     @Override
