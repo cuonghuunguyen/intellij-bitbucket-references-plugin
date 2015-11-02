@@ -10,8 +10,6 @@ import com.intellij.openapi.vcs.AbstractVcs;
 import com.intellij.openapi.vcs.ProjectLevelVcsManager;
 import com.intellij.openapi.vfs.VirtualFile;
 
-import static java.util.Objects.requireNonNull;
-
 public class BitbucketActionContext {
     private final BitbucketUriBuilder bitbucketUriBuilder;
     private final DataContext dataContext;
@@ -76,5 +74,12 @@ public class BitbucketActionContext {
 
     public VcsContextProvider getVcsContextProvider() {
         return vcsContextProvider;
+    }
+
+    private static <T> T requireNonNull(T obj, String message) {
+        if (obj == null) {
+            throw new NullPointerException(message);
+        }
+        return obj;
     }
 }
