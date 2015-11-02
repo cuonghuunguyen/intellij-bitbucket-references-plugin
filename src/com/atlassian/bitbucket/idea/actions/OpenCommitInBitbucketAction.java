@@ -1,5 +1,6 @@
 package com.atlassian.bitbucket.idea.actions;
 
+import com.atlassian.bitbucket.idea.BitbucketActionContext;
 import com.intellij.ide.BrowserUtil;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.editor.Document;
@@ -15,17 +16,17 @@ import org.jetbrains.annotations.Nullable;
 
 import java.net.URI;
 
-public class RevealCommitInBitbucketAction extends AbstractBitbucketReferenceAction implements LineNumberListener {
+public class OpenCommitInBitbucketAction extends AbstractBitbucketReferenceAction implements LineNumberListener {
 
-    private final FileAnnotation myAnnotation;
+    private FileAnnotation myAnnotation;
     private int lineNumber = -1;
 
-    public RevealCommitInBitbucketAction(FileAnnotation myAnnotation) {
-        super("Reveal Commit in Bitbucket", "Open selected Commit view on Bitbucket in Browser");
-        this.myAnnotation = myAnnotation;
+    public OpenCommitInBitbucketAction(FileAnnotation fileAnnotation) {
+        super("Open Commit in Bitbucket", "Open selected Commit in Bitbucket");
+        this.myAnnotation = fileAnnotation;
     }
 
-    @Override
+        @Override
     public void consume(Integer integer) {
         lineNumber = integer;
     }
@@ -42,7 +43,7 @@ public class RevealCommitInBitbucketAction extends AbstractBitbucketReferenceAct
     }
 
     @Override
-    protected void performActionWithContext(BitbucketReferenceActionContext context) {
+    protected void performActionWithContext(BitbucketActionContext context) {
         Project project = context.getProject();
         int actualLineNumber = getActualLineNumber(project, context.getFile(), lineNumber);
         if (actualLineNumber >= 0) {

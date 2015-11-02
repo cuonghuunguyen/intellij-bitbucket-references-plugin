@@ -1,5 +1,6 @@
 package com.atlassian.bitbucket.idea.actions;
 
+import com.atlassian.bitbucket.idea.BitbucketActionContext;
 import com.atlassian.bitbucket.idea.BitbucketUriBuilder;
 import com.atlassian.bitbucket.idea.LinesSelection;
 import com.atlassian.bitbucket.idea.components.BitbucketUriBuilderProvider;
@@ -24,15 +25,22 @@ import java.util.ArrayList;
 
 public abstract class AbstractBitbucketReferenceAction extends AnAction {
 
+    private static final String DEFAULT_ICON = "bitbucket.png";
+
     public AbstractBitbucketReferenceAction() {
+        this(null, null);
+    }
+
+    public AbstractBitbucketReferenceAction(String iconName) {
+        this(null, null, iconName);
     }
 
     public AbstractBitbucketReferenceAction(@Nullable String text, @Nullable String description) {
-        this(text, description, "bitbucket.png");
+        this(text, description, DEFAULT_ICON);
     }
 
-    public AbstractBitbucketReferenceAction(@Nullable String text, @Nullable String description, String iconName) {
-        super(text, description, IconLoader.getIcon("/icons/" + iconName));
+    public AbstractBitbucketReferenceAction(@Nullable String text, @Nullable String description, @NotNull String icon) {
+        super(text, description, IconLoader.getIcon("/icons/" + icon));
     }
 
     @Override
@@ -40,7 +48,7 @@ public abstract class AbstractBitbucketReferenceAction extends AnAction {
         performActionWithContext(prepareActionContext(e));
     }
 
-    protected BitbucketReferenceActionContext prepareActionContext(AnActionEvent e) {
+    protected BitbucketActionContext prepareActionContext(AnActionEvent e) {
         Project project = e.getProject();
         if (project == null) {
             throw new IllegalStateException("No project reference on Bitbucket Reference Action call");
@@ -62,7 +70,7 @@ public abstract class AbstractBitbucketReferenceAction extends AnAction {
             throw new IllegalStateException("VCS context unavailable on Bitbucket Reference Action call");
         }
 
-        return new BitbucketReferenceActionContext(uriBuilder, dataContext, file, project, vcsContextProvider);
+        return new BitbucketActionContext(e, uriBuilder, dataContext, file, project, vcsContextProvider);
     }
 
     private BitbucketUriBuilder getBitbucketUriBuilder(Project project, VirtualFile file) {
@@ -90,7 +98,7 @@ public abstract class AbstractBitbucketReferenceAction extends AnAction {
         return uriBuilder.sourceViewOfFileWithSelectedLines(file, linesSelections, vcsBranchName);
     }
 
-    protected abstract void performActionWithContext(BitbucketReferenceActionContext context);
+    protected abstract void performActionWithContext(BitbucketActionContext context);
 
     protected void setStatusBarText(@NotNull Project project, String message) {
         StatusBarEx statusBar = (StatusBarEx) WindowManager.getInstance().getStatusBar(project);
@@ -109,46 +117,5 @@ public abstract class AbstractBitbucketReferenceAction extends AnAction {
         VirtualFile file = CommonDataKeys.VIRTUAL_FILE.getData(e.getDataContext());
         e.getPresentation().setEnabledAndVisible(project != null && file != null &&
                 getBitbucketUriBuilder(project, file) != null && shouldBeEnabled(project, file, e));
-    }
-
-    protected static class BitbucketReferenceActionContext {
-        private final BitbucketUriBuilder bitbucketUriBuilder;
-        private final DataContext dataContext;
-        private final VirtualFile file;
-        private final Project project;
-        private final VcsContextProvider vcsContextProvider;
-
-        private BitbucketReferenceActionContext(
-                BitbucketUriBuilder bitbucketUriBuilder,
-                DataContext dataContext,
-                VirtualFile file,
-                Project project,
-                VcsContextProvider vcsContextProvider) {
-            this.bitbucketUriBuilder = bitbucketUriBuilder;
-            this.dataContext = dataContext;
-            this.file = file;
-            this.project = project;
-            this.vcsContextProvider = vcsContextProvider;
-        }
-
-        public BitbucketUriBuilder getUriBuilder() {
-            return bitbucketUriBuilder;
-        }
-
-        public DataContext getDataContext() {
-            return dataContext;
-        }
-
-        public VirtualFile getFile() {
-            return file;
-        }
-
-        public Project getProject() {
-            return project;
-        }
-
-        public VcsContextProvider getVcsContextProvider() {
-            return vcsContextProvider;
-        }
     }
 }

@@ -1,21 +1,17 @@
 package com.atlassian.bitbucket.idea.actions;
 
+import com.atlassian.bitbucket.idea.BitbucketActionContext;
 import com.intellij.openapi.actionSystem.CommonDataKeys;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.vfs.VirtualFile;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.net.URI;
 
 public abstract class AbstractBitbucketFileReferenceAction extends AbstractBitbucketReferenceAction {
 
-    public AbstractBitbucketFileReferenceAction(@Nullable String text, @Nullable String description) {
-        super(text, description);
-    }
-
     @Override
-    protected void performActionWithContext(BitbucketReferenceActionContext context) {
+    protected void performActionWithContext(BitbucketActionContext context) {
         VirtualFile file = context.getFile();
         String vcsBranchName = context.getVcsContextProvider().getCurrentVcsBranchName(file);
         URI linkUri = getUriToFileSourceView(

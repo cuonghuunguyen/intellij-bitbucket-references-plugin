@@ -36,23 +36,37 @@
     </application-components>
 
     <extensions defaultExtensionNs="com.intellij">
-        <vcsAnnotationGutterActionProvider implementation="com.atlassian.bitbucket.idea.components.AnnotationGutterRevealCommitInBitbucketActionProvider" />
+        <vcsAnnotationGutterActionProvider
+                implementation="com.atlassian.bitbucket.idea.components.AnnotationGutterRevealCommitInBitbucketActionProvider"/>
     </extensions>
-
-    <application-components>
-        <component>
-            <implementation-class>com.atlassian.bitbucket.idea.components.ActionsRegistratorComponent</implementation-class>
-        </component>
-    </application-components>
 
     <project-components>
         <component>
             <interface-class>com.atlassian.bitbucket.idea.components.BitbucketUriBuilderProvider</interface-class>
-            <implementation-class>com.atlassian.bitbucket.idea.components.BitbucketUriBuilderProviderComponent</implementation-class>
+            <implementation-class>com.atlassian.bitbucket.idea.components.BitbucketUriBuilderProviderComponent
+            </implementation-class>
         </component>
         <component>
             <interface-class>com.atlassian.bitbucket.idea.components.VcsContextProvider</interface-class>
-            <implementation-class>com.atlassian.bitbucket.idea.components.VcsContextProviderComponent</implementation-class>
+            <implementation-class>com.atlassian.bitbucket.idea.components.VcsContextProviderComponent
+            </implementation-class>
         </component>
     </project-components>
+    <actions>
+        <action id="Bitbucket.CopyFileUrlInBitbucket"
+                class="com.atlassian.bitbucket.idea.actions.CopyFileUrlInBitbucketAction"
+                text="Copy Bitbucket URL"
+                description="Copy URL for Bitbucket Source view of the current file">
+            <add-to-group group-id="VersionControlsGroup" anchor="last"/>
+            <keyboard-shortcut keymap="$default" first-keystroke="ctrl meta X" second-keystroke="ctrl meta C"/>
+        </action>
+        <action id="Bitbucket.OpenFileInBitbucket"
+                class="com.atlassian.bitbucket.idea.actions.OpenFileInBitbucketAction"
+                text="Open in Bitbucket"
+                description="Open Bitbucket Source view of the current file">
+            <add-to-group group-id="VersionControlsGroup" relative-to-action="Bitbucket.CopyFileReference"
+                          anchor="after"/>
+            <keyboard-shortcut keymap="$default" first-keystroke="ctrl meta X" second-keystroke="ctrl meta R"/>
+        </action>
+    </actions>
 </idea-plugin>
