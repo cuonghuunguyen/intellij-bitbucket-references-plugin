@@ -45,42 +45,18 @@ public abstract class AbstractBitbucketReferenceAction extends AnAction {
 
     @Override
     public final void actionPerformed(AnActionEvent e) {
-        performActionWithContext(prepareActionContext(e));
+        performActionWithContext(BitbucketActionContext.create(e));
     }
 
-    protected BitbucketActionContext prepareActionContext(AnActionEvent e) {
-        Project project = e.getProject();
-        if (project == null) {
-            throw new IllegalStateException("No project reference on Bitbucket Reference Action call");
-        }
-
-        DataContext dataContext = e.getDataContext();
-        VirtualFile file = CommonDataKeys.VIRTUAL_FILE.getData(dataContext);
-        if (file == null) {
-            throw new IllegalStateException("No virtual file reference on Bitbucket Reference Action call");
-        }
-
-        BitbucketUriBuilder uriBuilder = getBitbucketUriBuilder(project, file);
-        if (uriBuilder == null) {
-            throw new IllegalStateException("VCS is not supported on Bitbucket Reference Action call");
-        }
-
-        VcsContextProvider vcsContextProvider = project.getComponent(VcsContextProvider.class);
-        if (vcsContextProvider == null) {
-            throw new IllegalStateException("VCS context unavailable on Bitbucket Reference Action call");
-        }
-
-        return new BitbucketActionContext(e, uriBuilder, dataContext, file, project, vcsContextProvider);
-    }
-
+    // TODO copy-pasted to BitbucketActionContext
     private BitbucketUriBuilder getBitbucketUriBuilder(Project project, VirtualFile file) {
         BitbucketUriBuilderProvider uriBuilderProvider = project.getComponent(BitbucketUriBuilderProvider.class);
         return uriBuilderProvider.getBitbucketUriBuilder(file);
     }
 
-    protected URI getUriToFileSourceView(BitbucketUriBuilder uriBuilder, VirtualFile file, @Nullable Editor editor, String vcsBranchName) {
+    protected URI getUriToFileSourceView(BitbucketUriBuilder uriBuilder, VirtualFile file, @Nullable Editor editor, String vcsRef) {
         if (editor == null) {
-            return uriBuilder.sourceViewOfFile(file, vcsBranchName);
+            return uriBuilder.sourceViewOfFile(file, vcsRef);
         }
 
         SelectionModel selectionModel = editor.getSelectionModel();
@@ -95,7 +71,7 @@ public abstract class AbstractBitbucketReferenceAction extends AnAction {
                     document.getLineNumber(ends[i]) + 1
             ));
         }
-        return uriBuilder.sourceViewOfFileWithSelectedLines(file, linesSelections, vcsBranchName);
+        return uriBuilder.sourceViewOfFileWithSelectedLines(file, linesSelections, vcsRef);
     }
 
     protected abstract void performActionWithContext(BitbucketActionContext context);

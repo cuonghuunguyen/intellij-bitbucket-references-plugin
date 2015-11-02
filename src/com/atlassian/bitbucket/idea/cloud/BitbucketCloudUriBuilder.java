@@ -37,8 +37,8 @@ public class BitbucketCloudUriBuilder implements BitbucketUriBuilder {
 
     @Nullable
     @Override
-    public URI sourceViewOfFile(@NotNull VirtualFile file, @NotNull String vcsBranchName) {
-        return sourceViewOfFileWithSelectedLines(file, Collections.<LinesSelection>emptyList(), vcsBranchName);
+    public URI sourceViewOfFile(@NotNull VirtualFile file, @NotNull String vcsRef) {
+        return sourceViewOfFileWithSelectedLines(file, Collections.<LinesSelection>emptyList(), vcsRef);
     }
 
     @Nullable
@@ -46,7 +46,7 @@ public class BitbucketCloudUriBuilder implements BitbucketUriBuilder {
     public URI sourceViewOfFileWithSelectedLines(
             @NotNull VirtualFile file,
             @NotNull List<LinesSelection> linesSelections,
-            @NotNull String vcsBranchName) {
+            @NotNull String vcsRef) {
         String linesUriSuffix = "";
         if (!linesSelections.isEmpty()) {
             String delimiter = "";
@@ -64,7 +64,7 @@ public class BitbucketCloudUriBuilder implements BitbucketUriBuilder {
         }
 
         return baseRepositoryUri.resolve(
-                String.format("%s/%s/%s%s", SOURCE_VIEW_RELATIVE_PATH, vcsBranchName, getRelativeFilePath(file), linesUriSuffix)
+                String.format("%s/%s/%s%s", SOURCE_VIEW_RELATIVE_PATH, vcsRef, getRelativeFilePath(file), linesUriSuffix)
         );
     }
 
