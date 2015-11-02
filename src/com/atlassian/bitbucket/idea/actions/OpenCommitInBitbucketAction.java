@@ -26,7 +26,7 @@ public class OpenCommitInBitbucketAction extends AbstractBitbucketReferenceActio
         this.myAnnotation = fileAnnotation;
     }
 
-        @Override
+    @Override
     public void consume(Integer integer) {
         lineNumber = integer;
     }

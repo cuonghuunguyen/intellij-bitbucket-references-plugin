@@ -20,6 +20,21 @@ public class BitbucketActionContext {
     private final AbstractVcs vcs;
     private final VcsContextProvider vcsContextProvider;
 
+    public BitbucketActionContext(
+            BitbucketUriBuilder bitbucketUriBuilder,
+            DataContext dataContext,
+            VirtualFile file,
+            Project project,
+            AbstractVcs vcs,
+            VcsContextProvider vcsContextProvider) {
+        this.bitbucketUriBuilder = bitbucketUriBuilder;
+        this.dataContext = dataContext;
+        this.file = file;
+        this.project = project;
+        this.vcs = vcs;
+        this.vcsContextProvider = vcsContextProvider;
+    }
+
     public static BitbucketActionContext create(AnActionEvent e) {
         Project project = requireNonNull(e.getProject(), "Project not defined");
 
@@ -37,21 +52,6 @@ public class BitbucketActionContext {
     private static BitbucketUriBuilder getBitbucketUriBuilder(Project project, VirtualFile file) {
         BitbucketUriBuilderProvider uriBuilderProvider = project.getComponent(BitbucketUriBuilderProvider.class);
         return uriBuilderProvider.getBitbucketUriBuilder(file);
-    }
-
-    public BitbucketActionContext(
-            BitbucketUriBuilder bitbucketUriBuilder,
-            DataContext dataContext,
-            VirtualFile file,
-            Project project,
-            AbstractVcs vcs,
-            VcsContextProvider vcsContextProvider) {
-        this.bitbucketUriBuilder = bitbucketUriBuilder;
-        this.dataContext = dataContext;
-        this.file = file;
-        this.project = project;
-        this.vcs = vcs;
-        this.vcsContextProvider = vcsContextProvider;
     }
 
     public BitbucketUriBuilder getUriBuilder() {

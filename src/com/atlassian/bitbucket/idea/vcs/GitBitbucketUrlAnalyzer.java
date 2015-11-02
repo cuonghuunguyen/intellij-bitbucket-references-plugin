@@ -4,6 +4,7 @@ import com.atlassian.bitbucket.idea.BitbucketRemoteInfo;
 import com.atlassian.bitbucket.idea.cloud.BitbucketCloudRemoteInfo;
 import com.atlassian.bitbucket.idea.server.BitbucketServerChecker;
 import com.atlassian.bitbucket.idea.server.BitbucketServerRemoteInfo;
+import org.apache.commons.lang.StringUtils;
 import org.jetbrains.annotations.Nullable;
 
 import java.net.URI;
@@ -13,7 +14,7 @@ import java.util.regex.Pattern;
 
 public class GitBitbucketUrlAnalyzer {
     private static final String BITBUCKET_CLOUD_HOST = "bitbucket.org";
-    private static final Pattern BITBUCKET_SERVER_PATH_PATTERN = Pattern.compile("(/scm)?/(.*)/(.*)");
+    private static final Pattern BITBUCKET_SERVER_PATH_PATTERN = Pattern.compile("(.+?)(?:/scm)?/([^/]*)/([^/]*)");
     private static final String GIT_REPO_EXTENSION = ".git";
 
     private final BitbucketServerChecker bitbucketServerChecker;
@@ -57,10 +58,21 @@ public class GitBitbucketUrlAnalyzer {
                     return createBitbucketCloudUriBuilder(path);
                 }
 
-                URI serverBaseUri = bitbucketServerChecker.getBitbucketServerUriIfExists(host);
-                if (serverBaseUri != null) {
-                    Matcher matcher = BITBUCKET_SERVER_PATH_PATTERN.matcher(path);
-                    if (matcher.matches()) {
+                Matcher matcher = BITBUCKET_SERVER_PATH_PATTERN.matcher(path);
+                if (matcher.matches()) {
+                    // TODO refactor
+                    String fullHost = host;
+                    int port = remoteUri.getPort();
+                    if (port > 0) {
+                        fullHost += ":" + port;
+                    }
+                    String appPath = matcher.group(1);
+                    if (StringUtils.isNotBlank(appPath)) {
+                        fullHost += appPath;
+                    }
+
+                    URI serverBaseUri = bitbucketServerChecker.getBitbucketServerUriIfExists(fullHost);
+                    if (serverBaseUri != null) {
                         return createBitbucketServerUriBuilder(serverBaseUri, matcher.group(2), matcher.group(3));
                     }
                 }
@@ -77,7 +89,8 @@ public class GitBitbucketUrlAnalyzer {
 
     private BitbucketRemoteInfo createBitbucketServerUriBuilder(URI serverBaseUri, String projectKey, String repoSlug) throws URISyntaxException {
         String path = String.format("/projects/%s/repos/%s/", projectKey, repoSlug);
-        URI baseUri = new URI(serverBaseUri.getScheme(), serverBaseUri.getHost(), path, null);
+        // TODO fix this
+        URI baseUri = URI.create(serverBaseUri.toString() + path);
         return new BitbucketServerRemoteInfo(baseUri);
     }
 

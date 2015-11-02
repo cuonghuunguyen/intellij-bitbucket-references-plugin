@@ -10,26 +10,28 @@ import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 public class BitbucketServerCheckerImpl implements BitbucketServerChecker {
     private static final String BITBUCKET_SERVER_TEST_PATH = "/rest/api/latest/application-properties";
     private static final String BITBUCKET_SERVER_RESPONSE_PATTERN = "^\\{(?=.*\\bversion\\b)(?=.*\\bbuildNumber\\b)(?=.*\\bbuildDate\\b)(?=.*\\bdisplayName\\b).*\\}$";
-    private static final Map<String, URI> CHECKED_URIS = new HashMap<String, URI>();
     private static final URI NON_BITBUCKET_URI = URI.create("file://unknown");
+
+    private final BitbucketServerCheckedBaseUriStorage uriStorage = new BitbucketServerCheckedBaseUriStorage();
 
     @Nullable
     public URI getBitbucketServerUriIfExists(@NotNull String host) {
         // normalizing
         host = host.toLowerCase();
 
-        URI checkedUri = CHECKED_URIS.get(host);
+        URI checkedUri = uriStorage.getCheckedBitbucketServerUriMap().get(host);
         if (checkedUri == null) {
             try {
                 checkedUri = discoverHostUri(host);
-                CHECKED_URIS.put(host, checkedUri);
+                // TODO refactor: add recheck attempts, etc.
+                if (checkedUri != NON_BITBUCKET_URI) {
+                    uriStorage.setCheckedUri(host, checkedUri);
+                }
             } catch (URISyntaxException e) {
                 e.printStackTrace();
             }
@@ -40,8 +42,11 @@ public class BitbucketServerCheckerImpl implements BitbucketServerChecker {
     @NotNull
     private URI discoverHostUri(String host) throws URISyntaxException {
         List<URI> toBeTested = new ArrayList<URI>(2);
-        toBeTested.add(new URI("http", host, BITBUCKET_SERVER_TEST_PATH, null));
-        toBeTested.add(new URI("https", host, BITBUCKET_SERVER_TEST_PATH, null));
+        toBeTested.add(URI.create(String.format("http://%s%s", host, BITBUCKET_SERVER_TEST_PATH)));
+        toBeTested.add(URI.create(String.format("https://%s%s", host, BITBUCKET_SERVER_TEST_PATH)));
+        // TODO refactor: not host info rather host + port + path is passed to this method
+//        toBeTested.add(new URI("http", host, BITBUCKET_SERVER_TEST_PATH, null));
+//        toBeTested.add(new URI("https", host, BITBUCKET_SERVER_TEST_PATH, null));
 
         for (URI uri : toBeTested) {
             try {
@@ -60,7 +65,7 @@ public class BitbucketServerCheckerImpl implements BitbucketServerChecker {
 
                         String response = sb.toString();
                         if (response.matches(BITBUCKET_SERVER_RESPONSE_PATTERN)) {
-                            return new URI(uri.getScheme(), uri.getHost(), null, null);
+                            return URI.create(uri.getScheme() + "://" + host);
                         }
                     } finally {
                         reader.close();
