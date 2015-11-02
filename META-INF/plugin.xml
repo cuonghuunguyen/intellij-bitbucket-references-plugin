@@ -5,11 +5,11 @@
     <vendor email="dpenkin@atlassian.com" url="https://www.atlassian.com/">Atlassian</vendor>
 
     <description><![CDATA[
-      Bitbucket References Plugin adds following actions:
+      Atlassian Bitbucket References Plugin adds following actions:
       <ul>
-        <li>copy Bitbucket/Stash link to selected file or selected lines in the file</li>
-        <li>reveal selected file or selected lines in the file in Bitbucket/Stash in your Browser</li>
-        <li>reveal selected commit in Bitbucket/Stash in your Browser</li>
+        <li>copy Bitbucket/Stash link to the selected file or selected lines in the file</li>
+        <li>open selected file or selected lines in the file in Bitbucket/Stash in your Browser</li>
+        <li>open selected commit in Bitbucket/Stash in your Browser</li>
       </ul>
       Plugin uses project's VCS settings (supports both Git and Mercurial) to build links
       to the Bitbucket/Stash repository.
