@@ -36,9 +36,9 @@ import java.util.Map;
         return uriMap;
     }
 
-    public void setCheckedUri(@NotNull String host, @NotNull URI uri) {
+    public void setCheckedUri(@NotNull String key, @NotNull URI uri) {
         Map<String, URI> updatedMap = new HashMap<String, URI>(getCheckedBitbucketServerUriMap());
-        updatedMap.put(host, uri);
+        updatedMap.put(key, uri);
         saveBitbucketServerUriMap(updatedMap);
     }
 

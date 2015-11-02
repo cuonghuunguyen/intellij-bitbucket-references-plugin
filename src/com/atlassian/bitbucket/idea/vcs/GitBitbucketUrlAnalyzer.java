@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 
 public class GitBitbucketUrlAnalyzer {
     private static final String BITBUCKET_CLOUD_HOST = "bitbucket.org";
-    private static final Pattern BITBUCKET_SERVER_PATH_PATTERN = Pattern.compile("(.+?)(?:/scm)?/([^/]*)/([^/]*)");
+    private static final Pattern BITBUCKET_SERVER_PATH_PATTERN = Pattern.compile("(.*?)(?:/scm)?/([^/]*)/([^/]*)");
     private static final String GIT_REPO_EXTENSION = ".git";
 
     private final BitbucketServerChecker bitbucketServerChecker;
@@ -60,18 +60,11 @@ public class GitBitbucketUrlAnalyzer {
 
                 Matcher matcher = BITBUCKET_SERVER_PATH_PATTERN.matcher(path);
                 if (matcher.matches()) {
-                    // TODO refactor
-                    String fullHost = host;
-                    int port = remoteUri.getPort();
-                    if (port > 0) {
-                        fullHost += ":" + port;
-                    }
-                    String appPath = matcher.group(1);
-                    if (StringUtils.isNotBlank(appPath)) {
-                        fullHost += appPath;
-                    }
-
-                    URI serverBaseUri = bitbucketServerChecker.getBitbucketServerUriIfExists(fullHost);
+                    URI serverBaseUri = bitbucketServerChecker.getBitbucketServerUriIfExists(
+                            BitbucketServerChecker.Scheme.forName(remoteUri.getScheme()),
+                            remoteUri.getHost(),
+                            remoteUri.getPort(),
+                            matcher.group(1));
                     if (serverBaseUri != null) {
                         return createBitbucketServerUriBuilder(serverBaseUri, matcher.group(2), matcher.group(3));
                     }

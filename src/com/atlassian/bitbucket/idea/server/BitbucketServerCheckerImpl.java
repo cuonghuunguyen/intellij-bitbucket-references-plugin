@@ -20,17 +20,23 @@ public class BitbucketServerCheckerImpl implements BitbucketServerChecker {
     private final BitbucketServerCheckedBaseUriStorage uriStorage = new BitbucketServerCheckedBaseUriStorage();
 
     @Nullable
-    public URI getBitbucketServerUriIfExists(@NotNull String host) {
-        // normalizing
-        host = host.toLowerCase();
+    @Override
+    public URI getBitbucketServerUriIfExists(@NotNull Scheme detectedScheme,
+                                             @NotNull String detectedHost,
+                                             int detectedPort,
+                                             @NotNull String detectedApplicationPath) {
+        detectedHost = detectedHost.toLowerCase();
+        detectedApplicationPath = detectedApplicationPath.toLowerCase();
 
-        URI checkedUri = uriStorage.getCheckedBitbucketServerUriMap().get(host);
+        String storageKey = getStorageKey(detectedHost, detectedPort, detectedApplicationPath);
+
+        URI checkedUri = uriStorage.getCheckedBitbucketServerUriMap().get(storageKey);
         if (checkedUri == null) {
             try {
-                checkedUri = discoverHostUri(host);
+                checkedUri = discoverHostUri(detectedScheme, detectedHost, detectedPort, detectedApplicationPath);
                 // TODO refactor: add recheck attempts, etc.
                 if (checkedUri != NON_BITBUCKET_URI) {
-                    uriStorage.setCheckedUri(host, checkedUri);
+                    uriStorage.setCheckedUri(storageKey, checkedUri);
                 }
             } catch (URISyntaxException e) {
                 e.printStackTrace();
@@ -40,13 +46,21 @@ public class BitbucketServerCheckerImpl implements BitbucketServerChecker {
     }
 
     @NotNull
-    private URI discoverHostUri(String host) throws URISyntaxException {
-        List<URI> toBeTested = new ArrayList<URI>(2);
-        toBeTested.add(URI.create(String.format("http://%s%s", host, BITBUCKET_SERVER_TEST_PATH)));
-        toBeTested.add(URI.create(String.format("https://%s%s", host, BITBUCKET_SERVER_TEST_PATH)));
-        // TODO refactor: not host info rather host + port + path is passed to this method
-//        toBeTested.add(new URI("http", host, BITBUCKET_SERVER_TEST_PATH, null));
-//        toBeTested.add(new URI("https", host, BITBUCKET_SERVER_TEST_PATH, null));
+    private URI discoverHostUri(@NotNull Scheme detectedScheme,
+                                @NotNull String detectedHost,
+                                int detectedPort,
+                                @NotNull String detectedApplicationPath) throws URISyntaxException {
+        String fullTestPath = detectedApplicationPath + BITBUCKET_SERVER_TEST_PATH;
+        List<URI> toBeTested = new ArrayList<URI>(4);
+        if (detectedScheme == Scheme.SSH) {
+            toBeTested.add(new URI("https", null, detectedHost, -1, fullTestPath, null, null));
+            toBeTested.add(new URI("http", null, detectedHost, -1, fullTestPath, null, null));
+            toBeTested.add(new URI("https", null, detectedHost, detectedPort, fullTestPath, null, null));
+            toBeTested.add(new URI("http", null, detectedHost, detectedPort, fullTestPath, null, null));
+        } else {
+            toBeTested.add(new URI(detectedScheme.toString(), null, detectedHost, detectedPort, fullTestPath, null, null));
+            toBeTested.add(new URI(detectedScheme.toString(), null, detectedHost, -1, fullTestPath, null, null));
+        }
 
         for (URI uri : toBeTested) {
             try {
@@ -65,7 +79,7 @@ public class BitbucketServerCheckerImpl implements BitbucketServerChecker {
 
                         String response = sb.toString();
                         if (response.matches(BITBUCKET_SERVER_RESPONSE_PATTERN)) {
-                            return URI.create(uri.getScheme() + "://" + host);
+                            return new URI(uri.getScheme(), null, uri.getHost(), uri.getPort(), detectedApplicationPath, null, null);
                         }
                     } finally {
                         reader.close();
@@ -77,5 +91,9 @@ public class BitbucketServerCheckerImpl implements BitbucketServerChecker {
         }
 
         return NON_BITBUCKET_URI;
+    }
+
+    private String getStorageKey(@NotNull String detectedHost, int detectedPort, @NotNull String detectedApplicationPath) {
+        return detectedHost + (detectedPort > 0 ? ":" + detectedPort : "") + detectedApplicationPath;
     }
 }
