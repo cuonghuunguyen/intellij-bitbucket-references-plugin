@@ -7,16 +7,19 @@
     <description><![CDATA[
       Atlassian Bitbucket References Plugin adds following actions:
       <ul>
-        <li>copy Bitbucket/Stash link to the selected file or selected lines in the file</li>
-        <li>open selected file or selected lines in the file in Bitbucket/Stash in your Browser</li>
-        <li>open selected commit in Bitbucket/Stash in your Browser</li>
+        <li>copy Bitbucket link to the selected file or selected lines in the file</li>
+        <li>open selected file or selected lines in the file in Bitbucket in your Browser</li>
+        <li>open selected commit in Bitbucket in your Browser</li>
       </ul>
+
       Plugin uses project's VCS settings (supports both Git and Mercurial) to build links
-      to the Bitbucket/Stash repository.
+      to the Bitbucket Cloud / Bitbucket Server / Stash repository.
+
+      No configuration needed.
     ]]></description>
 
     <change-notes><![CDATA[
-      <strong>1.0</strong> 'Reveal' and 'Copy link' and 'Reveal commit' actions implemented.
+      <strong>1.0</strong> Implemented 'Copy link' and 'Open' actions for files and 'Open' action for commits shown in the gutter.
     ]]>
     </change-notes>
 
@@ -55,7 +58,7 @@
     <actions>
         <action id="Bitbucket.CopyFileUrlInBitbucket"
                 class="com.atlassian.bitbucket.idea.actions.CopyFileUrlInBitbucketAction"
-                text="Copy Bitbucket URL"
+                text="Copy Bitbucket link"
                 description="Copy URL for Bitbucket Source view of the current file">
             <add-to-group group-id="VersionControlsGroup" anchor="last"/>
             <keyboard-shortcut keymap="$default" first-keystroke="ctrl meta X" second-keystroke="ctrl meta C"/>
