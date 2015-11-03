@@ -3,10 +3,15 @@ package com.atlassian.bitbucket.idea.actions;
 import com.atlassian.bitbucket.idea.BitbucketActionContext;
 import com.intellij.openapi.actionSystem.CommonDataKeys;
 import com.intellij.openapi.project.Project;
+import com.intellij.openapi.vcs.AbstractVcs;
 import com.intellij.openapi.vcs.diff.DiffProvider;
 import com.intellij.openapi.vcs.history.VcsRevisionNumber;
 import com.intellij.openapi.vfs.VirtualFile;
+import git4idea.GitRevisionNumber;
+import git4idea.GitVcs;
 import org.jetbrains.annotations.NotNull;
+import org.zmlx.hg4idea.HgRevisionNumber;
+import org.zmlx.hg4idea.HgVcs;
 
 import java.net.URI;
 
@@ -31,11 +36,16 @@ public abstract class AbstractBitbucketFileReferenceAction extends AbstractBitbu
         VirtualFile file = context.getFile();
         String vcsRef = null;
 
-        DiffProvider diffProvider = context.getVcs().getDiffProvider();
+        AbstractVcs vcs = context.getVcs();
+        DiffProvider diffProvider = vcs.getDiffProvider();
         if (diffProvider != null) {
             VcsRevisionNumber currentRevision = diffProvider.getCurrentRevision(file);
             if (currentRevision != null) {
-                vcsRef = currentRevision.asString();
+                if (HgVcs.VCS_NAME.equals(vcs.getName())) {
+                    vcsRef = ((HgRevisionNumber) currentRevision).getChangeset();
+                } else {
+                    vcsRef = currentRevision.asString();
+                }
             }
         }
 
