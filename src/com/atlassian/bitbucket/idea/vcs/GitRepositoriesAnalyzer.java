@@ -1,6 +1,7 @@
 package com.atlassian.bitbucket.idea.vcs;
 
 import com.atlassian.bitbucket.idea.BitbucketRemoteInfo;
+import com.atlassian.bitbucket.idea.Constants;
 import com.atlassian.bitbucket.idea.server.BitbucketServerCheckerImpl;
 import com.google.common.base.Function;
 import com.google.common.base.Functions;
@@ -18,11 +19,16 @@ import git4idea.repo.GitRemote;
 import git4idea.repo.GitRepository;
 import git4idea.repo.GitRepositoryManager;
 import org.jetbrains.annotations.NotNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.*;
 
 public class GitRepositoriesAnalyzer implements VcsRepositoriesAnalyzer {
     public static final String MOST_COMMON_DEFAULT_BRANCH = "master";
+
+    private static final Logger log = LoggerFactory.getLogger(Constants.LOGGER_NAME);
+
     private final GitVcs git;
     private final GitRepositoryManager gitRepoManager;
     private final ProjectLevelVcsManager vcsManager;
@@ -39,12 +45,17 @@ public class GitRepositoriesAnalyzer implements VcsRepositoriesAnalyzer {
     @Override
     public Map<VirtualFile, BitbucketRemoteInfo> discoverBitbucketRemotes() {
         if (git == null || vcsManager == null) {
+            log.debug("No git VCS root and/or VCS manager defined");
             return Collections.emptyMap();
         }
 
         HashMap<VirtualFile, BitbucketRemoteInfo> remoteInfos = new HashMap<VirtualFile, BitbucketRemoteInfo>();
         for (VirtualFile root : Arrays.asList(vcsManager.getRootsUnderVcs(git))) {
             List<GitRemote> remotes = remotesOfVcsRoot().apply(root);
+            if (remotes == null) {
+                log.debug("No git remotes defined in the repository");
+                return Collections.emptyMap();
+            }
             for (GitRemote remote : remotes) {
                 BitbucketRemoteInfo info = Functions.compose(findBitbucketUrl(), urlsOfGitRemote()).apply(remote);
                 if (info != null) {
@@ -54,6 +65,11 @@ public class GitRepositoriesAnalyzer implements VcsRepositoriesAnalyzer {
             }
         }
 
+        if (remoteInfos.isEmpty()) {
+            log.debug("No remote Bitbucket git repositories found in the project");
+        } else {
+            log.debug("Found following remote Bitbucket git repositories for the project: {}", remoteInfos);
+        }
         return remoteInfos;
     }
 

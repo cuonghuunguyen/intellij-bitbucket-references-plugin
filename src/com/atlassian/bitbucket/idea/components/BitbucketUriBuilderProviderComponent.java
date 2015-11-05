@@ -2,6 +2,7 @@ package com.atlassian.bitbucket.idea.components;
 
 import com.atlassian.bitbucket.idea.BitbucketRemoteInfo;
 import com.atlassian.bitbucket.idea.BitbucketUriBuilder;
+import com.atlassian.bitbucket.idea.Constants;
 import com.atlassian.bitbucket.idea.vcs.GitRepositoriesAnalyzer;
 import com.atlassian.bitbucket.idea.vcs.HgRepositoriesAnalyzer;
 import com.google.common.base.Predicates;
@@ -14,6 +15,8 @@ import com.intellij.openapi.vcs.VcsListener;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.util.messages.MessageBus;
 import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -24,6 +27,8 @@ import java.util.concurrent.atomic.AtomicReference;
 
 public class BitbucketUriBuilderProviderComponent extends AbstractProjectComponent
         implements BitbucketUriBuilderProvider, VcsListener {
+    private static final Logger log = LoggerFactory.getLogger(Constants.LOGGER_NAME);
+
     private final AtomicReference<Map<VirtualFile, BitbucketUriBuilder>> buildersRef;
     private final HgRepositoriesAnalyzer hgRepositoriesAnalyzer;
     private final GitRepositoriesAnalyzer gitRepositoriesAnalyzer;
@@ -52,12 +57,18 @@ public class BitbucketUriBuilderProviderComponent extends AbstractProjectCompone
 
     @Override
     public void directoryMappingChanged() {
+        log.debug("Scheduled discovery of Bitbucket remotes");
         vcsUpdaterService.submit(new Runnable() {
             @Override
             public void run() {
                 Map<VirtualFile, BitbucketUriBuilder> newBuilders = new HashMap<VirtualFile, BitbucketUriBuilder>();
                 newBuilders.putAll(collectUriBuilders(hgRepositoriesAnalyzer.discoverBitbucketRemotes()));
                 newBuilders.putAll(collectUriBuilders(gitRepositoriesAnalyzer.discoverBitbucketRemotes()));
+                if (newBuilders.isEmpty()) {
+                    log.info("Discovered no Bitbucket remote repositories for the project");
+                } else {
+                    log.info("Discovered Bitbucket remote repositories for the project: {}", newBuilders.values());
+                }
                 buildersRef.set(newBuilders);
             }
         });

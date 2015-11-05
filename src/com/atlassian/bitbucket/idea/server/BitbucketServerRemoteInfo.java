@@ -22,4 +22,11 @@ public class BitbucketServerRemoteInfo implements BitbucketRemoteInfo {
     public BitbucketUriBuilder createBitbucketUriBuilder(VirtualFile localVcsRoot) {
         return new BitbucketServerUriBuilder(baseUri, localVcsRoot);
     }
+
+    @Override
+    public String toString() {
+        return "BitbucketServerRemoteInfo{" +
+                "baseUri=" + baseUri +
+                '}';
+    }
 }

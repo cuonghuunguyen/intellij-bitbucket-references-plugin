@@ -52,6 +52,13 @@ public class BitbucketActionContext {
         return uriBuilderProvider.getBitbucketUriBuilder(file);
     }
 
+    private static <T> T requireNonNull(T obj, String message) {
+        if (obj == null) {
+            throw new NullPointerException(message);
+        }
+        return obj;
+    }
+
     public BitbucketUriBuilder getUriBuilder() {
         return bitbucketUriBuilder;
     }
@@ -74,12 +81,5 @@ public class BitbucketActionContext {
 
     public VcsContextProvider getVcsContextProvider() {
         return vcsContextProvider;
-    }
-
-    private static <T> T requireNonNull(T obj, String message) {
-        if (obj == null) {
-            throw new NullPointerException(message);
-        }
-        return obj;
     }
 }

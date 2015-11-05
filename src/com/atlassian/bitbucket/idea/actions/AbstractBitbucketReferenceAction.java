@@ -2,6 +2,7 @@ package com.atlassian.bitbucket.idea.actions;
 
 import com.atlassian.bitbucket.idea.BitbucketActionContext;
 import com.atlassian.bitbucket.idea.BitbucketUriBuilder;
+import com.atlassian.bitbucket.idea.Constants;
 import com.atlassian.bitbucket.idea.LinesSelection;
 import com.atlassian.bitbucket.idea.components.BitbucketUriBuilderProvider;
 import com.intellij.openapi.actionSystem.AnAction;
@@ -17,13 +18,17 @@ import com.intellij.openapi.wm.WindowManager;
 import com.intellij.openapi.wm.ex.StatusBarEx;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.net.URI;
 import java.util.ArrayList;
 
 public abstract class AbstractBitbucketReferenceAction extends AnAction {
-
     private static final String DEFAULT_ICON = "bitbucket.png";
+
+    private static final Logger log = LoggerFactory.getLogger(Constants.LOGGER_NAME);
+
 
     public AbstractBitbucketReferenceAction() {
         this(null, null);
@@ -78,6 +83,7 @@ public abstract class AbstractBitbucketReferenceAction extends AnAction {
         StatusBarEx statusBar = (StatusBarEx) WindowManager.getInstance().getStatusBar(project);
         if (statusBar != null) {
             statusBar.setInfo(message);
+            log.debug("Updated status bar with message '{}'", message);
         }
     }
 
@@ -86,10 +92,14 @@ public abstract class AbstractBitbucketReferenceAction extends AnAction {
     }
 
     @Override
-    public final void update(AnActionEvent e) {
-        Project project = e.getProject();
-        VirtualFile file = CommonDataKeys.VIRTUAL_FILE.getData(e.getDataContext());
-        e.getPresentation().setEnabledAndVisible(project != null && file != null &&
-                getBitbucketUriBuilder(project, file) != null && shouldBeEnabled(project, file, e));
+    public final void update(AnActionEvent event) {
+        Project project = event.getProject();
+        VirtualFile file = CommonDataKeys.VIRTUAL_FILE.getData(event.getDataContext());
+
+        if (project != null && file != null && shouldBeEnabled(project, file, event)) {
+            BitbucketUriBuilder bitbucketUriBuilder = getBitbucketUriBuilder(project, file);
+            log.debug("Found Bitbucket URI Builder for file '{}'", file);
+            event.getPresentation().setEnabledAndVisible(bitbucketUriBuilder != null);
+        }
     }
 }

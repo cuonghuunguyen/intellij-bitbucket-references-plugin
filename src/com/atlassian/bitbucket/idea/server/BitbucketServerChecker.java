@@ -7,6 +7,12 @@ import java.net.URI;
 
 public interface BitbucketServerChecker {
 
+    @Nullable
+    URI getBitbucketServerUriIfExists(@NotNull Scheme detectedScheme,
+                                      @NotNull String detectedHost,
+                                      int detectedPort,
+                                      @NotNull String detectedApplicationPath);
+
     enum Scheme {
         HTTP("http"),
         HTTPS("https"),
@@ -32,10 +38,4 @@ public interface BitbucketServerChecker {
             return presentation;
         }
     }
-
-    @Nullable
-    URI getBitbucketServerUriIfExists(@NotNull Scheme detectedScheme,
-                                      @NotNull String detectedHost,
-                                      int detectedPort,
-                                      @NotNull String detectedApplicationPath);
 }

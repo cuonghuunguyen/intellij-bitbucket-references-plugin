@@ -1,7 +1,10 @@
 package com.atlassian.bitbucket.idea.server;
 
+import com.atlassian.bitbucket.idea.Constants;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -16,6 +19,8 @@ public class BitbucketServerCheckerImpl implements BitbucketServerChecker {
     private static final String BITBUCKET_SERVER_TEST_PATH = "/rest/api/latest/application-properties";
     private static final String BITBUCKET_SERVER_RESPONSE_PATTERN = "^\\{(?=.*\\bversion\\b)(?=.*\\bbuildNumber\\b)(?=.*\\bbuildDate\\b)(?=.*\\bdisplayName\\b).*\\}$";
     private static final URI NON_BITBUCKET_URI = URI.create("file://unknown");
+
+    private static final Logger log = LoggerFactory.getLogger(Constants.LOGGER_NAME);
 
     private final BitbucketServerCheckedBaseUriStorage uriStorage = new BitbucketServerCheckedBaseUriStorage();
 
@@ -64,6 +69,7 @@ public class BitbucketServerCheckerImpl implements BitbucketServerChecker {
 
         for (URI uri : toBeTested) {
             try {
+                log.info("Checking URI '{}' for Bitbucket Server presence on host '{}'", uri.toString(), detectedHost);
                 HttpURLConnection connection = (HttpURLConnection) uri.toURL().openConnection();
                 connection.setRequestMethod("GET");
 
@@ -79,17 +85,20 @@ public class BitbucketServerCheckerImpl implements BitbucketServerChecker {
 
                         String response = sb.toString();
                         if (response.matches(BITBUCKET_SERVER_RESPONSE_PATTERN)) {
-                            return new URI(uri.getScheme(), null, uri.getHost(), uri.getPort(), detectedApplicationPath, null, null);
+                            URI bitbucketServerUri = new URI(uri.getScheme(), null, uri.getHost(), uri.getPort(), detectedApplicationPath, null, null);
+                            log.info("Resolved Bitbucket Server URI '{}'", bitbucketServerUri);
+                            return bitbucketServerUri;
                         }
                     } finally {
                         reader.close();
                     }
                 }
-            } catch (IOException ignored) {
-                // TODO log
+            } catch (IOException e) {
+                log.warn("Error occurred while checking URI '{}'", uri, e);
             }
         }
 
+        log.info("Bitbucket Server not found on host '{}', possible port '{}' and application path '{}'", detectedHost, detectedPort, detectedApplicationPath);
         return NON_BITBUCKET_URI;
     }
 

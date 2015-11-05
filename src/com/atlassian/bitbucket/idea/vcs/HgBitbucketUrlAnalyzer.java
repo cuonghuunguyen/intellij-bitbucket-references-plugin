@@ -1,33 +1,33 @@
 package com.atlassian.bitbucket.idea.vcs;
 
 import com.atlassian.bitbucket.idea.BitbucketRemoteInfo;
-import com.atlassian.bitbucket.idea.cloud.BitbucketCloudRemoteInfo;
 import org.jetbrains.annotations.Nullable;
 
 import java.net.URI;
-import java.net.URISyntaxException;
 
-public class HgBitbucketUrlAnalyzer {
-    private static final String BITBUCKET_CLOUD_HOST = "bitbucket.org";
-
+public class HgBitbucketUrlAnalyzer extends AbstractBitbucketUrlAnalyzer {
     @Nullable
     public BitbucketRemoteInfo getRemoteInfo(String remoteUrl) {
+        log.debug("Analyzing hg remote url '{}'", remoteUrl);
         try {
             URI remoteUri;
             try {
                 remoteUri = URI.create(remoteUrl);
             } catch (IllegalArgumentException e) {
+                log.warn("Failed to create URI from provided hg remote url '{}'", remoteUrl, e);
                 return null;
             }
 
             String host = remoteUri.getHost();
             String path = remoteUri.getPath();
 
+            log.debug("Found parameters: host '{}', path '{}'", host, path);
+
             if (BITBUCKET_CLOUD_HOST.equalsIgnoreCase(host)) {
-                return new BitbucketCloudRemoteInfo(new URI("https", BITBUCKET_CLOUD_HOST, path + "/", null));
+                return createBitbucketCloudUriBuilder(path);
             }
-        } catch (URISyntaxException ignored) {
-            // TODO log exception here
+        } catch (Exception e) {
+            log.warn("Error while processing hg remote url '{}'", remoteUrl, e);
         }
         return null;
     }

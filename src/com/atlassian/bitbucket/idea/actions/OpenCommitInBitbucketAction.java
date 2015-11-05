@@ -16,6 +16,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.net.URI;
 
+@SuppressWarnings("ComponentNotRegistered")
 public class OpenCommitInBitbucketAction extends AbstractBitbucketReferenceAction implements LineNumberListener {
 
     private FileAnnotation myAnnotation;

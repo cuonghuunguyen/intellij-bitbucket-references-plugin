@@ -71,4 +71,12 @@ public class BitbucketCloudUriBuilder implements BitbucketUriBuilder {
     private String getRelativeFilePath(VirtualFile file) {
         return StringUtil.trimStart(file.getPath(), rootDirectory.getPath());
     }
+
+    @Override
+    public String toString() {
+        return "BitbucketCloudUriBuilder{" +
+                "baseRepositoryUri=" + baseRepositoryUri +
+                ", rootDirectory=" + rootDirectory +
+                '}';
+    }
 }
