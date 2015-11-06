@@ -1,10 +1,9 @@
 package com.atlassian.bitbucket.idea.server;
 
 import com.atlassian.bitbucket.idea.Constants;
+import com.intellij.openapi.diagnostic.Logger;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -20,7 +19,7 @@ public class BitbucketServerCheckerImpl implements BitbucketServerChecker {
     private static final String BITBUCKET_SERVER_RESPONSE_PATTERN = "^\\{(?=.*\\bversion\\b)(?=.*\\bbuildNumber\\b)(?=.*\\bbuildDate\\b)(?=.*\\bdisplayName\\b).*\\}$";
     private static final URI NON_BITBUCKET_URI = URI.create("file://unknown");
 
-    private static final Logger log = LoggerFactory.getLogger(Constants.LOGGER_NAME);
+    private static final Logger log = Logger.getInstance(Constants.LOGGER_NAME);
 
     private final BitbucketServerCheckedBaseUriStorage uriStorage = new BitbucketServerCheckedBaseUriStorage();
 
@@ -69,9 +68,11 @@ public class BitbucketServerCheckerImpl implements BitbucketServerChecker {
 
         for (URI uri : toBeTested) {
             try {
-                log.info("Checking URI '{}' for Bitbucket Server presence on host '{}'", uri.toString(), detectedHost);
+                log.info(String.format("Checking URI '%s' for Bitbucket Server presence on host '%s'", uri.toString(), detectedHost));
                 HttpURLConnection connection = (HttpURLConnection) uri.toURL().openConnection();
                 connection.setRequestMethod("GET");
+                connection.setConnectTimeout(4000);
+                connection.setReadTimeout(4000);
 
                 if (connection.getResponseCode() < 400) {
                     BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()));
@@ -86,7 +87,7 @@ public class BitbucketServerCheckerImpl implements BitbucketServerChecker {
                         String response = sb.toString();
                         if (response.matches(BITBUCKET_SERVER_RESPONSE_PATTERN)) {
                             URI bitbucketServerUri = new URI(uri.getScheme(), null, uri.getHost(), uri.getPort(), detectedApplicationPath, null, null);
-                            log.info("Resolved Bitbucket Server URI '{}'", bitbucketServerUri);
+                            log.info(String.format("Resolved Bitbucket Server URI '%s'", bitbucketServerUri));
                             return bitbucketServerUri;
                         }
                     } finally {
@@ -94,11 +95,12 @@ public class BitbucketServerCheckerImpl implements BitbucketServerChecker {
                     }
                 }
             } catch (IOException e) {
-                log.warn("Error occurred while checking URI '{}'", uri, e);
+                log.warn(String.format("Error occurred while checking URI '%s'", uri), e);
             }
         }
 
-        log.info("Bitbucket Server not found on host '{}', possible port '{}' and application path '{}'", detectedHost, detectedPort, detectedApplicationPath);
+        log.info(String.format("Bitbucket Server not found on host '%s', possible port '%s' and application path '%s'",
+                detectedHost, detectedPort, detectedApplicationPath));
         return NON_BITBUCKET_URI;
     }
 

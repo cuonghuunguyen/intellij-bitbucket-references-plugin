@@ -8,6 +8,7 @@ import com.atlassian.bitbucket.idea.components.BitbucketUriBuilderProvider;
 import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.actionSystem.CommonDataKeys;
+import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.editor.Document;
 import com.intellij.openapi.editor.Editor;
 import com.intellij.openapi.editor.SelectionModel;
@@ -18,8 +19,6 @@ import com.intellij.openapi.wm.WindowManager;
 import com.intellij.openapi.wm.ex.StatusBarEx;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.net.URI;
 import java.util.ArrayList;
@@ -27,8 +26,7 @@ import java.util.ArrayList;
 public abstract class AbstractBitbucketReferenceAction extends AnAction {
     private static final String DEFAULT_ICON = "bitbucket.png";
 
-    private static final Logger log = LoggerFactory.getLogger(Constants.LOGGER_NAME);
-
+    private static final Logger log = Logger.getInstance(Constants.LOGGER_NAME);
 
     public AbstractBitbucketReferenceAction() {
         this(null, null);
@@ -83,7 +81,7 @@ public abstract class AbstractBitbucketReferenceAction extends AnAction {
         StatusBarEx statusBar = (StatusBarEx) WindowManager.getInstance().getStatusBar(project);
         if (statusBar != null) {
             statusBar.setInfo(message);
-            log.debug("Updated status bar with message '{}'", message);
+            log.debug(String.format("Updated status bar with message '%s'", message));
         }
     }
 
@@ -98,7 +96,7 @@ public abstract class AbstractBitbucketReferenceAction extends AnAction {
 
         if (project != null && file != null && shouldBeEnabled(project, file, event)) {
             BitbucketUriBuilder bitbucketUriBuilder = getBitbucketUriBuilder(project, file);
-            log.debug("Found Bitbucket URI Builder for file '{}'", file);
+            log.debug(String.format("Found Bitbucket URI Builder for file '%s'", file));
             event.getPresentation().setEnabledAndVisible(bitbucketUriBuilder != null);
         }
     }

@@ -8,6 +8,7 @@ import com.google.common.base.Functions;
 import com.google.common.base.Predicates;
 import com.google.common.collect.Collections2;
 import com.google.common.collect.Lists;
+import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.vcs.ProjectLevelVcsManager;
 import com.intellij.openapi.vfs.VirtualFile;
@@ -19,15 +20,13 @@ import git4idea.repo.GitRemote;
 import git4idea.repo.GitRepository;
 import git4idea.repo.GitRepositoryManager;
 import org.jetbrains.annotations.NotNull;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.*;
 
 public class GitRepositoriesAnalyzer implements VcsRepositoriesAnalyzer {
     public static final String MOST_COMMON_DEFAULT_BRANCH = "master";
 
-    private static final Logger log = LoggerFactory.getLogger(Constants.LOGGER_NAME);
+    private static final Logger log = Logger.getInstance(Constants.LOGGER_NAME);
 
     private final GitVcs git;
     private final GitRepositoryManager gitRepoManager;
@@ -68,7 +67,7 @@ public class GitRepositoriesAnalyzer implements VcsRepositoriesAnalyzer {
         if (remoteInfos.isEmpty()) {
             log.debug("No remote Bitbucket git repositories found in the project");
         } else {
-            log.debug("Found following remote Bitbucket git repositories for the project: {}", remoteInfos);
+            log.debug(String.format("Found following remote Bitbucket git repositories for the project: %s", remoteInfos));
         }
         return remoteInfos;
     }

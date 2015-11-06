@@ -9,14 +9,13 @@ import com.google.common.base.Predicates;
 import com.google.common.collect.Maps;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.intellij.openapi.components.AbstractProjectComponent;
+import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.vcs.ProjectLevelVcsManager;
 import com.intellij.openapi.vcs.VcsListener;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.util.messages.MessageBus;
 import org.jetbrains.annotations.Nullable;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -27,7 +26,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 public class BitbucketUriBuilderProviderComponent extends AbstractProjectComponent
         implements BitbucketUriBuilderProvider, VcsListener {
-    private static final Logger log = LoggerFactory.getLogger(Constants.LOGGER_NAME);
+    private static final Logger log = Logger.getInstance(Constants.LOGGER_NAME);
 
     private final AtomicReference<Map<VirtualFile, BitbucketUriBuilder>> buildersRef;
     private final HgRepositoriesAnalyzer hgRepositoriesAnalyzer;
@@ -67,7 +66,7 @@ public class BitbucketUriBuilderProviderComponent extends AbstractProjectCompone
                 if (newBuilders.isEmpty()) {
                     log.info("Discovered no Bitbucket remote repositories for the project");
                 } else {
-                    log.info("Discovered Bitbucket remote repositories for the project: {}", newBuilders.values());
+                    log.info(String.format("Discovered Bitbucket remote repositories for the project: %s", newBuilders.values()));
                 }
                 buildersRef.set(newBuilders);
             }

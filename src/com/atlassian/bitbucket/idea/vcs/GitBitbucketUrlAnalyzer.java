@@ -21,7 +21,7 @@ public class GitBitbucketUrlAnalyzer extends AbstractBitbucketUrlAnalyzer {
 
     @Nullable
     public BitbucketRemoteInfo getRemoteInfo(String remoteUrl) {
-        log.debug("Analyzing git remote url '{}'", remoteUrl);
+        log.debug(String.format("Analyzing git remote url '%s'", remoteUrl));
         try {
             // TODO another workaround?
             if (remoteUrl.startsWith("git@")) {
@@ -41,10 +41,10 @@ public class GitBitbucketUrlAnalyzer extends AbstractBitbucketUrlAnalyzer {
             String authority = remoteUri.getAuthority();
             String path = remoteUri.getPath();
 
-            log.debug("Found parameters: scheme '{}', host '{}', port '{}', authority '{}', path '{}'", scheme, host, port, authority, path);
+            log.debug(String.format("Found parameters: scheme '%s', host '%s', port '%d', authority '%s', path '%s'", scheme, host, port, authority, path));
 
             if (!path.endsWith(GIT_REPO_EXTENSION)) { // all git urls have .git suffix
-                log.info("Considered as not a Bitbucket repository as no .git extension in git remote url '{}'", remoteUrl);
+                log.info(String.format("Considered as not a Bitbucket repository as no .git extension in git remote url '%s'", remoteUrl));
                 return null;
             }
             path = path.substring(0, path.length() - GIT_REPO_EXTENSION.length());
@@ -66,11 +66,12 @@ public class GitBitbucketUrlAnalyzer extends AbstractBitbucketUrlAnalyzer {
                     if (serverBaseUri != null) {
                         return createBitbucketServerUriBuilder(serverBaseUri, matcher.group(2), matcher.group(3));
                     }
-                    log.info("Path '{}' of git remote url '{}' matches Bitbucket Server repository path pattern but no base URI resolved", path, remoteUrl);
+                    log.info(String.format("Path '%s' of git remote url '%s' matches Bitbucket Server repository path pattern but no base URI resolved",
+                            path, remoteUrl));
                 }
             }
         } catch (Exception e) { // TODO refactor me
-            log.warn("Error while processing git remote url '{}'", remoteUrl, e);
+            log.warn(String.format("Error while processing git remote url '%s'", remoteUrl), e);
         }
         return null;
     }
