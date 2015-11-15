@@ -1,14 +1,14 @@
 <idea-plugin version="2">
     <id>com.atlassian.bitbucket.references</id>
     <name>Bitbucket/Stash References</name>
-    <version>1.2</version>
+    <version>1.3</version>
     <vendor email="dpenkin@atlassian.com" url="https://www.atlassian.com/">Atlassian</vendor>
 
     <description><![CDATA[
       Atlassian Bitbucket References Plugin adds following actions:
       <ul>
-        <li>copy Bitbucket link to the selected file or selected lines in the file (Ctrl+Alt+B, C on Windows / Cmd+Alt+B, C on Mac)</li>
-        <li>open selected file or selected lines in the file in Bitbucket in your Browser (Ctrl+Alt+B, R on Windows / Cmd+Alt+B, R on Mac)</li>
+        <li>copy Bitbucket link to the selected file or selected lines in the file (<tt>Ctrl+Shift+X,C</tt> on Windows / <tt>Cmd+Shift+X,C</tt> on Mac)</li>
+        <li>open selected file or selected lines in the file in Bitbucket in your Browser (<tt>Ctrl+Shift+X,B</tt> on Windows / <tt>Cmd+Shift+X,B</tt> on Mac)</li>
         <li>open selected commit in Bitbucket in your Browser</li>
       </ul>
 
@@ -20,6 +20,7 @@
 
     <change-notes><![CDATA[
     <ul>
+      <li><strong>1.3</strong> Changed first keystroke of shortcuts to unmapped combination Ctrl/Cmd+Shift+X.</li>
       <li><strong>1.2</strong> Fix Mercurial commit hash handling, change shortcuts to have single second keystroke.</li>
       <li><strong>1.0</strong> Implemented 'Copy link' and 'Open' actions for files and 'Open' action for commits shown in the gutter.</li>
     </ul>
@@ -64,7 +65,7 @@
                 text="Copy Bitbucket link"
                 description="Copy URL for Bitbucket Source view of the current file">
             <add-to-group group-id="VersionControlsGroup" anchor="last"/>
-            <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt B" second-keystroke="C"/>
+            <keyboard-shortcut keymap="$default" first-keystroke="ctrl shift X" second-keystroke="C"/>
         </action>
         <action id="Bitbucket.OpenFileInBitbucket"
                 class="com.atlassian.bitbucket.idea.actions.OpenFileInBitbucketAction"
@@ -72,7 +73,7 @@
                 description="Open Bitbucket Source view of the current file">
             <add-to-group group-id="VersionControlsGroup" relative-to-action="Bitbucket.CopyFileReference"
                           anchor="after"/>
-            <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt B" second-keystroke="R"/>
+            <keyboard-shortcut keymap="$default" first-keystroke="ctrl shift X" second-keystroke="B"/>
         </action>
     </actions>
 </idea-plugin>
