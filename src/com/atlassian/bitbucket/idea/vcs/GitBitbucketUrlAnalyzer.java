@@ -32,6 +32,7 @@ public class GitBitbucketUrlAnalyzer extends AbstractBitbucketUrlAnalyzer {
             try {
                 remoteUri = URI.create(remoteUrl);
             } catch (IllegalArgumentException e) {
+                log.warn(String.format("Failed to create URI from provided git remote url '%s'", remoteUrl), e);
                 return null;
             }
 
@@ -44,7 +45,7 @@ public class GitBitbucketUrlAnalyzer extends AbstractBitbucketUrlAnalyzer {
             log.debug(String.format("Found parameters: scheme '%s', host '%s', port '%d', authority '%s', path '%s'", scheme, host, port, authority, path));
 
             if (!path.endsWith(GIT_REPO_EXTENSION)) { // all git urls have .git suffix
-                log.info(String.format("Considered as not a Bitbucket repository as no .git extension in git remote url '%s'", remoteUrl));
+                log.debug(String.format("Considered as not a Bitbucket repository as no .git extension in git remote url '%s'", remoteUrl));
                 return null;
             }
             path = path.substring(0, path.length() - GIT_REPO_EXTENSION.length());

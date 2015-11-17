@@ -68,7 +68,7 @@ public class BitbucketServerCheckerImpl implements BitbucketServerChecker {
 
         for (URI uri : toBeTested) {
             try {
-                log.info(String.format("Checking URI '%s' for Bitbucket Server presence on host '%s'", uri.toString(), detectedHost));
+                log.debug(String.format("Checking URI '%s' for Bitbucket Server presence on host '%s'", uri.toString(), detectedHost));
                 HttpURLConnection connection = (HttpURLConnection) uri.toURL().openConnection();
                 connection.setRequestMethod("GET");
                 connection.setConnectTimeout(4000);
@@ -95,11 +95,11 @@ public class BitbucketServerCheckerImpl implements BitbucketServerChecker {
                     }
                 }
             } catch (IOException e) {
-                log.warn(String.format("Error occurred while checking URI '%s'", uri), e);
+                log.debug(String.format("Error occurred while checking URI '%s'", uri), e);
             }
         }
 
-        log.info(String.format("Bitbucket Server not found on host '%s', possible port '%s' and application path '%s'",
+        log.debug(String.format("Bitbucket Server not found on host '%s', possible port '%s' and application path '%s'",
                 detectedHost, detectedPort, detectedApplicationPath));
         return NON_BITBUCKET_URI;
     }

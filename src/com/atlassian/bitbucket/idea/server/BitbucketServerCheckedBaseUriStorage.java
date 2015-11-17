@@ -22,7 +22,7 @@ import java.util.Map;
         String serializedUris = propertiesComponent.getValue(BBS_URIS_KEY);
 
         if (serializedUris == null) {
-            log.info("No global serialized URIs found");
+            log.debug("No global serialized URIs defined yet");
             return Collections.emptyMap();
         }
         log.debug(String.format("Loaded global serialized URIs '%s'", serializedUris));
@@ -40,7 +40,7 @@ import java.util.Map;
             uriMap.put(split[i], URI.create(split[i + 1]));
         }
 
-        log.info(String.format("Loaded resolved key->URI cache '%s'", uriMap));
+        log.debug(String.format("Loaded resolved key->URI cache '%s'", uriMap));
         return uriMap;
     }
 
@@ -57,7 +57,7 @@ import java.util.Map;
         }
         String serializedMap = sb.toString();
 
-        log.info(String.format("Saving resolved key->URI cache '%s', serialized as '%s'", uriMap, serializedMap));
+        log.debug(String.format("Saving resolved key->URI cache '%s', serialized as '%s'", uriMap, serializedMap));
         PropertiesComponent propertiesComponent = PropertiesComponent.getInstance();
         propertiesComponent.setValue(BBS_URIS_KEY, serializedMap);
     }
