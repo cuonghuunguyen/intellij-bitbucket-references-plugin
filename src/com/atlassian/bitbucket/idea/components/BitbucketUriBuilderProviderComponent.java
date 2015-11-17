@@ -20,32 +20,41 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class BitbucketUriBuilderProviderComponent extends AbstractProjectComponent
         implements BitbucketUriBuilderProvider, VcsListener {
+    private static final int DISCOVERY_DELAY_MINUTES = 10;
+
     private static final Logger log = Logger.getInstance(Constants.LOGGER_NAME);
 
+    private final ScheduledExecutorService bitbucketRemoteDiscoveryService;
     private final AtomicReference<Map<VirtualFile, BitbucketUriBuilder>> buildersRef;
-    private final HgRepositoriesAnalyzer hgRepositoriesAnalyzer;
-    private final GitRepositoriesAnalyzer gitRepositoriesAnalyzer;
+    private final BitbucketRemoteDiscoveryTask discoveryTask;
     private final ProjectLevelVcsManager vcsManager;
-    private final ExecutorService vcsUpdaterService;
+
+    private ScheduledFuture<?> discoveryHandle;
 
     protected BitbucketUriBuilderProviderComponent(Project project) {
         super(project);
-        this.buildersRef = new AtomicReference<Map<VirtualFile, BitbucketUriBuilder>>(Collections.<VirtualFile, BitbucketUriBuilder>emptyMap());
-        this.hgRepositoriesAnalyzer = new HgRepositoriesAnalyzer(project);
-        this.gitRepositoriesAnalyzer = new GitRepositoriesAnalyzer(project);
-        this.vcsManager = ProjectLevelVcsManager.getInstance(project);
-        this.vcsUpdaterService = Executors.newSingleThreadExecutor(
+        this.bitbucketRemoteDiscoveryService = Executors.newSingleThreadScheduledExecutor(
                 new ThreadFactoryBuilder()
-                        .setNameFormat("bitbucket-reference-plugin-vcs-listener-%d")
+                        .setNameFormat("bitbucket-reference-plugin-remote-discoverer-%d")
                         .setDaemon(true)
                         .build()
         );
+        this.buildersRef = new AtomicReference<Map<VirtualFile, BitbucketUriBuilder>>(Collections.<VirtualFile, BitbucketUriBuilder>emptyMap());
+        this.vcsManager = ProjectLevelVcsManager.getInstance(project);
+
+        this.discoveryTask = new BitbucketRemoteDiscoveryTask(
+                buildersRef,
+                new GitRepositoriesAnalyzer(project),
+                new HgRepositoriesAnalyzer(project),
+                myProject.getName());
     }
 
     @Override
@@ -56,31 +65,14 @@ public class BitbucketUriBuilderProviderComponent extends AbstractProjectCompone
 
     @Override
     public void directoryMappingChanged() {
-        log.debug("Scheduled discovery of Bitbucket remotes");
-        vcsUpdaterService.submit(new Runnable() {
-            @Override
-            public void run() {
-                Map<VirtualFile, BitbucketUriBuilder> newBuilders = new HashMap<VirtualFile, BitbucketUriBuilder>();
-                newBuilders.putAll(collectUriBuilders(hgRepositoriesAnalyzer.discoverBitbucketRemotes()));
-                newBuilders.putAll(collectUriBuilders(gitRepositoriesAnalyzer.discoverBitbucketRemotes()));
-                if (newBuilders.isEmpty()) {
-                    log.info("Discovered no Bitbucket remote repositories for the project");
-                } else {
-                    log.info(String.format("Discovered Bitbucket remote repositories for the project: %s", newBuilders.values()));
-                }
-                buildersRef.set(newBuilders);
+        synchronized (bitbucketRemoteDiscoveryService) {
+            if (discoveryHandle != null) {
+                discoveryHandle.cancel(true);
             }
-        });
-    }
-
-    private Map<VirtualFile, BitbucketUriBuilder> collectUriBuilders(Map<VirtualFile, BitbucketRemoteInfo> remotesInfos) {
-        Maps.filterValues(remotesInfos, Predicates.notNull());
-        return Maps.transformEntries(remotesInfos, new Maps.EntryTransformer<VirtualFile, BitbucketRemoteInfo, BitbucketUriBuilder>() {
-            @Override
-            public BitbucketUriBuilder transformEntry(@Nullable VirtualFile root, BitbucketRemoteInfo bitbucketRemoteInfo) {
-                return bitbucketRemoteInfo.createBitbucketUriBuilder(root);
-            }
-        });
+            log.debug("Scheduling discovery of Bitbucket remotes");
+            discoveryHandle = bitbucketRemoteDiscoveryService
+                    .scheduleWithFixedDelay(discoveryTask, 0, DISCOVERY_DELAY_MINUTES, TimeUnit.MINUTES);
+        }
     }
 
     @Nullable
@@ -89,5 +81,51 @@ public class BitbucketUriBuilderProviderComponent extends AbstractProjectCompone
         VirtualFile vcsRoot = vcsManager.getVcsRootFor(file);
         // no vcs root or no registered builder for that root <=> vcs is not Bitbucket
         return buildersRef.get().get(vcsRoot);
+    }
+
+    private static class BitbucketRemoteDiscoveryTask implements Runnable {
+        private final AtomicReference<Map<VirtualFile, BitbucketUriBuilder>> buildersRef;
+        private final GitRepositoriesAnalyzer gitRepositoriesAnalyzer;
+        private final HgRepositoriesAnalyzer hgRepositoriesAnalyzer;
+        private final String projectName;
+
+        private BitbucketRemoteDiscoveryTask(AtomicReference<Map<VirtualFile, BitbucketUriBuilder>> buildersRef,
+                                             GitRepositoriesAnalyzer gitRepositoriesAnalyzer,
+                                             HgRepositoriesAnalyzer hgRepositoriesAnalyzer,
+                                             String projectName) {
+            this.projectName = projectName;
+            this.buildersRef = buildersRef;
+            this.hgRepositoriesAnalyzer = hgRepositoriesAnalyzer;
+            this.gitRepositoriesAnalyzer = gitRepositoriesAnalyzer;
+        }
+
+        @Override
+        public void run() {
+            log.debug(String.format("Started discovery of Bitbucket remotes for project '%s'", projectName));
+            try {
+                Map<VirtualFile, BitbucketUriBuilder> newBuilders = new HashMap<VirtualFile, BitbucketUriBuilder>();
+                newBuilders.putAll(collectUriBuilders(hgRepositoriesAnalyzer.discoverBitbucketRemotes()));
+                newBuilders.putAll(collectUriBuilders(gitRepositoriesAnalyzer.discoverBitbucketRemotes()));
+                if (newBuilders.isEmpty()) {
+                    log.info(String.format("Discovered no Bitbucket remote repositories for project '%s'", projectName));
+                } else {
+                    log.info(String.format("Discovered Bitbucket remote repositories for project '%s': %s",
+                            projectName, newBuilders.values()));
+                }
+                buildersRef.set(newBuilders);
+            } finally {
+                log.debug(String.format("Finished discovery of Bitbucket remotes for project '%s'", projectName));
+            }
+        }
+
+        private Map<VirtualFile, BitbucketUriBuilder> collectUriBuilders(Map<VirtualFile, BitbucketRemoteInfo> remotesInfos) {
+            Maps.filterValues(remotesInfos, Predicates.notNull());
+            return Maps.transformEntries(remotesInfos, new Maps.EntryTransformer<VirtualFile, BitbucketRemoteInfo, BitbucketUriBuilder>() {
+                @Override
+                public BitbucketUriBuilder transformEntry(@Nullable VirtualFile root, BitbucketRemoteInfo bitbucketRemoteInfo) {
+                    return bitbucketRemoteInfo.createBitbucketUriBuilder(root);
+                }
+            });
+        }
     }
 }
