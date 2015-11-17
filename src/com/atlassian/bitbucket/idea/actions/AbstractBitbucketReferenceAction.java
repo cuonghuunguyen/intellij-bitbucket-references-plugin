@@ -99,6 +99,8 @@ public abstract class AbstractBitbucketReferenceAction extends AnAction {
             boolean enabled = bitbucketUriBuilder != null;
             log.debug(String.format("%s %s action for file '%s'", enabled ? "Enabled" : "Disabled", getClass().getSimpleName(), file));
             event.getPresentation().setEnabledAndVisible(enabled);
+        } else {
+            event.getPresentation().setEnabledAndVisible(false);
         }
     }
 }
