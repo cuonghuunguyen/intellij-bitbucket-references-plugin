@@ -96,7 +96,7 @@ public abstract class AbstractBitbucketReferenceAction extends AnAction {
 
         if (project != null && file != null && shouldBeEnabled(project, file, event)) {
             BitbucketUriBuilder bitbucketUriBuilder = getBitbucketUriBuilder(project, file);
-            log.debug(String.format("Found Bitbucket URI Builder for file '%s'", file));
+            log.debug(String.format("%s: Found Bitbucket URI Builder for file '%s'", getClass().getSimpleName(), file));
             event.getPresentation().setEnabledAndVisible(bitbucketUriBuilder != null);
         }
     }
