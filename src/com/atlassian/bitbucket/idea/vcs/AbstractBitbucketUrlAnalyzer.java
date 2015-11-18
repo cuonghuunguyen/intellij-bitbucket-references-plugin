@@ -15,7 +15,11 @@ import java.net.URISyntaxException;
     protected static final Logger log = Logger.getInstance(Constants.LOGGER_NAME);
 
     protected BitbucketRemoteInfo createBitbucketCloudUriBuilder(String repoPath) throws URISyntaxException {
-        URI baseUri = new URI("https", BITBUCKET_CLOUD_HOST, repoPath + "/", null);
+        return createBitbucketCloudUriBuilder(BITBUCKET_CLOUD_HOST, repoPath);
+    }
+
+    protected BitbucketRemoteInfo createBitbucketCloudUriBuilder(String hostname, String repoPath) throws URISyntaxException {
+        URI baseUri = new URI("https", hostname, repoPath + "/", null);
         log.debug(String.format("Preparing Bitbucket Cloud URI Builder with base URI '%s'", baseUri));
         return new BitbucketCloudRemoteInfo(baseUri);
     }

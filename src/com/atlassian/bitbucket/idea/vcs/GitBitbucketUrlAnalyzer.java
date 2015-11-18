@@ -22,7 +22,7 @@ public class GitBitbucketUrlAnalyzer extends AbstractBitbucketUrlAnalyzer {
     }
 
     @Nullable
-    public BitbucketRemoteInfo getRemoteInfo(@NotNull  String remoteUrl) {
+    public BitbucketRemoteInfo getRemoteInfo(@NotNull String remoteUrl) {
         remoteUrl = remoteUrl.toLowerCase();
         log.debug(String.format("Analyzing git remote url '%s'", remoteUrl));
         try {
@@ -55,8 +55,11 @@ public class GitBitbucketUrlAnalyzer extends AbstractBitbucketUrlAnalyzer {
             // host might be null for Bitbucket Cloud SSH URLs
             if (host == null) {
                 if (authority != null && authority.contains(BITBUCKET_CLOUD_HOST)) {
-                    String hierarchy = authority.substring(authority.lastIndexOf(":") + 1);
-                    return createBitbucketCloudUriBuilder("/" + hierarchy + path);
+                    int colonIndex = authority.lastIndexOf(":");
+
+                    host = authority.substring(authority.indexOf("@") + 1, colonIndex);
+                    String hierarchy = authority.substring(colonIndex + 1);
+                    return createBitbucketCloudUriBuilder(host, "/" + hierarchy + path);
                 }
             } else {
                 if (host.contains(BITBUCKET_CLOUD_HOST)) {
