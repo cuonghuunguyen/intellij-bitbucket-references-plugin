@@ -28,6 +28,9 @@ To run unit tests you will need Mockito library, to set it up:
 * a dialog will appear -- search for `org.mockito:mockito-all:1.10.19`
 * enable `Download to` checkbox, by default it downloads jar to `/lib` subdirectory which is already in `.gitignore`
 * confirm by clicking `Ok` button
+* accept adding library to the plugin module
+* go to `Project Settings -> Modules`, then open `Dependencies` tab on the right pane
+* change Scope for Mockito library to `Test`
 
 To run the plugin:
 
