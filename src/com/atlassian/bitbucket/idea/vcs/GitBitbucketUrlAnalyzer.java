@@ -3,6 +3,7 @@ package com.atlassian.bitbucket.idea.vcs;
 import com.atlassian.bitbucket.idea.BitbucketRemoteInfo;
 import com.atlassian.bitbucket.idea.server.BitbucketServerChecker;
 import com.atlassian.bitbucket.idea.server.BitbucketServerChecker.Scheme;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.net.URI;
@@ -12,6 +13,7 @@ import java.util.regex.Pattern;
 public class GitBitbucketUrlAnalyzer extends AbstractBitbucketUrlAnalyzer {
     private static final Pattern BITBUCKET_SERVER_PATH_PATTERN = Pattern.compile("(.*?)(?:/scm)?/([^/]*)/([^/]*)");
     private static final String GIT_REPO_EXTENSION = ".git";
+    private static final String[] SUPPORTED_URI_SCHEMES_PATTERN = {"ssh", "http", "https"};
 
     private final BitbucketServerChecker bitbucketServerChecker;
 
@@ -20,11 +22,13 @@ public class GitBitbucketUrlAnalyzer extends AbstractBitbucketUrlAnalyzer {
     }
 
     @Nullable
-    public BitbucketRemoteInfo getRemoteInfo(String remoteUrl) {
+    public BitbucketRemoteInfo getRemoteInfo(@NotNull  String remoteUrl) {
+        remoteUrl = remoteUrl.toLowerCase();
         log.debug(String.format("Analyzing git remote url '%s'", remoteUrl));
         try {
             // TODO another workaround?
-            if (remoteUrl.startsWith("git@")) {
+            if (!remoteUrl.contains("://")) {
+                log.debug(String.format("Prepending remote url '%s' with ssh scheme for further analysis", remoteUrl));
                 remoteUrl = "ssh://" + remoteUrl;
             }
 
@@ -44,20 +48,18 @@ public class GitBitbucketUrlAnalyzer extends AbstractBitbucketUrlAnalyzer {
 
             log.debug(String.format("Found parameters: scheme '%s', host '%s', port '%d', authority '%s', path '%s'", scheme, host, port, authority, path));
 
-            if (!path.endsWith(GIT_REPO_EXTENSION)) { // all git urls have .git suffix
-                log.debug(String.format("Considered as not a Bitbucket repository as no .git extension in git remote url '%s'", remoteUrl));
-                return null;
+            if (path.endsWith(GIT_REPO_EXTENSION)) {
+                path = path.substring(0, path.length() - GIT_REPO_EXTENSION.length());
             }
-            path = path.substring(0, path.length() - GIT_REPO_EXTENSION.length());
 
-            // host is null for Bitbucket Cloud SSH URLs
+            // host might be null for Bitbucket Cloud SSH URLs
             if (host == null) {
-                if (authority != null && authority.toLowerCase().contains(BITBUCKET_CLOUD_HOST)) {
+                if (authority != null && authority.contains(BITBUCKET_CLOUD_HOST)) {
                     String hierarchy = authority.substring(authority.lastIndexOf(":") + 1);
                     return createBitbucketCloudUriBuilder("/" + hierarchy + path);
                 }
             } else {
-                if (BITBUCKET_CLOUD_HOST.equalsIgnoreCase(host)) {
+                if (host.contains(BITBUCKET_CLOUD_HOST)) {
                     return createBitbucketCloudUriBuilder(path);
                 }
 

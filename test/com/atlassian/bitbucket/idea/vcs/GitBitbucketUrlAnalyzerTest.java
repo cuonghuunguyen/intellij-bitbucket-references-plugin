@@ -60,8 +60,15 @@ public class GitBitbucketUrlAnalyzerTest {
     }
 
     @Test
-    public void testCloudSshWithoutSchemeWithDifferentUser() {
+    public void testCloudSshWithoutSchemeWithCustomUser() {
         BitbucketRemoteInfo remoteInfo = gitBitbucketUrlAnalyzer.getRemoteInfo("git-staging@bitbucket.org:atlas/some-project");
+        URI baseBitbucketUri = getNotNullBaseUri(remoteInfo);
+        assertEquals(CLOUD_PROJECT_URI_STRING, baseBitbucketUri);
+    }
+
+    @Test
+    public void testCloudSshWithoutSchemeWithCustomUserAndSubdomain() {
+        BitbucketRemoteInfo remoteInfo = gitBitbucketUrlAnalyzer.getRemoteInfo("git-staging@staging.bitbucket.org:atlas/some-project");
         URI baseBitbucketUri = getNotNullBaseUri(remoteInfo);
         assertEquals(STAGING_CLOUD_PROJECT_URI_STRING, baseBitbucketUri);
     }
