@@ -1,13 +1,22 @@
-# Bitbucket References Plugin for IntelliJ Platform #
+# Bitbucket Linky plugin for IntelliJ Platform #
 
-This is a plugin for [IntelliJ IDEA Platform](https://www.jetbrains.com/idea/plugins/) that adds following actions for projects hosted on Bitbucket or Stash:
+**Bitbucket/Stash References** plugin is now called **Bitbucket Linky**
 
-* copy Bitbucket/Stash link to the selected file or selected lines in the file
-* open selected file or selected lines in the file in Bitbucket/Stash in your Browser
-* open selected commit in Bitbucket/Stash in your Browser
+This is a plugin for [IntelliJ IDEA Platform](https://www.jetbrains.com/idea/plugins/) that provides a handy way to navigate to
+[Atlassian Bitbucket](https://www.atlassian.com/software/bitbucket).
 
-Plugin uses project's VCS settings (supports both Git and Mercurial) to build links to the Bitbucket/Stash repository.
+It adds following IDE actions for projects hosted on Bitbucket:
 
+* copy Bitbucket link to the selected file or selected lines in the file (`Ctrl+Shift+X,C` on Windows / `Cmd+Shift+X,C` on Mac)
+* open selected file or selected lines in the file in Bitbucket in your Browser (`Ctrl+Shift+X,B` on Windows / `Cmd+Shift+X,B` on Mac)
+* open selected commit in Bitbucket in your Browser (from the gutter context menu)
+
+Bitbucket Linky supports both **Bitbucket Cloud** and **Bitbucket Server** (formerly known as **Stash**).
+                
+The plugin uses your project's VCS settings (supports both Git and Mercurial) to build links 
+to the repository in Bitbucket, hence no configuration is needed.
+
+#### Please note that this plugin is not officially supported by Atlassian.
 
 ## Development
 
