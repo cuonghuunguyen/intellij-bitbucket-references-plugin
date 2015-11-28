@@ -5,13 +5,13 @@ import com.atlassian.bitbucket.idea.BitbucketUriBuilder;
 import com.atlassian.bitbucket.idea.Constants;
 import com.atlassian.bitbucket.idea.LinesSelection;
 import com.atlassian.bitbucket.idea.components.BitbucketUriBuilderProvider;
-import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.actionSystem.CommonDataKeys;
 import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.editor.Document;
 import com.intellij.openapi.editor.Editor;
 import com.intellij.openapi.editor.SelectionModel;
+import com.intellij.openapi.project.DumbAwareAction;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.IconLoader;
 import com.intellij.openapi.vfs.VirtualFile;
@@ -23,7 +23,7 @@ import org.jetbrains.annotations.Nullable;
 import java.net.URI;
 import java.util.ArrayList;
 
-public abstract class AbstractBitbucketReferenceAction extends AnAction {
+public abstract class AbstractBitbucketReferenceAction extends DumbAwareAction {
     private static final String DEFAULT_ICON = "bitbucket.png";
 
     private static final Logger log = Logger.getInstance(Constants.LOGGER_NAME);
