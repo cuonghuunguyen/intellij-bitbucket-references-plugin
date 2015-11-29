@@ -14,6 +14,8 @@ import com.intellij.openapi.editor.SelectionModel;
 import com.intellij.openapi.project.DumbAwareAction;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.IconLoader;
+import com.intellij.openapi.vcs.FileStatus;
+import com.intellij.openapi.vcs.FileStatusManager;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.openapi.wm.WindowManager;
 import com.intellij.openapi.wm.ex.StatusBarEx;
@@ -86,7 +88,9 @@ public abstract class AbstractBitbucketReferenceAction extends DumbAwareAction {
     }
 
     protected boolean shouldBeEnabled(@NotNull Project project, @NotNull VirtualFile file, @NotNull AnActionEvent e) {
-        return true;
+        FileStatusManager fileStatusManager = FileStatusManager.getInstance(project);
+        FileStatus status = fileStatusManager.getStatus(file);
+        return  status != FileStatus.UNKNOWN && status != FileStatus.IGNORED;
     }
 
     @Override
