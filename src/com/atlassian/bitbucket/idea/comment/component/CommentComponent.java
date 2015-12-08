@@ -1,6 +1,8 @@
 package com.atlassian.bitbucket.idea.comment.component;
 
 import com.atlassian.bitbucket.idea.comment.DummyCommentProvider;
+import com.atlassian.bitbucket.idea.comment.model.FileCommentsModel;
+import com.atlassian.bitbucket.idea.comment.ui.FileCommentsRenderer;
 import com.intellij.openapi.components.AbstractProjectComponent;
 import com.intellij.openapi.editor.Editor;
 import com.intellij.openapi.editor.EditorFactory;
@@ -14,7 +16,7 @@ import java.util.Map;
 
 public class CommentComponent extends AbstractProjectComponent implements EditorFactoryListener {
 
-    private final Map<Editor, CommentEditorComponent> commentEditorComponents = new HashMap<Editor, CommentEditorComponent>();
+    private final Map<Editor, FileCommentsRenderer> renderers = new HashMap<Editor, FileCommentsRenderer>();
 
     protected CommentComponent(Project project) {
         super(project);
@@ -23,16 +25,21 @@ public class CommentComponent extends AbstractProjectComponent implements Editor
     @Override
     public void editorCreated(@NotNull EditorFactoryEvent editorFactoryEvent) {
         Editor editor = editorFactoryEvent.getEditor();
+        // TODO replace with real
+        DummyCommentProvider commentProvider = new DummyCommentProvider();
+        String path = "/path/to/the/file";
 
-        CommentEditorComponent commentEditorComponent = new CommentEditorComponent(editor, new DummyCommentProvider());
-        commentEditorComponents.put(editor, commentEditorComponent);
+        // TODO find file for editor created
+        FileCommentsRenderer commentsRenderer = new FileCommentsRenderer(editor, new FileCommentsModel(commentProvider, path));
+
+        renderers.put(editor, commentsRenderer);
     }
 
     @Override
     public void editorReleased(@NotNull EditorFactoryEvent editorFactoryEvent) {
-        CommentEditorComponent commentEditorComponent = commentEditorComponents.remove(editorFactoryEvent.getEditor());
-        if (commentEditorComponent != null) {
-            commentEditorComponent.disposeComponent();
+        FileCommentsRenderer renderer = renderers.remove(editorFactoryEvent.getEditor());
+        if (renderer != null) {
+            renderer.dispose();
         }
     }
 
@@ -43,10 +50,10 @@ public class CommentComponent extends AbstractProjectComponent implements Editor
 
     @Override
     public void disposeComponent() {
-        for (CommentEditorComponent commentEditorComponent : commentEditorComponents.values()) {
-            commentEditorComponent.disposeComponent();
+        for (FileCommentsRenderer renderer : renderers.values()) {
+            renderer.dispose();
         }
-        commentEditorComponents.clear();
+        renderers.clear();
     }
 
     @NotNull

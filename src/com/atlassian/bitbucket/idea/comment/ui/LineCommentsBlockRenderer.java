@@ -1,0 +1,162 @@
+package com.atlassian.bitbucket.idea.comment.ui;
+
+import com.atlassian.bitbucket.idea.Constants;
+import com.atlassian.bitbucket.idea.comment.model.LineCommentsBlock;
+import com.intellij.openapi.Disposable;
+import com.intellij.openapi.actionSystem.AnAction;
+import com.intellij.openapi.editor.Editor;
+import com.intellij.openapi.editor.LogicalPosition;
+import com.intellij.openapi.editor.markup.GutterIconRenderer;
+import com.intellij.openapi.editor.markup.HighlighterLayer;
+import com.intellij.openapi.editor.markup.RangeHighlighter;
+import com.intellij.openapi.editor.markup.TextAttributes;
+import com.intellij.openapi.ui.popup.Balloon;
+import com.intellij.openapi.ui.popup.BalloonBuilder;
+import com.intellij.openapi.ui.popup.JBPopupFactory;
+import com.intellij.ui.JBColor;
+import com.intellij.ui.awt.RelativePoint;
+import com.intellij.util.ui.PositionTracker;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import javax.swing.*;
+import java.awt.*;
+
+public class LineCommentsBlockRenderer implements Disposable {
+    private static final JBColor HIGHLIGHT_COLOR = JBColor.ORANGE;
+    private static final int HIGHLIGHT_LEVEL = HighlighterLayer.CARET_ROW + 1;
+
+    private final Editor editor;
+    private final LineCommentsBlock lineCommentsBlock;
+
+    private Balloon commentsBlockBalloon;
+    private RangeHighlighter rangeHighlighter;
+
+    public LineCommentsBlockRenderer(Editor editor, LineCommentsBlock lineCommentsBlock) {
+        this.editor = editor;
+        this.lineCommentsBlock = lineCommentsBlock;
+
+        ToggleCommentsBlockBalloonAction balloonAction =
+                new ToggleCommentsBlockBalloonAction(new ToggleBalloonRunnable(lineCommentsBlock, editor));
+
+        createLineHighlighter(balloonAction);
+    }
+
+    @Override
+    public void dispose() {
+        editor.getMarkupModel().removeHighlighter(rangeHighlighter);
+        commentsBlockBalloon.dispose();
+        rangeHighlighter.dispose();
+    }
+
+    private void createLineHighlighter(AnAction clickAction) {
+        TextAttributes textAttributes = new TextAttributes();
+        textAttributes.setBackgroundColor(HIGHLIGHT_COLOR);
+
+        int lineNumber = lineCommentsBlock.getLineNumber();
+
+        RangeHighlighter rangeHighlighter = editor.getMarkupModel()
+                .addLineHighlighter(lineNumber, HIGHLIGHT_LEVEL, textAttributes);
+
+        rangeHighlighter.setErrorStripeMarkColor(HIGHLIGHT_COLOR);
+
+//        TODO move in update() method
+//        if (stripeMarkTooltip != null) {
+//            rangeHighlighter.setErrorStripeTooltip(stripeMarkTooltip);
+//        }
+
+        rangeHighlighter.setGutterIconRenderer(new CommentGutterIconRenderer(clickAction, lineNumber));
+    }
+
+    private static class ToggleBalloonRunnable implements Runnable {
+
+        private final LineCommentsBlock lineCommentsBlock;
+        private final Editor editor;
+
+        private boolean shown;
+        private Balloon balloon;
+        private PositionTracker<Balloon> positionTracker;
+
+        private ToggleBalloonRunnable(LineCommentsBlock lineCommentsBlock, Editor editor) {
+            this.lineCommentsBlock = lineCommentsBlock;
+            this.editor = editor;
+        }
+
+        @Override
+        public void run() {
+            if (shown) {
+                balloon.hide();
+                balloon.dispose();
+                balloon = null;
+
+                positionTracker.dispose();
+                positionTracker = null;
+            } else {
+                createBalloon();
+                createBalloonPositionTracker();
+
+                balloon.show(positionTracker, Balloon.Position.below);
+            }
+            shown = !shown;
+        }
+
+        private void createBalloon() {
+            BalloonBuilder builder = JBPopupFactory.getInstance()
+                    .createDialogBalloonBuilder(CommentsUIHelper.buildCommentsBlockPanel(lineCommentsBlock), "Comments");
+            builder.setCloseButtonEnabled(true);
+            balloon = builder.setShadow(true).createBalloon();
+        }
+
+        private void createBalloonPositionTracker() {
+            int lineNumber = lineCommentsBlock.getLineNumber();
+            if (balloon == null) {
+                throw new IllegalStateException("Comments block balloon for line " + lineNumber + " should be created first");
+            }
+            final LogicalPosition position = new LogicalPosition(lineNumber + 1, 0);
+            final Dimension preferredSize = balloon.getPreferredSize();
+
+            positionTracker = new PositionTracker<Balloon>(editor.getContentComponent()) {
+                @Override
+                public RelativePoint recalculateLocation(Balloon balloon) {
+                    Point point = editor.logicalPositionToXY(position);
+                    point.translate(preferredSize.width / 2 + 5, 0);
+                    return new RelativePoint(editor.getContentComponent(), point);
+                }
+            };
+        }
+    }
+
+
+    private static class CommentGutterIconRenderer extends GutterIconRenderer {
+        private final AnAction gutterIconClickAction;
+        private final int lineNumber;
+
+        private CommentGutterIconRenderer(AnAction gutterIconClickAction, int lineNumber) {
+            this.gutterIconClickAction = gutterIconClickAction;
+            this.lineNumber = lineNumber;
+        }
+
+        @NotNull
+        @Override
+        public Icon getIcon() {
+            return Constants.BITBUCKET_ICON;
+        }
+
+        @Nullable
+        @Override
+        public AnAction getClickAction() {
+            return gutterIconClickAction;
+        }
+
+        @Override
+        public boolean equals(Object obj) {
+            return obj instanceof CommentGutterIconRenderer &&
+                    lineNumber == ((CommentGutterIconRenderer) obj).lineNumber;
+        }
+
+        @Override
+        public int hashCode() {
+            return lineNumber;
+        }
+    }
+}
