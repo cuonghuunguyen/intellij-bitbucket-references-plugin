@@ -8,14 +8,14 @@ import java.util.Date;
 
 public class DummyCommentProvider implements CommentProvider {
     @Override
-    public Collection<Comment> getCommentsForFile(String filePath) {
+    public Collection<Comment> getComments() {
         BitbucketUser commentator = DefaultBitbucketUser.builder()
                 .displayName("Daniil Penkin")
                 .slug("dpenkin")
                 .userUri(URI.create("https://stash.dev.internal.atlassian.com/users/dpenkin"))
                 .build();
 
-        CommentAnchor anchorLine3 = DefaultCommentAnchor.anchor(3);
+        CommentAnchor anchorLine13 = DefaultCommentAnchor.anchor(13);
 
 
         DefaultComment reply = DefaultComment.builder()
@@ -25,7 +25,7 @@ public class DummyCommentProvider implements CommentProvider {
                 .build();
 
         DefaultComment firstComment = DefaultComment.builder()
-                .anchor(anchorLine3)
+                .anchor(anchorLine13)
                 .text("This is **awesome** comment")
                 .commentator(commentator)
                 .createdDate(new Date(2015, 5, 27, 8, 30))
@@ -33,14 +33,14 @@ public class DummyCommentProvider implements CommentProvider {
                 .build();
 
         DefaultComment anotherComment = DefaultComment.builder()
-                .anchor(anchorLine3)
+                .anchor(anchorLine13)
                 .text("Here's _another_ top-level comment")
                 .commentator(commentator)
                 .createdDate(new Date(2015, 8, 30, 14, 22))
                 .build();
 
         DefaultComment commentOnAnotherLine = DefaultComment.builder()
-                .anchor(DefaultCommentAnchor.anchor(5))
+                .anchor(DefaultCommentAnchor.anchor(25))
                 .text("Comment on line 5")
                 .commentator(commentator)
                 .createdDate(new Date(2015, 9, 2, 22, 22))

@@ -1,5 +1,8 @@
 package com.atlassian.bitbucket.idea.comment;
 
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -31,31 +34,37 @@ public class DefaultComment implements Comment {
         return new Builder();
     }
 
+    @Nullable
     @Override
     public CommentAnchor getAnchor() {
         return anchor;
     }
 
+    @NotNull
     @Override
     public String getText() {
         return text;
     }
 
+    @NotNull
     @Override
     public BitbucketUser getCommentator() {
         return commentator;
     }
 
+    @NotNull
     @Override
     public Date getCreatedDate() {
         return createdDate;
     }
 
+    @NotNull
     @Override
     public Date getUpdatedDate() {
         return updatedDate;
     }
 
+    @NotNull
     @Override
     public List<Comment> getReplyComments() {
         return replies;
@@ -91,32 +100,32 @@ public class DefaultComment implements Comment {
             replies = Collections.emptyList();
         }
 
-        public Builder anchor(CommentAnchor anchor) {
+        public Builder anchor(@NotNull CommentAnchor anchor) {
             this.anchor = anchor;
             return this;
         }
 
-        public Builder text(String text) {
+        public Builder text(@NotNull String text) {
             this.text = text;
             return this;
         }
 
-        public Builder commentator(BitbucketUser commentator) {
+        public Builder commentator(@NotNull BitbucketUser commentator) {
             this.commentator = commentator;
             return this;
         }
 
-        public Builder createdDate(Date createdDate) {
+        public Builder createdDate(@NotNull Date createdDate) {
             this.createdDate = createdDate;
             return this;
         }
 
-        public Builder updatedDate(Date updatedDate) {
+        public Builder updatedDate(@NotNull Date updatedDate) {
             this.updatedDate = updatedDate;
             return this;
         }
 
-        public Builder replies(List<Comment> replies) {
+        public Builder replies(@NotNull List<Comment> replies) {
             this.replies = replies;
             return this;
         }

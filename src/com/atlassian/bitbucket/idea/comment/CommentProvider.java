@@ -4,5 +4,5 @@ import java.util.Collection;
 
 public interface CommentProvider {
 
-    Collection<Comment> getCommentsForFile(String filePath);
+    Collection<Comment> getComments();
 }

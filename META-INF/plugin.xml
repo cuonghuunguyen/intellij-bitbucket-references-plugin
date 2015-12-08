@@ -80,6 +80,9 @@
             <implementation-class>com.atlassian.bitbucket.idea.components.VcsContextProviderComponent
             </implementation-class>
         </component>
+        <component>
+            <implementation-class>com.atlassian.bitbucket.idea.comment.component.CommentComponent</implementation-class>
+        </component>
     </project-components>
     <actions>
         <action id="Bitbucket.CopyFileUrlInBitbucket"

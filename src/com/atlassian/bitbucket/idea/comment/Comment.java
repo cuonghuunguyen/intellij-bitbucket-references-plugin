@@ -1,5 +1,8 @@
 package com.atlassian.bitbucket.idea.comment;
 
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
 import java.util.Date;
 import java.util.List;
 
@@ -36,18 +39,24 @@ import java.util.List;
  */
 public interface Comment {
 
+    @Nullable
     CommentAnchor getAnchor();
     /**
      * Raw markdown text of commit
      */
+    @NotNull
     String getText();
 
+    @NotNull
     BitbucketUser getCommentator();
 
+    @NotNull
     Date getCreatedDate();
 
+    @NotNull
     Date getUpdatedDate();
 
+    @NotNull
     List<Comment> getReplyComments();
 
     boolean isEditable();
