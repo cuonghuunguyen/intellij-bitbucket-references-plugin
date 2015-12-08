@@ -1,45 +1,82 @@
 package com.atlassian.bitbucket.idea.toolwindow;
 
-import javax.swing.table.DefaultTableModel;
+import com.atlassian.bitbucket.idea.model.PullRequest;
+import com.atlassian.bitbucket.idea.model.PullRequestService;
+
+import javax.swing.table.AbstractTableModel;
 import java.util.Date;
+import java.util.List;
+import java.util.function.Function;
 
-public class PullRequestTableModel extends DefaultTableModel {
+public class PullRequestTableModel extends AbstractTableModel {
 
-    public PullRequestTableModel() {
-        // TODO: Unhardcode this...
-        setRowCount(0);
-        addRow(new Object[]{"~BPLUMP/test-idea-pr-project #1", "Add the SuperApp!", "Brent Plump", new Date()});
-        addRow(new Object[]{"STASH/stash #7667", "FAKE: Do something", "Monkey Monkey", new Date()});
-    }
+    private final PullRequestService pullRequestService;
+    private List<PullRequest> openPullRequests;
 
-    @Override
-    public Class<?> getColumnClass(int columnIndex) {
-        if (columnIndex == 3) return Date.class;
-        return String.class;
+    public PullRequestTableModel(PullRequestService pullRequestService) {
+        this.pullRequestService = pullRequestService;
+        updateData();
     }
 
     @Override
     public int getColumnCount() {
-        return 4;
+        return Columns.values().length;
     }
 
     @Override
     public String getColumnName(int column) {
-        switch (column) {
-            case 0:
-                return "Pull Reqeust ID";
-            case 1:
-                return "Description";
-            case 2:
-                return "Author";
-            case 3:
-                return "Date";
-        }
-        return super.getColumnName(column);
+        return Columns.values()[column].name;
+    }
+
+    @Override
+    public Class<?> getColumnClass(int column) {
+        return Columns.values()[column].clazz;
     }
 
     @Override
     public boolean isCellEditable(int row, int column) {
         return false;
+    }
+
+    @Override
+    public int getRowCount() {
+        return openPullRequests.size();
+    }
+
+    public PullRequest getPullRequest(int row) {
+        return openPullRequests.get(row);
+    }
+
+    private void updateData() {
+        openPullRequests = pullRequestService.getOpenPullRequests();
+        fireTableDataChanged();
+    }
+
+    @Override
+    public Object getValueAt(int row, int column) {
+        PullRequest pr = getPullRequest(row);
+        return Columns.values()[column].valueFunction.apply(pr);
+    }
+
+    @Override
+    public void setValueAt(Object value, int row, int column) {
+        throw new UnsupportedOperationException("setValueAt");
+    }
+
+    private enum Columns {
+        ID("ID", String.class, pr -> pr.getProjectKey() + " / " + pr.getRepoSlug() + " #" + pr.getId()),
+        DESCRIPTION("Description", String.class, PullRequest::getDescription),
+        AUTHOR("Author", String.class, PullRequest::getAuthor),
+        DATE("Date", Date.class, PullRequest::getCreated);
+
+        private final String name;
+        private final Class<?> clazz;
+        private final Function<PullRequest, Object> valueFunction;
+
+        Columns(String description, Class<?> clazz, Function<PullRequest, Object> valueFunction) {
+            this.name = description;
+            this.clazz = clazz;
+            this.valueFunction = valueFunction;
+        }
     }
 }
