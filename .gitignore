@@ -2,3 +2,5 @@ lib
 out
 # packed plugin
 *.jar
+intellij-bitbucket-references-plugin.iml
+.idea
