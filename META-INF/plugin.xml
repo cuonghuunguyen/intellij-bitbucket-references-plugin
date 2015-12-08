@@ -67,6 +67,7 @@
     <extensions defaultExtensionNs="com.intellij">
         <vcsAnnotationGutterActionProvider
                 implementation="com.atlassian.bitbucket.idea.components.AnnotationGutterRevealCommitInBitbucketActionProvider"/>
+        <toolWindow id="Pull Requests" icon="/icons/bitbucket.png" anchor="bottom" factoryClass="com.atlassian.bitbucket.idea.toolwindow.PullRequestToolWindowFactory"/>
     </extensions>
 
     <project-components>
