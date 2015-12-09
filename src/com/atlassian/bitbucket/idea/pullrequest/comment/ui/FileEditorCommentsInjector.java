@@ -1,9 +1,10 @@
 package com.atlassian.bitbucket.idea.pullrequest.comment.ui;
 
 import com.atlassian.bitbucket.idea.Constants;
-import com.atlassian.bitbucket.idea.pullrequest.PullRequest;
 import com.atlassian.bitbucket.idea.pullrequest.PullRequestService;
 import com.atlassian.bitbucket.idea.pullrequest.change.ChangedFile;
+import com.atlassian.bitbucket.idea.pullrequest.change.ChangedFilesProvider;
+import com.atlassian.bitbucket.idea.pullrequest.comment.CommentsProvider;
 import com.atlassian.bitbucket.idea.pullrequest.comment.model.FileCommentsModel;
 import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.fileEditor.*;
@@ -56,18 +57,19 @@ public class FileEditorCommentsInjector implements FileEditorManagerListener {
             return;
         }
 
-        PullRequest activePullRequest = pullRequestService.getActivePullRequest();
-        if (activePullRequest == null) {
+        ChangedFilesProvider changedFileProvider = pullRequestService.getChangedFileProvider();
+        if (changedFileProvider == null) {
             return;
         }
 
         String relativePath = pullRequestService.resolveRelativePath(virtualFile);
 
-        Collection<ChangedFile> changedFiles = activePullRequest.getChanges();
+        Collection<ChangedFile> changedFiles = changedFileProvider.getChanges();
         for (ChangedFile changedFile : changedFiles) {
             if (relativePath.equals(changedFile.getRelativePath())) {
                 TextEditor textEditor = (TextEditor) fileEditor;
-                FileCommentsModel commentsModel = new FileCommentsModel(changedFile, relativePath);
+                CommentsProvider commentsProvider = pullRequestService.getCommentsProvider(changedFile);
+                FileCommentsModel commentsModel = new FileCommentsModel(commentsProvider, relativePath);
                 FileCommentsRenderer commentsRenderer = new FileCommentsRenderer(textEditor.getEditor(), commentsModel);
                 renderers.put(virtualFile, commentsRenderer);
             }

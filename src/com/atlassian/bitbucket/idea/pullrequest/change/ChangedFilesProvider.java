@@ -1,8 +1,8 @@
 package com.atlassian.bitbucket.idea.pullrequest.change;
 
-import java.util.Collection;
+import java.util.List;
 
 public interface ChangedFilesProvider {
 
-    Collection<ChangedFile> getChanges();
+    List<ChangedFile> getChanges();
 }

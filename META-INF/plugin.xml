@@ -67,6 +67,10 @@
     <extensions defaultExtensionNs="com.intellij">
         <projectService serviceInterface="com.atlassian.bitbucket.idea.pullrequest.PullRequestService"
                         serviceImplementation="com.atlassian.bitbucket.idea.pullrequest.DefaultPullRequestService"/>
+        <projectService serviceInterface="com.atlassian.bitbucket.idea.rest.RestClient"
+                        serviceImplementation="com.atlassian.bitbucket.idea.rest.DefaultRestClientService"/>
+        <projectService serviceInterface="com.atlassian.bitbucket.idea.pullrequest.rest.PullRequestRestApi"
+                        serviceImplementation="com.atlassian.bitbucket.idea.pullrequest.rest.DefaultPullRequestRestApi"/>
         <vcsAnnotationGutterActionProvider
                 implementation="com.atlassian.bitbucket.idea.components.AnnotationGutterRevealCommitInBitbucketActionProvider"/>
     </extensions>

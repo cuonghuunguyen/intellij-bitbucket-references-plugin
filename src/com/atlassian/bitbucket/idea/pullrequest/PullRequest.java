@@ -1,16 +1,14 @@
 package com.atlassian.bitbucket.idea.pullrequest;
 
-import com.atlassian.bitbucket.idea.pullrequest.change.ChangedFilesProvider;
-
 import java.util.Date;
 
-public interface PullRequest extends ChangedFilesProvider {
+public interface PullRequest {
 
     User getAuthor();
 
     Date getCreatedDate();
 
-    int getId();
+    long getId();
 
     String getTitle();
 }

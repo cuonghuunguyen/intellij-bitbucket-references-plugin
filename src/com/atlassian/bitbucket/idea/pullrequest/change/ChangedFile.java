@@ -1,8 +1,6 @@
 package com.atlassian.bitbucket.idea.pullrequest.change;
 
-import com.atlassian.bitbucket.idea.pullrequest.comment.CommentsProvider;
-
-public interface ChangedFile extends CommentsProvider {
+public interface ChangedFile {
 
     enum ChangeType {
         ADD,

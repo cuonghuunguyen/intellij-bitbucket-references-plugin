@@ -1,39 +1,28 @@
 package com.atlassian.bitbucket.idea.pullrequest;
 
-import com.atlassian.bitbucket.idea.pullrequest.change.ChangedFile;
-import com.atlassian.bitbucket.idea.pullrequest.change.ChangedFilesProvider;
-
-import java.util.Collection;
 import java.util.Date;
 
 public class DefaultPullRequest implements PullRequest {
 
     private final User author;
-    private final int id;
-    private final ChangedFilesProvider changedFilesProviderDelegate;
+    private final long id;
     private final Date created;
     private final String title;
 
-    private DefaultPullRequest(int id, User author, ChangedFilesProvider changedFilesProviderDelegate, Date created, String title) {
+    private DefaultPullRequest(long id, User author, Date created, String title) {
         this.id = id;
         this.author = author;
-        this.changedFilesProviderDelegate = changedFilesProviderDelegate;
         this.created = created;
         this.title = title;
     }
 
-    public static DefaultPullRequest build(int id, User author, ChangedFilesProvider changedFilesProviderDelegate, Date created, String title) {
-        return new DefaultPullRequest(id, author, changedFilesProviderDelegate, created, title);
+    public static DefaultPullRequest build(long id, User author, Date created, String title) {
+        return new DefaultPullRequest(id, author, created, title);
     }
 
     @Override
     public User getAuthor() {
         return author;
-    }
-
-    @Override
-    public Collection<ChangedFile> getChanges() {
-        return changedFilesProviderDelegate.getChanges();
     }
 
     @Override
@@ -47,7 +36,7 @@ public class DefaultPullRequest implements PullRequest {
     }
 
     @Override
-    public int getId() {
+    public long getId() {
         return id;
     }
 }

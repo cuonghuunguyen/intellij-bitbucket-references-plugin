@@ -15,11 +15,18 @@ public class BitbucketServerUriBuilder implements BitbucketUriBuilder {
     private static final String SOURCE_VIEW_RELATIVE_PATH = "browse";
 
     private final URI baseRepositoryUri;
+    private final URI baseRestRepositoryUri;
     private final VirtualFile rootDirectory;
 
-    public BitbucketServerUriBuilder(URI baseRepositoryUri, VirtualFile rootDirectory) {
+    public BitbucketServerUriBuilder(URI baseRepositoryUri, URI baseRestRepositoryUri, VirtualFile rootDirectory) {
         this.baseRepositoryUri = baseRepositoryUri;
+        this.baseRestRepositoryUri = baseRestRepositoryUri;
         this.rootDirectory = rootDirectory;
+    }
+
+    @Override
+    public URI repositoryRestUri() {
+        return baseRestRepositoryUri;
     }
 
     @Nullable

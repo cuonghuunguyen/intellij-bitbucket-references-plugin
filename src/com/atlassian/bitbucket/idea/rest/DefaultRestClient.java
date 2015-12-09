@@ -13,6 +13,7 @@ import org.apache.commons.httpclient.methods.GetMethod;
 import org.apache.commons.httpclient.params.HttpConnectionManagerParams;
 import org.apache.commons.httpclient.protocol.Protocol;
 import org.apache.commons.httpclient.protocol.ProtocolSocketFactory;
+import org.apache.xerces.impl.dv.util.Base64;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -49,7 +50,8 @@ public class DefaultRestClient implements RestClient {
 
     private void executeHttpMethod(@NotNull HttpMethodBase method) throws IOException {
 //        TODO authentication
-//        method.addRequestHeader(new Header("Authorization", getAuthHeaderValue()));
+        String credentials = "";
+        method.addRequestHeader(new Header("Authorization", "Basic " + Base64.encode(credentials.getBytes())));
         method.addRequestHeader(new Header("accept", "application/json"));
 
         final HttpClient client = new HttpClient();

@@ -2,13 +2,13 @@ package com.atlassian.bitbucket.idea.pullrequest.comment;
 
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Collection;
+import java.util.List;
 
 public interface CommentsProvider {
 
     @NotNull
-    Collection<Comment> getComments();
+    List<Comment> getComments();
 
     @NotNull
-    Collection<Comment> getComments(int lineNumber);
+    List<Comment> getComments(int lineNumber);
 }

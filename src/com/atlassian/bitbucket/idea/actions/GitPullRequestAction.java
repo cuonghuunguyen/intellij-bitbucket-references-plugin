@@ -1,7 +1,6 @@
 package com.atlassian.bitbucket.idea.actions;
 
 import com.atlassian.bitbucket.idea.dialog.GitPullRequestDialog;
-import com.atlassian.bitbucket.idea.pullrequest.DefaultPullRequestService;
 import com.atlassian.bitbucket.idea.pullrequest.PullRequest;
 import com.atlassian.bitbucket.idea.pullrequest.PullRequestService;
 import com.intellij.dvcs.DvcsUtil;
@@ -124,7 +123,7 @@ public class GitPullRequestAction extends GitRepositoryAction {
 
                     handleResult(result, project, repository, affectedRoots);
 
-                    DefaultPullRequestService.getInstance(project).setActivePullRequest(pullRequest);
+                    ServiceManager.getService(project, PullRequestService.class).setActivePullRequest(pullRequest);
                 } finally {
                     DvcsUtil.workingTreeChangeFinished(project, accessToken);
                 }
@@ -144,7 +143,7 @@ public class GitPullRequestAction extends GitRepositoryAction {
 
     @Nullable
     private PullRequest displayDialog(@NotNull Project project, @NotNull Repository repository) {
-        final PullRequestService pullRequestService = DefaultPullRequestService.getInstance(project);
+        final PullRequestService pullRequestService = ServiceManager.getService(project, PullRequestService.class);
         final GitPullRequestDialog dialog = new GitPullRequestDialog(project, pullRequestService, repository);
         dialog.show();
 

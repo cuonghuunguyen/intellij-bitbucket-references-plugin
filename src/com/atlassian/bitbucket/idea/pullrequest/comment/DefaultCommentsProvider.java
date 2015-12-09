@@ -14,7 +14,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.net.URI;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
@@ -24,12 +23,8 @@ public class DefaultCommentsProvider implements CommentsProvider {
     private static final Function<RestComment, Comment> CONVERT_FROM_REST = new Function<RestComment, Comment>() {
         @Override
         public Comment apply(RestComment restComment) {
-            RestCommentAnchor restAnchor = restComment.getAnchor();
             RestUser author = restComment.getAuthor();
-            return DefaultComment.builder()
-                    .anchor(DefaultCommentAnchor.anchor(
-                            restAnchor.getLine(),
-                            CommentAnchor.FileType.valueOf(restAnchor.getFileType())))
+            DefaultComment.Builder builder = DefaultComment.builder()
                     .commentator(DefaultUser.builder()
                             .displayName(author.getDisplayName())
                             .slug(author.getSlug())
@@ -43,8 +38,15 @@ public class DefaultCommentsProvider implements CommentsProvider {
                             .toList())
                     .text(restComment.getText())
                     .updatedDate(restComment.getUpdatedDate())
-                    .version(restComment.getVersion())
-                    .build();
+                    .version(restComment.getVersion());
+
+            RestCommentAnchor restAnchor = restComment.getAnchor();
+            if (restAnchor != null) {
+                builder.anchor(DefaultCommentAnchor.anchor(
+                        restAnchor.getLine(),
+                        CommentAnchor.FileType.valueOf(restAnchor.getFileType())));
+            }
+            return builder.build();
         }
     };
 
@@ -60,7 +62,7 @@ public class DefaultCommentsProvider implements CommentsProvider {
 
     @NotNull
     @Override
-    public Collection<Comment> getComments() {
+    public List<Comment> getComments() {
         try {
             List<RestComment> comments = restApi.getComments(pullRequestId, path);
             return FluentIterable.from(comments)
@@ -75,7 +77,7 @@ public class DefaultCommentsProvider implements CommentsProvider {
 
     @NotNull
     @Override
-    public Collection<Comment> getComments(final int lineNumber) {
+    public List<Comment> getComments(final int lineNumber) {
         return FluentIterable.from(getComments()).filter(new Predicate<Comment>() {
             @Override
             public boolean apply(Comment comment) {

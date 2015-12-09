@@ -18,6 +18,7 @@ public class FileCommentsModel {
     /**
      * Path to the file with comments
      */
+    // TODO seems to be redundant
     private final String filePath;
     /**
      * Map of {@link LineCommentsBlock} to reuse existing objects

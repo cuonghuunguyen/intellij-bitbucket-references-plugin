@@ -8,9 +8,11 @@ import java.net.URI;
 
 public class BitbucketCloudRemoteInfo implements BitbucketRemoteInfo {
     private final URI baseUri;
+    private final URI baseRestUri;
 
-    public BitbucketCloudRemoteInfo(URI baseUri) {
+    public BitbucketCloudRemoteInfo(URI baseUri, URI baseRestUri) {
         this.baseUri = baseUri;
+        this.baseRestUri = baseRestUri;
     }
 
     @Override
@@ -20,7 +22,7 @@ public class BitbucketCloudRemoteInfo implements BitbucketRemoteInfo {
 
     @Override
     public BitbucketUriBuilder createBitbucketUriBuilder(VirtualFile localVcsRoot) {
-        return new BitbucketCloudUriBuilder(baseUri, localVcsRoot);
+        return new BitbucketCloudUriBuilder(baseUri, baseRestUri, localVcsRoot);
     }
 
     @Override

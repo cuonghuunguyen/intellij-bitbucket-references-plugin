@@ -9,7 +9,6 @@ import java.util.Collection;
 public class DefaultChangedFile implements ChangedFile {
     private final int activeCommentsNumber;
     private final ChangeType changeType;
-    private final CommentsProvider commentsProviderDelegate;
     private final String name;
     private final int orphanedCommentsNumber;
     private final String relativePath;
@@ -17,7 +16,6 @@ public class DefaultChangedFile implements ChangedFile {
     private DefaultChangedFile(Builder builder) {
         activeCommentsNumber = builder.activeCommentsNumber;
         changeType = builder.changeType;
-        commentsProviderDelegate = builder.commentsProvider;
         name = builder.name;
         orphanedCommentsNumber = builder.orphanedCommentsNumber;
         relativePath = builder.relativePath;
@@ -35,18 +33,6 @@ public class DefaultChangedFile implements ChangedFile {
     @Override
     public ChangeType getChangeType() {
         return changeType;
-    }
-
-    @NotNull
-    @Override
-    public Collection<Comment> getComments() {
-        return commentsProviderDelegate.getComments();
-    }
-
-    @NotNull
-    @Override
-    public Collection<Comment> getComments(int lineNumber) {
-        return commentsProviderDelegate.getComments(lineNumber);
     }
 
     @Override
@@ -67,7 +53,6 @@ public class DefaultChangedFile implements ChangedFile {
 
     public static final class Builder {
         private int activeCommentsNumber;
-        private CommentsProvider commentsProvider;
         private ChangeType changeType;
         private String name;
         private int orphanedCommentsNumber;
@@ -83,11 +68,6 @@ public class DefaultChangedFile implements ChangedFile {
 
         public Builder changeType(@NotNull ChangedFile.ChangeType changeType) {
             this.changeType = changeType;
-            return this;
-        }
-
-        public Builder commentProvider(@NotNull CommentsProvider commentsProvider) {
-            this.commentsProvider = commentsProvider;
             return this;
         }
 
