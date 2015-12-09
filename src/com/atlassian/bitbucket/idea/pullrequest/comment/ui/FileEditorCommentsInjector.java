@@ -27,7 +27,7 @@ public class FileEditorCommentsInjector implements FileEditorManagerListener {
 
     @Override
     public void fileOpened(@NotNull FileEditorManager fileEditorManager, @NotNull VirtualFile virtualFile) {
-        FileEditor[] allEditors = fileEditorManager.getAllEditors();
+        FileEditor[] allEditors = fileEditorManager.getEditors(virtualFile);
         for (FileEditor editor : allEditors) {
             inject(editor, virtualFile);
         }
@@ -43,6 +43,11 @@ public class FileEditorCommentsInjector implements FileEditorManagerListener {
 
     @Override
     public void selectionChanged(@NotNull FileEditorManagerEvent fileEditorManagerEvent) {
+        VirtualFile oldFile = fileEditorManagerEvent.getOldFile();
+        FileCommentsRenderer renderer = renderers.get(oldFile);
+        if (renderer != null) {
+            renderer.hidePopups();
+        }
     }
 
     private void inject(FileEditor fileEditor, VirtualFile virtualFile) {

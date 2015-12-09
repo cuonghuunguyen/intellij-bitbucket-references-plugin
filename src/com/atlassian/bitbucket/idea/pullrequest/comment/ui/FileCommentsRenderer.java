@@ -23,6 +23,12 @@ public class FileCommentsRenderer implements Disposable {
         createCommentsBlocksRenderers();
     }
 
+    public void hidePopups() {
+        for (LineCommentsBlockRenderer commentsBlockRenderer : commentsBlockRenderers) {
+            commentsBlockRenderer.hideBalloon();
+        }
+    }
+
     @Override
     public void dispose() {
         for (LineCommentsBlockRenderer commentsBlockRenderer : commentsBlockRenderers) {

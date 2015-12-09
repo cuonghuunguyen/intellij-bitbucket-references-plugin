@@ -30,19 +30,27 @@ public class LineCommentsBlockRenderer implements Disposable {
     private final LineCommentsBlock lineCommentsBlock;
 
     private RangeHighlighter rangeHighlighter;
+    private final ToggleBalloonRunnable toggleBalloonRunnable;
 
     public LineCommentsBlockRenderer(Editor editor, LineCommentsBlock lineCommentsBlock) {
         this.editor = editor;
         this.lineCommentsBlock = lineCommentsBlock;
 
-        ToggleCommentsBlockBalloonAction balloonAction =
-                new ToggleCommentsBlockBalloonAction(new ToggleBalloonRunnable(lineCommentsBlock, editor));
+        toggleBalloonRunnable = new ToggleBalloonRunnable(lineCommentsBlock, editor);
+        ToggleCommentsBlockBalloonAction balloonAction = new ToggleCommentsBlockBalloonAction(toggleBalloonRunnable);
 
         createLineHighlighter(balloonAction);
     }
 
+    public void hideBalloon() {
+        if (toggleBalloonRunnable != null) {
+            toggleBalloonRunnable.hideBalloon();
+        }
+    }
+
     @Override
     public void dispose() {
+        hideBalloon();
         if (rangeHighlighter != null) {
             editor.getMarkupModel().removeHighlighter(rangeHighlighter);
             rangeHighlighter.dispose();
@@ -73,7 +81,6 @@ public class LineCommentsBlockRenderer implements Disposable {
         private final LineCommentsBlock lineCommentsBlock;
         private final Editor editor;
 
-        private boolean shown;
         private Balloon balloon;
         private PositionTracker<Balloon> positionTracker;
 
@@ -84,20 +91,35 @@ public class LineCommentsBlockRenderer implements Disposable {
 
         @Override
         public void run() {
-            if (shown) {
-                balloon.hide();
-                balloon.dispose();
-                balloon = null;
+            synchronized (lineCommentsBlock) {
+                if (balloon == null) {
+                    showBalloon();
+                } else {
+                    hideBalloon();
+                }
+            }
+        }
 
-                positionTracker.dispose();
-                positionTracker = null;
-            } else {
+        public void hideBalloon() {
+            synchronized (lineCommentsBlock) {
+                if (balloon != null) {
+                    balloon.hide();
+                    balloon.dispose();
+                    balloon = null;
+
+                    positionTracker.dispose();
+                    positionTracker = null;
+                }
+            }
+        }
+
+        public void showBalloon() {
+            synchronized (lineCommentsBlock) {
                 createBalloon();
                 createBalloonPositionTracker();
 
                 balloon.show(positionTracker, Balloon.Position.below);
             }
-            shown = !shown;
         }
 
         private void createBalloon() {
