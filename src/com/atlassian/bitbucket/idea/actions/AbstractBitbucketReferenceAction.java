@@ -45,7 +45,7 @@ public abstract class AbstractBitbucketReferenceAction extends DumbAwareAction {
         performActionWithContext(BitbucketActionContext.create(e));
     }
 
-    // TODO copy-pasted to BitbucketActionContext and ListOpenPullRequestsAction
+    // TODO copy-pasted to BitbucketActionContext
     private BitbucketUriBuilder getBitbucketUriBuilder(Project project, VirtualFile file) {
         BitbucketUriBuilderProvider uriBuilderProvider = project.getComponent(BitbucketUriBuilderProvider.class);
         return uriBuilderProvider.getBitbucketUriBuilder(file);
