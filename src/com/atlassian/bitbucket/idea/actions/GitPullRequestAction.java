@@ -74,6 +74,7 @@ public class GitPullRequestAction extends GitRepositoryAction {
             return;
         }
 
+        // TODO: In order to get the benefit of the credentials cache, I really want to use the http(s) remote
         final String remoteUrl = remote.getFirstUrl();
         if (remoteUrl == null) {
             showError(project, "URL to remote was null");
