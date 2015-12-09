@@ -29,7 +29,6 @@ public class LineCommentsBlockRenderer implements Disposable {
     private final Editor editor;
     private final LineCommentsBlock lineCommentsBlock;
 
-    private Balloon commentsBlockBalloon;
     private RangeHighlighter rangeHighlighter;
 
     public LineCommentsBlockRenderer(Editor editor, LineCommentsBlock lineCommentsBlock) {
@@ -45,7 +44,6 @@ public class LineCommentsBlockRenderer implements Disposable {
     @Override
     public void dispose() {
         editor.getMarkupModel().removeHighlighter(rangeHighlighter);
-        commentsBlockBalloon.dispose();
         rangeHighlighter.dispose();
     }
 
@@ -103,7 +101,7 @@ public class LineCommentsBlockRenderer implements Disposable {
         private void createBalloon() {
             BalloonBuilder builder = JBPopupFactory.getInstance()
                     .createDialogBalloonBuilder(CommentsUIHelper.buildCommentsBlockPanel(lineCommentsBlock), "Comments");
-            builder.setCloseButtonEnabled(true);
+            builder.setCloseButtonEnabled(false);
             balloon = builder.setShadow(true).createBalloon();
         }
 
