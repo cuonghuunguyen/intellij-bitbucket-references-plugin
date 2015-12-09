@@ -61,7 +61,7 @@ public class LineCommentsBlockRenderer implements Disposable {
         TextAttributes textAttributes = new TextAttributes();
         textAttributes.setBackgroundColor(HIGHLIGHT_COLOR);
 
-        int lineNumber = lineCommentsBlock.getLineNumber();
+        int lineNumber = lineCommentsBlock.getLineNumber() - 1; // IDEA counts lines from 0
 
         rangeHighlighter = editor.getMarkupModel()
                 .addLineHighlighter(lineNumber, HIGHLIGHT_LEVEL, textAttributes);
@@ -134,7 +134,7 @@ public class LineCommentsBlockRenderer implements Disposable {
             if (balloon == null) {
                 throw new IllegalStateException("Comments block balloon for line " + lineNumber + " should be created first");
             }
-            final LogicalPosition position = new LogicalPosition(lineNumber + 1, 0);
+            final LogicalPosition position = new LogicalPosition(lineNumber, 0);
             final Dimension preferredSize = balloon.getPreferredSize();
 
             positionTracker = new PositionTracker<Balloon>(editor.getContentComponent()) {
