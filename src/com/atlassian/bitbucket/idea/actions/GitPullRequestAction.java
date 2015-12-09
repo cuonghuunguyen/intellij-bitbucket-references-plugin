@@ -1,55 +1,35 @@
-/*
- * Copyright 2000-2014 JetBrains s.r.o.
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- * http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
 package com.atlassian.bitbucket.idea.actions;
 
 import com.atlassian.bitbucket.idea.dialog.GitPullRequestDialog;
+import com.atlassian.bitbucket.idea.model.PullRequest;
 import com.atlassian.bitbucket.idea.model.PullRequestServiceImpl;
 import com.intellij.dvcs.DvcsUtil;
-import com.intellij.history.Label;
-import com.intellij.history.LocalHistory;
 import com.intellij.openapi.components.ServiceManager;
 import com.intellij.openapi.progress.ProgressIndicator;
 import com.intellij.openapi.progress.Task;
 import com.intellij.openapi.project.Project;
-import com.intellij.openapi.util.Computable;
+import com.intellij.openapi.ui.Messages;
 import com.intellij.openapi.vcs.VcsException;
-import com.intellij.openapi.vcs.update.ActionInfo;
+import com.intellij.openapi.vcs.changes.Change;
+import com.intellij.openapi.vcs.changes.ChangeListManager;
 import com.intellij.openapi.vfs.VfsUtil;
 import com.intellij.openapi.vfs.VirtualFile;
-import git4idea.GitRevisionNumber;
 import git4idea.GitUtil;
 import git4idea.GitVcs;
 import git4idea.actions.GitRepositoryAction;
-import git4idea.commands.*;
-import git4idea.i18n.GitBundle;
-import git4idea.merge.GitMergeUtil;
+import git4idea.commands.Git;
+import git4idea.commands.GitCommandResult;
+import git4idea.commands.GitLineHandlerAdapter;
+import git4idea.commands.GitLineHandlerListener;
 import git4idea.repo.GitRemote;
 import git4idea.repo.GitRepository;
 import git4idea.repo.GitRepositoryManager;
+import git4idea.reset.GitResetMode;
 import git4idea.util.GitUIUtil;
-import git4idea.util.LocalChangesWouldBeOverwrittenHelper;
-import git4idea.util.UntrackedFilesNotifier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-
-import static git4idea.commands.GitLocalChangesWouldBeOverwrittenDetector.Operation.MERGE;
+import java.util.*;
 
 public class GitPullRequestAction extends GitRepositoryAction {
 
@@ -59,54 +39,10 @@ public class GitPullRequestAction extends GitRepositoryAction {
         pullRequestService = new PullRequestServiceImpl();
     }
 
-    protected static class DialogState {
-        final VirtualFile selectedRoot;
-        final String progressTitle;
-        final Computable<GitLineHandler> handlerProvider;
-
-        DialogState(@NotNull VirtualFile root, @NotNull String title, @NotNull Computable<GitLineHandler> provider) {
-            selectedRoot = root;
-            progressTitle = title;
-            handlerProvider = provider;
-        }
-    }
-
     @Override
     @NotNull
     protected String getActionName() {
-        return GitBundle.getString("pull.action.name");
-    }
-
-    @Nullable
-    protected DialogState displayDialog(@NotNull Project project,
-                                        @NotNull List<VirtualFile> gitRoots,
-                                        @NotNull VirtualFile defaultRoot) {
-        final GitPullRequestDialog dialog = new GitPullRequestDialog(project, pullRequestService, defaultRoot);
-        dialog.show();
-        if (!dialog.isOK()) {
-            return null;
-        }
-
-        GitRepositoryManager repositoryManager = GitUtil.getRepositoryManager(project);
-        GitRepository repository = repositoryManager.getRepositoryForRoot(defaultRoot);
-        assert repository != null : "Repository can't be null for root " + defaultRoot;
-
-        // TODO: get remote
-        String remoteOrUrl = null; //dialog.getRemote();
-
-        GitRemote remote = GitUtil.findRemoteByName(repository, remoteOrUrl);
-        final String url = (remote == null) ? remoteOrUrl : remote.getFirstUrl();
-        if (url == null) {
-            return null;
-        }
-
-        Computable<GitLineHandler> handlerProvider = new Computable<GitLineHandler>() {
-            @Override
-            public GitLineHandler compute() {
-                return dialog.makeHandler(url);
-            }
-        };
-        return new DialogState(defaultRoot, "Review Pull Request", handlerProvider);
+        return "Review Pull Request";
     }
 
     protected void perform(@NotNull final Project project,
@@ -114,45 +50,82 @@ public class GitPullRequestAction extends GitRepositoryAction {
                            @NotNull final VirtualFile defaultRoot,
                            final Set<VirtualFile> affectedRoots,
                            final List<VcsException> exceptions) throws VcsException {
-        final DialogState dialogState = displayDialog(project, gitRoots, defaultRoot);
-        if (dialogState == null) {
+
+        ChangeListManager changeListManager = ChangeListManager.getInstance(project);
+        Collection<Change> allChanges = changeListManager.getAllChanges();
+        if (allChanges.size() != 0) {
+            showError(project);
             return;
         }
-        final VirtualFile selectedRoot = dialogState.selectedRoot;
-        final Computable<GitLineHandler> handlerProvider = dialogState.handlerProvider;
-        final Label beforeLabel = LocalHistory.getInstance().putSystemLabel(project, "Before update");
 
-        new Task.Backgroundable(project, dialogState.progressTitle, false) {
+        if (gitRoots.size() > 1) {
+            showError(project, "Unable to work with multiple git roots.");
+            return;
+        }
+
+        final GitRepositoryManager repositoryManager = GitUtil.getRepositoryManager(project);
+        final GitRepository repository = repositoryManager.getRepositoryForRoot(defaultRoot);
+        if (repository == null) {
+            showError(project, "Unable to get repository for git root.");
+            return;
+        }
+
+        final GitRemote remote = GitUtil.findRemoteByName(repository, "origin");
+        if (remote == null) {
+            showError(project, "Couldn't find remote named 'origin'");
+            return;
+        }
+
+        final String remoteUrl = remote.getFirstUrl();
+        if (remoteUrl == null) {
+            showError(project, "URL to remote was null");
+            return;
+        }
+
+        final PullRequest pullRequest = displayDialog(project, defaultRoot);
+        if (pullRequest == null) {
+            return;
+        }
+
+        new Task.Backgroundable(project, "Setting up Pull Request review", false) {
             @Override
             public void run(@NotNull ProgressIndicator indicator) {
-                final GitRepositoryManager repositoryManager = GitUtil.getRepositoryManager(project);
                 final Git git = ServiceManager.getService(Git.class);
-                final GitLocalChangesWouldBeOverwrittenDetector localChangesDetector =
-                        new GitLocalChangesWouldBeOverwrittenDetector(selectedRoot, MERGE);
-                final GitUntrackedFilesOverwrittenByOperationDetector untrackedFilesDetector =
-                        new GitUntrackedFilesOverwrittenByOperationDetector(selectedRoot);
-
                 DvcsUtil.workingTreeChangeStarted(project);
                 try {
-                    GitCommandResult result = git.runCommand(new Computable<GitLineHandler>() {
-                        @Override
-                        public GitLineHandler compute() {
-                            GitLineHandler handler = handlerProvider.compute();
-                            handler.addLineListener(localChangesDetector);
-                            handler.addLineListener(untrackedFilesDetector);
-                            return handler;
-                        }
-                    });
-                    affectedRoots.add(selectedRoot);
+                    final String remoteRef = String.format("refs/pull-requests/%d/merge", pullRequest.getId());
+                    final String localRef = String.format("pull-requests/%d/merge", pullRequest.getId());
 
-                    GitRepository repository = repositoryManager.getRepositoryForRoot(selectedRoot);
-                    assert repository != null : "Repository can't be null for root " + selectedRoot;
-                    String revision = repository.getCurrentRevision();
-                    if (revision == null) {
+                    GitLineHandlerAdapter lineListener = new GitLineHandlerAdapter();
+                    final List<GitLineHandlerListener> lineListeners = Collections.<GitLineHandlerListener>singletonList(lineListener);
+
+                    // TODO: Check that the ref doesn't already exist (if it does, delete it)
+                    // TODO: I should probably check that the ref exists... (though we get a nice error dialog if it doesn't)
+
+                    // git fetch origin refs/pull-requests/1/merge:pull-requests/1/merge
+                    GitCommandResult result = git.fetch(repository, remoteUrl, remote.getName(), lineListeners, remoteRef + ":" + localRef);
+                    if (!result.success()) {
+                        handleError(result, project, repositoryManager, defaultRoot);
                         return;
                     }
-                    final GitRevisionNumber currentRev = new GitRevisionNumber(revision);
-                    handleResult(result, project, localChangesDetector, untrackedFilesDetector, repository, currentRev, affectedRoots, beforeLabel);
+
+                    // git checkout pull-requests/1/merge
+                    result = git.checkout(repository, localRef, null, false, lineListener);
+                    if (!result.success()) {
+                        handleError(result, project, repositoryManager, defaultRoot);
+                        return;
+                    }
+
+                    // git reset --soft HEAD^
+                    result = git.reset(repository, GitResetMode.SOFT, "HEAD^", lineListener);
+                    if (!result.success()) {
+                        handleError(result, project, repositoryManager, defaultRoot);
+                        return;
+                    }
+
+                    affectedRoots.add(defaultRoot);
+
+                    handleResult(result, project, repository, affectedRoots);
                 } finally {
                     DvcsUtil.workingTreeChangeFinished(project);
                 }
@@ -161,32 +134,52 @@ public class GitPullRequestAction extends GitRepositoryAction {
         }.queue();
     }
 
-    private void handleResult(GitCommandResult result, Project project, GitLocalChangesWouldBeOverwrittenDetector localChangesDetector,
-                              GitUntrackedFilesOverwrittenByOperationDetector untrackedFilesDetector, GitRepository repository,
-                              GitRevisionNumber currentRev, Set<VirtualFile> affectedRoots, Label beforeLabel) {
-        GitRepositoryManager repositoryManager = GitUtil.getRepositoryManager(project);
-        VirtualFile root = repository.getRoot();
-        if (result.success()) {
-            VfsUtil.markDirtyAndRefresh(false, true, false, root);
-            List<VcsException> exceptions = new ArrayList<VcsException>();
-            GitMergeUtil.showUpdates(this, project, exceptions, root, currentRev, beforeLabel, getActionName(), ActionInfo.UPDATE);
-            repositoryManager.updateRepository(root);
-            runFinalTasks(project, GitVcs.getInstance(project), affectedRoots, getActionName(), exceptions);
-        } else if (localChangesDetector.wasMessageDetected()) {
-            LocalChangesWouldBeOverwrittenHelper.showErrorNotification(project, repository.getRoot(), getActionName(),
-                    localChangesDetector.getRelativeFilePaths());
-        } else if (untrackedFilesDetector.wasMessageDetected()) {
-            UntrackedFilesNotifier.notifyUntrackedFilesOverwrittenBy(project, root, untrackedFilesDetector.getRelativeFilePaths(),
-                    getActionName(), null);
-        } else {
-            GitUIUtil.notifyError(project, "Git " + getActionName() + " Failed", result.getErrorOutputAsJoinedString(), true, null);
-            repositoryManager.updateRepository(root);
-        }
+    private void showError(@NotNull Project project) {
+        Messages.showMessageDialog(project, "You have unsaved changes.  Please save/stash your work first.", "Pull Request Review", Messages.getErrorIcon());
     }
 
     @Override
     protected boolean executeFinalTasksSynchronously() {
         return false;
+    }
+
+    @Nullable
+    private PullRequest displayDialog(@NotNull Project project, @NotNull VirtualFile gitRoot) {
+        final GitPullRequestDialog dialog = new GitPullRequestDialog(project, pullRequestService, gitRoot);
+        dialog.show();
+
+        if (!dialog.isOK()) {
+            return null;
+        }
+
+        return dialog.getSelectedPullRequest();
+    }
+
+    private void handleResult(GitCommandResult result, Project project, GitRepository repository, Set<VirtualFile> affectedRoots) {
+        GitRepositoryManager repositoryManager = GitUtil.getRepositoryManager(project);
+        VirtualFile root = repository.getRoot();
+        if (result.success()) {
+            VfsUtil.markDirtyAndRefresh(false, true, false, root);
+            List<VcsException> exceptions = new ArrayList<>();
+            repositoryManager.updateRepository(root);
+            GitVcs gitVcs = GitVcs.getInstance(project);
+            if (gitVcs == null) {
+                showError(project, "Git VCS is null");
+                return;
+            }
+            runFinalTasks(project, gitVcs, affectedRoots, getActionName(), exceptions);
+        } else {
+            handleError(result, project, repositoryManager, root);
+        }
+    }
+
+    private void handleError(GitCommandResult result, Project project, GitRepositoryManager repositoryManager, VirtualFile root) {
+        GitUIUtil.notifyError(project, "Git " + getActionName() + " Failed", result.getErrorOutputAsJoinedString(), true, null);
+        repositoryManager.updateRepository(root);
+    }
+
+    private void showError(Project project, String message) {
+        Messages.showMessageDialog(project, message, "Review Pull Request", Messages.getErrorIcon());
     }
 
 }
