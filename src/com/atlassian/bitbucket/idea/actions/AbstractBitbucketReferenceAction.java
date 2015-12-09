@@ -13,7 +13,6 @@ import com.intellij.openapi.editor.Editor;
 import com.intellij.openapi.editor.SelectionModel;
 import com.intellij.openapi.project.DumbAwareAction;
 import com.intellij.openapi.project.Project;
-import com.intellij.openapi.util.IconLoader;
 import com.intellij.openapi.vcs.FileStatus;
 import com.intellij.openapi.vcs.FileStatusManager;
 import com.intellij.openapi.vfs.VirtualFile;
@@ -22,28 +21,23 @@ import com.intellij.openapi.wm.ex.StatusBarEx;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import javax.swing.*;
 import java.net.URI;
 import java.util.ArrayList;
 
 public abstract class AbstractBitbucketReferenceAction extends DumbAwareAction {
-    private static final String DEFAULT_ICON = "bitbucket.png";
-
     private static final Logger log = Logger.getInstance(Constants.LOGGER_NAME);
 
     public AbstractBitbucketReferenceAction() {
         this(null, null);
     }
 
-    public AbstractBitbucketReferenceAction(String iconName) {
-        this(null, null, iconName);
-    }
-
     public AbstractBitbucketReferenceAction(@Nullable String text, @Nullable String description) {
-        this(text, description, DEFAULT_ICON);
+        this(text, description, Constants.BITBUCKET_ICON);
     }
 
-    public AbstractBitbucketReferenceAction(@Nullable String text, @Nullable String description, @NotNull String icon) {
-        super(text, description, IconLoader.getIcon("/icons/" + icon));
+    public AbstractBitbucketReferenceAction(@Nullable String text, @Nullable String description, @NotNull Icon icon) {
+        super(text, description, icon);
     }
 
     @Override
@@ -90,7 +84,7 @@ public abstract class AbstractBitbucketReferenceAction extends DumbAwareAction {
     protected boolean shouldBeEnabled(@NotNull Project project, @NotNull VirtualFile file, @NotNull AnActionEvent e) {
         FileStatusManager fileStatusManager = FileStatusManager.getInstance(project);
         FileStatus status = fileStatusManager.getStatus(file);
-        return  status != FileStatus.UNKNOWN && status != FileStatus.IGNORED;
+        return status != FileStatus.UNKNOWN && status != FileStatus.IGNORED;
     }
 
     @Override
