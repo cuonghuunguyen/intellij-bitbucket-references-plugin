@@ -83,6 +83,14 @@ public class RestParserTest {
         RestPullRequest restPullRequest = RestParser.parsePullRequest(json);
 
         assertThat(restPullRequest.getId(), is(2L));
+        assertThat(restPullRequest.getCreatedDate(), is(new Date(1449532060000L)));
+        assertThat(restPullRequest.getTitle(), is("Remove development section from readme"));
+
+        RestUser author = restPullRequest.getAuthor();
+        assertThat(author, is(notNullValue()));
+        assertThat(author.getDisplayName(), is("Daniil Penkin"));
+        assertThat(author.getName(), is("dpenkin"));
+        assertThat(author.getLink(), is("https://stash.dev.internal.atlassian.com/users/dpenkin"));
     }
 
     @Test

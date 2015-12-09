@@ -6,6 +6,7 @@ import com.atlassian.bitbucket.idea.pullrequest.PullRequest;
 import com.atlassian.bitbucket.idea.pullrequest.PullRequestService;
 import com.intellij.dvcs.DvcsUtil;
 import com.intellij.dvcs.repo.Repository;
+import com.intellij.openapi.application.AccessToken;
 import com.intellij.openapi.components.ServiceManager;
 import com.intellij.openapi.progress.ProgressIndicator;
 import com.intellij.openapi.progress.Task;
@@ -87,7 +88,7 @@ public class GitPullRequestAction extends GitRepositoryAction {
             @Override
             public void run(@NotNull ProgressIndicator indicator) {
                 final Git git = ServiceManager.getService(Git.class);
-                DvcsUtil.workingTreeChangeStarted(project);
+                AccessToken accessToken = DvcsUtil.workingTreeChangeStarted(project);
                 try {
                     final String remoteRef = String.format("refs/pull-requests/%d/merge", pullRequest.getId());
                     final String localRef = String.format("pull-requests/%d/merge", pullRequest.getId());
@@ -125,7 +126,7 @@ public class GitPullRequestAction extends GitRepositoryAction {
 
                     DefaultPullRequestService.getInstance(project).setActivePullRequest(pullRequest);
                 } finally {
-                    DvcsUtil.workingTreeChangeFinished(project);
+                    DvcsUtil.workingTreeChangeFinished(project, accessToken);
                 }
             }
 

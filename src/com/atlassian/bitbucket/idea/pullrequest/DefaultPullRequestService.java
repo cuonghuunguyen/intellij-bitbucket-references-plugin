@@ -77,8 +77,8 @@ public class DefaultPullRequestService implements PullRequestService {
     }
 
     @NotNull
-    private static BitbucketUser user(@NotNull String displayName) {
-        return DefaultBitbucketUser.builder()
+    private static User user(@NotNull String displayName) {
+        return DefaultUser.builder()
                 .displayName(displayName)
                 .build();
     }

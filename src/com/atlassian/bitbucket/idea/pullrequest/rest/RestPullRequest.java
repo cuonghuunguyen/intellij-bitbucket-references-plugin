@@ -1,5 +1,7 @@
 package com.atlassian.bitbucket.idea.pullrequest.rest;
 
+import java.util.Date;
+
 /*
  * Represents Pull Request:
  *
@@ -183,9 +185,28 @@ package com.atlassian.bitbucket.idea.pullrequest.rest;
  * }
  */
 public class RestPullRequest {
+    private Author author;
+    private Date createdDate;
     private long id;
+    private String title;
+
+    public RestUser getAuthor() {
+        return author == null ? null : author.user;
+    }
+
+    public Date getCreatedDate() {
+        return createdDate;
+    }
 
     public long getId() {
         return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    private static class Author {
+        private RestUser user;
     }
 }

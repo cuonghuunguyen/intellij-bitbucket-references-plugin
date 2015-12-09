@@ -8,13 +8,13 @@ import java.util.Date;
 
 public class DefaultPullRequest implements PullRequest {
 
-    private final BitbucketUser author;
+    private final User author;
     private final int id;
     private final ChangedFilesProvider changedFilesProviderDelegate;
     private final Date created;
     private final String title;
 
-    private DefaultPullRequest(int id, BitbucketUser author, ChangedFilesProvider changedFilesProviderDelegate, Date created, String title) {
+    private DefaultPullRequest(int id, User author, ChangedFilesProvider changedFilesProviderDelegate, Date created, String title) {
         this.id = id;
         this.author = author;
         this.changedFilesProviderDelegate = changedFilesProviderDelegate;
@@ -22,12 +22,12 @@ public class DefaultPullRequest implements PullRequest {
         this.title = title;
     }
 
-    public static DefaultPullRequest build(int id, BitbucketUser author, ChangedFilesProvider changedFilesProviderDelegate, Date created, String title) {
+    public static DefaultPullRequest build(int id, User author, ChangedFilesProvider changedFilesProviderDelegate, Date created, String title) {
         return new DefaultPullRequest(id, author, changedFilesProviderDelegate, created, title);
     }
 
     @Override
-    public BitbucketUser getAuthor() {
+    public User getAuthor() {
         return author;
     }
 
