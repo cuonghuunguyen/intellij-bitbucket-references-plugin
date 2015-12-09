@@ -10,7 +10,7 @@ public class DefaultPullRequestRestApi implements PullRequestRestApi {
     private static final String PULL_REQUESTS_PATH = "pull-requests";
     private static final String PULL_REQUEST_PATH_PATTERN = "pull-requests/%d";
     private static final String PULL_REQUEST_CHANGES_PATH_PATTERN = "pull-requests/%d/changes";
-    private static final String PULL_REQUEST_PATH_COMMENTS = "pull-requests/%d/comments";
+    private static final String PULL_REQUEST_COMMENTS_PATH_PATTERN = "pull-requests/%d/comments";
 
     private final RestClient restClient;
 
@@ -25,20 +25,20 @@ public class DefaultPullRequestRestApi implements PullRequestRestApi {
     }
 
     @Override
-    public RestPullRequest getPullRequest(int pullRequestId) throws IOException {
+    public RestPullRequest getPullRequest(long pullRequestId) throws IOException {
         JsonObject response = restClient.get(String.format(PULL_REQUEST_PATH_PATTERN, pullRequestId));
         return RestParser.parsePullRequest(response);
     }
 
     @Override
-    public List<RestChangedFile> getChanges(int pullRequestId) throws IOException {
+    public List<RestChangedFile> getChanges(long pullRequestId) throws IOException {
         JsonObject response = restClient.get(String.format(PULL_REQUEST_CHANGES_PATH_PATTERN, pullRequestId));
         return RestParser.parseChangedFiles(response);
     }
 
     @Override
-    public List<RestComment> getComments(int pullRequestId, String path) throws IOException {
-        JsonObject response = restClient.get(String.format(PULL_REQUEST_PATH_PATTERN, pullRequestId));
+    public List<RestComment> getComments(long pullRequestId, String path) throws IOException {
+        JsonObject response = restClient.get(String.format(PULL_REQUEST_COMMENTS_PATH_PATTERN, pullRequestId));
         return RestParser.parseComments(response);
     }
 }

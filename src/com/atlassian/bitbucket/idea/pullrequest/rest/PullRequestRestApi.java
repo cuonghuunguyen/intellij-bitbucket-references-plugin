@@ -7,9 +7,9 @@ public interface PullRequestRestApi {
 
     List<RestPullRequest> getPullRequests() throws IOException;
 
-    RestPullRequest getPullRequest(int pullRequestId) throws IOException;
+    RestPullRequest getPullRequest(long pullRequestId) throws IOException;
 
-    List<RestChangedFile> getChanges(int pullRequestId) throws IOException;
+    List<RestChangedFile> getChanges(long pullRequestId) throws IOException;
 
-    List<RestComment> getComments(int pullRequestId, String path) throws IOException;
+    List<RestComment> getComments(long pullRequestId, String path) throws IOException;
 }
