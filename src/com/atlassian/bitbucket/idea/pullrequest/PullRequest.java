@@ -188,7 +188,7 @@ import java.util.Date;
  */
 public interface PullRequest extends ChangedFilesProvider {
 
-    String getAuthor();
+    BitbucketUser getAuthor();
 
     Date getCreatedDate();
 

@@ -49,7 +49,7 @@ public class GitPullRequestDialog extends DialogWrapper {
         columnModel.getColumn(3).setMinWidth(100);
         columnModel.getColumn(3).setMaxWidth(100);
 
-        pullRequestTableSorter = new TableRowSorter<>(pullRequestTableModel);
+        pullRequestTableSorter = new TableRowSorter<TableModel>(pullRequestTableModel);
         pullRequestTableSorter.setSortKeys(Collections.singletonList(new RowSorter.SortKey(3, SortOrder.ASCENDING)));
         pullRequestTableSorter.sort();
         pullRequestTable.setRowSorter(pullRequestTableSorter);

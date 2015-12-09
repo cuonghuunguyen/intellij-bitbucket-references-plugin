@@ -122,6 +122,8 @@ public class GitPullRequestAction extends GitRepositoryAction {
                     affectedRoots.add(defaultRoot);
 
                     handleResult(result, project, repository, affectedRoots);
+
+                    DefaultPullRequestService.getInstance(project).setActivePullRequest(pullRequest);
                 } finally {
                     DvcsUtil.workingTreeChangeFinished(project);
                 }
@@ -157,7 +159,7 @@ public class GitPullRequestAction extends GitRepositoryAction {
         VirtualFile root = repository.getRoot();
         if (result.success()) {
             VfsUtil.markDirtyAndRefresh(false, true, false, root);
-            List<VcsException> exceptions = new ArrayList<>();
+            List<VcsException> exceptions = new ArrayList<VcsException>();
             repositoryManager.updateRepository(root);
             GitVcs gitVcs = GitVcs.getInstance(project);
             if (gitVcs == null) {

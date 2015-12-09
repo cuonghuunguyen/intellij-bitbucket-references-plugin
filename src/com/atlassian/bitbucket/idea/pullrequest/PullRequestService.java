@@ -21,5 +21,7 @@ public interface PullRequestService {
     @Nullable
     PullRequest getActivePullRequest();
 
-    List<PullRequest> getOpenPullRequests(Repository repository);
+    void setActivePullRequest(@Nullable PullRequest pullRequest);
+
+    List<PullRequest> getOpenPullRequests(@NotNull Repository repository);
 }
