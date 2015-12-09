@@ -31,6 +31,8 @@ import git4idea.util.GitUIUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.util.*;
 
 public class GitPullRequestAction extends GitRepositoryAction {
@@ -87,7 +89,7 @@ public class GitPullRequestAction extends GitRepositoryAction {
             @Override
             public void run(@NotNull ProgressIndicator indicator) {
                 final Git git = ServiceManager.getService(Git.class);
-                AccessToken accessToken = DvcsUtil.workingTreeChangeStarted(project);
+                AccessToken accessToken = workingTreeChangeStarted(project);
                 try {
                     final String remoteRef = String.format("refs/pull-requests/%d/merge", pullRequest.getId());
                     final String localRef = String.format("pull-requests/%d/merge", pullRequest.getId());
@@ -125,7 +127,7 @@ public class GitPullRequestAction extends GitRepositoryAction {
 
                     ServiceManager.getService(project, PullRequestService.class).setActivePullRequest(pullRequest);
                 } finally {
-                    DvcsUtil.workingTreeChangeFinished(project, accessToken);
+                    workingTreeChangeFinished(project, accessToken);
                 }
             }
 
@@ -181,4 +183,48 @@ public class GitPullRequestAction extends GitRepositoryAction {
         Messages.showMessageDialog(project, message, "Review Pull Request", Messages.getErrorIcon());
     }
 
+    /**
+     * Work around a change between IDEA 15 (which returns a token) and IDEA 14 (which doesn't)
+     */
+    @Nullable
+    private AccessToken workingTreeChangeStarted(@NotNull Project project) {
+        try {
+            Method workingTreeChangeStartedMethod = DvcsUtil.class.getMethod("workingTreeChangeStarted", Project.class);
+            Object returnValue = workingTreeChangeStartedMethod.invoke(null, project);
+            if (returnValue != null && returnValue instanceof AccessToken) {
+                return (AccessToken) returnValue;
+            } else {
+                return null;
+            }
+        } catch (NoSuchMethodException e) {
+            throw new RuntimeException("Unable to mark start of working tree change", e);
+        } catch (InvocationTargetException e) {
+            throw new RuntimeException("Unable to mark start of working tree change", e);
+        } catch (IllegalAccessException e) {
+            throw new RuntimeException("Unable to mark start of working tree change", e);
+        }
+    }
+
+    /**
+     * Work around a change between IDEA 15 (which requires a token) and IDEA 14 (which doesn't)
+     */
+    private void workingTreeChangeFinished(@NotNull Project project, @Nullable AccessToken token) {
+        try {
+            if (token == null) {
+                // IDEA 14
+                Method workingTreeChangeFinishedMethod = DvcsUtil.class.getMethod("workingTreeChangeFinished", Project.class);
+                workingTreeChangeFinishedMethod.invoke(null, project);
+            } else {
+                // IDEA 15
+                Method workingTreeChangeFinishedMethod = DvcsUtil.class.getMethod("workingTreeChangeFinished", Project.class, AccessToken.class);
+                workingTreeChangeFinishedMethod.invoke(null, project, token);
+            }
+        } catch (NoSuchMethodException e) {
+            throw new RuntimeException("Unable to mark finish of working tree change", e);
+        } catch (InvocationTargetException e) {
+            throw new RuntimeException("Unable to mark finish of working tree change", e);
+        } catch (IllegalAccessException e) {
+            throw new RuntimeException("Unable to mark finish of working tree change", e);
+        }
+    }
 }
