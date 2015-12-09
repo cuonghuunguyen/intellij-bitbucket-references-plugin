@@ -1,10 +1,10 @@
 package com.atlassian.bitbucket.idea.dialog;
 
-import com.atlassian.bitbucket.idea.model.PullRequest;
-import com.atlassian.bitbucket.idea.model.PullRequestService;
+import com.atlassian.bitbucket.idea.pullrequest.PullRequest;
+import com.atlassian.bitbucket.idea.pullrequest.PullRequestService;
+import com.intellij.dvcs.repo.Repository;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.DialogWrapper;
-import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.ui.table.JBTable;
 
 import javax.swing.*;
@@ -26,12 +26,12 @@ public class GitPullRequestDialog extends DialogWrapper {
 
     private PullRequest selectedPullRequest;
 
-    public GitPullRequestDialog(Project project, PullRequestService pullRequestService, VirtualFile gitRoot) {
+    public GitPullRequestDialog(Project project, PullRequestService pullRequestService, Repository repository) {
         super(project, true);
 
         setTitle("Review Pull Request");
 
-        pullRequestTableModel = new PullRequestTableModel(pullRequestService, gitRoot);
+        pullRequestTableModel = new PullRequestTableModel(pullRequestService, repository);
         pullRequestTable.setModel(pullRequestTableModel);
         pullRequestTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         pullRequestTable.setStriped(true);

@@ -1,8 +1,8 @@
 package com.atlassian.bitbucket.idea.dialog;
 
-import com.atlassian.bitbucket.idea.model.PullRequest;
-import com.atlassian.bitbucket.idea.model.PullRequestService;
-import com.intellij.openapi.vfs.VirtualFile;
+import com.atlassian.bitbucket.idea.pullrequest.PullRequest;
+import com.atlassian.bitbucket.idea.pullrequest.PullRequestService;
+import com.intellij.dvcs.repo.Repository;
 
 import javax.swing.table.AbstractTableModel;
 import java.util.Date;
@@ -11,13 +11,13 @@ import java.util.function.Function;
 
 public class PullRequestTableModel extends AbstractTableModel {
 
-    private final VirtualFile gitRoot;
+    private final Repository repository;
     private final PullRequestService pullRequestService;
 
     private List<PullRequest> openPullRequests;
 
-    public PullRequestTableModel(PullRequestService pullRequestService, VirtualFile gitRoot) {
-        this.gitRoot = gitRoot;
+    public PullRequestTableModel(PullRequestService pullRequestService, Repository repository) {
+        this.repository = repository;
         this.pullRequestService = pullRequestService;
         updateData();
     }
@@ -52,7 +52,7 @@ public class PullRequestTableModel extends AbstractTableModel {
     }
 
     private void updateData() {
-        openPullRequests = pullRequestService.getOpenPullRequests(gitRoot);
+        openPullRequests = pullRequestService.getOpenPullRequests(repository);
         fireTableDataChanged();
     }
 
@@ -69,9 +69,9 @@ public class PullRequestTableModel extends AbstractTableModel {
 
     private enum Columns {
         ID("ID", Integer.class, PullRequest::getId),
-        DESCRIPTION("Description", String.class, PullRequest::getDescription),
+        DESCRIPTION("Title", String.class, PullRequest::getTitle),
         AUTHOR("Author", String.class, PullRequest::getAuthor),
-        DATE("Date", Date.class, PullRequest::getCreated);
+        DATE("Created", Date.class, PullRequest::getCreatedDate);
 
         private final String name;
         private final Class<?> clazz;

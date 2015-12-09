@@ -1,9 +1,11 @@
 package com.atlassian.bitbucket.idea.actions;
 
 import com.atlassian.bitbucket.idea.dialog.GitPullRequestDialog;
-import com.atlassian.bitbucket.idea.model.PullRequest;
-import com.atlassian.bitbucket.idea.model.PullRequestServiceImpl;
+import com.atlassian.bitbucket.idea.pullrequest.DefaultPullRequestService;
+import com.atlassian.bitbucket.idea.pullrequest.PullRequest;
+import com.atlassian.bitbucket.idea.pullrequest.PullRequestService;
 import com.intellij.dvcs.DvcsUtil;
+import com.intellij.dvcs.repo.Repository;
 import com.intellij.openapi.components.ServiceManager;
 import com.intellij.openapi.progress.ProgressIndicator;
 import com.intellij.openapi.progress.Task;
@@ -32,12 +34,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 
 public class GitPullRequestAction extends GitRepositoryAction {
-
-    private PullRequestServiceImpl pullRequestService;
-
-    public GitPullRequestAction() {
-        pullRequestService = new PullRequestServiceImpl();
-    }
 
     @Override
     @NotNull
@@ -82,7 +78,7 @@ public class GitPullRequestAction extends GitRepositoryAction {
             return;
         }
 
-        final PullRequest pullRequest = displayDialog(project, defaultRoot);
+        final PullRequest pullRequest = displayDialog(project, repository);
         if (pullRequest == null) {
             return;
         }
@@ -144,8 +140,9 @@ public class GitPullRequestAction extends GitRepositoryAction {
     }
 
     @Nullable
-    private PullRequest displayDialog(@NotNull Project project, @NotNull VirtualFile gitRoot) {
-        final GitPullRequestDialog dialog = new GitPullRequestDialog(project, pullRequestService, gitRoot);
+    private PullRequest displayDialog(@NotNull Project project, @NotNull Repository repository) {
+        final PullRequestService pullRequestService = DefaultPullRequestService.getInstance(project);
+        final GitPullRequestDialog dialog = new GitPullRequestDialog(project, pullRequestService, repository);
         dialog.show();
 
         if (!dialog.isOK()) {

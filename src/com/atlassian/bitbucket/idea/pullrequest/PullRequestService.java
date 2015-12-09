@@ -1,8 +1,11 @@
 package com.atlassian.bitbucket.idea.pullrequest;
 
+import com.intellij.dvcs.repo.Repository;
 import com.intellij.openapi.vfs.VirtualFile;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 /**
  * IntelliJ project service for Pull Request
@@ -17,4 +20,6 @@ public interface PullRequestService {
 
     @Nullable
     PullRequest getActivePullRequest();
+
+    List<PullRequest> getOpenPullRequests(Repository repository);
 }
