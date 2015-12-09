@@ -1,38 +1,12 @@
 package com.atlassian.bitbucket.idea.pullrequest.comment;
 
-import com.atlassian.bitbucket.idea.pullrequest.BitbucketUser;
+import com.atlassian.bitbucket.idea.pullrequest.User;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Date;
 import java.util.List;
 
-/**
- * Represents a comment:
- *
- * {
- *     "properties": {
- *         "repositoryId": 8456
- *     },
- *     "id": 131703,
- *     "version": 0,
- *     "text": "Hey guys, I want to comment here too.",
- *     "author": {
- *         ...
- *     },
- *     "createdDate": 1449532120000,
- *     "updatedDate": 1449532120000,
- *     "comments": [],
- *     "anchor": {
- *         ...
- *     },
- *     "tasks": [],
- *     "permittedOperations": {
- *         "editable": true,
- *         "deletable": true
- *     }
- * }
- */
 public interface Comment {
 
     @Nullable
@@ -44,7 +18,7 @@ public interface Comment {
     String getText();
 
     @NotNull
-    BitbucketUser getCommentator();
+    User getCommentator();
 
     @NotNull
     Date getCreatedDate();

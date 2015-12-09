@@ -2,13 +2,13 @@ package com.atlassian.bitbucket.idea.pullrequest;
 
 import java.net.URI;
 
-public class DefaultBitbucketUser implements BitbucketUser {
+public class DefaultUser implements User {
 
     private final String displayName;
     private final String slug;
     private final URI userUri;
 
-    private DefaultBitbucketUser(Builder builder) {
+    private DefaultUser(Builder builder) {
         displayName = builder.displayName;
         slug = builder.slug;
         userUri = builder.userUri;
@@ -64,8 +64,8 @@ public class DefaultBitbucketUser implements BitbucketUser {
             return this;
         }
 
-        public DefaultBitbucketUser build() {
-            return new DefaultBitbucketUser(this);
+        public DefaultUser build() {
+            return new DefaultUser(this);
         }
     }
 }

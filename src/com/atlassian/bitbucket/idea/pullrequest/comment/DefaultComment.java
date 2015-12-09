@@ -1,6 +1,6 @@
 package com.atlassian.bitbucket.idea.pullrequest.comment;
 
-import com.atlassian.bitbucket.idea.pullrequest.BitbucketUser;
+import com.atlassian.bitbucket.idea.pullrequest.User;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -11,7 +11,7 @@ import java.util.List;
 public class DefaultComment implements Comment {
     private final CommentAnchor anchor;
     private final String text;
-    private final BitbucketUser commentator;
+    private final User commentator;
     private final Date createdDate;
     private final Date updatedDate;
     private final List<Comment> replies;
@@ -49,7 +49,7 @@ public class DefaultComment implements Comment {
 
     @NotNull
     @Override
-    public BitbucketUser getCommentator() {
+    public User getCommentator() {
         return commentator;
     }
 
@@ -89,7 +89,7 @@ public class DefaultComment implements Comment {
     public static final class Builder {
         private CommentAnchor anchor;
         private String text;
-        private BitbucketUser commentator;
+        private User commentator;
         private Date createdDate;
         private Date updatedDate;
         private List<Comment> replies;
@@ -111,7 +111,7 @@ public class DefaultComment implements Comment {
             return this;
         }
 
-        public Builder commentator(@NotNull BitbucketUser commentator) {
+        public Builder commentator(@NotNull User commentator) {
             this.commentator = commentator;
             return this;
         }
