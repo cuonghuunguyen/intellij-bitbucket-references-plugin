@@ -1,5 +1,7 @@
-package com.atlassian.bitbucket.idea.comment;
+package com.atlassian.bitbucket.idea.pullrequest.comment;
 
+import com.atlassian.bitbucket.idea.pullrequest.BitbucketUser;
+import com.atlassian.bitbucket.idea.pullrequest.DefaultBitbucketUser;
 import com.google.common.collect.ImmutableList;
 import org.jetbrains.annotations.NotNull;
 
@@ -9,7 +11,6 @@ import java.util.Collections;
 import java.util.Date;
 
 public class DummyCommentProvider implements CommentProvider {
-
 
     public static final BitbucketUser COMMENTATOR = DefaultBitbucketUser.builder()
             .displayName("Daniil Penkin")

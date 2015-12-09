@@ -1,4 +1,4 @@
-package com.atlassian.bitbucket.idea.comment.component;
+package com.atlassian.bitbucket.idea.pullrequest.comment.ui;
 
 import com.intellij.openapi.components.AbstractProjectComponent;
 import com.intellij.openapi.fileEditor.FileEditorManagerListener;

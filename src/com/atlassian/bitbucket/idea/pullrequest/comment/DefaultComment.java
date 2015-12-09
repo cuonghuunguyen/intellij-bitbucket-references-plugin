@@ -1,5 +1,6 @@
-package com.atlassian.bitbucket.idea.comment;
+package com.atlassian.bitbucket.idea.pullrequest.comment;
 
+import com.atlassian.bitbucket.idea.pullrequest.BitbucketUser;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

@@ -1,4 +1,4 @@
-package com.atlassian.bitbucket.idea.comment.ui;
+package com.atlassian.bitbucket.idea.pullrequest.comment.ui;
 
 import com.atlassian.bitbucket.idea.Constants;
 import com.intellij.openapi.actionSystem.AnActionEvent;

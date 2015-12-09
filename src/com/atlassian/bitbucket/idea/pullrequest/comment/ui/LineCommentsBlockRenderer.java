@@ -1,7 +1,7 @@
-package com.atlassian.bitbucket.idea.comment.ui;
+package com.atlassian.bitbucket.idea.pullrequest.comment.ui;
 
 import com.atlassian.bitbucket.idea.Constants;
-import com.atlassian.bitbucket.idea.comment.model.LineCommentsBlock;
+import com.atlassian.bitbucket.idea.pullrequest.comment.model.LineCommentsBlock;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.editor.Editor;

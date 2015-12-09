@@ -1,4 +1,4 @@
-package com.atlassian.bitbucket.idea.comment;
+package com.atlassian.bitbucket.idea.pullrequest.comment;
 
 public interface CommentAnchor {
 

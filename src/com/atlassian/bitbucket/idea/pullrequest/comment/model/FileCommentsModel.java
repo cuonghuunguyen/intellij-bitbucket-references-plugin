@@ -1,8 +1,8 @@
-package com.atlassian.bitbucket.idea.comment.model;
+package com.atlassian.bitbucket.idea.pullrequest.comment.model;
 
-import com.atlassian.bitbucket.idea.comment.Comment;
-import com.atlassian.bitbucket.idea.comment.CommentAnchor;
-import com.atlassian.bitbucket.idea.comment.CommentProvider;
+import com.atlassian.bitbucket.idea.pullrequest.comment.Comment;
+import com.atlassian.bitbucket.idea.pullrequest.comment.CommentAnchor;
+import com.atlassian.bitbucket.idea.pullrequest.comment.CommentProvider;
 
 import java.util.Collection;
 import java.util.Collections;

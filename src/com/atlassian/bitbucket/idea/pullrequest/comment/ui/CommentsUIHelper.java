@@ -1,7 +1,7 @@
-package com.atlassian.bitbucket.idea.comment.ui;
+package com.atlassian.bitbucket.idea.pullrequest.comment.ui;
 
-import com.atlassian.bitbucket.idea.comment.Comment;
-import com.atlassian.bitbucket.idea.comment.model.LineCommentsBlock;
+import com.atlassian.bitbucket.idea.pullrequest.comment.Comment;
+import com.atlassian.bitbucket.idea.pullrequest.comment.model.LineCommentsBlock;
 
 import javax.swing.*;
 import java.util.Collection;

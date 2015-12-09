@@ -1,7 +1,7 @@
-package com.atlassian.bitbucket.idea.comment.model;
+package com.atlassian.bitbucket.idea.pullrequest.comment.model;
 
-import com.atlassian.bitbucket.idea.comment.Comment;
-import com.atlassian.bitbucket.idea.comment.CommentProvider;
+import com.atlassian.bitbucket.idea.pullrequest.comment.Comment;
+import com.atlassian.bitbucket.idea.pullrequest.comment.CommentProvider;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;

@@ -1,9 +1,9 @@
-package com.atlassian.bitbucket.idea.comment.component;
+package com.atlassian.bitbucket.idea.pullrequest.comment.ui;
 
 import com.atlassian.bitbucket.idea.Constants;
-import com.atlassian.bitbucket.idea.comment.DummyCommentProvider;
-import com.atlassian.bitbucket.idea.comment.model.FileCommentsModel;
-import com.atlassian.bitbucket.idea.comment.ui.FileCommentsRenderer;
+import com.atlassian.bitbucket.idea.pullrequest.comment.DummyCommentProvider;
+import com.atlassian.bitbucket.idea.pullrequest.comment.model.FileCommentsModel;
+import com.atlassian.bitbucket.idea.pullrequest.comment.ui.FileCommentsRenderer;
 import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.fileEditor.*;
 import com.intellij.openapi.project.Project;
