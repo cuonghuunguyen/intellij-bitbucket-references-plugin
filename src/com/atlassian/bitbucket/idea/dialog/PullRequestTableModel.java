@@ -1,7 +1,8 @@
-package com.atlassian.bitbucket.idea.toolwindow;
+package com.atlassian.bitbucket.idea.dialog;
 
 import com.atlassian.bitbucket.idea.model.PullRequest;
 import com.atlassian.bitbucket.idea.model.PullRequestService;
+import com.intellij.openapi.vfs.VirtualFile;
 
 import javax.swing.table.AbstractTableModel;
 import java.util.Date;
@@ -10,10 +11,13 @@ import java.util.function.Function;
 
 public class PullRequestTableModel extends AbstractTableModel {
 
+    private final VirtualFile gitRoot;
     private final PullRequestService pullRequestService;
+
     private List<PullRequest> openPullRequests;
 
-    public PullRequestTableModel(PullRequestService pullRequestService) {
+    public PullRequestTableModel(PullRequestService pullRequestService, VirtualFile gitRoot) {
+        this.gitRoot = gitRoot;
         this.pullRequestService = pullRequestService;
         updateData();
     }
@@ -48,7 +52,7 @@ public class PullRequestTableModel extends AbstractTableModel {
     }
 
     private void updateData() {
-        openPullRequests = pullRequestService.getOpenPullRequests();
+        openPullRequests = pullRequestService.getOpenPullRequests(gitRoot);
         fireTableDataChanged();
     }
 
@@ -64,7 +68,7 @@ public class PullRequestTableModel extends AbstractTableModel {
     }
 
     private enum Columns {
-        ID("ID", String.class, pr -> pr.getProjectKey() + " / " + pr.getRepoSlug() + " #" + pr.getId()),
+        ID("ID", Integer.class, PullRequest::getId),
         DESCRIPTION("Description", String.class, PullRequest::getDescription),
         AUTHOR("Author", String.class, PullRequest::getAuthor),
         DATE("Date", Date.class, PullRequest::getCreated);
