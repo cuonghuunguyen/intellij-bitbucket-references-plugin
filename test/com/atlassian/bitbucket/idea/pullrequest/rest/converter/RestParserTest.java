@@ -9,6 +9,7 @@ import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.Date;
+import java.util.List;
 
 import static org.hamcrest.core.Is.is;
 import static org.hamcrest.core.IsNull.notNullValue;
@@ -17,9 +18,13 @@ import static org.junit.Assert.assertThat;
 public class RestParserTest {
 
     @Test
-    public void testParseChangedFile() {
-        JsonObject json = readJsonFromResource("changed-file.json");
-        RestChangedFile restChangedFile = RestParser.parseChangedFile(json);
+    public void testParseChangedFiles() {
+        JsonObject json = readJsonFromResource("changes.json");
+        List<RestChangedFile> changes = RestParser.parseChangedFiles(json);
+
+        assertThat(changes.size(), is(7));
+
+        RestChangedFile restChangedFile = changes.get(1);
 
         assertThat(restChangedFile.getName(), is("DefaultGitCompareCommandFactoryTest.java"));
         assertThat(restChangedFile.getRelativePath(), is("plugins/git/src/test/java/com/atlassian/stash/internal/scm/git/DefaultGitCompareCommandFactoryTest.java"));
@@ -29,35 +34,47 @@ public class RestParserTest {
     }
 
     @Test
-    public void testParseComment() {
-        JsonObject json = readJsonFromResource("comment.json");
-        RestComment restComment = RestParser.parseComment(json);
+    public void testParseComments() {
+        JsonObject json = readJsonFromResource("comments.json");
+        List<RestComment> restComments = RestParser.parseComments(json);
 
-        assertThat(restComment.getId(), is(131668L));
-        assertThat(restComment.getVersion(), is(8));
-        assertThat(restComment.getText(), is("IDEA misunderstands the generics here and shows an error on the `thenReturn`"));
+        assertThat(restComments.size(), is(2));
 
-        RestUser author = restComment.getAuthor();
+        RestComment first = restComments.get(0);
+        assertThat(first.getId(), is(131703L));
+        assertThat(first.getVersion(), is(8));
+        assertThat(first.getText(), is("Hey guys, I want to comment here too."));
+
+        RestUser author = first.getAuthor();
         assertThat(author, is(notNullValue()));
-        assertThat(author.getName(), is("bturner"));
-        assertThat(author.getSlug(), is("bturner"));
-        assertThat(author.getDisplayName(), is("Bryan Turner"));
-        assertThat(author.getLink(), is("https://stash.dev.internal.atlassian.com/users/bturner"));
+        assertThat(author.getName(), is("dpenkin"));
+        assertThat(author.getSlug(), is("dpenkin"));
+        assertThat(author.getDisplayName(), is("Daniil Penkin"));
+        assertThat(author.getLink(), is("https://stash.dev.internal.atlassian.com/users/dpenkin"));
 
-        assertThat(restComment.getCreatedDate(), is(new Date(1449528407000L)));
-        assertThat(restComment.getUpdatedDate(), is(new Date(1449528409000L)));
+        assertThat(first.getCreatedDate(), is(new Date(1449532120000L)));
+        assertThat(first.getUpdatedDate(), is(new Date(1449532130000L)));
 
-        assertThat(restComment.getReplies(), is(notNullValue()));
-        assertThat(restComment.getReplies().isEmpty(), is(true));
+        assertThat(first.getReplies().size(), is(0));
 
-        RestCommentAnchor anchor = restComment.getAnchor();
+        RestCommentAnchor anchor = first.getAnchor();
         assertThat(anchor, is(notNullValue()));
-        assertThat(anchor.getFileType(), is("TO"));
-        assertThat(anchor.getLine(), is(38));
-        assertThat(anchor.getPath(), is("plugins/git/src/test/java/com/atlassian/stash/internal/scm/git/pull/task/PullRequestTaskListenerTest.java"));
+        assertThat(anchor.getFileType(), is("FROM"));
+        assertThat(anchor.getLine(), is(12));
+        assertThat(anchor.getPath(), is("test/path/README.md"));
 
-        assertThat(restComment.isEditable(), is(false));
-        assertThat(restComment.isDeletable(), is(true));
+        assertThat(first.isEditable(), is(false));
+        assertThat(first.isDeletable(), is(true));
+
+
+        RestComment second = restComments.get(1);
+        assertThat(second.getId(), is(131701L));
+        List<RestComment> replies = second.getReplies();
+        assertThat(replies.size(), is(2));
+
+        RestComment secondReply = replies.get(1);
+        assertThat(secondReply.getId(), is(131677L));
+        assertThat(secondReply.getReplies().size(), is(1));
     }
 
     @Test

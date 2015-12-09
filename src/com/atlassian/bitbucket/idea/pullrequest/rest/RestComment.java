@@ -1,7 +1,7 @@
 package com.atlassian.bitbucket.idea.pullrequest.rest;
 
-import java.util.Collection;
 import java.util.Date;
+import java.util.List;
 
 /*
  * Represents a comment:
@@ -36,7 +36,7 @@ public class RestComment {
     private RestUser author;
     private Date createdDate;
     private Date updatedDate;
-    private Collection<RestComment> comments;
+    private List<RestComment> comments;
     private RestCommentAnchor anchor;
     private PermittedOperations permittedOperations;
 
@@ -64,7 +64,7 @@ public class RestComment {
         return updatedDate;
     }
 
-    public Collection<RestComment> getReplies() {
+    public List<RestComment> getReplies() {
         return comments;
     }
 
