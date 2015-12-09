@@ -10,7 +10,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
 
-public class DummyCommentProvider implements CommentProvider {
+public class DummyCommentsProvider implements CommentsProvider {
 
     public static final BitbucketUser COMMENTATOR = DefaultBitbucketUser.builder()
             .displayName("Daniil Penkin")

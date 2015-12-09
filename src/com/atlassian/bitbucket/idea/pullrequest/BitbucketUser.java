@@ -21,7 +21,6 @@ import java.net.URI;
  *         ]
  *     }
  * }
- *
  */
 public interface BitbucketUser {
 

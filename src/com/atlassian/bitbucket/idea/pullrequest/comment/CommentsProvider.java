@@ -4,7 +4,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
 
-public interface CommentProvider {
+public interface CommentsProvider {
 
     @NotNull
     Collection<Comment> getComments();

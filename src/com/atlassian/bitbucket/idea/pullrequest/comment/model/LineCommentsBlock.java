@@ -1,7 +1,7 @@
 package com.atlassian.bitbucket.idea.pullrequest.comment.model;
 
 import com.atlassian.bitbucket.idea.pullrequest.comment.Comment;
-import com.atlassian.bitbucket.idea.pullrequest.comment.CommentProvider;
+import com.atlassian.bitbucket.idea.pullrequest.comment.CommentsProvider;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -14,15 +14,15 @@ import java.util.List;
  */
 public class LineCommentsBlock {
 
-    private final CommentProvider lineCommentProvider;
+    private final CommentsProvider lineCommentsProvider;
     /**
      * Line of code that this block relates to
      */
     private final int lineNumber;
 
-    public LineCommentsBlock(int lineNumber, @NotNull CommentProvider lineCommentProvider) {
+    public LineCommentsBlock(int lineNumber, @NotNull CommentsProvider lineCommentsProvider) {
         this.lineNumber = lineNumber;
-        this.lineCommentProvider = lineCommentProvider;
+        this.lineCommentsProvider = lineCommentsProvider;
     }
 
     public int getLineNumber() {
@@ -31,7 +31,7 @@ public class LineCommentsBlock {
 
     @NotNull
     public List<Comment> getComments() {
-        List<Comment> comments = new ArrayList<Comment>(lineCommentProvider.getComments(lineNumber));
+        List<Comment> comments = new ArrayList<Comment>(lineCommentsProvider.getComments(lineNumber));
         Collections.sort(comments, new Comparator<Comment>() {
             @Override
             public int compare(Comment o1, Comment o2) {

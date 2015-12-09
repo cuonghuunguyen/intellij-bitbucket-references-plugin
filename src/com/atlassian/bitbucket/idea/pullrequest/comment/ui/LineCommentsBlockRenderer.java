@@ -43,8 +43,10 @@ public class LineCommentsBlockRenderer implements Disposable {
 
     @Override
     public void dispose() {
-        editor.getMarkupModel().removeHighlighter(rangeHighlighter);
-        rangeHighlighter.dispose();
+        if (rangeHighlighter != null) {
+            editor.getMarkupModel().removeHighlighter(rangeHighlighter);
+            rangeHighlighter.dispose();
+        }
     }
 
     private void createLineHighlighter(AnAction clickAction) {
@@ -53,7 +55,7 @@ public class LineCommentsBlockRenderer implements Disposable {
 
         int lineNumber = lineCommentsBlock.getLineNumber();
 
-        RangeHighlighter rangeHighlighter = editor.getMarkupModel()
+        rangeHighlighter = editor.getMarkupModel()
                 .addLineHighlighter(lineNumber, HIGHLIGHT_LEVEL, textAttributes);
 
         rangeHighlighter.setErrorStripeMarkColor(HIGHLIGHT_COLOR);

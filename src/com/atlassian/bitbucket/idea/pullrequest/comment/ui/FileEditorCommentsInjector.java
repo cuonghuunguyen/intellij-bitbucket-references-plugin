@@ -1,9 +1,8 @@
 package com.atlassian.bitbucket.idea.pullrequest.comment.ui;
 
 import com.atlassian.bitbucket.idea.Constants;
-import com.atlassian.bitbucket.idea.pullrequest.comment.DummyCommentProvider;
+import com.atlassian.bitbucket.idea.pullrequest.comment.DummyCommentsProvider;
 import com.atlassian.bitbucket.idea.pullrequest.comment.model.FileCommentsModel;
-import com.atlassian.bitbucket.idea.pullrequest.comment.ui.FileCommentsRenderer;
 import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.fileEditor.*;
 import com.intellij.openapi.project.Project;
@@ -52,7 +51,7 @@ public class FileEditorCommentsInjector implements FileEditorManagerListener {
 
         // TODO replace with real
         String path = "/path/to/the/file";
-        DummyCommentProvider commentProvider = new DummyCommentProvider();
+        DummyCommentsProvider commentProvider = new DummyCommentsProvider();
 
         // TODO find file for editor created
         TextEditor textEditor = (TextEditor) fileEditor;

@@ -36,7 +36,7 @@ import java.util.List;
  *         "editable": true,
  *         "deletable": true
  *     }
- * },
+ * }
  */
 public interface Comment {
 

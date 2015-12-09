@@ -9,7 +9,7 @@ import java.util.Date;
 import java.util.List;
 
 public class DefaultComment implements Comment {
-    private CommentAnchor anchor;
+    private final CommentAnchor anchor;
     private final String text;
     private final BitbucketUser commentator;
     private final Date createdDate;
