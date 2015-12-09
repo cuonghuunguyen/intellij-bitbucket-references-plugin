@@ -1,6 +1,8 @@
 package com.atlassian.bitbucket.idea.pullrequest.comment.ui;
 
+import com.atlassian.bitbucket.idea.pullrequest.PullRequestService;
 import com.intellij.openapi.components.AbstractProjectComponent;
+import com.intellij.openapi.components.ServiceManager;
 import com.intellij.openapi.fileEditor.FileEditorManagerListener;
 import com.intellij.openapi.project.Project;
 
@@ -9,7 +11,8 @@ public class CommentComponent extends AbstractProjectComponent {
 
     protected CommentComponent(Project project) {
         super(project);
-        injector = new FileEditorCommentsInjector(project);
+        PullRequestService pullRequestService = ServiceManager.getService(project, PullRequestService.class);
+        injector = new FileEditorCommentsInjector(pullRequestService);
     }
 
     @Override

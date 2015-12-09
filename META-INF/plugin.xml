@@ -65,6 +65,8 @@
     </application-components>
 
     <extensions defaultExtensionNs="com.intellij">
+        <projectService serviceInterface="com.atlassian.bitbucket.idea.pullrequest.PullRequestService"
+                        serviceImplementation="com.atlassian.bitbucket.idea.pullrequest.DefaultPullRequestService"/>
         <vcsAnnotationGutterActionProvider
                 implementation="com.atlassian.bitbucket.idea.components.AnnotationGutterRevealCommitInBitbucketActionProvider"/>
     </extensions>
@@ -96,8 +98,7 @@
                 class="com.atlassian.bitbucket.idea.actions.OpenFileInBitbucketAction"
                 text="Open in Bitbucket"
                 description="Open Bitbucket Source view of the current file">
-            <add-to-group group-id="VersionControlsGroup" relative-to-action="Bitbucket.CopyFileReference"
-                          anchor="after"/>
+            <add-to-group group-id="VersionControlsGroup" anchor="last"/>
             <keyboard-shortcut keymap="$default" first-keystroke="ctrl shift X" second-keystroke="B"/>
         </action>
     </actions>
