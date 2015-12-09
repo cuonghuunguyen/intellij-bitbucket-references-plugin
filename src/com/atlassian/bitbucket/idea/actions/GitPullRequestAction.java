@@ -98,7 +98,7 @@ public class GitPullRequestAction extends GitRepositoryAction {
                     final List<GitLineHandlerListener> lineListeners = Collections.<GitLineHandlerListener>singletonList(lineListener);
 
                     // TODO: Check that the ref doesn't already exist (if it does, delete it)
-                    // TODO: I should probably check that the ref exists... (though we get a nice error dialog if it doesn't)
+                    // TODO: I should probably check that the ref exists on the remote... (though we get a nice error dialog if it doesn't)
 
                     // git fetch origin refs/pull-requests/1/merge:pull-requests/1/merge
                     GitCommandResult result = git.fetch(repository, remoteUrl, remote.getName(), lineListeners, remoteRef + ":" + localRef);
