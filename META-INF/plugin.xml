@@ -101,5 +101,12 @@
             <add-to-group group-id="VersionControlsGroup" anchor="last"/>
             <keyboard-shortcut keymap="$default" first-keystroke="ctrl shift X" second-keystroke="B"/>
         </action>
+        <action id="Bitbucket.GitPullRequestAction"
+                class="com.atlassian.bitbucket.idea.actions.GitPullRequestAction"
+                text="Review Pull Request"
+                description="Review a Bitbucket pull request">
+            <add-to-group group-id="GitRepositoryActions" anchor="last"/>
+            <keyboard-shortcut keymap="$default" first-keystroke="ctrl X" second-keystroke="R"/>
+        </action>
     </actions>
 </idea-plugin>
