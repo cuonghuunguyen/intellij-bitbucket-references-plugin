@@ -1,4 +1,4 @@
-package com.atlassian.bitbucket.idea.session;
+package com.atlassian.bitbucket.idea.rest;
 
 import com.google.gson.JsonObject;
 

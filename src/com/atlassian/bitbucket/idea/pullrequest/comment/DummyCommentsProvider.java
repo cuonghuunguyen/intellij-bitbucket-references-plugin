@@ -1,7 +1,7 @@
 package com.atlassian.bitbucket.idea.pullrequest.comment;
 
-import com.atlassian.bitbucket.idea.pullrequest.BitbucketUser;
-import com.atlassian.bitbucket.idea.pullrequest.DefaultBitbucketUser;
+import com.atlassian.bitbucket.idea.pullrequest.User;
+import com.atlassian.bitbucket.idea.pullrequest.DefaultUser;
 import com.google.common.collect.ImmutableList;
 import org.jetbrains.annotations.NotNull;
 
@@ -12,7 +12,7 @@ import java.util.Date;
 
 public class DummyCommentsProvider implements CommentsProvider {
 
-    public static final BitbucketUser COMMENTATOR = DefaultBitbucketUser.builder()
+    public static final User COMMENTATOR = DefaultUser.builder()
             .displayName("Daniil Penkin")
             .slug("dpenkin")
             .userUri(URI.create("https://stash.dev.internal.atlassian.com/users/dpenkin"))
