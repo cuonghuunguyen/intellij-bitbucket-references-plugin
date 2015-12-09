@@ -98,8 +98,11 @@ public class GitPullRequestAction extends GitRepositoryAction {
                     GitLineHandlerAdapter lineListener = new GitLineHandlerAdapter();
                     final List<GitLineHandlerListener> lineListeners = Collections.<GitLineHandlerListener>singletonList(lineListener);
 
-                    // TODO: Check that the ref doesn't already exist (if it does, delete it)
                     // TODO: I should probably check that the ref exists on the remote... (though we get a nice error dialog if it doesn't)
+
+                    // git branch --delete -f pull-requests/1/merge
+                    // We don't care if this fails (which it will if the ref doesn't already exist) so don't check the result code
+                    git.branchDelete(repository, localRef, true, lineListener);
 
                     // git fetch origin refs/pull-requests/1/merge:pull-requests/1/merge
                     GitCommandResult result = git.fetch(repository, remoteUrl, remote.getName(), lineListeners, remoteRef + ":" + localRef);
@@ -176,7 +179,7 @@ public class GitPullRequestAction extends GitRepositoryAction {
     }
 
     private void handleError(GitCommandResult result, Project project, GitRepositoryManager repositoryManager, VirtualFile root) {
-        GitUIUtil.notifyError(project, "Git " + getActionName() + " Failed", result.getErrorOutputAsJoinedString(), true, null);
+        GitUIUtil.notifyError(project, "Git " + getActionName() + " Failed", result.getErrorOutputAsJoinedString(), true, asException(result.getException()));
         repositoryManager.updateRepository(root);
     }
 
@@ -227,5 +230,13 @@ public class GitPullRequestAction extends GitRepositoryAction {
         } catch (IllegalAccessException e) {
             throw new RuntimeException("Unable to mark finish of working tree change", e);
         }
+    }
+
+    @NotNull
+    private static Exception asException(Throwable throwable) {
+        if (throwable instanceof Exception) {
+            return (Exception) throwable;
+        }
+        return new RuntimeException(throwable);
     }
 }
