@@ -90,7 +90,7 @@ public class LineCommentsBlockRenderer implements Disposable, CommentsListener {
         updateBalloon();
     }
 
-    private static class ToggleBalloonRunnable implements Runnable {
+    private static class ToggleBalloonRunnable implements Runnable, BalloonListener {
 
         private final LineCommentsBlock lineCommentsBlock;
         private final Editor editor;
@@ -102,6 +102,7 @@ public class LineCommentsBlockRenderer implements Disposable, CommentsListener {
         private ToggleBalloonRunnable(LineCommentsBlock lineCommentsBlock, Editor editor) {
             this.lineCommentsBlock = lineCommentsBlock;
             this.editor = editor;
+            editor.getProject().getMessageBus().connect().subscribe(BalloonListener.BALLOON_TOPIC, this);
         }
 
         @Override
@@ -133,6 +134,9 @@ public class LineCommentsBlockRenderer implements Disposable, CommentsListener {
             synchronized (lineCommentsBlock) {
                 createBalloon();
                 createBalloonPositionTracker();
+
+                BalloonListener balloonListener = editor.getProject().getMessageBus().syncPublisher(BalloonListener.BALLOON_TOPIC);
+                balloonListener.showBalloonRequested(balloon);
 
                 balloon.show(positionTracker, Balloon.Position.below);
             }
@@ -174,6 +178,13 @@ public class LineCommentsBlockRenderer implements Disposable, CommentsListener {
                     return new RelativePoint(editor.getContentComponent(), point);
                 }
             };
+        }
+
+        @Override
+        public void showBalloonRequested(Balloon balloon) {
+            if (!balloon.equals(this.balloon)) {
+                hideBalloon();
+            }
         }
     }
 
