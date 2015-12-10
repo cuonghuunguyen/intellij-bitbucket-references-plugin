@@ -8,6 +8,8 @@ import com.intellij.openapi.ui.DialogWrapper;
 import com.intellij.ui.table.JBTable;
 
 import javax.swing.*;
+import javax.swing.event.ListSelectionEvent;
+import javax.swing.event.ListSelectionListener;
 import javax.swing.table.TableColumnModel;
 import javax.swing.table.TableModel;
 import javax.swing.table.TableRowSorter;
@@ -56,6 +58,16 @@ public class GitPullRequestDialog extends DialogWrapper {
 
         pullRequestTable.addMouseListener(new MouseAdapter() {
             public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2) {
+                    updatePullRequestSelection();
+                    clickDefaultButton();
+                }
+            }
+        });
+
+        pullRequestTable.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
+            @Override
+            public void valueChanged(ListSelectionEvent e) {
                 updatePullRequestSelection();
             }
         });
