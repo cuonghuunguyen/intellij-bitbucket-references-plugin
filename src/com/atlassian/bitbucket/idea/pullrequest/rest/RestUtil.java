@@ -8,7 +8,7 @@ import java.lang.reflect.Type;
 import java.util.Date;
 import java.util.List;
 
-public class RestParser {
+public class RestUtil {
 
     private static final Gson gson = initGson();
 
@@ -45,6 +45,11 @@ public class RestParser {
 
     public static RestUser parseUser(JsonObject jsObject) {
         return gson.fromJson(jsObject, RestUser.class);
+    }
+
+
+    public static String writeComment(RestPostComment postComment) {
+        return gson.toJson(postComment, RestPostComment.class);
     }
 
     private static JsonArray getPageContent(JsonObject jsonObject) {

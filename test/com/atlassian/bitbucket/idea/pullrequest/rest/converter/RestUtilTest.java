@@ -1,26 +1,29 @@
 package com.atlassian.bitbucket.idea.pullrequest.rest.converter;
 
 import com.atlassian.bitbucket.idea.pullrequest.rest.*;
+import com.google.common.base.Charsets;
+import com.google.common.io.Resources;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import org.json.JSONException;
 import org.junit.Test;
 
-import java.io.BufferedReader;
-import java.io.InputStream;
-import java.io.InputStreamReader;
+import java.io.IOException;
+import java.net.URL;
 import java.util.Date;
 import java.util.List;
 
 import static org.hamcrest.core.Is.is;
 import static org.hamcrest.core.IsNull.notNullValue;
 import static org.junit.Assert.assertThat;
+import static org.skyscreamer.jsonassert.JSONAssert.assertEquals;
 
-public class RestParserTest {
+public class RestUtilTest {
 
     @Test
     public void testParseChangedFiles() {
         JsonObject json = readJsonFromResource("changes.json");
-        List<RestChangedFile> changes = RestParser.parseChangedFiles(json);
+        List<RestChangedFile> changes = RestUtil.parseChangedFiles(json);
 
         assertThat(changes.size(), is(7));
 
@@ -36,7 +39,7 @@ public class RestParserTest {
     @Test
     public void testParseComments() {
         JsonObject json = readJsonFromResource("comments.json");
-        List<RestComment> restComments = RestParser.parseComments(json);
+        List<RestComment> restComments = RestUtil.parseComments(json);
 
         assertThat(restComments.size(), is(2));
 
@@ -80,7 +83,7 @@ public class RestParserTest {
     @Test
     public void testParseCommentsFromDiff() {
         JsonObject json = readJsonFromResource("diff.json");
-        List<RestComment> restComments = RestParser.parseCommentsFromDiff(json);
+        List<RestComment> restComments = RestUtil.parseCommentsFromDiff(json);
 
         assertThat(restComments.size(), is(3));
 
@@ -109,7 +112,7 @@ public class RestParserTest {
     @Test
     public void testParsePullRequest() {
         JsonObject json = readJsonFromResource("pull-request.json");
-        RestPullRequest restPullRequest = RestParser.parsePullRequest(json);
+        RestPullRequest restPullRequest = RestUtil.parsePullRequest(json);
 
         assertThat(restPullRequest.getId(), is(2L));
         assertThat(restPullRequest.getCreatedDate(), is(new Date(1449532060000L)));
@@ -125,7 +128,7 @@ public class RestParserTest {
     @Test
     public void testParseUser() {
         JsonObject json = readJsonFromResource("user.json");
-        RestUser restUser = RestParser.parseUser(json);
+        RestUser restUser = RestUtil.parseUser(json);
 
         assertThat(restUser.getName(), is("dpenkin"));
         assertThat(restUser.getDisplayName(), is("Daniil Penkin"));
@@ -133,13 +136,33 @@ public class RestParserTest {
         assertThat(restUser.getLink(), is("https://stash.dev.internal.atlassian.com/users/dpenkin"));
     }
 
+    @Test
+    public void testWriteCommentReply() throws JSONException {
+        String expected = readResource("comment-reply.json");
+        String actual = RestUtil.writeComment(RestPostComment.reply(24, "This is awesome!"));
+
+        assertEquals(expected, actual, false);
+    }
+
+    @Test
+    public void testWriteNewComment() throws JSONException {
+        String expected = readResource("comment-new.json");
+        String actual = RestUtil.writeComment(RestPostComment.create(24, "CONTEXT", "some/path/to/file.txt", "Yes"));
+
+        assertEquals(expected, actual, false);
+    }
+
     protected JsonObject readJsonFromResource(String resourcePath) {
         JsonParser parser = new JsonParser();
-        Class clazz = getClass();
-        InputStream resourceAsStream = clazz.getResourceAsStream(resourcePath);
-        if (resourceAsStream == null) {
-            throw new IllegalStateException(String.format("Resource '%s' not found for class '%s'", resourcePath, clazz.getName()));
+        return parser.parse(readResource(resourcePath)).getAsJsonObject();
+    }
+
+    private String readResource(String resourcePath) {
+        URL url = Resources.getResource(getClass(), resourcePath);
+        try {
+            return Resources.toString(url, Charsets.UTF_8);
+        } catch (IOException e) {
+            throw new RuntimeException(String.format("Failed to get resource '%s'", url), e);
         }
-        return parser.parse(new BufferedReader(new InputStreamReader(resourceAsStream))).getAsJsonObject();
     }
 }

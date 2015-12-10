@@ -18,7 +18,7 @@ public class RestDiff {
                 List<RestComment> diffComments = diff.lineComments;
                 if (diffComments != null) {
                     for (Hunk hunk : diff.hunks) {
-                        for (Segment segment : hunk.segments) {
+                        for (final Segment segment : hunk.segments) {
                             for (final Line line : segment.lines) {
                                 final List<Long> commentIds = line.commentIds;
                                 comments.addAll(FluentIterable.from(diffComments)
@@ -31,7 +31,11 @@ public class RestDiff {
                                         .transform(new Function<RestComment, RestComment>() {
                                             @Override
                                             public RestComment apply(RestComment restComment) {
-                                                RestCommentAnchor anchor = RestCommentAnchor.build(line.destination, "TO", diff.getRelativeFilePath());
+                                                RestCommentAnchor anchor = RestCommentAnchor.build(
+                                                        line.destination,
+                                                        "TO",
+                                                        segment.type,
+                                                        diff.getRelativeFilePath());
                                                 restComment.setAnchor(anchor);
                                                 return restComment;
                                             }
@@ -66,6 +70,7 @@ public class RestDiff {
     }
 
     private static class Segment {
+        private String type;
         private List<Line> lines;
     }
 

@@ -1,5 +1,6 @@
 package com.atlassian.bitbucket.idea.pullrequest.rest;
 
+import com.atlassian.bitbucket.idea.pullrequest.comment.Comment;
 import com.atlassian.bitbucket.idea.rest.RestClient;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
@@ -23,7 +24,7 @@ public class DefaultPullRequestRestApi implements PullRequestRestApi {
                 @Override
                 public List<RestPullRequest> load(Boolean dummy) throws Exception {
                     JsonObject response = restClient.get(PULL_REQUESTS_PATH);
-                    return RestParser.parsePullRequests(response);
+                    return RestUtil.parsePullRequests(response);
                 }
             });
 
@@ -32,7 +33,7 @@ public class DefaultPullRequestRestApi implements PullRequestRestApi {
                 @Override
                 public List<RestChangedFile> load(Long pullRequestId) throws IOException {
                     JsonObject response = restClient.get(String.format(PULL_REQUEST_CHANGES_PATH_PATTERN, pullRequestId));
-                    return RestParser.parseChangedFiles(response);
+                    return RestUtil.parseChangedFiles(response);
                 }
             });
 
@@ -40,7 +41,7 @@ public class DefaultPullRequestRestApi implements PullRequestRestApi {
             new CacheLoader<Pair<Long, String>, List<RestComment>>() {
                 public List<RestComment> load(Pair<Long, String> pair) throws IOException {
                     JsonObject response = restClient.get(String.format(PULL_REQUEST_DIFF_PATH_PATTERN, pair.getFirst(), pair.getSecond()));
-                    return RestParser.parseCommentsFromDiff(response);
+                    return RestUtil.parseCommentsFromDiff(response);
                 }
             });
 
@@ -62,7 +63,7 @@ public class DefaultPullRequestRestApi implements PullRequestRestApi {
     @Override
     public RestPullRequest getPullRequest(long pullRequestId) throws IOException {
         JsonObject response = restClient.get(String.format(PULL_REQUEST_PATH_PATTERN, pullRequestId));
-        return RestParser.parsePullRequest(response);
+        return RestUtil.parsePullRequest(response);
     }
 
     @Override
@@ -88,5 +89,12 @@ public class DefaultPullRequestRestApi implements PullRequestRestApi {
                 .expireAfterWrite(1, TimeUnit.MINUTES)
                 .maximumSize(10)
                 .build(cacheLoader);
+    }
+
+    @Override
+    public void replyToComment(long pullRequestId, Comment comment, String text) throws IOException {
+//
+//        restClient.post()
+//        comments.invalidateAll();
     }
 }

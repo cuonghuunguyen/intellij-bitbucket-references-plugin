@@ -10,6 +10,8 @@ import org.apache.commons.httpclient.HttpClient;
 import org.apache.commons.httpclient.HttpMethodBase;
 import org.apache.commons.httpclient.contrib.ssl.EasySSLProtocolSocketFactory;
 import org.apache.commons.httpclient.methods.GetMethod;
+import org.apache.commons.httpclient.methods.PostMethod;
+import org.apache.commons.httpclient.methods.StringRequestEntity;
 import org.apache.commons.httpclient.params.HttpConnectionManagerParams;
 import org.apache.commons.httpclient.protocol.Protocol;
 import org.apache.commons.httpclient.protocol.ProtocolSocketFactory;
@@ -46,6 +48,19 @@ public class DefaultRestClient implements RestClient {
             log.error(String.format("Failed to parse response from server: '%s'", response), e);
             throw new IOException("Failed to parse response from server", e);
         }
+    }
+
+    @Override
+    public void post(String path, String jsonBody) throws IOException {
+        URI requestUri = baseServerUri.resolve(path);
+        StringRequestEntity requestEntity = new StringRequestEntity(jsonBody, "application/json", "UTF-8");
+
+        PostMethod method = new PostMethod(requestUri.toString());
+        method.setRequestEntity(requestEntity);
+
+        executeHttpMethod(method);
+
+        // TODO error handling?
     }
 
     private void executeHttpMethod(@NotNull HttpMethodBase method) throws IOException {
