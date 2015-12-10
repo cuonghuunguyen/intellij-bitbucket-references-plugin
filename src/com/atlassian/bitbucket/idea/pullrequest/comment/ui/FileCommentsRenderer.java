@@ -5,41 +5,48 @@ import com.atlassian.bitbucket.idea.pullrequest.comment.model.LineCommentsBlock;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.editor.Editor;
 
-import java.util.ArrayList;
-import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 
-public class FileCommentsRenderer implements Disposable {
+public class FileCommentsRenderer implements Disposable, CommentsListener {
 
     private final Editor editor;
     private final FileCommentsModel fileCommentsModel;
 
-    private final Collection<LineCommentsBlockRenderer> commentsBlockRenderers;
+    private final Map<LineCommentsBlock, LineCommentsBlockRenderer> commentsBlockRenderers;
 
     public FileCommentsRenderer(Editor editor, FileCommentsModel fileCommentsModel) {
         this.editor = editor;
         this.fileCommentsModel = fileCommentsModel;
-        this.commentsBlockRenderers = new ArrayList<LineCommentsBlockRenderer>();
+        this.commentsBlockRenderers = new HashMap<LineCommentsBlock, LineCommentsBlockRenderer>();
 
-        createCommentsBlocksRenderers();
+        editor.getProject().getMessageBus().connect().subscribe(CommentsListener.COMMENTS_UPDATED_TOPIC, this);
+
+        commentsUpdated();
     }
 
     public void hidePopups() {
-        for (LineCommentsBlockRenderer commentsBlockRenderer : commentsBlockRenderers) {
+        for (LineCommentsBlockRenderer commentsBlockRenderer : commentsBlockRenderers.values()) {
             commentsBlockRenderer.hideBalloon();
         }
     }
 
     @Override
     public void dispose() {
-        for (LineCommentsBlockRenderer commentsBlockRenderer : commentsBlockRenderers) {
+        for (LineCommentsBlockRenderer commentsBlockRenderer : commentsBlockRenderers.values()) {
             commentsBlockRenderer.dispose();
         }
         commentsBlockRenderers.clear();
     }
 
-    private void createCommentsBlocksRenderers() {
+    @Override
+    public void commentsUpdated() {
         for (LineCommentsBlock lineCommentsBlock : fileCommentsModel.getLineCommentsBlocks()) {
-            commentsBlockRenderers.add(new LineCommentsBlockRenderer(editor, lineCommentsBlock));
+            LineCommentsBlockRenderer renderer = commentsBlockRenderers.get(lineCommentsBlock);
+            if (renderer == null) {
+                renderer = new LineCommentsBlockRenderer(editor, lineCommentsBlock);
+                commentsBlockRenderers.put(lineCommentsBlock, renderer);
+            }
         }
     }
 }
