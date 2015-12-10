@@ -12,4 +12,6 @@ public interface PullRequestRestApi {
     List<RestChangedFile> getChanges(long pullRequestId) throws IOException;
 
     List<RestComment> getComments(long pullRequestId, String path) throws IOException;
+
+
 }

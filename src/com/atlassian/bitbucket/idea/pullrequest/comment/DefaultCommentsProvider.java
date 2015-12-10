@@ -24,12 +24,15 @@ public class DefaultCommentsProvider implements CommentsProvider {
         @Override
         public Comment apply(RestComment restComment) {
             RestUser author = restComment.getAuthor();
+
+            DefaultUser.Builder userBuilder = DefaultUser.builder()
+                    .displayName(author.getDisplayName())
+                    .slug(author.getSlug());
+            if (author.getLink() != null) {
+                userBuilder.userUri(URI.create(author.getLink()));
+            }
             DefaultComment.Builder builder = DefaultComment.builder()
-                    .commentator(DefaultUser.builder()
-                            .displayName(author.getDisplayName())
-                            .slug(author.getSlug())
-                            .userUri(URI.create(author.getLink()))
-                            .build())
+                    .commentator(userBuilder.build())
                     .createdDate(restComment.getCreatedDate())
                     .isDeletable(restComment.isDeletable())
                     .isEditable(restComment.isEditable())

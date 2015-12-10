@@ -72,6 +72,10 @@ public class RestComment {
         return anchor;
     }
 
+    void setAnchor(RestCommentAnchor anchor) {
+        this.anchor = anchor;
+    }
+
     public boolean isEditable() {
         return permittedOperations != null && permittedOperations.editable;
     }

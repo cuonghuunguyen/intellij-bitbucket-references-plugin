@@ -78,6 +78,35 @@ public class RestParserTest {
     }
 
     @Test
+    public void testParseCommentsFromDiff() {
+        JsonObject json = readJsonFromResource("diff.json");
+        List<RestComment> restComments = RestParser.parseCommentsFromDiff(json);
+
+        assertThat(restComments.size(), is(3));
+
+        RestComment first = restComments.get(0);
+        assertThat(first.getText(), is("What's this?"));
+        assertThat(first.getAnchor(), is(notNullValue()));
+        assertThat(first.getAnchor().getLine(), is(22));
+        assertThat(first.getAnchor().getFileType(), is("TO"));
+        assertThat(first.getReplies().size(), is(1));
+
+        RestComment second = restComments.get(1);
+        assertThat(second.getText(), is("New one"));
+        assertThat(second.getAnchor(), is(notNullValue()));
+        assertThat(second.getAnchor().getLine(), is(27));
+        assertThat(second.getAnchor().getFileType(), is("TO"));
+        assertThat(second.getReplies().size(), is(0));
+
+        RestComment third = restComments.get(2);
+        assertThat(third.getText(), is("Another new one"));
+        assertThat(third.getAnchor(), is(notNullValue()));
+        assertThat(third.getAnchor().getLine(), is(27));
+        assertThat(third.getAnchor().getFileType(), is("TO"));
+        assertThat(third.getReplies().size(), is(0));
+    }
+
+    @Test
     public void testParsePullRequest() {
         JsonObject json = readJsonFromResource("pull-request.json");
         RestPullRequest restPullRequest = RestParser.parsePullRequest(json);
