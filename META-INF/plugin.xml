@@ -73,6 +73,8 @@
                         serviceImplementation="com.atlassian.bitbucket.idea.pullrequest.rest.DefaultPullRequestRestApi"/>
         <vcsAnnotationGutterActionProvider
                 implementation="com.atlassian.bitbucket.idea.components.AnnotationGutterRevealCommitInBitbucketActionProvider"/>
+
+        <writingAccessProvider implementation="com.atlassian.bitbucket.idea.components.PullRequestModeWritingAccessProvider"/>
     </extensions>
 
     <project-components>
