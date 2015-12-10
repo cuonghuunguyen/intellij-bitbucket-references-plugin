@@ -1,6 +1,8 @@
 package com.atlassian.bitbucket.idea.rest;
 
 import com.atlassian.bitbucket.idea.Constants;
+import com.atlassian.bitbucket.idea.configuration.BitbucketAuthentication;
+import com.atlassian.bitbucket.idea.configuration.BitbucketSettingsService;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
@@ -13,7 +15,6 @@ import org.apache.commons.httpclient.methods.GetMethod;
 import org.apache.commons.httpclient.params.HttpConnectionManagerParams;
 import org.apache.commons.httpclient.protocol.Protocol;
 import org.apache.commons.httpclient.protocol.ProtocolSocketFactory;
-import org.apache.xerces.impl.dv.util.Base64;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -24,9 +25,11 @@ public class DefaultRestClient implements RestClient {
     private static final int CONNECTION_TIMEOUT = 5000;
 
     private final URI baseServerUri;
+    private final BitbucketSettingsService settingService;
 
-    public DefaultRestClient(URI baseServerUri) {
+    public DefaultRestClient(URI baseServerUri, BitbucketSettingsService settingService) {
         this.baseServerUri = baseServerUri;
+        this.settingService = settingService;
         initSSLCertPolicy();
     }
 
@@ -35,7 +38,7 @@ public class DefaultRestClient implements RestClient {
         URI requestUri = baseServerUri.resolve(path);
         final GetMethod method = new GetMethod(requestUri.toString());
 
-        executeHttpMethod(method);
+        executeHttpMethod(settingService.getAuthentication(), method);
 
         JsonParser parser = new JsonParser();
         String response = method.getResponseBodyAsString();
@@ -48,10 +51,8 @@ public class DefaultRestClient implements RestClient {
         }
     }
 
-    private void executeHttpMethod(@NotNull HttpMethodBase method) throws IOException {
-//        TODO authentication
-        String credentials = "";
-        method.addRequestHeader(new Header("Authorization", "Basic " + Base64.encode(credentials.getBytes())));
+    private void executeHttpMethod(BitbucketAuthentication settings, @NotNull HttpMethodBase method) throws IOException {
+        method.addRequestHeader(settings.getAuthHeader());
         method.addRequestHeader(new Header("accept", "application/json"));
 
         final HttpClient client = new HttpClient();
@@ -60,10 +61,6 @@ public class DefaultRestClient implements RestClient {
         params.setSoTimeout(CONNECTION_TIMEOUT); //set socket timeout (how long it takes to retrieve data from remote host)
         client.executeMethod(method);
     }
-
-//    private String getAuthHeaderValue() {
-//        return "Basic " + encode(getUsername() + ":" + getPassword());
-//    }
 
     private void initSSLCertPolicy() {
         EasySSLProtocolSocketFactory secureProtocolSocketFactory = new EasySSLProtocolSocketFactory();

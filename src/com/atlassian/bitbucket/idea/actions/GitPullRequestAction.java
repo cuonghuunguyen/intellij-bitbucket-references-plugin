@@ -104,6 +104,7 @@ public class GitPullRequestAction extends GitRepositoryAction {
                     // We don't care if this fails (which it will if the ref doesn't already exist) so don't check the result code
                     git.branchDelete(repository, localRef, true, lineListener);
 
+                    // TODO: The fetch will fail if we're already on the branch.  It'd be nice if we aren't on the branch and just on the commit
                     // git fetch origin refs/pull-requests/1/merge:pull-requests/1/merge
                     GitCommandResult result = git.fetch(repository, remoteUrl, remote.getName(), lineListeners, remoteRef + ":" + localRef);
                     if (!result.success()) {
@@ -232,11 +233,14 @@ public class GitPullRequestAction extends GitRepositoryAction {
         }
     }
 
-    @NotNull
+    @Nullable
     private static Exception asException(Throwable throwable) {
-        if (throwable instanceof Exception) {
+        if (throwable == null) {
+            return null;
+        } else if (throwable instanceof Exception) {
             return (Exception) throwable;
+        } else {
+            return new RuntimeException(throwable.getMessage(), throwable);
         }
-        return new RuntimeException(throwable);
     }
 }

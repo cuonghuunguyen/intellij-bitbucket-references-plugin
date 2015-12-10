@@ -65,6 +65,10 @@
     </application-components>
 
     <extensions defaultExtensionNs="com.intellij">
+        <applicationConfigurable instance="com.atlassian.bitbucket.idea.configuration.BitbucketConfigurable"
+                                 id="com.atlassian.bitbucket.idea.configuration.BitbucketConfigurable" displayName="Bitbucket"/>
+        <applicationService serviceInterface="com.atlassian.bitbucket.idea.configuration.BitbucketSettingsService"
+                            serviceImplementation="com.atlassian.bitbucket.idea.configuration.DefaultBitbucketSettingsService"/>
         <projectService serviceInterface="com.atlassian.bitbucket.idea.pullrequest.PullRequestService"
                         serviceImplementation="com.atlassian.bitbucket.idea.pullrequest.DefaultPullRequestService"/>
         <projectService serviceInterface="com.atlassian.bitbucket.idea.rest.RestClient"
