@@ -10,7 +10,7 @@ public class DefaultPullRequestRestApi implements PullRequestRestApi {
     private static final String PULL_REQUESTS_PATH = "pull-requests";
     private static final String PULL_REQUEST_PATH_PATTERN = "pull-requests/%d";
     private static final String PULL_REQUEST_CHANGES_PATH_PATTERN = "pull-requests/%d/changes";
-    private static final String PULL_REQUEST_DIFF_PATH_PATTERN = "pull-requests/%d/diff/%s";
+    private static final String PULL_REQUEST_DIFF_PATH_PATTERN = "pull-requests/%d/diff/%s?markup=true";
 
     private final RestClient restClient;
 

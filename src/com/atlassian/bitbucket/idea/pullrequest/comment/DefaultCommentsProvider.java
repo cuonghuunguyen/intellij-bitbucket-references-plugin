@@ -40,6 +40,7 @@ public class DefaultCommentsProvider implements CommentsProvider {
                             .transform(this)
                             .toList())
                     .text(restComment.getText())
+                    .htmlText(restComment.getHtml())
                     .updatedDate(restComment.getUpdatedDate())
                     .version(restComment.getVersion());
 
