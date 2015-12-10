@@ -26,10 +26,9 @@ public class RestUtil {
         return gson.fromJson(getPageContent(jsonObject), listType);
     }
 
-    public static List<RestComment> parseCommentsFromDiff(JsonObject jsonObject) {
-        RestDiff diff = gson.fromJson(jsonObject, RestDiff.class);
+    public static RestDiff parseDiff(JsonObject jsonObject) {
         // TODO currently we expect only one diff there
-        return diff.getComments();
+        return gson.fromJson(jsonObject, RestDiff.class);
     }
 
     public static RestPullRequest parsePullRequest(JsonObject jsonObject) {

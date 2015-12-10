@@ -10,6 +10,18 @@ import java.util.List;
 public class RestDiff {
     private List<Diff> diffs;
 
+    public List<Segment> getAllSegments() {
+        ArrayList<Segment> segments = new ArrayList<Segment>();
+        if (diffs != null) {
+            for (final Diff diff : diffs) {
+                for (Hunk hunk : diff.hunks) {
+                    segments.addAll(hunk.segments);
+                }
+            }
+        }
+        return segments;
+    }
+
     public List<RestComment> getComments() {
         ArrayList<RestComment> comments = new ArrayList<RestComment>();
 
@@ -69,14 +81,34 @@ public class RestDiff {
         private List<Segment> segments;
     }
 
-    private static class Segment {
+    public static class Segment {
         private String type;
         private List<Line> lines;
+
+        public String getType() {
+            return type;
+        }
+
+        public List<Line> getLines() {
+            return lines;
+        }
     }
 
-    private static class Line {
+    public static class Line {
         private int source;
         private int destination;
         private List<Long> commentIds;
+
+        public int getSource() {
+            return source;
+        }
+
+        public int getDestination() {
+            return destination;
+        }
+
+        public List<Long> getCommentIds() {
+            return commentIds;
+        }
     }
 }

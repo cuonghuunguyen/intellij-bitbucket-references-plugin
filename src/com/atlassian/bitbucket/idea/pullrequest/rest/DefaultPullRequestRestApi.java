@@ -1,6 +1,5 @@
 package com.atlassian.bitbucket.idea.pullrequest.rest;
 
-import com.atlassian.bitbucket.idea.pullrequest.comment.Comment;
 import com.atlassian.bitbucket.idea.rest.RestClient;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
@@ -38,11 +37,11 @@ public class DefaultPullRequestRestApi implements PullRequestRestApi {
                 }
             });
 
-    private final LoadingCache<Pair<Long, String>, List<RestComment>> comments = createCache(
-            new CacheLoader<Pair<Long, String>, List<RestComment>>() {
-                public List<RestComment> load(Pair<Long, String> pair) throws IOException {
+    private final LoadingCache<Pair<Long, String>, RestDiff> diffs = createCache(
+            new CacheLoader<Pair<Long, String>, RestDiff>() {
+                public RestDiff load(Pair<Long, String> pair) throws IOException {
                     JsonObject response = restClient.get(String.format(PULL_REQUEST_DIFF_PATH_PATTERN, pair.getFirst(), pair.getSecond()));
-                    return RestUtil.parseCommentsFromDiff(response);
+                    return RestUtil.parseDiff(response);
                 }
             });
 
@@ -79,7 +78,16 @@ public class DefaultPullRequestRestApi implements PullRequestRestApi {
     @Override
     public List<RestComment> getComments(long pullRequestId, String path) throws IOException {
         try {
-            return comments.get(Pair.pair(pullRequestId, path));
+            return diffs.get(Pair.pair(pullRequestId, path)).getComments();
+        } catch (ExecutionException e) {
+            throw (IOException) e.getCause();
+        }
+    }
+
+    @Override
+    public RestDiff getDiff(long pullRequestId, String path) throws IOException {
+        try {
+            return diffs.get(Pair.pair(pullRequestId, path));
         } catch (ExecutionException e) {
             throw (IOException) e.getCause();
         }
@@ -89,7 +97,7 @@ public class DefaultPullRequestRestApi implements PullRequestRestApi {
     public void postComment(long pullRequestId, RestPostComment postComment) throws IOException {
         String jsonBody = RestUtil.writeComment(postComment);
         restClient.post(String.format(PULL_REQUEST_POST_COMMENT_PATH_PATTERN, pullRequestId), jsonBody);
-        comments.invalidateAll();
+        diffs.invalidateAll();
     }
 
     private static <K, V> LoadingCache<K, V> createCache(CacheLoader<K, V> cacheLoader) {

@@ -83,7 +83,7 @@ public class RestUtilTest {
     @Test
     public void testParseCommentsFromDiff() {
         JsonObject json = readJsonFromResource("diff.json");
-        List<RestComment> restComments = RestUtil.parseCommentsFromDiff(json);
+        List<RestComment> restComments = RestUtil.parseDiff(json).getComments();
 
         assertThat(restComments.size(), is(3));
 

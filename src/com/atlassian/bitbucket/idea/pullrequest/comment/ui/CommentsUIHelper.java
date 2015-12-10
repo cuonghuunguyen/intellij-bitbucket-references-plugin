@@ -4,11 +4,9 @@ import com.atlassian.bitbucket.idea.Constants;
 import com.atlassian.bitbucket.idea.pullrequest.User;
 import com.atlassian.bitbucket.idea.pullrequest.comment.Comment;
 import com.atlassian.bitbucket.idea.pullrequest.comment.model.LineCommentsBlock;
-import com.intellij.openapi.ui.DialogWrapper;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;
-import java.util.Collection;
 
 public class CommentsUIHelper {
 
