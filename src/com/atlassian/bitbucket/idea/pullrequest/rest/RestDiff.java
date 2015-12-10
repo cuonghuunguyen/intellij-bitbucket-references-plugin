@@ -16,27 +16,28 @@ public class RestDiff {
         if (diffs != null) {
             for (final Diff diff : diffs) {
                 List<RestComment> diffComments = diff.lineComments;
-
-                for (Hunk hunk : diff.hunks) {
-                    for (Segment segment : hunk.segments) {
-                        for (final Line line : segment.lines) {
-                            final List<Long> commentIds = line.commentIds;
-                            comments.addAll(FluentIterable.from(diffComments)
-                                    .filter(new Predicate<RestComment>() {
-                                        @Override
-                                        public boolean apply(RestComment restComment) {
-                                            return commentIds != null && commentIds.contains(restComment.getId());
-                                        }
-                                    })
-                                    .transform(new Function<RestComment, RestComment>() {
-                                        @Override
-                                        public RestComment apply(RestComment restComment) {
-                                            RestCommentAnchor anchor = RestCommentAnchor.build(line.destination, "TO", diff.getRelativeFilePath());
-                                            restComment.setAnchor(anchor);
-                                            return restComment;
-                                        }
-                                    })
-                                    .toList());
+                if (diffComments != null) {
+                    for (Hunk hunk : diff.hunks) {
+                        for (Segment segment : hunk.segments) {
+                            for (final Line line : segment.lines) {
+                                final List<Long> commentIds = line.commentIds;
+                                comments.addAll(FluentIterable.from(diffComments)
+                                        .filter(new Predicate<RestComment>() {
+                                            @Override
+                                            public boolean apply(RestComment restComment) {
+                                                return commentIds != null && commentIds.contains(restComment.getId());
+                                            }
+                                        })
+                                        .transform(new Function<RestComment, RestComment>() {
+                                            @Override
+                                            public RestComment apply(RestComment restComment) {
+                                                RestCommentAnchor anchor = RestCommentAnchor.build(line.destination, "TO", diff.getRelativeFilePath());
+                                                restComment.setAnchor(anchor);
+                                                return restComment;
+                                            }
+                                        })
+                                        .toList());
+                            }
                         }
                     }
                 }

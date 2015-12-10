@@ -1,16 +1,48 @@
 package com.atlassian.bitbucket.idea.pullrequest.rest;
 
 import com.atlassian.bitbucket.idea.rest.RestClient;
+import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
+import com.google.common.cache.LoadingCache;
 import com.google.gson.JsonObject;
+import com.intellij.openapi.util.Pair;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
 
 public class DefaultPullRequestRestApi implements PullRequestRestApi {
     private static final String PULL_REQUESTS_PATH = "pull-requests";
     private static final String PULL_REQUEST_PATH_PATTERN = "pull-requests/%d";
     private static final String PULL_REQUEST_CHANGES_PATH_PATTERN = "pull-requests/%d/changes";
     private static final String PULL_REQUEST_DIFF_PATH_PATTERN = "pull-requests/%d/diff/%s?markup=true";
+
+    private final LoadingCache<Boolean, List<RestPullRequest>> pullRequests = createCache(
+            new CacheLoader<Boolean, List<RestPullRequest>>() {
+                @Override
+                public List<RestPullRequest> load(Boolean dummy) throws Exception {
+                    JsonObject response = restClient.get(PULL_REQUESTS_PATH);
+                    return RestParser.parsePullRequests(response);
+                }
+            });
+
+    private final LoadingCache<Long, List<RestChangedFile>> changes = createCache(
+            new CacheLoader<Long, List<RestChangedFile>>() {
+                @Override
+                public List<RestChangedFile> load(Long pullRequestId) throws IOException {
+                    JsonObject response = restClient.get(String.format(PULL_REQUEST_CHANGES_PATH_PATTERN, pullRequestId));
+                    return RestParser.parseChangedFiles(response);
+                }
+            });
+
+    private final LoadingCache<Pair<Long, String>, List<RestComment>> comments = createCache(
+            new CacheLoader<Pair<Long, String>, List<RestComment>>() {
+                public List<RestComment> load(Pair<Long, String> pair) throws IOException {
+                    JsonObject response = restClient.get(String.format(PULL_REQUEST_DIFF_PATH_PATTERN, pair.getFirst(), pair.getSecond()));
+                    return RestParser.parseCommentsFromDiff(response);
+                }
+            });
 
     private final RestClient restClient;
 
@@ -20,8 +52,11 @@ public class DefaultPullRequestRestApi implements PullRequestRestApi {
 
     @Override
     public List<RestPullRequest> getPullRequests() throws IOException {
-        JsonObject response = restClient.get(PULL_REQUESTS_PATH);
-        return RestParser.parsePullRequests(response);
+        try {
+            return pullRequests.get(false); // dummy key
+        } catch (ExecutionException e) {
+            throw (IOException) e.getCause();
+        }
     }
 
     @Override
@@ -32,13 +67,26 @@ public class DefaultPullRequestRestApi implements PullRequestRestApi {
 
     @Override
     public List<RestChangedFile> getChanges(long pullRequestId) throws IOException {
-        JsonObject response = restClient.get(String.format(PULL_REQUEST_CHANGES_PATH_PATTERN, pullRequestId));
-        return RestParser.parseChangedFiles(response);
+        try {
+            return changes.get(pullRequestId);
+        } catch (ExecutionException e) {
+            throw (IOException) e.getCause();
+        }
     }
 
     @Override
     public List<RestComment> getComments(long pullRequestId, String path) throws IOException {
-        JsonObject response = restClient.get(String.format(PULL_REQUEST_DIFF_PATH_PATTERN, pullRequestId, path));
-        return RestParser.parseCommentsFromDiff(response);
+        try {
+            return comments.get(Pair.pair(pullRequestId, path));
+        } catch (ExecutionException e) {
+            throw (IOException) e.getCause();
+        }
+    }
+
+    private static <K, V> LoadingCache<K, V> createCache(CacheLoader<K, V> cacheLoader) {
+        return CacheBuilder.newBuilder()
+                .expireAfterWrite(1, TimeUnit.MINUTES)
+                .maximumSize(10)
+                .build(cacheLoader);
     }
 }
