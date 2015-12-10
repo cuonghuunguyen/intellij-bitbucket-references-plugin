@@ -43,6 +43,10 @@ public class LineCommentsBlock {
         return comments;
     }
 
+    public void replyToComment(Comment comment, String text) {
+        lineCommentsProvider.replyToComment(comment, text);
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) {

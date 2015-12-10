@@ -2,10 +2,7 @@ package com.atlassian.bitbucket.idea.pullrequest.comment;
 
 import com.atlassian.bitbucket.idea.Constants;
 import com.atlassian.bitbucket.idea.pullrequest.DefaultUser;
-import com.atlassian.bitbucket.idea.pullrequest.rest.PullRequestRestApi;
-import com.atlassian.bitbucket.idea.pullrequest.rest.RestComment;
-import com.atlassian.bitbucket.idea.pullrequest.rest.RestCommentAnchor;
-import com.atlassian.bitbucket.idea.pullrequest.rest.RestUser;
+import com.atlassian.bitbucket.idea.pullrequest.rest.*;
 import com.google.common.base.Function;
 import com.google.common.base.Predicate;
 import com.google.common.collect.FluentIterable;
@@ -32,6 +29,7 @@ public class DefaultCommentsProvider implements CommentsProvider {
                 userBuilder.userUri(URI.create(author.getLink()));
             }
             DefaultComment.Builder builder = DefaultComment.builder()
+                    .id(restComment.getId())
                     .commentator(userBuilder.build())
                     .createdDate(restComment.getCreatedDate())
                     .isDeletable(restComment.isDeletable())
@@ -48,7 +46,8 @@ public class DefaultCommentsProvider implements CommentsProvider {
             if (restAnchor != null) {
                 builder.anchor(DefaultCommentAnchor.anchor(
                         restAnchor.getLine(),
-                        CommentAnchor.FileType.valueOf(restAnchor.getFileType())));
+                        CommentAnchor.FileType.valueOf(restAnchor.getFileType()),
+                        CommentAnchor.LineType.valueOf(restAnchor.getLineType())));
             }
             return builder.build();
         }
@@ -89,5 +88,15 @@ public class DefaultCommentsProvider implements CommentsProvider {
                 return anchor != null && anchor.getLineNumber() == lineNumber;
             }
         }).toList();
+    }
+
+    @Override
+    public void replyToComment(@NotNull Comment comment, String text) {
+        try {
+            restApi.postComment(pullRequestId, RestPostComment.reply(comment.getId(), text));
+        } catch (IOException e) {
+            log.error("Failed to post comment", e);
+            throw new RuntimeException("Failed to post comment", e);
+        }
     }
 }

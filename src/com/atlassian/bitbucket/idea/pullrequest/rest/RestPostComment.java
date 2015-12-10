@@ -37,7 +37,7 @@ public class RestPostComment {
     public static RestPostComment create(int lineNumber, String lineType, String filePath, String text) {
         RestPostComment comment = new RestPostComment();
         comment.text = text;
-        comment.anchor = RestCommentAnchor.build(lineNumber, lineType, "TO", filePath);
+        comment.anchor = RestCommentAnchor.build(lineNumber, "TO", lineType, filePath);
         return comment;
     }
 

@@ -10,6 +10,7 @@ import java.util.List;
 
 public class DefaultComment implements Comment {
     private final CommentAnchor anchor;
+    private final long id;
     private final String text;
     private final String htmlText;
     private final User commentator;
@@ -22,6 +23,7 @@ public class DefaultComment implements Comment {
 
     private DefaultComment(Builder builder) {
         anchor = builder.anchor;
+        id = builder.id;
         text = builder.text;
         htmlText = builder.htmlText;
         commentator = builder.commentator;
@@ -41,6 +43,11 @@ public class DefaultComment implements Comment {
     @Override
     public CommentAnchor getAnchor() {
         return anchor;
+    }
+
+    @Override
+    public long getId() {
+        return id;
     }
 
     @NotNull
@@ -96,6 +103,7 @@ public class DefaultComment implements Comment {
 
     public static final class Builder {
         private CommentAnchor anchor;
+        private long id;
         private String text;
         private String htmlText;
         private User commentator;
@@ -112,6 +120,11 @@ public class DefaultComment implements Comment {
 
         public Builder anchor(@NotNull CommentAnchor anchor) {
             this.anchor = anchor;
+            return this;
+        }
+
+        public Builder id(long id) {
+            this.id = id;
             return this;
         }
 

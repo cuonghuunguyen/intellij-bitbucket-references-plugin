@@ -18,6 +18,7 @@ public class DefaultPullRequestRestApi implements PullRequestRestApi {
     private static final String PULL_REQUEST_PATH_PATTERN = "pull-requests/%d";
     private static final String PULL_REQUEST_CHANGES_PATH_PATTERN = "pull-requests/%d/changes";
     private static final String PULL_REQUEST_DIFF_PATH_PATTERN = "pull-requests/%d/diff/%s?markup=true";
+    private static final String PULL_REQUEST_POST_COMMENT_PATH_PATTERN = "pull-requests/%d/comments";
 
     private final LoadingCache<Boolean, List<RestPullRequest>> pullRequests = createCache(
             new CacheLoader<Boolean, List<RestPullRequest>>() {
@@ -84,17 +85,17 @@ public class DefaultPullRequestRestApi implements PullRequestRestApi {
         }
     }
 
+    @Override
+    public void postComment(long pullRequestId, RestPostComment postComment) throws IOException {
+        String jsonBody = RestUtil.writeComment(postComment);
+        restClient.post(String.format(PULL_REQUEST_POST_COMMENT_PATH_PATTERN, pullRequestId), jsonBody);
+        comments.invalidateAll();
+    }
+
     private static <K, V> LoadingCache<K, V> createCache(CacheLoader<K, V> cacheLoader) {
         return CacheBuilder.newBuilder()
                 .expireAfterWrite(1, TimeUnit.MINUTES)
                 .maximumSize(10)
                 .build(cacheLoader);
-    }
-
-    @Override
-    public void replyToComment(long pullRequestId, Comment comment, String text) throws IOException {
-//
-//        restClient.post()
-//        comments.invalidateAll();
     }
 }
