@@ -11,6 +11,9 @@ public interface Comment {
 
     @Nullable
     CommentAnchor getAnchor();
+
+    long getId();
+
     /**
      * Raw markdown text of commit
      */

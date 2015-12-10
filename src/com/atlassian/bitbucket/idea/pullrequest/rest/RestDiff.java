@@ -10,6 +10,18 @@ import java.util.List;
 public class RestDiff {
     private List<Diff> diffs;
 
+    public List<Segment> getAllSegments() {
+        ArrayList<Segment> segments = new ArrayList<Segment>();
+        if (diffs != null) {
+            for (final Diff diff : diffs) {
+                for (Hunk hunk : diff.hunks) {
+                    segments.addAll(hunk.segments);
+                }
+            }
+        }
+        return segments;
+    }
+
     public List<RestComment> getComments() {
         ArrayList<RestComment> comments = new ArrayList<RestComment>();
 
@@ -18,7 +30,7 @@ public class RestDiff {
                 List<RestComment> diffComments = diff.lineComments;
                 if (diffComments != null) {
                     for (Hunk hunk : diff.hunks) {
-                        for (Segment segment : hunk.segments) {
+                        for (final Segment segment : hunk.segments) {
                             for (final Line line : segment.lines) {
                                 final List<Long> commentIds = line.commentIds;
                                 comments.addAll(FluentIterable.from(diffComments)
@@ -31,7 +43,11 @@ public class RestDiff {
                                         .transform(new Function<RestComment, RestComment>() {
                                             @Override
                                             public RestComment apply(RestComment restComment) {
-                                                RestCommentAnchor anchor = RestCommentAnchor.build(line.destination, "TO", diff.getRelativeFilePath());
+                                                RestCommentAnchor anchor = RestCommentAnchor.build(
+                                                        line.destination,
+                                                        "TO",
+                                                        segment.type,
+                                                        diff.getRelativeFilePath());
                                                 restComment.setAnchor(anchor);
                                                 return restComment;
                                             }
@@ -65,13 +81,34 @@ public class RestDiff {
         private List<Segment> segments;
     }
 
-    private static class Segment {
+    public static class Segment {
+        private String type;
         private List<Line> lines;
+
+        public String getType() {
+            return type;
+        }
+
+        public List<Line> getLines() {
+            return lines;
+        }
     }
 
-    private static class Line {
+    public static class Line {
         private int source;
         private int destination;
         private List<Long> commentIds;
+
+        public int getSource() {
+            return source;
+        }
+
+        public int getDestination() {
+            return destination;
+        }
+
+        public List<Long> getCommentIds() {
+            return commentIds;
+        }
     }
 }

@@ -118,5 +118,12 @@
             <add-to-group group-id="GitRepositoryActions" anchor="last"/>
             <keyboard-shortcut keymap="$default" first-keystroke="ctrl X" second-keystroke="R"/>
         </action>
+        <action id="Bitbucket.AddCommentAction"
+                class="com.atlassian.bitbucket.idea.pullrequest.action.AddCommentAction"
+                text="Add Comment"
+                description="Add Comment to Selected Line">
+            <add-to-group group-id="VersionControlsGroup" anchor="last"/>
+            <keyboard-shortcut keymap="$default" first-keystroke="ctrl X" second-keystroke="C"/>
+        </action>
     </actions>
 </idea-plugin>

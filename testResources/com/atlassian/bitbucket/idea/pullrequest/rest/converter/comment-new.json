@@ -1,0 +1,9 @@
+{
+  "text": "Yes",
+  "anchor": {
+    "line": 24,
+    "lineType": "CONTEXT",
+    "fileType": "TO",
+    "path": "some/path/to/file.txt"
+  }
+}

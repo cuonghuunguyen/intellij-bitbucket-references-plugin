@@ -11,4 +11,6 @@ public interface CommentsProvider {
 
     @NotNull
     List<Comment> getComments(int lineNumber);
+
+    void replyToComment(@NotNull Comment comment, String text);
 }

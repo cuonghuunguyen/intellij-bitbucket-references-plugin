@@ -6,7 +6,13 @@ public interface CommentAnchor {
         FROM, TO
     }
 
+    enum LineType {
+        ADDED, CONTEXT, REMOVED
+    }
+
     FileType getFileType();
+
+    LineType getLineType();
 
     int getLineNumber();
 }

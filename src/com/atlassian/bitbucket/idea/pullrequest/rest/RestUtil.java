@@ -8,7 +8,7 @@ import java.lang.reflect.Type;
 import java.util.Date;
 import java.util.List;
 
-public class RestParser {
+public class RestUtil {
 
     private static final Gson gson = initGson();
 
@@ -26,10 +26,9 @@ public class RestParser {
         return gson.fromJson(getPageContent(jsonObject), listType);
     }
 
-    public static List<RestComment> parseCommentsFromDiff(JsonObject jsonObject) {
-        RestDiff diff = gson.fromJson(jsonObject, RestDiff.class);
+    public static RestDiff parseDiff(JsonObject jsonObject) {
         // TODO currently we expect only one diff there
-        return diff.getComments();
+        return gson.fromJson(jsonObject, RestDiff.class);
     }
 
     public static RestPullRequest parsePullRequest(JsonObject jsonObject) {
@@ -45,6 +44,11 @@ public class RestParser {
 
     public static RestUser parseUser(JsonObject jsObject) {
         return gson.fromJson(jsObject, RestUser.class);
+    }
+
+
+    public static String writeComment(RestPostComment postComment) {
+        return gson.toJson(postComment, RestPostComment.class);
     }
 
     private static JsonArray getPageContent(JsonObject jsonObject) {

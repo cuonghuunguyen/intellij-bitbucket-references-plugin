@@ -17,13 +17,14 @@ public class DefaultPullRequestRestApi implements PullRequestRestApi {
     private static final String PULL_REQUEST_PATH_PATTERN = "pull-requests/%d";
     private static final String PULL_REQUEST_CHANGES_PATH_PATTERN = "pull-requests/%d/changes";
     private static final String PULL_REQUEST_DIFF_PATH_PATTERN = "pull-requests/%d/diff/%s?markup=true";
+    private static final String PULL_REQUEST_POST_COMMENT_PATH_PATTERN = "pull-requests/%d/comments";
 
     private final LoadingCache<Boolean, List<RestPullRequest>> pullRequests = createCache(
             new CacheLoader<Boolean, List<RestPullRequest>>() {
                 @Override
                 public List<RestPullRequest> load(Boolean dummy) throws Exception {
                     JsonObject response = restClient.get(PULL_REQUESTS_PATH);
-                    return RestParser.parsePullRequests(response);
+                    return RestUtil.parsePullRequests(response);
                 }
             });
 
@@ -32,15 +33,15 @@ public class DefaultPullRequestRestApi implements PullRequestRestApi {
                 @Override
                 public List<RestChangedFile> load(Long pullRequestId) throws IOException {
                     JsonObject response = restClient.get(String.format(PULL_REQUEST_CHANGES_PATH_PATTERN, pullRequestId));
-                    return RestParser.parseChangedFiles(response);
+                    return RestUtil.parseChangedFiles(response);
                 }
             });
 
-    private final LoadingCache<Pair<Long, String>, List<RestComment>> comments = createCache(
-            new CacheLoader<Pair<Long, String>, List<RestComment>>() {
-                public List<RestComment> load(Pair<Long, String> pair) throws IOException {
+    private final LoadingCache<Pair<Long, String>, RestDiff> diffs = createCache(
+            new CacheLoader<Pair<Long, String>, RestDiff>() {
+                public RestDiff load(Pair<Long, String> pair) throws IOException {
                     JsonObject response = restClient.get(String.format(PULL_REQUEST_DIFF_PATH_PATTERN, pair.getFirst(), pair.getSecond()));
-                    return RestParser.parseCommentsFromDiff(response);
+                    return RestUtil.parseDiff(response);
                 }
             });
 
@@ -62,7 +63,7 @@ public class DefaultPullRequestRestApi implements PullRequestRestApi {
     @Override
     public RestPullRequest getPullRequest(long pullRequestId) throws IOException {
         JsonObject response = restClient.get(String.format(PULL_REQUEST_PATH_PATTERN, pullRequestId));
-        return RestParser.parsePullRequest(response);
+        return RestUtil.parsePullRequest(response);
     }
 
     @Override
@@ -77,10 +78,26 @@ public class DefaultPullRequestRestApi implements PullRequestRestApi {
     @Override
     public List<RestComment> getComments(long pullRequestId, String path) throws IOException {
         try {
-            return comments.get(Pair.pair(pullRequestId, path));
+            return diffs.get(Pair.pair(pullRequestId, path)).getComments();
         } catch (ExecutionException e) {
             throw (IOException) e.getCause();
         }
+    }
+
+    @Override
+    public RestDiff getDiff(long pullRequestId, String path) throws IOException {
+        try {
+            return diffs.get(Pair.pair(pullRequestId, path));
+        } catch (ExecutionException e) {
+            throw (IOException) e.getCause();
+        }
+    }
+
+    @Override
+    public void postComment(long pullRequestId, RestPostComment postComment) throws IOException {
+        String jsonBody = RestUtil.writeComment(postComment);
+        restClient.post(String.format(PULL_REQUEST_POST_COMMENT_PATH_PATTERN, pullRequestId), jsonBody);
+        diffs.invalidateAll();
     }
 
     private static <K, V> LoadingCache<K, V> createCache(CacheLoader<K, V> cacheLoader) {

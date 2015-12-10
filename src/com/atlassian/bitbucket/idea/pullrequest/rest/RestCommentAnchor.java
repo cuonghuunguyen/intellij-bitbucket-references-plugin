@@ -1,7 +1,5 @@
 package com.atlassian.bitbucket.idea.pullrequest.rest;
 
-import com.google.gson.annotations.SerializedName;
-
 /*
  * Represents Comment Anchor:
  *
@@ -16,12 +14,14 @@ import com.google.gson.annotations.SerializedName;
  */
 public class RestCommentAnchor {
     private int line;
+    private String lineType;
     private String fileType;
     private String path;
 
-    static RestCommentAnchor build(int line, String fileType, String path) {
+    static RestCommentAnchor build(int line, String fileType, String lineType, String path) {
         RestCommentAnchor restCommentAnchor = new RestCommentAnchor();
         restCommentAnchor.line = line;
+        restCommentAnchor.lineType = lineType;
         restCommentAnchor.fileType = fileType;
         restCommentAnchor.path = path;
         return restCommentAnchor;
@@ -33,6 +33,10 @@ public class RestCommentAnchor {
 
     public String getFileType() {
         return fileType;
+    }
+
+    public String getLineType() {
+        return lineType;
     }
 
     public String getPath() {

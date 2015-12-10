@@ -13,5 +13,7 @@ public interface PullRequestRestApi {
 
     List<RestComment> getComments(long pullRequestId, String path) throws IOException;
 
+    RestDiff getDiff(long pullRequestId, String path) throws IOException;
 
+    void postComment(long pullRequestId, RestPostComment postComment) throws IOException;
 }

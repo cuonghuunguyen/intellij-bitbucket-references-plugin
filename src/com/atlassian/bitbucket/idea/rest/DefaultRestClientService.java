@@ -13,6 +13,8 @@ public class DefaultRestClientService implements RestClient {
     private final Project project;
     private final BitbucketSettingsService settingsService;
 
+    private RestClient delegate;
+
     private DefaultRestClientService(Project project, BitbucketSettingsService settingsService) {
         this.project = project;
         this.settingsService = settingsService;
@@ -20,13 +22,25 @@ public class DefaultRestClientService implements RestClient {
 
     @Override
     public JsonObject get(String path) throws IOException {
-        BitbucketUriBuilderProvider uriBuilderProvider = project.getComponent(BitbucketUriBuilderProvider.class);
-        BitbucketUriBuilder bitbucketUriBuilder = uriBuilderProvider.getBitbucketUriBuilder(project.getBaseDir());
+        return getRestClient().get(path);
+    }
 
-        if (bitbucketUriBuilder != null) {
-            return new DefaultRestClient(bitbucketUriBuilder.repositoryRestUri(), settingsService).get(path);
-        } else {
-            throw new IllegalStateException("No remote Bitbucket");
+    @Override
+    public void post(String path, String jsonBody) throws IOException {
+        getRestClient().post(path, jsonBody);
+    }
+
+    private RestClient getRestClient() {
+        if (delegate == null) {
+            BitbucketUriBuilderProvider uriBuilderProvider = project.getComponent(BitbucketUriBuilderProvider.class);
+            BitbucketUriBuilder bitbucketUriBuilder = uriBuilderProvider.getBitbucketUriBuilder(project.getBaseDir());
+
+            if (bitbucketUriBuilder != null) {
+                delegate = new DefaultRestClient(bitbucketUriBuilder.repositoryRestUri(), settingsService);
+            } else {
+                throw new IllegalStateException("No remote Bitbucket");
+            }
         }
+        return delegate;
     }
 }
