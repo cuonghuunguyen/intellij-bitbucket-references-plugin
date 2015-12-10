@@ -17,6 +17,9 @@ public interface Comment {
     @NotNull
     String getText();
 
+    @Nullable
+    String getHtmlText();
+
     @NotNull
     User getCommentator();
 

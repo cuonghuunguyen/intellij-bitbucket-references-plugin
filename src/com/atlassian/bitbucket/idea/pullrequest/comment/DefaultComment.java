@@ -11,6 +11,7 @@ import java.util.List;
 public class DefaultComment implements Comment {
     private final CommentAnchor anchor;
     private final String text;
+    private final String htmlText;
     private final User commentator;
     private final Date createdDate;
     private final Date updatedDate;
@@ -22,6 +23,7 @@ public class DefaultComment implements Comment {
     private DefaultComment(Builder builder) {
         anchor = builder.anchor;
         text = builder.text;
+        htmlText = builder.htmlText;
         commentator = builder.commentator;
         createdDate = builder.createdDate;
         updatedDate = builder.updatedDate;
@@ -45,6 +47,12 @@ public class DefaultComment implements Comment {
     @Override
     public String getText() {
         return text;
+    }
+
+    @Nullable
+    @Override
+    public String getHtmlText() {
+        return htmlText;
     }
 
     @NotNull
@@ -89,6 +97,7 @@ public class DefaultComment implements Comment {
     public static final class Builder {
         private CommentAnchor anchor;
         private String text;
+        private String htmlText;
         private User commentator;
         private Date createdDate;
         private Date updatedDate;
@@ -108,6 +117,11 @@ public class DefaultComment implements Comment {
 
         public Builder text(@NotNull String text) {
             this.text = text;
+            return this;
+        }
+
+        public Builder htmlText(@Nullable String htmlText) {
+            this.htmlText = htmlText;
             return this;
         }
 

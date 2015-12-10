@@ -19,6 +19,14 @@ public class RestCommentAnchor {
     private String fileType;
     private String path;
 
+    static RestCommentAnchor build(int line, String fileType, String path) {
+        RestCommentAnchor restCommentAnchor = new RestCommentAnchor();
+        restCommentAnchor.line = line;
+        restCommentAnchor.fileType = fileType;
+        restCommentAnchor.path = path;
+        return restCommentAnchor;
+    }
+
     public int getLine() {
         return line;
     }

@@ -39,7 +39,8 @@ public class FileCommentsModel {
         for (Comment comment : commentsProvider.getComments()) {
             CommentAnchor anchor = comment.getAnchor();
 
-            if (anchor != null) {
+            // TODO support FROM comments too
+            if (anchor != null && anchor.getFileType() == CommentAnchor.FileType.TO) {
                 int lineNumber = anchor.getLineNumber();
                 LineCommentsBlock commentsBlock = lineCommentsBlocks.get(lineNumber);
 

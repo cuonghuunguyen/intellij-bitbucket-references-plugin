@@ -1,5 +1,6 @@
 package com.atlassian.bitbucket.idea.pullrequest.comment.ui;
 
+import com.atlassian.bitbucket.idea.pullrequest.User;
 import com.atlassian.bitbucket.idea.pullrequest.comment.Comment;
 import com.atlassian.bitbucket.idea.pullrequest.comment.model.LineCommentsBlock;
 
@@ -13,28 +14,41 @@ public class CommentsUIHelper {
 
     public static JPanel buildCommentsBlockPanel(LineCommentsBlock lineCommentsBlock) {
         JPanel panel = new JPanel();
-        JLabel label = new JLabel(collectComments(lineCommentsBlock.getComments()));
-        panel.add(label);
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+
+        for (Comment comment : lineCommentsBlock.getComments()) {
+            panel.add(renderComment(comment));
+        }
         return panel;
     }
 
-    private static String collectComments(Collection<Comment> comments) {
+    private static JComponent renderComment(Comment comment) {
+        return renderComment(comment, 0);
+    }
+
+    private static JComponent renderComment(Comment comment, int depth) {
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setBorder(BorderFactory.createEmptyBorder(5, 5 + depth * 20, 5, 5));
+
+        User user = comment.getCommentator();
+
         StringBuilder sb = new StringBuilder();
-        for (Comment comment : comments) {
-            sb = collectComments(sb, comment, 0);
+        sb.append("<html><body>");
+        sb.append("<b>").append(user.getDisplayName()).append(": </b>");
+        if (comment.getHtmlText() != null) {
+            sb.append(comment.getHtmlText());
+        } else {
+            sb.append(comment.getText());
         }
-        return sb.toString();
-    }
-
-    private static StringBuilder collectComments(StringBuilder sb, Comment comment, int level) {
-        for (int i = 0; i < level * 4; i++) {
-            sb.append(' ');
-        }
-        sb.append(comment.getText()).append('\n');
+        sb.append("</body></html>");
+        JLabel label = new JLabel();
+        label.setText(sb.toString());
+        panel.add(label);
         for (Comment reply : comment.getReplyComments()) {
-            collectComments(sb, reply, level + 1);
+            panel.add(renderComment(reply, depth + 1));
         }
-        return sb;
-    }
 
+        return panel;
+    }
 }

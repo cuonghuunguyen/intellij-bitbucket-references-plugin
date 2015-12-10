@@ -3,12 +3,14 @@ package com.atlassian.bitbucket.idea.components;
 import com.atlassian.bitbucket.idea.BitbucketRemoteInfo;
 import com.atlassian.bitbucket.idea.BitbucketUriBuilder;
 import com.atlassian.bitbucket.idea.Constants;
+import com.atlassian.bitbucket.idea.pullrequest.rest.PullRequestRestApi;
 import com.atlassian.bitbucket.idea.vcs.GitRepositoriesAnalyzer;
 import com.atlassian.bitbucket.idea.vcs.HgRepositoriesAnalyzer;
 import com.google.common.base.Predicates;
 import com.google.common.collect.Maps;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.intellij.openapi.components.AbstractProjectComponent;
+import com.intellij.openapi.components.ServiceManager;
 import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.vcs.ProjectLevelVcsManager;
@@ -17,6 +19,7 @@ import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.util.messages.MessageBus;
 import org.jetbrains.annotations.Nullable;
 
+import java.io.IOException;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -71,7 +74,19 @@ public class BitbucketUriBuilderProviderComponent extends AbstractProjectCompone
             }
             log.debug("Scheduling discovery of Bitbucket remotes");
             discoveryHandle = bitbucketRemoteDiscoveryService
-                    .scheduleWithFixedDelay(discoveryTask, 0, DISCOVERY_DELAY_MINUTES, TimeUnit.MINUTES);
+                    .scheduleWithFixedDelay(new Runnable() {
+                        @Override
+                        public void run() {
+                            discoveryTask.run();
+                            PullRequestRestApi restApi = ServiceManager.getService(myProject, PullRequestRestApi.class);
+                            // TODO prefetching pull requests
+                            try {
+                                restApi.getPullRequests();
+                            } catch (IOException ignored) {
+                            }
+
+                        }
+                    }, 0, DISCOVERY_DELAY_MINUTES, TimeUnit.MINUTES);
         }
     }
 

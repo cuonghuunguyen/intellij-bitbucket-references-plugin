@@ -33,6 +33,7 @@ public class RestComment {
     private long id;
     private int version;
     private String text;
+    private String html;
     private RestUser author;
     private Date createdDate;
     private Date updatedDate;
@@ -50,6 +51,10 @@ public class RestComment {
 
     public String getText() {
         return text;
+    }
+
+    public String getHtml() {
+        return html;
     }
 
     public RestUser getAuthor() {
@@ -70,6 +75,10 @@ public class RestComment {
 
     public RestCommentAnchor getAnchor() {
         return anchor;
+    }
+
+    void setAnchor(RestCommentAnchor anchor) {
+        this.anchor = anchor;
     }
 
     public boolean isEditable() {
