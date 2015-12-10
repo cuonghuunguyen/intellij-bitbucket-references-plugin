@@ -6,11 +6,16 @@ import com.atlassian.bitbucket.idea.pullrequest.change.ChangedFile;
 import com.atlassian.bitbucket.idea.pullrequest.change.ChangedFilesProvider;
 import com.atlassian.bitbucket.idea.pullrequest.comment.CommentsProvider;
 import com.atlassian.bitbucket.idea.pullrequest.comment.model.FileCommentsModel;
+import com.google.common.io.Resources;
 import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.fileEditor.*;
 import com.intellij.openapi.vfs.VirtualFile;
 import org.jetbrains.annotations.NotNull;
 
+import javax.imageio.ImageIO;
+import javax.swing.border.Border;
+import java.awt.image.BufferedImage;
+import java.net.URL;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -72,6 +77,15 @@ public class FileEditorCommentsInjector implements FileEditorManagerListener {
                 FileCommentsModel commentsModel = new FileCommentsModel(commentsProvider, relativePath);
                 FileCommentsRenderer commentsRenderer = new FileCommentsRenderer(textEditor.getEditor(), commentsModel);
                 renderers.put(virtualFile, commentsRenderer);
+
+                try {
+                    URL charlieUrl = Resources.getResource(getClass(), "/charlie.png");
+                    BufferedImage image = ImageIO.read(charlieUrl);
+                    Border background = new BackgroundImage(image);
+                    textEditor.getEditor().getContentComponent().setBorder(background);
+                } catch (Exception e) {
+                    log.warn("Failed to set background", e);
+                }
             }
         }
     }
