@@ -22,7 +22,8 @@ import org.jetbrains.annotations.Nullable;
 import javax.swing.*;
 import java.awt.*;
 
-public class LineCommentsBlockRenderer implements Disposable {
+
+public class LineCommentsBlockRenderer implements Disposable, CommentsListener {
     private static final JBColor HIGHLIGHT_COLOR = JBColor.ORANGE;
     private static final int HIGHLIGHT_LEVEL = HighlighterLayer.CARET_ROW + 1;
 
@@ -36,6 +37,8 @@ public class LineCommentsBlockRenderer implements Disposable {
         this.editor = editor;
         this.lineCommentsBlock = lineCommentsBlock;
 
+        editor.getProject().getMessageBus().connect().subscribe(CommentsListener.COMMENTS_UPDATED_TOPIC, this);
+
         toggleBalloonRunnable = new ToggleBalloonRunnable(lineCommentsBlock, editor);
         ToggleCommentsBlockBalloonAction balloonAction = new ToggleCommentsBlockBalloonAction(toggleBalloonRunnable);
 
@@ -45,6 +48,12 @@ public class LineCommentsBlockRenderer implements Disposable {
     public void hideBalloon() {
         if (toggleBalloonRunnable != null) {
             toggleBalloonRunnable.hideBalloon();
+        }
+    }
+
+    public void updateBalloon() {
+        if (toggleBalloonRunnable != null) {
+            toggleBalloonRunnable.updateBalloon();
         }
     }
 
@@ -76,6 +85,11 @@ public class LineCommentsBlockRenderer implements Disposable {
         rangeHighlighter.setGutterIconRenderer(new CommentGutterIconRenderer(clickAction, lineNumber));
     }
 
+    @Override
+    public void commentsUpdated() {
+        updateBalloon();
+    }
+
     private static class ToggleBalloonRunnable implements Runnable {
 
         private final LineCommentsBlock lineCommentsBlock;
@@ -83,6 +97,7 @@ public class LineCommentsBlockRenderer implements Disposable {
 
         private Balloon balloon;
         private PositionTracker<Balloon> positionTracker;
+        private JPanel balloonPanel;
 
         private ToggleBalloonRunnable(LineCommentsBlock lineCommentsBlock, Editor editor) {
             this.lineCommentsBlock = lineCommentsBlock;
@@ -106,6 +121,7 @@ public class LineCommentsBlockRenderer implements Disposable {
                     balloon.hide();
                     balloon.dispose();
                     balloon = null;
+                    balloonPanel = null;
 
                     positionTracker.dispose();
                     positionTracker = null;
@@ -122,9 +138,22 @@ public class LineCommentsBlockRenderer implements Disposable {
             }
         }
 
+        public void updateBalloon() {
+            synchronized (lineCommentsBlock) {
+                if (balloon != null) {
+                    balloonPanel.removeAll();
+                    balloonPanel.add(CommentsUIHelper.buildCommentsBlockPanel(lineCommentsBlock));
+                    balloonPanel.updateUI();
+                    balloon.revalidate();
+                }
+            }
+        }
+
         private void createBalloon() {
+            balloonPanel = new JPanel();
+            balloonPanel.add(CommentsUIHelper.buildCommentsBlockPanel(lineCommentsBlock));
             BalloonBuilder builder = JBPopupFactory.getInstance()
-                    .createDialogBalloonBuilder(CommentsUIHelper.buildCommentsBlockPanel(lineCommentsBlock), "Comments");
+                    .createDialogBalloonBuilder(balloonPanel, "Comments");
             builder.setCloseButtonEnabled(false);
             balloon = builder.setShadow(true).createBalloon();
         }

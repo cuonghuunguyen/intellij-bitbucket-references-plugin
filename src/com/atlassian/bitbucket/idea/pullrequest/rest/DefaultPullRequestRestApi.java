@@ -1,11 +1,13 @@
 package com.atlassian.bitbucket.idea.pullrequest.rest;
 
+import com.atlassian.bitbucket.idea.pullrequest.comment.ui.CommentsListener;
 import com.atlassian.bitbucket.idea.rest.RestClient;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import com.google.gson.JsonObject;
 import com.intellij.openapi.util.Pair;
+import com.intellij.util.messages.MessageBus;
 
 import java.io.IOException;
 import java.util.List;
@@ -46,9 +48,11 @@ public class DefaultPullRequestRestApi implements PullRequestRestApi {
             });
 
     private final RestClient restClient;
+    private final MessageBus messageBus;
 
-    public DefaultPullRequestRestApi(RestClient restClient) {
+    public DefaultPullRequestRestApi(RestClient restClient, MessageBus messageBus) {
         this.restClient = restClient;
+        this.messageBus = messageBus;
     }
 
     @Override
@@ -98,6 +102,8 @@ public class DefaultPullRequestRestApi implements PullRequestRestApi {
         String jsonBody = RestUtil.writeComment(postComment);
         restClient.post(String.format(PULL_REQUEST_POST_COMMENT_PATH_PATTERN, pullRequestId), jsonBody);
         diffs.invalidateAll();
+        CommentsListener commentsListener = messageBus.syncPublisher(CommentsListener.COMMENTS_UPDATED_TOPIC);
+        commentsListener.commentsUpdated();
     }
 
     private static <K, V> LoadingCache<K, V> createCache(CacheLoader<K, V> cacheLoader) {
