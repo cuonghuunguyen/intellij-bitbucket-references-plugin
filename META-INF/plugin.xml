@@ -125,5 +125,10 @@
             <add-to-group group-id="VersionControlsGroup" anchor="last"/>
             <keyboard-shortcut keymap="$default" first-keystroke="ctrl X" second-keystroke="C"/>
         </action>
+        <action id="Bitbucket.TogglePullRequestApproval"
+                class="com.atlassian.bitbucket.idea.pullrequest.action.ApproveAction">
+            <add-to-group group-id="MainToolBar" anchor="last"/>
+            <keyboard-shortcut keymap="$default" first-keystroke="ctrl X" second-keystroke="A"/>
+        </action>
     </actions>
 </idea-plugin>

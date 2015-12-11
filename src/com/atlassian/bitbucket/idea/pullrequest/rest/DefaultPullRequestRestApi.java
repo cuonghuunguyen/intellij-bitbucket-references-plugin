@@ -20,6 +20,7 @@ public class DefaultPullRequestRestApi implements PullRequestRestApi {
     private static final String PULL_REQUEST_CHANGES_PATH_PATTERN = "pull-requests/%d/changes";
     private static final String PULL_REQUEST_DIFF_PATH_PATTERN = "pull-requests/%d/diff/%s?markup=true";
     private static final String PULL_REQUEST_POST_COMMENT_PATH_PATTERN = "pull-requests/%d/comments";
+    private static final String PULL_REQUEST_APPROVE_PATH_PATTERN = "pull-requests/%d/approve";
 
     private final LoadingCache<Boolean, List<RestPullRequest>> pullRequests = createCache(
             new CacheLoader<Boolean, List<RestPullRequest>>() {
@@ -104,6 +105,18 @@ public class DefaultPullRequestRestApi implements PullRequestRestApi {
         diffs.invalidateAll();
         CommentsListener commentsListener = messageBus.syncPublisher(CommentsListener.COMMENTS_UPDATED_TOPIC);
         commentsListener.commentsUpdated();
+    }
+
+    @Override
+    public boolean approve(long pullRequestId) throws IOException {
+        int resultCode = restClient.post(String.format(PULL_REQUEST_APPROVE_PATH_PATTERN, pullRequestId), "");
+        return resultCode == 200;
+    }
+
+    @Override
+    public boolean unapprove(long pullRequestId) throws IOException {
+        int resultCode = restClient.delete(String.format(PULL_REQUEST_APPROVE_PATH_PATTERN, pullRequestId));
+        return resultCode == 200;
     }
 
     private static <K, V> LoadingCache<K, V> createCache(CacheLoader<K, V> cacheLoader) {

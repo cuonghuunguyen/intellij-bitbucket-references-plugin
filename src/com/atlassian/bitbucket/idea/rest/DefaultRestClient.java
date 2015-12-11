@@ -11,6 +11,7 @@ import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpClient;
 import org.apache.commons.httpclient.HttpMethodBase;
 import org.apache.commons.httpclient.contrib.ssl.EasySSLProtocolSocketFactory;
+import org.apache.commons.httpclient.methods.DeleteMethod;
 import org.apache.commons.httpclient.methods.GetMethod;
 import org.apache.commons.httpclient.methods.PostMethod;
 import org.apache.commons.httpclient.methods.StringRequestEntity;
@@ -54,7 +55,7 @@ public class DefaultRestClient implements RestClient {
     }
 
     @Override
-    public void post(String path, String jsonBody) throws IOException {
+    public int post(String path, String jsonBody) throws IOException {
         URI requestUri = baseServerUri.resolve(path);
         StringRequestEntity requestEntity = new StringRequestEntity(jsonBody, "application/json", "UTF-8");
 
@@ -64,6 +65,18 @@ public class DefaultRestClient implements RestClient {
         executeHttpMethod(settingService.getAuthentication(), method);
 
         // TODO error handling?
+        return method.getStatusCode();
+    }
+
+    public int delete(String path) throws IOException {
+        URI requestUri = baseServerUri.resolve(path);
+
+        DeleteMethod method = new DeleteMethod(requestUri.toString());
+
+        executeHttpMethod(settingService.getAuthentication(), method);
+
+        // TODO error handling?
+        return method.getStatusCode();
     }
 
     private void executeHttpMethod(BitbucketAuthentication settings, @NotNull HttpMethodBase method) throws IOException {

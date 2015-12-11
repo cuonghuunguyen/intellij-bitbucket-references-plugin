@@ -16,4 +16,8 @@ public interface PullRequestRestApi {
     RestDiff getDiff(long pullRequestId, String path) throws IOException;
 
     void postComment(long pullRequestId, RestPostComment postComment) throws IOException;
+
+    boolean approve(long pullRequestId) throws IOException;
+
+    boolean unapprove(long pullRequestId) throws IOException;
 }

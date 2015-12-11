@@ -8,5 +8,7 @@ public interface RestClient {
 
     JsonObject get(String path) throws IOException;
 
-    void post(String path, String jsonBody) throws IOException;
+    int post(String path, String jsonBody) throws IOException;
+
+    int delete(String path) throws IOException;
 }

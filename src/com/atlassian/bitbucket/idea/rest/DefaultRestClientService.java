@@ -26,8 +26,13 @@ public class DefaultRestClientService implements RestClient {
     }
 
     @Override
-    public void post(String path, String jsonBody) throws IOException {
-        getRestClient().post(path, jsonBody);
+    public int post(String path, String jsonBody) throws IOException {
+        return getRestClient().post(path, jsonBody);
+    }
+
+    @Override
+    public int delete(String path) throws IOException {
+        return getRestClient().delete(path);
     }
 
     private RestClient getRestClient() {
