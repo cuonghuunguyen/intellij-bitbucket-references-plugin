@@ -62,9 +62,20 @@ public class FileEditorCommentsInjector implements FileEditorManagerListener {
             return;
         }
 
+        TextEditor textEditor = (TextEditor) fileEditor;
+
         ChangedFilesProvider changedFileProvider = pullRequestService.getChangedFileProvider();
         if (changedFileProvider == null) {
             return;
+        }
+
+        try {
+            URL charlieUrl = Resources.getResource(getClass(), "/charlie.png");
+            BufferedImage image = ImageIO.read(charlieUrl);
+            Border background = new BackgroundImage(image);
+            textEditor.getEditor().getContentComponent().setBorder(background);
+        } catch (Exception e) {
+            log.warn("Failed to set background", e);
         }
 
         String relativePath = pullRequestService.resolveRelativePath(virtualFile);
@@ -72,20 +83,11 @@ public class FileEditorCommentsInjector implements FileEditorManagerListener {
         Collection<ChangedFile> changedFiles = changedFileProvider.getChanges();
         for (ChangedFile changedFile : changedFiles) {
             if (relativePath.equals(changedFile.getRelativePath())) {
-                TextEditor textEditor = (TextEditor) fileEditor;
+
                 CommentsProvider commentsProvider = pullRequestService.getCommentsProvider(changedFile);
                 FileCommentsModel commentsModel = new FileCommentsModel(commentsProvider, relativePath);
                 FileCommentsRenderer commentsRenderer = new FileCommentsRenderer(textEditor.getEditor(), commentsModel);
                 renderers.put(virtualFile, commentsRenderer);
-
-                try {
-                    URL charlieUrl = Resources.getResource(getClass(), "/charlie.png");
-                    BufferedImage image = ImageIO.read(charlieUrl);
-                    Border background = new BackgroundImage(image);
-                    textEditor.getEditor().getContentComponent().setBorder(background);
-                } catch (Exception e) {
-                    log.warn("Failed to set background", e);
-                }
             }
         }
     }
