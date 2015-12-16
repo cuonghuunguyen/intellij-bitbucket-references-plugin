@@ -45,3 +45,10 @@ To run the plugin:
 
 * go to `Run -> Edit configurations...`
 * add new `Plugin` configuration and give it desired name
+
+## License and Copyright
+
+Please see the included `license.txt` file for details
+
+Portions of this code are derived from [Crucible4IDEA](https://github.com/ktisha/Crucible4IDEA/) 
+and are copyright (c) 2013-2015 Ekaterina Tuzova (ktisha)
