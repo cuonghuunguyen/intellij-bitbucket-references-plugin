@@ -3,11 +3,11 @@ package com.atlassian.bitbucket.idea.dialog;
 import com.atlassian.bitbucket.idea.pullrequest.PullRequest;
 import com.atlassian.bitbucket.idea.pullrequest.PullRequestService;
 import com.intellij.dvcs.repo.Repository;
-import com.intellij.util.Function;
 
 import javax.swing.table.AbstractTableModel;
 import java.util.Date;
 import java.util.List;
+import java.util.function.Function;
 
 public class PullRequestTableModel extends AbstractTableModel {
 
@@ -59,7 +59,7 @@ public class PullRequestTableModel extends AbstractTableModel {
     @Override
     public Object getValueAt(int row, int column) {
         PullRequest pr = getPullRequest(row);
-        return Columns.values()[column].valueFunction.fun(pr);
+        return Columns.values()[column].valueFunction.apply(pr);
     }
 
     @Override
@@ -68,10 +68,10 @@ public class PullRequestTableModel extends AbstractTableModel {
     }
 
     private enum Columns {
-        ID("ID", Integer.class, ID_FUNCTION),
-        DESCRIPTION("Title", String.class, TITLE_FUNCTION),
-        AUTHOR("Author", String.class, AUTHOR_DISPLAY_NAME_FUNCTION),
-        DATE("Created", Date.class, CREATED_DATE_FUNCTION);
+        ID("ID", Integer.class, PullRequest::getId),
+        DESCRIPTION("Title", String.class, PullRequest::getTitle),
+        AUTHOR("Author", String.class, pullRequest -> pullRequest.getAuthor().getDisplayName()),
+        DATE("Created", Date.class, PullRequest::getCreatedDate);
 
         private final String name;
         private final Class<?> clazz;
@@ -83,32 +83,4 @@ public class PullRequestTableModel extends AbstractTableModel {
             this.valueFunction = valueFunction;
         }
     }
-
-    private static final Function<PullRequest, Object> AUTHOR_DISPLAY_NAME_FUNCTION = new Function<PullRequest, Object>() {
-        @Override
-        public Object fun(PullRequest pullRequest) {
-            return pullRequest.getAuthor().getDisplayName();
-        }
-    };
-
-    private static final Function<PullRequest, Object> CREATED_DATE_FUNCTION = new Function<PullRequest, Object>() {
-        @Override
-        public Object fun(PullRequest pullRequest) {
-            return pullRequest.getCreatedDate();
-        }
-    };
-
-    private static final Function<PullRequest, Object> ID_FUNCTION = new Function<PullRequest, Object>() {
-        @Override
-        public Object fun(PullRequest pullRequest) {
-            return pullRequest.getId();
-        }
-    };
-
-    private static final Function<PullRequest, Object> TITLE_FUNCTION = new Function<PullRequest, Object>() {
-        @Override
-        public Object fun(PullRequest pullRequest) {
-            return pullRequest.getTitle();
-        }
-    };
 }

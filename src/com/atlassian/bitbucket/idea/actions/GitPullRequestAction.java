@@ -86,7 +86,7 @@ public class GitPullRequestAction extends GitRepositoryAction {
             return;
         }
 
-        new Task.Backgroundable(project, "Setting up Pull Request review", false) {
+        new Task.Backgroundable(project, "Setting up Pull Request Review", false) {
             @Override
             public void run(@NotNull ProgressIndicator indicator) {
                 final Git git = ServiceManager.getService(Git.class);
@@ -100,20 +100,20 @@ public class GitPullRequestAction extends GitRepositoryAction {
 
                     // TODO: I should probably check that the ref exists on the remote... (though we get a nice error dialog if it doesn't)
 
-                    // git branch --delete -f pull-requests/1/merge
+                    // git branch --delete -f pull-requests/<PR_ID>/merge
                     // We don't care if this fails (which it will if the ref doesn't already exist) so don't check the result code
                     git.branchDelete(repository, localRef, true, lineListener);
 
                     // TODO: The fetch will fail if we're already on the branch.  It'd be nice if we aren't on the branch and just on the commit
-                    // git fetch origin refs/pull-requests/1/merge:pull-requests/1/merge
-                    GitCommandResult result = git.fetch(repository, remoteUrl, remote.getName(), lineListeners, remoteRef + ":" + localRef);
+                    // git fetch origin refs/pull-requests/<PR_ID>/merge:pull-requests/<PR_ID>/merge
+                    GitCommandResult result = git.fetch(repository, remote, lineListeners, remoteRef + ":" + localRef);
                     if (!result.success()) {
                         handleError(result, project, repositoryManager, defaultRoot);
                         return;
                     }
 
-                    // git checkout pull-requests/1/merge
-                    result = git.checkout(repository, localRef, null, false, lineListener);
+                    // git checkout pull-requests/<PR_ID>/merge
+                    result = git.checkout(repository, localRef, null, false, false, lineListener);
                     if (!result.success()) {
                         handleError(result, project, repositoryManager, defaultRoot);
                         return;
@@ -166,7 +166,7 @@ public class GitPullRequestAction extends GitRepositoryAction {
         VirtualFile root = repository.getRoot();
         if (result.success()) {
             VfsUtil.markDirtyAndRefresh(false, true, false, root);
-            List<VcsException> exceptions = new ArrayList<VcsException>();
+            List<VcsException> exceptions = new ArrayList<>();
             repositoryManager.updateRepository(root);
             GitVcs gitVcs = GitVcs.getInstance(project);
             if (gitVcs == null) {
@@ -201,11 +201,7 @@ public class GitPullRequestAction extends GitRepositoryAction {
             } else {
                 return null;
             }
-        } catch (NoSuchMethodException e) {
-            throw new RuntimeException("Unable to mark start of working tree change", e);
-        } catch (InvocationTargetException e) {
-            throw new RuntimeException("Unable to mark start of working tree change", e);
-        } catch (IllegalAccessException e) {
+        } catch (NoSuchMethodException | InvocationTargetException | IllegalAccessException e) {
             throw new RuntimeException("Unable to mark start of working tree change", e);
         }
     }
@@ -224,11 +220,7 @@ public class GitPullRequestAction extends GitRepositoryAction {
                 Method workingTreeChangeFinishedMethod = DvcsUtil.class.getMethod("workingTreeChangeFinished", Project.class, AccessToken.class);
                 workingTreeChangeFinishedMethod.invoke(null, project, token);
             }
-        } catch (NoSuchMethodException e) {
-            throw new RuntimeException("Unable to mark finish of working tree change", e);
-        } catch (InvocationTargetException e) {
-            throw new RuntimeException("Unable to mark finish of working tree change", e);
-        } catch (IllegalAccessException e) {
+        } catch (NoSuchMethodException | InvocationTargetException | IllegalAccessException e) {
             throw new RuntimeException("Unable to mark finish of working tree change", e);
         }
     }
