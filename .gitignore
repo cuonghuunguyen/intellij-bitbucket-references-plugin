@@ -1,6 +1,10 @@
 lib
 out
+*.iml
+.idea
+
+.gradle
+build
+
 # packed plugin
 *.jar
-intellij-bitbucket-references-plugin.iml
-.idea
