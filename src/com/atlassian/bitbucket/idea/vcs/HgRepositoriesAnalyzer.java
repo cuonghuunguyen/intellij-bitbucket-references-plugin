@@ -45,7 +45,6 @@ public class HgRepositoriesAnalyzer implements VcsRepositoriesAnalyzer {
             BitbucketRemoteInfo info = findBitbucketUrl().apply(remotes);
             if (info != null) {
                 remoteInfos.put(root, info);
-                break;
             }
         }
 
