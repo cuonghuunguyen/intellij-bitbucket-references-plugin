@@ -39,7 +39,7 @@ public class ServerBitbucketRepository extends AbstractBitbucketRepository<Serve
     @NotNull
     @Override
     public URI getSourceViewUri(@NotNull VirtualFile file, @NotNull List<LinesSelection> linesSelections, @NotNull String vcsRef) {
-        String linesUriSuffix = linesSelections.isEmpty() ? "" : LinkyUtil.collectLinesSelections(linesSelections, "#", ",", "-");
+        String linesUriSuffix = LinkyUtil.collectLinesSelections(linesSelections, "#", ",", "-", "");
 
         return uri.resolve(String.format("%s/%s?at=%s%s", SOURCE_VIEW_RELATIVE_PATH, getRelativeFilePath(file), vcsRef, linesUriSuffix));
     }

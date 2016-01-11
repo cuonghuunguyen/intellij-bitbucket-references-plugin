@@ -40,7 +40,7 @@ public class CloudBitbucketRepository extends AbstractBitbucketRepository<CloudB
     @Override
     public URI getSourceViewUri(@NotNull VirtualFile file, @NotNull List<LinesSelection> linesSelections, @NotNull String vcsRef) {
         String prefix = String.format("#%s-", file.getName());
-        String linesUriSuffix = linesSelections.isEmpty() ? "" : LinkyUtil.collectLinesSelections(linesSelections, prefix, ",", ":");
+        String linesUriSuffix = LinkyUtil.collectLinesSelections(linesSelections, prefix, ",", ":", "");
 
         return uri.resolve(String.format("%s/%s/%s%s", SOURCE_VIEW_RELATIVE_PATH, vcsRef, getRelativeFilePath(file), linesUriSuffix));
     }
