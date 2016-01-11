@@ -84,39 +84,39 @@ public abstract class AbstractBitbucketRepository<B extends AbstractBitbucketRep
         }
 
         @NotNull
-        public Builder bitbucket(@NotNull Bitbucket bitbucket) {
+        public B bitbucket(@NotNull Bitbucket bitbucket) {
             this.bitbucket = requireNonNull(bitbucket, "bitbucket");
-            return this;
+            return self();
         }
 
         @NotNull
-        public Builder name(@NotNull String name) {
+        public B name(@NotNull String name) {
             this.name = requireNonNull(name, "name");
-            return this;
+            return self();
         }
 
         @NotNull
-        public Builder remoteName(@NotNull String remoteName) {
+        public B remoteName(@NotNull String remoteName) {
             this.remoteName = requireNonNull(remoteName, "remoteName");
-            return this;
+            return self();
         }
 
         @NotNull
-        public Builder restUri(@NotNull URI restUri) {
+        public B restUri(@NotNull URI restUri) {
             this.restUri = requireNonNull(restUri, "restUri");
-            return this;
+            return self();
         }
 
         @NotNull
-        public Builder uri(@NotNull URI uri) {
+        public B uri(@NotNull URI uri) {
             this.uri = requireNonNull(uri, "uri");
-            return this;
+            return self();
         }
 
         @NotNull
-        public Builder vcsType(@NotNull BitbucketRepository.VcsType vcsType) {
+        public B vcsType(@NotNull BitbucketRepository.VcsType vcsType) {
             this.vcsType = requireNonNull(vcsType, "vcsType");
-            return this;
+            return self();
         }
 
         protected abstract B self();
