@@ -14,8 +14,12 @@ public class CloudBitbucketRepository extends AbstractBitbucketRepository<CloudB
     private static final String SOURCE_VIEW_RELATIVE_PATH = "src";
     private static final String COMMITS_VIEW_RELATIVE_PATH = "commits";
 
-    public CloudBitbucketRepository(Builder builder) {
+    private CloudBitbucketRepository(Builder builder) {
         super(builder);
+    }
+
+    public static CloudBitbucketRepository.Builder builder(@NotNull VirtualFile rootDirectory) {
+        return new Builder(rootDirectory);
     }
 
     @NotNull

@@ -7,6 +7,12 @@ import javax.swing.*;
 public class Constants {
 
     /**
+     * Second- and top-level domains of Bitbucket Cloud.
+     * Do not use direct string comparison as there might be third-level domains (i.e. {@code staging.bitbucket.org}).
+     */
+    public static final String BITBUCKET_CLOUD_HOST = "bitbucket.org";
+
+    /**
      * Icon that should be used for actions related to Bitbucket
      */
     public static final Icon BITBUCKET_ICON = IconLoader.getIcon("/icons/bitbucket.png");

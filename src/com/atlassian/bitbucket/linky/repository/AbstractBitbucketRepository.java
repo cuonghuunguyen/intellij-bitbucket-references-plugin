@@ -5,20 +5,23 @@ import com.intellij.openapi.vfs.VirtualFile;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.URI;
+import java.util.Optional;
 
 import static java.util.Objects.requireNonNull;
+import static java.util.Optional.empty;
+import static java.util.Optional.of;
 
 public abstract class AbstractBitbucketRepository<B extends AbstractBitbucketRepository.Builder<B>>
         implements BitbucketRepository {
     protected final Bitbucket bitbucket;
     protected final VcsType vcsType;
-    protected final String name;
-    protected final String remoteName;
-    protected final URI restUri;
+    protected final Optional<String> name;
+    protected final Optional<String> remoteName;
+    protected final Optional<URI> restUri;
     protected final URI uri;
     protected final VirtualFile rootDirectory;
 
-    protected AbstractBitbucketRepository(Builder builder) {
+    protected AbstractBitbucketRepository(Builder<B> builder) {
         // TODO sanitize URIs
         bitbucket = requireNonNull(builder.bitbucket, "builder.bitbucket");
         vcsType = requireNonNull(builder.vcsType, "builder.vcsType");
@@ -43,19 +46,25 @@ public abstract class AbstractBitbucketRepository<B extends AbstractBitbucketRep
 
     @NotNull
     @Override
-    public String getName() {
+    public VirtualFile getRootDirectory() {
+        return rootDirectory;
+    }
+
+    @NotNull
+    @Override
+    public Optional<String> getName() {
         return name;
     }
 
     @NotNull
     @Override
-    public String getRemoteName() {
+    public Optional<String> getRemoteName() {
         return remoteName;
     }
 
     @NotNull
     @Override
-    public URI getRestUri() {
+    public Optional<URI> getRestUri() {
         return restUri;
     }
 
@@ -73,14 +82,17 @@ public abstract class AbstractBitbucketRepository<B extends AbstractBitbucketRep
         private final VirtualFile rootDirectory;
 
         private Bitbucket bitbucket;
-        private String name;
-        private String remoteName;
-        private URI restUri;
+        private Optional<String> name;
+        private Optional<String> remoteName;
+        private Optional<URI> restUri;
         private URI uri;
         private VcsType vcsType;
 
         protected Builder(@NotNull VirtualFile rootDirectory) {
             this.rootDirectory = requireNonNull(rootDirectory, "rootDirectory");
+            this.name = empty();
+            this.remoteName = empty();
+            this.restUri = empty();
         }
 
         @NotNull
@@ -91,19 +103,19 @@ public abstract class AbstractBitbucketRepository<B extends AbstractBitbucketRep
 
         @NotNull
         public B name(@NotNull String name) {
-            this.name = requireNonNull(name, "name");
+            this.name = of(requireNonNull(name, "name"));
             return self();
         }
 
         @NotNull
         public B remoteName(@NotNull String remoteName) {
-            this.remoteName = requireNonNull(remoteName, "remoteName");
+            this.remoteName = of(requireNonNull(remoteName, "remoteName"));
             return self();
         }
 
         @NotNull
         public B restUri(@NotNull URI restUri) {
-            this.restUri = requireNonNull(restUri, "restUri");
+            this.restUri = of(requireNonNull(restUri, "restUri"));
             return self();
         }
 

@@ -14,8 +14,12 @@ public class ServerBitbucketRepository extends AbstractBitbucketRepository<Serve
     private static final String SOURCE_VIEW_RELATIVE_PATH = "browse";
     private static final String COMMITS_VIEW_RELATIVE_PATH = "commits";
 
-    public ServerBitbucketRepository(AbstractBitbucketRepository.Builder builder) {
+    private ServerBitbucketRepository(AbstractBitbucketRepository.Builder builder) {
         super(builder);
+    }
+
+    public static ServerBitbucketRepository.Builder builder(VirtualFile rootDirectory) {
+        return new ServerBitbucketRepository.Builder(rootDirectory);
     }
 
     @NotNull

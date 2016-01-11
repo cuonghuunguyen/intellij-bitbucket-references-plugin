@@ -1,9 +1,11 @@
 package com.atlassian.bitbucket.linky.repository;
 
 import com.atlassian.bitbucket.linky.BitbucketLinky;
+import com.intellij.openapi.vfs.VirtualFile;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.URI;
+import java.util.Optional;
 
 public interface BitbucketRepository extends BitbucketLinky {
 
@@ -16,13 +18,16 @@ public interface BitbucketRepository extends BitbucketLinky {
     VcsType getVcsType();
 
     @NotNull
-    String getName();
+    VirtualFile getRootDirectory();
 
     @NotNull
-    String getRemoteName();
+    Optional<String> getName();
 
     @NotNull
-    URI getRestUri();
+    Optional<String> getRemoteName();
+
+    @NotNull
+    Optional<URI> getRestUri();
 
     @NotNull
     URI getUri();
