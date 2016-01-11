@@ -1,4 +1,4 @@
-package com.atlassian.bitbucket.linky.discovery.registry;
+package com.atlassian.bitbucket.linky.registry;
 
 import com.atlassian.bitbucket.linky.repository.Bitbucket;
 import com.atlassian.bitbucket.linky.util.Scheme;

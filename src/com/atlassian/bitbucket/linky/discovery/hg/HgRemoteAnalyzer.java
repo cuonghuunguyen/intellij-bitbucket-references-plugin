@@ -2,7 +2,7 @@ package com.atlassian.bitbucket.linky.discovery.hg;
 
 import com.atlassian.bitbucket.idea.Constants;
 import com.atlassian.bitbucket.linky.discovery.VcsRemoteAnalyzer;
-import com.atlassian.bitbucket.linky.discovery.registry.BitbucketRegistry;
+import com.atlassian.bitbucket.linky.registry.BitbucketRegistry;
 import com.atlassian.bitbucket.linky.repository.BitbucketRepository;
 import com.atlassian.bitbucket.linky.repository.CloudBitbucketRepository;
 import com.atlassian.bitbucket.linky.util.Scheme;
