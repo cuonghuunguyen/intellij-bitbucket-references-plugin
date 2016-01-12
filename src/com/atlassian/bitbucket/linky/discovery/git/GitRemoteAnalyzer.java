@@ -1,0 +1,121 @@
+package com.atlassian.bitbucket.linky.discovery.git;
+
+import com.atlassian.bitbucket.linky.discovery.AbstractRemoteAnalyzer;
+import com.atlassian.bitbucket.linky.discovery.BitbucketServerDetector;
+import com.atlassian.bitbucket.linky.hosting.Hosting;
+import com.atlassian.bitbucket.linky.hosting.HostingRegistry;
+import com.atlassian.bitbucket.linky.repository.BitbucketRepository;
+import com.atlassian.bitbucket.linky.repository.ServerBitbucketRepository;
+import com.atlassian.bitbucket.linky.util.UriScheme;
+import com.intellij.openapi.vfs.VirtualFile;
+import org.jetbrains.annotations.NotNull;
+
+import java.net.URI;
+import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import static com.atlassian.bitbucket.idea.Constants.BITBUCKET_CLOUD_HOST;
+import static com.atlassian.bitbucket.linky.repository.BitbucketRepository.VcsType.GIT;
+import static java.lang.String.format;
+import static java.util.Optional.empty;
+import static java.util.Optional.ofNullable;
+
+public class GitRemoteAnalyzer extends AbstractRemoteAnalyzer {
+    private static final Pattern BITBUCKET_SERVER_PATH_PATTERN = Pattern.compile("(.*?)(?:/scm)?/([^/]*)/([^/]*)");
+    private static final String GIT_REPO_EXTENSION = ".git";
+
+    private final BitbucketServerDetector bitbucketServerDetector;
+
+    public GitRemoteAnalyzer(HostingRegistry hostingRegistry, BitbucketServerDetector bitbucketServerDetector) {
+        super(hostingRegistry);
+        this.bitbucketServerDetector = bitbucketServerDetector;
+    }
+
+    @NotNull
+    @Override
+    public Optional<BitbucketRepository> bitbucketRepositoryFor(@NotNull VirtualFile root, @NotNull String remote) {
+        log.debug(format("Analyzing git remote url '%s'", remote));
+
+        remote = remote.toLowerCase();
+
+        if (!remote.contains("://")) {
+            log.debug(format("Prepending remote url '%s' with ssh scheme for further analysis", remote));
+            remote = "ssh://" + remote;
+        }
+
+        return parseRemote(remote)
+                .flatMap(uri -> bitbucketRepositoryFor(root, uri));
+    }
+
+    private Optional<BitbucketRepository> bitbucketRepositoryFor(@NotNull VirtualFile root, @NotNull URI remoteUri) {
+        Optional<UriScheme> maybeScheme = ofNullable(remoteUri.getScheme())
+                .flatMap(s -> UriScheme.forName(s.toLowerCase()));
+
+        if (!maybeScheme.isPresent()) {
+            log.warn(format("Failed to parse scheme of remote URL '%s'", remoteUri));
+            return empty();
+        }
+
+        UriScheme scheme = maybeScheme.get();
+        String host = remoteUri.getHost();
+        int port = remoteUri.getPort();
+        String authority = remoteUri.getAuthority();
+        String path = remoteUri.getPath();
+
+        log.debug(format("Found parameters: scheme '%s', host '%s', port '%d', " +
+                "authority '%s', path '%s'", scheme, host, port, authority, path));
+
+        if (path.endsWith(GIT_REPO_EXTENSION)) {
+            path = path.substring(0, path.length() - GIT_REPO_EXTENSION.length());
+        }
+
+        final String finalPath = path;
+
+        // host might be null for Bitbucket Cloud SSH URLs
+        if (host == null) {
+            if (authority != null && authority.contains(BITBUCKET_CLOUD_HOST)) {
+                int colonIndex = authority.lastIndexOf(":");
+
+                host = authority.substring(authority.indexOf("@") + 1, colonIndex);
+                String hierarchy = authority.substring(colonIndex + 1);
+
+                return hostingRegistry.createBitbucketCloud(host)
+                        .map(bb -> createBitbucketRepository(bb, root, bb.getBaseUri().resolve(hierarchy + finalPath)));
+            }
+        } else {
+            if (host.contains(BITBUCKET_CLOUD_HOST)) {
+                return hostingRegistry.createBitbucketCloud(host)
+                        .map(bb -> createBitbucketRepository(bb, root, bb.getBaseUri().resolve(finalPath)));
+            }
+
+            Matcher matcher = BITBUCKET_SERVER_PATH_PATTERN.matcher(path);
+            if (matcher.matches()) {
+                Optional<Hosting> bitbucket = bitbucketServerDetector.discoverBitbucketServer(scheme, host, port, matcher.group(1));
+                Optional<BitbucketRepository> serverBitbucketRepository = bitbucket
+                        .map(bb -> createBitbucketRepository(bb, root, bb.getBaseUri().resolve(finalPath)));
+
+                if (!serverBitbucketRepository.isPresent()) {
+                    log.info(format("Path '%s' of git remote url '%s' matches Bitbucket Server " +
+                            "repository path pattern but no base URI resolved", path, remoteUri));
+                }
+
+                return serverBitbucketRepository;
+            }
+        }
+
+        return empty();
+    }
+
+    private ServerBitbucketRepository createBitbucketRepository(@NotNull Hosting hosting,
+                                                                @NotNull VirtualFile root,
+                                                                @NotNull URI repositoryUri) {
+        return ServerBitbucketRepository.builder(root)
+                .bitbucket(hosting)
+                .vcsType(GIT)
+//                .name()
+//                .remoteName()
+                .uri(repositoryUri)
+                .build();
+    }
+}

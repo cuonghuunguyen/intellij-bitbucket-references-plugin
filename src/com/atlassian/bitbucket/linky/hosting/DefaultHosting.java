@@ -1,4 +1,4 @@
-package com.atlassian.bitbucket.linky.repository;
+package com.atlassian.bitbucket.linky.hosting;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -9,12 +9,12 @@ import static java.util.Objects.requireNonNull;
 import static java.util.Optional.empty;
 import static java.util.Optional.of;
 
-public class DefaultBitbucket implements Bitbucket {
+class DefaultHosting implements Hosting {
     private final Optional<URI> baseRestUri;
     private final URI baseUri;
     private final Type type;
 
-    private DefaultBitbucket(Builder builder) {
+    private DefaultHosting(Builder builder) {
         baseRestUri = requireNonNull(builder.baseRestUri, "builder.baseRestUri");
         baseUri = requireNonNull(builder.baseUri, "builder.baseUri");
         type = requireNonNull(builder.type, "builder.type");
@@ -69,8 +69,8 @@ public class DefaultBitbucket implements Bitbucket {
         }
 
         @NotNull
-        public DefaultBitbucket build() {
-            return new DefaultBitbucket(this);
+        public DefaultHosting build() {
+            return new DefaultHosting(this);
         }
     }
 }

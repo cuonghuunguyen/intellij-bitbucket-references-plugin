@@ -11,9 +11,9 @@ import static java.lang.Math.min;
 import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toList;
 
-public class LinkyUtil {
+public class LineSelections {
 
-    private LinkyUtil() {
+    private LineSelections() {
         throw new UnsupportedOperationException(getClass().getSimpleName() + " only contains static utility methods " +
                 "and should not be instantiated.");
     }

@@ -6,12 +6,12 @@ import org.junit.Test;
 
 import java.util.List;
 
-import static com.atlassian.bitbucket.linky.util.LinkyUtil.collectLinesSelections;
+import static com.atlassian.bitbucket.linky.util.LineSelections.collectLinesSelections;
 import static java.util.Collections.emptyList;
 import static org.hamcrest.CoreMatchers.is;
 import static org.junit.Assert.assertThat;
 
-public class LinkyUtilTest {
+public class LineSelectionsTest {
 
     @Test
     public void testEmptySelectionsList() {

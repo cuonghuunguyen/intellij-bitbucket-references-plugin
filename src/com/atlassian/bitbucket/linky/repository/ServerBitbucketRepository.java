@@ -1,20 +1,20 @@
 package com.atlassian.bitbucket.linky.repository;
 
 import com.atlassian.bitbucket.idea.LinesSelection;
-import com.atlassian.bitbucket.linky.util.LinkyUtil;
 import com.intellij.openapi.vfs.VirtualFile;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.URI;
 import java.util.List;
 
+import static com.atlassian.bitbucket.linky.util.LineSelections.collectLinesSelections;
 import static java.util.Collections.emptyList;
 
 public class ServerBitbucketRepository extends AbstractBitbucketRepository<ServerBitbucketRepository.Builder> {
     private static final String SOURCE_VIEW_RELATIVE_PATH = "browse";
     private static final String COMMITS_VIEW_RELATIVE_PATH = "commits";
 
-    private ServerBitbucketRepository(AbstractBitbucketRepository.Builder builder) {
+    private ServerBitbucketRepository(Builder builder) {
         super(builder);
     }
 
@@ -43,7 +43,7 @@ public class ServerBitbucketRepository extends AbstractBitbucketRepository<Serve
     @NotNull
     @Override
     public URI getSourceViewUri(@NotNull VirtualFile file, @NotNull List<LinesSelection> linesSelections, @NotNull String vcsRef) {
-        String linesUriSuffix = LinkyUtil.collectLinesSelections(linesSelections, "#", ",", "-", "");
+        String linesUriSuffix = collectLinesSelections(linesSelections, "#", ",", "-", "");
 
         return uri.resolve(String.format("%s/%s?at=%s%s", SOURCE_VIEW_RELATIVE_PATH, getRelativeFilePath(file), vcsRef, linesUriSuffix));
     }

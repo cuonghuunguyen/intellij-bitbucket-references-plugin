@@ -1,6 +1,7 @@
 package com.atlassian.bitbucket.linky.repository;
 
 import com.atlassian.bitbucket.linky.BitbucketLinky;
+import com.atlassian.bitbucket.linky.hosting.Hosting;
 import com.intellij.openapi.vfs.VirtualFile;
 import org.jetbrains.annotations.NotNull;
 
@@ -12,7 +13,7 @@ public interface BitbucketRepository extends BitbucketLinky {
     enum VcsType {GIT, MERCURIAL}
 
     @NotNull
-    Bitbucket getBitbucket();
+    Hosting getHosting();
 
     @NotNull
     VcsType getVcsType();
@@ -25,9 +26,6 @@ public interface BitbucketRepository extends BitbucketLinky {
 
     @NotNull
     Optional<String> getRemoteName();
-
-    @NotNull
-    Optional<URI> getRestUri();
 
     @NotNull
     URI getUri();

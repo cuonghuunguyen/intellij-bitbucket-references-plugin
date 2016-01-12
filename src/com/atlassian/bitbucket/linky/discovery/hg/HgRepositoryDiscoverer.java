@@ -42,7 +42,8 @@ public class HgRepositoryDiscoverer implements VcsRepositoryDiscoverer {
                 .collect(Collectors.toMap(BitbucketRepository::getRootDirectory, identity()));
     }
 
-    private List<String> remotesOfRepo(HgRepository hgRepo) {
+    @NotNull
+    private List<String> remotesOfRepo(@NotNull HgRepository hgRepo) {
         HgConfig repoConfig = hgRepo.getRepositoryConfig();
         String mainRemote = repoConfig.getDefaultPath();
 
