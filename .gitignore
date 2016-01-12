@@ -4,6 +4,8 @@ out
 .idea
 
 .gradle
+gradle/
+gradlew*
 build
 
 # packed plugin
