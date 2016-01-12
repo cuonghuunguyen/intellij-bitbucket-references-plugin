@@ -11,7 +11,7 @@ import java.util.Optional;
 import static java.util.Objects.requireNonNull;
 import static java.util.Optional.empty;
 
-public abstract class AbstractBitbucketRepository<B extends AbstractBitbucketRepository.Builder<B>>
+abstract class AbstractBitbucketRepository<B extends AbstractBitbucketRepository.Builder<B>>
         implements BitbucketRepository {
     protected final Hosting hosting;
     protected final VcsType vcsType;
