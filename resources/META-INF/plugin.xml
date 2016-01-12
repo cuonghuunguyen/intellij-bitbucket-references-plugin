@@ -100,8 +100,8 @@
     <idea-version since-build="123.72"/>
 
     <depends>com.intellij.modules.lang</depends>
-    <depends>Git4Idea</depends>
-    <depends>hg4idea</depends>
+    <depends optional="true">Git4Idea</depends>
+    <depends optional="true">hg4idea</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <!-- Add your extensions here -->
@@ -112,70 +112,78 @@
     </application-components>
 
     <extensions defaultExtensionNs="com.intellij">
-        <applicationConfigurable instance="com.atlassian.bitbucket.idea.configuration.BitbucketConfigurable"
-                                 id="com.atlassian.bitbucket.idea.configuration.BitbucketConfigurable" displayName="Bitbucket"/>
-        <applicationService serviceInterface="com.atlassian.bitbucket.idea.configuration.BitbucketSettingsService"
-                            serviceImplementation="com.atlassian.bitbucket.idea.configuration.DefaultBitbucketSettingsService"/>
-        <projectService serviceInterface="com.atlassian.bitbucket.idea.pullrequest.PullRequestService"
-                        serviceImplementation="com.atlassian.bitbucket.idea.pullrequest.DefaultPullRequestService"/>
-        <projectService serviceInterface="com.atlassian.bitbucket.idea.rest.RestClient"
-                        serviceImplementation="com.atlassian.bitbucket.idea.rest.DefaultRestClientService"/>
-        <projectService serviceInterface="com.atlassian.bitbucket.idea.pullrequest.rest.PullRequestRestApi"
-                        serviceImplementation="com.atlassian.bitbucket.idea.pullrequest.rest.DefaultPullRequestRestApi"/>
-        <vcsAnnotationGutterActionProvider
-                implementation="com.atlassian.bitbucket.idea.components.AnnotationGutterRevealCommitInBitbucketActionProvider"/>
+        <projectService serviceInterface="com.atlassian.bitbucket.linky.idea.BitbucketRepositoryService"
+                        serviceImplementation="com.atlassian.bitbucket.linky.idea.DefaultBitbucketRepositoryService"/>
 
-        <writingAccessProvider implementation="com.atlassian.bitbucket.idea.components.PullRequestModeWritingAccessProvider"/>
+        <!--<applicationConfigurable instance="com.atlassian.bitbucket.idea.configuration.BitbucketConfigurable"-->
+        <!--id="com.atlassian.bitbucket.idea.configuration.BitbucketConfigurable" displayName="Bitbucket"/>-->
+        <!--<applicationService serviceInterface="com.atlassian.bitbucket.idea.configuration.BitbucketSettingsService"-->
+        <!--serviceImplementation="com.atlassian.bitbucket.idea.configuration.DefaultBitbucketSettingsService"/>-->
+        <!--<projectService serviceInterface="com.atlassian.bitbucket.idea.pullrequest.PullRequestService"-->
+        <!--serviceImplementation="com.atlassian.bitbucket.idea.pullrequest.DefaultPullRequestService"/>-->
+        <!--<projectService serviceInterface="com.atlassian.bitbucket.idea.rest.RestClient"-->
+        <!--serviceImplementation="com.atlassian.bitbucket.idea.rest.DefaultRestClientService"/>-->
+        <!--<projectService serviceInterface="com.atlassian.bitbucket.idea.pullrequest.rest.PullRequestRestApi"-->
+        <!--serviceImplementation="com.atlassian.bitbucket.idea.pullrequest.rest.DefaultPullRequestRestApi"/>-->
+        <!--<vcsAnnotationGutterActionProvider-->
+        <!--implementation="com.atlassian.bitbucket.idea.components.AnnotationGutterRevealCommitInBitbucketActionProvider"/>-->
+
+        <!--<writingAccessProvider implementation="com.atlassian.bitbucket.idea.components.PullRequestModeWritingAccessProvider"/>-->
     </extensions>
 
     <project-components>
-        <component>
-            <interface-class>com.atlassian.bitbucket.idea.components.BitbucketUriBuilderProvider</interface-class>
-            <implementation-class>com.atlassian.bitbucket.idea.components.BitbucketUriBuilderProviderComponent
-            </implementation-class>
-        </component>
-        <component>
-            <interface-class>com.atlassian.bitbucket.idea.components.VcsContextProvider</interface-class>
-            <implementation-class>com.atlassian.bitbucket.idea.components.VcsContextProviderComponent
-            </implementation-class>
-        </component>
-        <component>
-            <implementation-class>com.atlassian.bitbucket.idea.pullrequest.comment.ui.CommentComponent</implementation-class>
-        </component>
+        <!--<component>-->
+            <!--<interface-class>com.atlassian.bitbucket.linky.idea.BitbucketRepositoryService</interface-class>-->
+            <!--<implementation-class>com.atlassian.bitbucket.linky.idea.DefaultBitbucketRepositoryService</implementation-class>-->
+        <!--</component>-->
+
+        <!--<component>-->
+        <!--<interface-class>com.atlassian.bitbucket.idea.components.BitbucketUriBuilderProvider</interface-class>-->
+        <!--<implementation-class>com.atlassian.bitbucket.idea.components.BitbucketUriBuilderProviderComponent-->
+        <!--</implementation-class>-->
+        <!--</component>-->
+        <!--<component>-->
+        <!--<interface-class>com.atlassian.bitbucket.idea.components.VcsContextProvider</interface-class>-->
+        <!--<implementation-class>com.atlassian.bitbucket.idea.components.VcsContextProviderComponent-->
+        <!--</implementation-class>-->
+        <!--</component>-->
+        <!--<component>-->
+        <!--<implementation-class>com.atlassian.bitbucket.idea.pullrequest.comment.ui.CommentComponent</implementation-class>-->
+        <!--</component>-->
     </project-components>
     <actions>
-        <action id="Bitbucket.CopyFileUrlInBitbucket"
-                class="com.atlassian.bitbucket.idea.actions.CopyFileUrlInBitbucketAction"
-                text="Copy Bitbucket link"
-                description="Copy URL for Bitbucket Source view of the current file">
-            <add-to-group group-id="VersionControlsGroup" anchor="last"/>
-            <keyboard-shortcut keymap="$default" first-keystroke="ctrl shift X" second-keystroke="C"/>
-        </action>
-        <action id="Bitbucket.OpenFileInBitbucket"
-                class="com.atlassian.bitbucket.idea.actions.OpenFileInBitbucketAction"
-                text="Open in Bitbucket"
-                description="Open Bitbucket Source view of the current file">
-            <add-to-group group-id="VersionControlsGroup" anchor="last"/>
-            <keyboard-shortcut keymap="$default" first-keystroke="ctrl shift X" second-keystroke="B"/>
-        </action>
-        <action id="Bitbucket.GitPullRequestAction"
-                class="com.atlassian.bitbucket.idea.actions.GitPullRequestAction"
-                text="Review Pull Request"
-                description="Review a Bitbucket pull request">
-            <add-to-group group-id="GitRepositoryActions" anchor="last"/>
-            <keyboard-shortcut keymap="$default" first-keystroke="ctrl X" second-keystroke="R"/>
-        </action>
-        <action id="Bitbucket.AddCommentAction"
-                class="com.atlassian.bitbucket.idea.pullrequest.action.AddCommentAction"
-                text="Add Comment"
-                description="Add Comment to Selected Line">
-            <add-to-group group-id="VersionControlsGroup" anchor="last"/>
-            <keyboard-shortcut keymap="$default" first-keystroke="ctrl X" second-keystroke="C"/>
-        </action>
-        <action id="Bitbucket.TogglePullRequestApproval"
-                class="com.atlassian.bitbucket.idea.pullrequest.action.ApproveAction">
-            <add-to-group group-id="MainToolBar" anchor="last"/>
-            <keyboard-shortcut keymap="$default" first-keystroke="ctrl X" second-keystroke="A"/>
-        </action>
+        <!--<action id="Bitbucket.CopyFileUrlInBitbucket"-->
+        <!--class="com.atlassian.bitbucket.idea.actions.CopyFileUrlInBitbucketAction"-->
+        <!--text="Copy Bitbucket link"-->
+        <!--description="Copy URL for Bitbucket Source view of the current file">-->
+        <!--<add-to-group group-id="VersionControlsGroup" anchor="last"/>-->
+        <!--<keyboard-shortcut keymap="$default" first-keystroke="ctrl shift X" second-keystroke="C"/>-->
+        <!--</action>-->
+        <!--<action id="Bitbucket.OpenFileInBitbucket"-->
+        <!--class="com.atlassian.bitbucket.idea.actions.OpenFileInBitbucketAction"-->
+        <!--text="Open in Bitbucket"-->
+        <!--description="Open Bitbucket Source view of the current file">-->
+        <!--<add-to-group group-id="VersionControlsGroup" anchor="last"/>-->
+        <!--<keyboard-shortcut keymap="$default" first-keystroke="ctrl shift X" second-keystroke="B"/>-->
+        <!--</action>-->
+        <!--<action id="Bitbucket.GitPullRequestAction"-->
+        <!--class="com.atlassian.bitbucket.idea.actions.GitPullRequestAction"-->
+        <!--text="Review Pull Request"-->
+        <!--description="Review a Bitbucket pull request">-->
+        <!--<add-to-group group-id="GitRepositoryActions" anchor="last"/>-->
+        <!--<keyboard-shortcut keymap="$default" first-keystroke="ctrl X" second-keystroke="R"/>-->
+        <!--</action>-->
+        <!--<action id="Bitbucket.AddCommentAction"-->
+        <!--class="com.atlassian.bitbucket.idea.pullrequest.action.AddCommentAction"-->
+        <!--text="Add Comment"-->
+        <!--description="Add Comment to Selected Line">-->
+        <!--<add-to-group group-id="VersionControlsGroup" anchor="last"/>-->
+        <!--<keyboard-shortcut keymap="$default" first-keystroke="ctrl X" second-keystroke="C"/>-->
+        <!--</action>-->
+        <!--<action id="Bitbucket.TogglePullRequestApproval"-->
+        <!--class="com.atlassian.bitbucket.idea.pullrequest.action.ApproveAction">-->
+        <!--<add-to-group group-id="MainToolBar" anchor="last"/>-->
+        <!--<keyboard-shortcut keymap="$default" first-keystroke="ctrl X" second-keystroke="A"/>-->
+        <!--</action>-->
     </actions>
 </idea-plugin>

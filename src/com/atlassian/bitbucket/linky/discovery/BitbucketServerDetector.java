@@ -3,8 +3,8 @@ package com.atlassian.bitbucket.linky.discovery;
 import com.atlassian.bitbucket.idea.Constants;
 import com.atlassian.bitbucket.linky.hosting.Hosting;
 import com.atlassian.bitbucket.linky.hosting.HostingRegistry;
+import com.atlassian.bitbucket.linky.util.Optionals;
 import com.atlassian.bitbucket.linky.util.UriScheme;
-import com.google.common.collect.ImmutableList;
 import com.intellij.openapi.diagnostic.Logger;
 import org.jetbrains.annotations.NotNull;
 
@@ -13,12 +13,18 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
+import static com.atlassian.bitbucket.linky.util.UriScheme.HTTP;
+import static com.atlassian.bitbucket.linky.util.UriScheme.HTTPS;
+import static com.atlassian.bitbucket.linky.util.Uris.buildUri;
 import static java.lang.String.format;
-import static java.util.Collections.emptyList;
+import static java.util.Optional.of;
+import static java.util.stream.Collectors.toList;
 
 public class BitbucketServerDetector {
 
@@ -51,23 +57,23 @@ public class BitbucketServerDetector {
     private List<URI> getUriListToCheck(UriScheme detectedScheme, String host, int port, String path) {
         String fullTestPath = path + BITBUCKET_SERVER_TEST_PATH;
 
-        try {
-            if (detectedScheme == UriScheme.SSH) {
-                return ImmutableList.of(
-                        new URI("https", null, host, -1, fullTestPath, null, null),
-                        new URI("http", null, host, -1, fullTestPath, null, null),
-                        new URI("https", null, host, port, fullTestPath, null, null),
-                        new URI("http", null, host, port, fullTestPath, null, null));
-            } else {
-                return ImmutableList.of(
-                        new URI(detectedScheme.toString(), null, host, port, fullTestPath, null, null),
-                        new URI(detectedScheme.toString(), null, host, -1, fullTestPath, null, null));
-            }
-        } catch (URISyntaxException e) {
-            log.warn("Failed to prepare list of URIs to check", e);
+        if (detectedScheme == UriScheme.SSH) {
+            return Stream.of(HTTP, HTTPS)
+                    .flatMap(scheme -> createUriForScheme(host, port, fullTestPath, scheme))
+                    .collect(toList());
+        } else {
+            return createUriForScheme(host, port, fullTestPath, detectedScheme)
+                    .collect(Collectors.toList());
         }
+    }
 
-        return emptyList();
+    private Stream<URI> createUriForScheme(String host, int port, String fullTestPath, UriScheme scheme) {
+        return IntStream.of(-1, port)
+                .distinct()
+                .mapToObj(p -> buildUri(
+                        scheme, host, of(p), of(fullTestPath),
+                        e -> log.warn("Failed to prepare list of URIs to check Bitbucket Server presence", e)))
+                .flatMap(Optionals::toStream);
     }
 
     // TODO extract transport
