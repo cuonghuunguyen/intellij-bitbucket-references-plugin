@@ -8,11 +8,11 @@ import com.atlassian.bitbucket.linky.discovery.git.GitRemoteAnalyzer;
 import com.atlassian.bitbucket.linky.discovery.git.GitRepositoryDiscoverer;
 import com.atlassian.bitbucket.linky.discovery.hg.HgRemoteAnalyzer;
 import com.atlassian.bitbucket.linky.discovery.hg.HgRepositoryDiscoverer;
-import com.atlassian.bitbucket.linky.hosting.DefaultHostingRegistry;
 import com.atlassian.bitbucket.linky.hosting.HostingRegistry;
 import com.atlassian.bitbucket.linky.repository.BitbucketRepository;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.intellij.openapi.components.AbstractProjectComponent;
+import com.intellij.openapi.components.ServiceManager;
 import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.vcs.ProjectLevelVcsManager;
@@ -117,7 +117,7 @@ public class DefaultBitbucketRepositoryService extends AbstractProjectComponent
             this.project = project;
             this.discoveryConsumer = discoveryConsumer;
 
-            this.hostingRegistry = new DefaultHostingRegistry(); // TODO should be service
+            this.hostingRegistry = ServiceManager.getService(HostingRegistry.class);
             this.hgDiscoverer = createHgDiscoverer();
             this.gitDiscoverer = createGitDiscoverer();
         }

@@ -112,6 +112,9 @@
     </application-components>
 
     <extensions defaultExtensionNs="com.intellij">
+        <applicationService serviceInterface="com.atlassian.bitbucket.linky.hosting.HostingRegistry"
+                            serviceImplementation="com.atlassian.bitbucket.linky.hosting.DefaultHostingRegistry"/>
+
         <projectService serviceInterface="com.atlassian.bitbucket.linky.idea.BitbucketRepositoryService"
                         serviceImplementation="com.atlassian.bitbucket.linky.idea.DefaultBitbucketRepositoryService"/>
 
@@ -133,8 +136,8 @@
 
     <project-components>
         <!--<component>-->
-            <!--<interface-class>com.atlassian.bitbucket.linky.idea.BitbucketRepositoryService</interface-class>-->
-            <!--<implementation-class>com.atlassian.bitbucket.linky.idea.DefaultBitbucketRepositoryService</implementation-class>-->
+        <!--<interface-class>com.atlassian.bitbucket.linky.idea.BitbucketRepositoryService</interface-class>-->
+        <!--<implementation-class>com.atlassian.bitbucket.linky.idea.DefaultBitbucketRepositoryService</implementation-class>-->
         <!--</component>-->
 
         <!--<component>-->
