@@ -78,7 +78,7 @@ public class GitRemoteAnalyzer extends AbstractRemoteAnalyzer {
                 int colonIndex = authority.lastIndexOf(":");
 
                 host = authority.substring(authority.indexOf("@") + 1, colonIndex);
-                String hierarchy = authority.substring(colonIndex + 1);
+                String hierarchy = "/" + authority.substring(colonIndex + 1);
 
                 return hostingRegistry.createBitbucketCloud(host)
                         .map(bb -> createBitbucketRepository(bb, root, bb.getBaseUri().resolve(hierarchy + finalPath)));
