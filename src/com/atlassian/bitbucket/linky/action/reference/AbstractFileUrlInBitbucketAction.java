@@ -20,6 +20,7 @@ public abstract class AbstractFileUrlInBitbucketAction extends AbstractBitbucket
 
     @Override
     protected final void actionPerformed(@NotNull AnActionEvent event,
+                                         @NotNull Project project,
                                          @NotNull VirtualFile file,
                                          @NotNull BitbucketLinky linky,
                                          @NotNull AbstractVcs vcs) {

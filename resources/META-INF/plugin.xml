@@ -120,6 +120,9 @@
         <projectService serviceInterface="com.atlassian.bitbucket.linky.service.BitbucketRepositoryService"
                         serviceImplementation="com.atlassian.bitbucket.linky.service.DefaultBitbucketRepositoryService"/>
 
+        <vcsAnnotationGutterActionProvider
+                implementation="com.atlassian.bitbucket.linky.component.DefaultAnnotationGutterActionProvider"/>
+
         <!--<applicationConfigurable instance="com.atlassian.bitbucket.idea.configuration.BitbucketConfigurable"-->
         <!--id="com.atlassian.bitbucket.idea.configuration.BitbucketConfigurable" displayName="Bitbucket"/>-->
         <!--<applicationService serviceInterface="com.atlassian.bitbucket.idea.configuration.BitbucketSettingsService"-->
@@ -130,8 +133,6 @@
         <!--serviceImplementation="com.atlassian.bitbucket.idea.rest.DefaultRestClientService"/>-->
         <!--<projectService serviceInterface="com.atlassian.bitbucket.idea.pullrequest.rest.PullRequestRestApi"-->
         <!--serviceImplementation="com.atlassian.bitbucket.idea.pullrequest.rest.DefaultPullRequestRestApi"/>-->
-        <!--<vcsAnnotationGutterActionProvider-->
-        <!--implementation="com.atlassian.bitbucket.idea.components.AnnotationGutterRevealCommitInBitbucketActionProvider"/>-->
 
         <!--<writingAccessProvider implementation="com.atlassian.bitbucket.idea.components.PullRequestModeWritingAccessProvider"/>-->
     </extensions>
@@ -139,13 +140,9 @@
     <project-components>
         <component>
             <interface-class>com.atlassian.bitbucket.linky.discovery.VcsRepositoryDiscoverer</interface-class>
-            <implementation-class>com.atlassian.bitbucket.linky.discovery.BitbucketRepositoryDiscoveryComponent</implementation-class>
+            <implementation-class>com.atlassian.bitbucket.linky.discovery.BitbucketRepositoryDiscoveryComponent
+            </implementation-class>
         </component>
-
-        <!--<component>-->
-        <!--<interface-class>com.atlassian.bitbucket.linky.idea.BitbucketRepositoryService</interface-class>-->
-        <!--<implementation-class>com.atlassian.bitbucket.linky.idea.DefaultBitbucketRepositoryService</implementation-class>-->
-        <!--</component>-->
 
         <!--<component>-->
         <!--<interface-class>com.atlassian.bitbucket.idea.components.BitbucketUriBuilderProvider</interface-class>-->

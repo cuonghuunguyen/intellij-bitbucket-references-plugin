@@ -2,6 +2,7 @@ package com.atlassian.bitbucket.linky.action.reference;
 
 import com.atlassian.bitbucket.linky.BitbucketLinky;
 import com.atlassian.bitbucket.linky.service.BitbucketRepositoryService;
+import com.intellij.ide.BrowserUtil;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.actionSystem.CommonDataKeys;
 import com.intellij.openapi.actionSystem.DataContext;
@@ -22,6 +23,7 @@ import com.intellij.ui.awt.RelativePoint;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.net.URI;
 import java.util.Optional;
 import java.util.function.Supplier;
 
@@ -37,7 +39,11 @@ public abstract class AbstractBitbucketReferenceAction extends DumbAwareAction {
     private final String name;
 
     public AbstractBitbucketReferenceAction() {
-        super(null, null, BITBUCKET_ICON);
+        this(null, null);
+    }
+
+    public AbstractBitbucketReferenceAction(@Nullable String text, @Nullable String description) {
+        super(text, description, BITBUCKET_ICON);
         this.name = getClass().getSimpleName();
     }
 
@@ -50,7 +56,7 @@ public abstract class AbstractBitbucketReferenceAction extends DumbAwareAction {
                         .map(file -> ofNullable(ProjectLevelVcsManager.getInstance(project).getVcsFor(file))
                                 .map(vcs -> getLinky(project, file)
                                         .map(linky -> {
-                                            actionPerformed(e, file, linky, vcs);
+                                            actionPerformed(e, project, file, linky, vcs);
                                             return true;
                                         }).orElseGet(loggingSupplier("Linky not available"))
                                 ).orElseGet(loggingSupplier("VCS not detected for selected file"))
@@ -74,7 +80,7 @@ public abstract class AbstractBitbucketReferenceAction extends DumbAwareAction {
             Optional<BitbucketLinky> maybeLinky = getLinky(project, file);
 
             boolean enabled = maybeLinky
-                    .map(linky -> couldActionBeEnabled())
+                    .map(linky -> couldActionBeEnabled(project, file))
                     .orElse(false);
 
             log.debug(format("%s %s action for file '%s'", enabled ? "Enabled" : "Disabled", name, file));
@@ -85,12 +91,18 @@ public abstract class AbstractBitbucketReferenceAction extends DumbAwareAction {
     }
 
     protected abstract void actionPerformed(@NotNull AnActionEvent event,
+                                            @NotNull Project project,
                                             @NotNull VirtualFile file,
                                             @NotNull BitbucketLinky linky,
                                             @NotNull AbstractVcs vcs);
 
-    protected boolean couldActionBeEnabled() { // TODO parameter list
+    protected boolean couldActionBeEnabled(@NotNull Project project, @NotNull VirtualFile file) { // TODO parameter list
         return true;
+    }
+
+    protected void openInBrowser(Project project, URI uri) {
+        BrowserUtil.browse(uri);
+        showPopupMessage(project, MessageType.INFO, uri.toString() + " is now being opened in browser");
     }
 
     protected void showPopupMessage(@Nullable Project project, @NotNull MessageType messageType, @NotNull String message) {
