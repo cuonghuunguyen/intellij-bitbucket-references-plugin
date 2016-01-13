@@ -1,6 +1,5 @@
 package com.atlassian.bitbucket.linky.discovery;
 
-import com.atlassian.bitbucket.idea.Constants;
 import com.atlassian.bitbucket.linky.discovery.git.GitRemoteAnalyzer;
 import com.atlassian.bitbucket.linky.discovery.git.GitRepositoryDiscoverer;
 import com.atlassian.bitbucket.linky.discovery.hg.HgRemoteAnalyzer;
@@ -31,6 +30,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
+import static com.atlassian.bitbucket.idea.Constants.LOGGER_NAME;
 import static java.lang.String.format;
 import static java.util.Collections.emptyMap;
 import static java.util.Collections.unmodifiableMap;
@@ -42,7 +42,7 @@ public class BitbucketRepositoryDiscoveryComponent extends AbstractProjectCompon
 
     private static final Duration DISCOVERY_DELAY = Duration.ofMinutes(10);
 
-    private static final Logger log = Logger.getInstance(Constants.LOGGER_NAME);
+    private static final Logger log = Logger.getInstance(LOGGER_NAME);
 
     private final BitbucketDiscoveryTask discoveryTask;
     private final AtomicReference<Map<VirtualFile, BitbucketRepository>> repositories;

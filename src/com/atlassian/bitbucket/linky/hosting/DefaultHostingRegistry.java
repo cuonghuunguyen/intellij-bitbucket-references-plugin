@@ -1,6 +1,5 @@
 package com.atlassian.bitbucket.linky.hosting;
 
-import com.atlassian.bitbucket.idea.Constants;
 import com.atlassian.bitbucket.linky.util.UriScheme;
 import com.intellij.openapi.diagnostic.Logger;
 import org.jetbrains.annotations.NotNull;
@@ -11,13 +10,14 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
+import static com.atlassian.bitbucket.idea.Constants.LOGGER_NAME;
 import static com.atlassian.bitbucket.linky.util.UriScheme.HTTPS;
 import static com.atlassian.bitbucket.linky.util.Uris.buildUri;
 import static java.util.Optional.*;
 
 public class DefaultHostingRegistry implements HostingRegistry {
 
-    private static final Logger log = Logger.getInstance(Constants.LOGGER_NAME);
+    private static final Logger log = Logger.getInstance(LOGGER_NAME);
 
     // TODO persist
     private final Map<String, Hosting> clouds = new HashMap<>();

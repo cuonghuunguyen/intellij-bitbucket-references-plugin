@@ -1,6 +1,5 @@
 package com.atlassian.bitbucket.linky.discovery;
 
-import com.atlassian.bitbucket.idea.Constants;
 import com.atlassian.bitbucket.linky.hosting.Hosting;
 import com.atlassian.bitbucket.linky.hosting.HostingRegistry;
 import com.atlassian.bitbucket.linky.util.Optionals;
@@ -19,6 +18,7 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import static com.atlassian.bitbucket.idea.Constants.LOGGER_NAME;
 import static com.atlassian.bitbucket.linky.util.UriScheme.HTTP;
 import static com.atlassian.bitbucket.linky.util.UriScheme.HTTPS;
 import static com.atlassian.bitbucket.linky.util.Uris.buildUri;
@@ -28,7 +28,7 @@ import static java.util.stream.Collectors.toList;
 
 public class BitbucketServerDetector {
 
-    private static final Logger log = Logger.getInstance(Constants.LOGGER_NAME);
+    private static final Logger log = Logger.getInstance(LOGGER_NAME);
 
     private static final String BITBUCKET_SERVER_TEST_PATH = "/rest/api/latest/application-properties";
     private static final String BITBUCKET_SERVER_RESPONSE_PATTERN =

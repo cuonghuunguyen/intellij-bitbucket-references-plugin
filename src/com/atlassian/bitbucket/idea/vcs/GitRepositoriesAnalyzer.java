@@ -1,7 +1,6 @@
 package com.atlassian.bitbucket.idea.vcs;
 
 import com.atlassian.bitbucket.idea.BitbucketRemoteInfo;
-import com.atlassian.bitbucket.idea.Constants;
 import com.atlassian.bitbucket.idea.server.BitbucketServerCheckerImpl;
 import com.google.common.base.Function;
 import com.google.common.base.Functions;
@@ -23,10 +22,12 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 
+import static com.atlassian.bitbucket.idea.Constants.LOGGER_NAME;
+
 public class GitRepositoriesAnalyzer implements VcsRepositoriesAnalyzer {
     public static final String MOST_COMMON_DEFAULT_BRANCH = "master";
 
-    private static final Logger log = Logger.getInstance(Constants.LOGGER_NAME);
+    private static final Logger log = Logger.getInstance(LOGGER_NAME);
 
     private final GitVcs git;
     private final GitRepositoryManager gitRepoManager;

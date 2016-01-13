@@ -1,6 +1,5 @@
 package com.atlassian.bitbucket.linky.action.reference;
 
-import com.atlassian.bitbucket.idea.Constants;
 import com.atlassian.bitbucket.linky.BitbucketLinky;
 import com.atlassian.bitbucket.linky.service.BitbucketRepositoryService;
 import com.intellij.openapi.actionSystem.AnActionEvent;
@@ -26,16 +25,19 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 import java.util.function.Supplier;
 
+import static com.atlassian.bitbucket.idea.Constants.BITBUCKET_ICON;
+import static com.atlassian.bitbucket.idea.Constants.LOGGER_NAME;
 import static java.lang.String.format;
 import static java.util.Optional.ofNullable;
 
 public abstract class AbstractBitbucketReferenceAction extends DumbAwareAction {
 
-    private static final Logger log = Logger.getInstance(Constants.LOGGER_NAME);
+    private static final Logger log = Logger.getInstance(LOGGER_NAME);
 
     private final String name;
 
     public AbstractBitbucketReferenceAction() {
+        super(null, null, BITBUCKET_ICON);
         this.name = getClass().getSimpleName();
     }
 
