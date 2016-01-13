@@ -52,7 +52,7 @@ public class BitbucketServerDetector {
 
         return getUriListToCheck(detectedScheme, detectedHost, detectedPort, detectedApplicationPath).stream()
                 .filter(this::isBitbucketServerUri)
-//                .parallel()
+                .parallel()
                 .findFirst()
                 .map(uri -> uri.resolve(appPath))
                 .flatMap(hostingRegistry::createBitbucketServer);
