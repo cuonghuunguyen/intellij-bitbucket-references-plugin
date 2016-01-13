@@ -1,7 +1,6 @@
-package com.atlassian.bitbucket.linky.idea;
+package com.atlassian.bitbucket.linky.service;
 
 import com.atlassian.bitbucket.linky.BitbucketLinky;
-import com.atlassian.bitbucket.linky.repository.BitbucketRepository;
 import com.intellij.openapi.vfs.VirtualFile;
 import org.jetbrains.annotations.NotNull;
 

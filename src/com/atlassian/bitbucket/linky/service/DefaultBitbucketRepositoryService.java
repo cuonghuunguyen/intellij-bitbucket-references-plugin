@@ -1,4 +1,4 @@
-package com.atlassian.bitbucket.linky.idea;
+package com.atlassian.bitbucket.linky.service;
 
 import com.atlassian.bitbucket.idea.Constants;
 import com.atlassian.bitbucket.linky.BitbucketLinky;

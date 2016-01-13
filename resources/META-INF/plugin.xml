@@ -115,8 +115,8 @@
         <applicationService serviceInterface="com.atlassian.bitbucket.linky.hosting.HostingRegistry"
                             serviceImplementation="com.atlassian.bitbucket.linky.hosting.DefaultHostingRegistry"/>
 
-        <projectService serviceInterface="com.atlassian.bitbucket.linky.idea.BitbucketRepositoryService"
-                        serviceImplementation="com.atlassian.bitbucket.linky.idea.DefaultBitbucketRepositoryService"/>
+        <projectService serviceInterface="com.atlassian.bitbucket.linky.service.BitbucketRepositoryService"
+                        serviceImplementation="com.atlassian.bitbucket.linky.service.DefaultBitbucketRepositoryService"/>
 
         <!--<applicationConfigurable instance="com.atlassian.bitbucket.idea.configuration.BitbucketConfigurable"-->
         <!--id="com.atlassian.bitbucket.idea.configuration.BitbucketConfigurable" displayName="Bitbucket"/>-->
