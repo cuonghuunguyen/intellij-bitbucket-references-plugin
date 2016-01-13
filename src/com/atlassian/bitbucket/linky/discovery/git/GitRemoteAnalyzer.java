@@ -7,7 +7,7 @@ import com.atlassian.bitbucket.linky.hosting.HostingRegistry;
 import com.atlassian.bitbucket.linky.repository.BitbucketRepository;
 import com.atlassian.bitbucket.linky.repository.ServerBitbucketRepository;
 import com.atlassian.bitbucket.linky.util.UriScheme;
-import com.intellij.openapi.vfs.VirtualFile;
+import com.intellij.dvcs.repo.Repository;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.URI;
@@ -34,7 +34,7 @@ public class GitRemoteAnalyzer extends AbstractRemoteAnalyzer {
 
     @NotNull
     @Override
-    public Optional<BitbucketRepository> bitbucketRepositoryFor(@NotNull VirtualFile root, @NotNull String remote) {
+    public Optional<BitbucketRepository> bitbucketRepositoryFor(@NotNull Repository repository, @NotNull String remote) {
         log.debug(format("Analyzing git remote url '%s'", remote));
 
         remote = remote.toLowerCase();
@@ -45,10 +45,10 @@ public class GitRemoteAnalyzer extends AbstractRemoteAnalyzer {
         }
 
         return parseRemote(remote)
-                .flatMap(uri -> bitbucketRepositoryFor(root, uri));
+                .flatMap(uri -> bitbucketRepositoryFor(repository, uri));
     }
 
-    private Optional<BitbucketRepository> bitbucketRepositoryFor(@NotNull VirtualFile root, @NotNull URI remoteUri) {
+    private Optional<BitbucketRepository> bitbucketRepositoryFor(Repository repository, URI remoteUri) {
         Optional<UriScheme> maybeScheme = ofNullable(remoteUri.getScheme())
                 .flatMap(s -> UriScheme.forName(s.toLowerCase()));
 
@@ -81,19 +81,19 @@ public class GitRemoteAnalyzer extends AbstractRemoteAnalyzer {
                 String hierarchy = "/" + authority.substring(colonIndex + 1);
 
                 return hostingRegistry.createBitbucketCloud(host)
-                        .map(bb -> createBitbucketRepository(bb, root, bb.getBaseUri().resolve(hierarchy + finalPath)));
+                        .map(bb -> createBitbucketRepository(bb, repository, bb.getBaseUri().resolve(hierarchy + finalPath)));
             }
         } else {
             if (host.contains(BITBUCKET_CLOUD_HOST)) {
                 return hostingRegistry.createBitbucketCloud(host)
-                        .map(bb -> createBitbucketRepository(bb, root, bb.getBaseUri().resolve(finalPath)));
+                        .map(bb -> createBitbucketRepository(bb, repository, bb.getBaseUri().resolve(finalPath)));
             }
 
             Matcher matcher = BITBUCKET_SERVER_PATH_PATTERN.matcher(path);
             if (matcher.matches()) {
                 Optional<Hosting> bitbucket = bitbucketServerDetector.discoverBitbucketServer(scheme, host, port, matcher.group(1));
                 Optional<BitbucketRepository> serverBitbucketRepository = bitbucket
-                        .map(bb -> createBitbucketRepository(bb, root, bb.getBaseUri().resolve(finalPath)));
+                        .map(bb -> createBitbucketRepository(bb, repository, bb.getBaseUri().resolve(finalPath)));
 
                 if (!serverBitbucketRepository.isPresent()) {
                     log.info(format("Path '%s' of git remote url '%s' matches Bitbucket Server " +
@@ -108,14 +108,15 @@ public class GitRemoteAnalyzer extends AbstractRemoteAnalyzer {
     }
 
     private ServerBitbucketRepository createBitbucketRepository(@NotNull Hosting hosting,
-                                                                @NotNull VirtualFile root,
+                                                                @NotNull Repository repository,
                                                                 @NotNull URI repositoryUri) {
-        return ServerBitbucketRepository.builder(root)
+        return ServerBitbucketRepository.builder(repository.getRoot())
                 .bitbucket(hosting)
                 .vcsType(GIT)
 //                .name()
 //                .remoteName()
                 .uri(repositoryUri)
+                .vcsReferenceSupplier(() -> getCurrentVcsReference(repository))
                 .build();
     }
 }

@@ -4,7 +4,7 @@ import com.atlassian.bitbucket.linky.discovery.AbstractRemoteAnalyzer;
 import com.atlassian.bitbucket.linky.hosting.HostingRegistry;
 import com.atlassian.bitbucket.linky.repository.BitbucketRepository;
 import com.atlassian.bitbucket.linky.repository.CloudBitbucketRepository;
-import com.intellij.openapi.vfs.VirtualFile;
+import com.intellij.dvcs.repo.Repository;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.URI;
@@ -24,15 +24,15 @@ public class HgRemoteAnalyzer extends AbstractRemoteAnalyzer {
 
     @NotNull
     @Override
-    public Optional<BitbucketRepository> bitbucketRepositoryFor(@NotNull VirtualFile root, @NotNull String remote) {
+    public Optional<BitbucketRepository> bitbucketRepositoryFor(@NotNull Repository repository, @NotNull String remote) {
         log.debug(format("Analyzing hg remote url '%s'", remote));
 
         return parseRemote(remote)
-                .flatMap(uri -> bitbucketRepositoryFor(root, uri));
+                .flatMap(uri -> bitbucketRepositoryFor(repository, uri));
     }
 
     @NotNull
-    private Optional<BitbucketRepository> bitbucketRepositoryFor(@NotNull VirtualFile root, @NotNull URI remoteUri) {
+    private Optional<BitbucketRepository> bitbucketRepositoryFor(Repository repository, URI remoteUri) {
         String host = remoteUri.getHost();
 
         if (!ofNullable(host)
@@ -42,12 +42,13 @@ public class HgRemoteAnalyzer extends AbstractRemoteAnalyzer {
         }
 
         return hostingRegistry.createBitbucketCloud(host)
-                .map(bb -> CloudBitbucketRepository.builder(root)
+                .map(bb -> CloudBitbucketRepository.builder(repository.getRoot())
                         .bitbucket(bb)
                         .vcsType(MERCURIAL)
 //                        .name() TODO yet no name for the repository
 //                        .remoteName() TODO yet yno remote name for the repository
                         .uri(bb.getBaseUri().resolve(remoteUri.getPath()))
+                        .vcsReferenceSupplier(() -> getCurrentVcsReference(repository))
                         .build());
     }
 }

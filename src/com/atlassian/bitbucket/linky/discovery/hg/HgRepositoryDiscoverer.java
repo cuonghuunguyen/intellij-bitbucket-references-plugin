@@ -35,9 +35,9 @@ public class HgRepositoryDiscoverer implements VcsRepositoryDiscoverer {
     public Map<VirtualFile, BitbucketRepository> discoverBitbucketRepositories() {
         return hgRepoManager.getRepositories().stream()
                 .map(repo -> remotesOfRepo(repo).stream()
-                        .map(remote -> vcsRemoteAnalyzer.bitbucketRepositoryFor(repo.getRoot(), remote))
+                        .map(remote -> vcsRemoteAnalyzer.bitbucketRepositoryFor(repo, remote))
                         .flatMap(Optionals::toStream)
-                        .findFirst()) // TODO support multiple Bitbucket remotes
+                        .findFirst())
                 .flatMap(Optionals::toStream)
                 .collect(Collectors.toMap(BitbucketRepository::getRootDirectory, identity()));
     }

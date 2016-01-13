@@ -116,8 +116,6 @@
                             serviceImplementation="com.atlassian.bitbucket.linky.hosting.DefaultHostingRegistry"/>
         <applicationService serviceInterface="com.atlassian.bitbucket.linky.service.VcsAvailabilityService"
                             serviceImplementation="com.atlassian.bitbucket.linky.service.DefaultVcsAvailabilityService"/>
-        <applicationService serviceInterface="com.atlassian.bitbucket.linky.service.VcsRevisionFormatService"
-                            serviceImplementation="com.atlassian.bitbucket.linky.service.DefaultVcsRevisionFormatService"/>
 
         <projectService serviceInterface="com.atlassian.bitbucket.linky.service.BitbucketRepositoryService"
                         serviceImplementation="com.atlassian.bitbucket.linky.service.DefaultBitbucketRepositoryService"/>

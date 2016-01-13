@@ -1,12 +1,9 @@
 package com.atlassian.bitbucket.linky.action.reference;
 
 import com.atlassian.bitbucket.idea.LinesSelection;
-import com.atlassian.bitbucket.idea.components.VcsContextProvider;
 import com.atlassian.bitbucket.linky.BitbucketLinky;
-import com.atlassian.bitbucket.linky.service.VcsRevisionFormatService;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.actionSystem.CommonDataKeys;
-import com.intellij.openapi.components.ServiceManager;
 import com.intellij.openapi.editor.Document;
 import com.intellij.openapi.editor.Editor;
 import com.intellij.openapi.editor.SelectionModel;
@@ -19,30 +16,26 @@ import org.jetbrains.annotations.Nullable;
 import java.net.URI;
 import java.util.ArrayList;
 
-import static java.util.Optional.ofNullable;
-
 public abstract class AbstractFileUrlInBitbucketAction extends AbstractBitbucketReferenceAction {
 
     @Override
     protected final void actionPerformed(@NotNull AnActionEvent event,
                                          @NotNull VirtualFile file,
                                          @NotNull BitbucketLinky linky,
-                                         @NotNull AbstractVcs vcs,
-                                         @NotNull VcsContextProvider vcsContextProvider) {
+                                         @NotNull AbstractVcs vcs) {
         URI linkUri = getUriToFileSourceView(
                 linky,
                 file,
-                CommonDataKeys.EDITOR.getData(event.getDataContext()),
-                getVcsRef(file, vcs, vcsContextProvider));
+                CommonDataKeys.EDITOR.getData(event.getDataContext()));
 
         actionPerformed(event.getProject(), linkUri);
     }
 
     protected abstract void actionPerformed(@Nullable Project project, @NotNull URI fileUri);
 
-    private URI getUriToFileSourceView(BitbucketLinky linky, VirtualFile file, @Nullable Editor editor, String vcsRef) {
+    private URI getUriToFileSourceView(BitbucketLinky linky, VirtualFile file, @Nullable Editor editor) {
         if (editor == null) {
-            return linky.getSourceViewUri(file, vcsRef);
+            return linky.getSourceViewUri(file);
         }
 
         SelectionModel selectionModel = editor.getSelectionModel();
@@ -57,14 +50,6 @@ public abstract class AbstractFileUrlInBitbucketAction extends AbstractBitbucket
                     document.getLineNumber(ends[i]) + 1
             ));
         }
-        return linky.getSourceViewUri(file, linesSelections, vcsRef);
-    }
-
-    private String getVcsRef(VirtualFile file, AbstractVcs vcs, VcsContextProvider vcsContextProvider) {
-        return ofNullable(vcs.getDiffProvider())
-                .flatMap(diffProvider -> ofNullable(diffProvider.getCurrentRevision(file))
-                        .map(revision -> ServiceManager.getService(VcsRevisionFormatService.class)
-                                .getStringRepresentation(revision)))
-                .orElseGet(() -> vcsContextProvider.getCurrentVcsBranchName(file));
+        return linky.getSourceViewUri(file, linesSelections);
     }
 }

@@ -12,12 +12,21 @@ public interface BitbucketLinky {
     @NotNull
     URI getCommitViewUri(String commitReference);
 
+    /**
+     * @return {@link URI} to the source view of current branch/commit of the repository
+     */
     @NotNull
     URI getSourceViewUri();
 
+    /**
+     * @return {@link URI} to the source view of current branch/commit of the provided file
+     */
     @NotNull
-    URI getSourceViewUri(@NotNull VirtualFile file, @NotNull String commitReference);
+    URI getSourceViewUri(@NotNull VirtualFile file);
 
+    /**
+     * @return {@link URI} to the source view selected lines of current branch/commit of the provided file
+     */
     @NotNull
-    URI getSourceViewUri(@NotNull VirtualFile file, @NotNull List<LinesSelection> linesSelections, @NotNull String vcsRef);
+    URI getSourceViewUri(@NotNull VirtualFile file, @NotNull List<LinesSelection> linesSelections);
 }

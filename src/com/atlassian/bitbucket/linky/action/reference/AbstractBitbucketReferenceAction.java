@@ -1,7 +1,6 @@
 package com.atlassian.bitbucket.linky.action.reference;
 
 import com.atlassian.bitbucket.idea.Constants;
-import com.atlassian.bitbucket.idea.components.VcsContextProvider;
 import com.atlassian.bitbucket.linky.BitbucketLinky;
 import com.atlassian.bitbucket.linky.service.BitbucketRepositoryService;
 import com.intellij.openapi.actionSystem.AnActionEvent;
@@ -47,13 +46,11 @@ public abstract class AbstractBitbucketReferenceAction extends DumbAwareAction {
         Boolean performed = ofNullable(e.getProject())
                 .map(project -> ofNullable(CommonDataKeys.VIRTUAL_FILE.getData(dataContext))
                         .map(file -> ofNullable(ProjectLevelVcsManager.getInstance(project).getVcsFor(file))
-                                .map(vcs -> ofNullable(project.getComponent(VcsContextProvider.class))
-                                        .map(vcsContextProvider -> getLinky(project, file)
-                                                .map(linky -> {
-                                                    actionPerformed(e, file, linky, vcs, vcsContextProvider);
-                                                    return true;
-                                                }).orElseGet(loggingSupplier("Linky not available"))
-                                        ).orElseGet(loggingSupplier("No VCS context defined"))
+                                .map(vcs -> getLinky(project, file)
+                                        .map(linky -> {
+                                            actionPerformed(e, file, linky, vcs);
+                                            return true;
+                                        }).orElseGet(loggingSupplier("Linky not available"))
                                 ).orElseGet(loggingSupplier("VCS not detected for selected file"))
                         ).orElseGet(loggingSupplier("Virtual file not defined"))
                 ).orElseGet(loggingSupplier("Project not defined"));
@@ -88,8 +85,7 @@ public abstract class AbstractBitbucketReferenceAction extends DumbAwareAction {
     protected abstract void actionPerformed(@NotNull AnActionEvent event,
                                             @NotNull VirtualFile file,
                                             @NotNull BitbucketLinky linky,
-                                            @NotNull AbstractVcs vcs,
-                                            @NotNull VcsContextProvider vcsContextProvider);
+                                            @NotNull AbstractVcs vcs);
 
     protected boolean couldActionBeEnabled() { // TODO parameter list
         return true;

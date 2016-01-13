@@ -7,27 +7,29 @@ import org.jetbrains.annotations.NotNull;
 
 import java.net.URI;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 import static java.util.Objects.requireNonNull;
 import static java.util.Optional.empty;
 
-abstract class AbstractBitbucketRepository<B extends AbstractBitbucketRepository.Builder<B>>
-        implements BitbucketRepository {
+abstract class AbstractBitbucketRepository<B extends AbstractBitbucketRepository.Builder<B>> implements BitbucketRepository {
     protected final Hosting hosting;
     protected final VcsType vcsType;
     protected final Optional<String> name;
     protected final Optional<String> remoteName;
     protected final URI uri;
     protected final VirtualFile rootDirectory;
+    protected final Supplier<String> vcsReferenceSupplier;
 
     protected AbstractBitbucketRepository(Builder<B> builder) {
         // TODO sanitize URIs
-        hosting = requireNonNull(builder.hosting, "builder.hosting");
-        vcsType = requireNonNull(builder.vcsType, "builder.vcsType");
-        name = requireNonNull(builder.name, "builder.name");
-        remoteName = requireNonNull(builder.remoteName, "builder.remoteName");
-        uri = requireNonNull(builder.uri, "builder.uri");
-        rootDirectory = requireNonNull(builder.rootDirectory, "builder.rootDirectory");
+        this.hosting = requireNonNull(builder.hosting, "builder.hosting");
+        this.vcsType = requireNonNull(builder.vcsType, "builder.vcsType");
+        this.name = requireNonNull(builder.name, "builder.name");
+        this.remoteName = requireNonNull(builder.remoteName, "builder.remoteName");
+        this.uri = requireNonNull(builder.uri, "builder.uri");
+        this.rootDirectory = requireNonNull(builder.rootDirectory, "builder.rootDirectory");
+        this.vcsReferenceSupplier = requireNonNull(builder.vcsReferenceSupplier, "builder.vcsReferenceSupplier");
     }
 
     @NotNull
@@ -65,6 +67,11 @@ abstract class AbstractBitbucketRepository<B extends AbstractBitbucketRepository
         return uri;
     }
 
+    @NotNull
+    protected String getCurrentVcsReference() {
+        return vcsReferenceSupplier.get();
+    }
+
     protected String getRelativeFilePath(VirtualFile file) {
         return StringUtil.trimStart(file.getPath(), rootDirectory.getPath());
     }
@@ -77,6 +84,7 @@ abstract class AbstractBitbucketRepository<B extends AbstractBitbucketRepository
         private Optional<String> remoteName;
         private URI uri;
         private VcsType vcsType;
+        private Supplier<String> vcsReferenceSupplier;
 
         protected Builder(@NotNull VirtualFile rootDirectory) {
             this.rootDirectory = requireNonNull(rootDirectory, "rootDirectory");
@@ -111,6 +119,12 @@ abstract class AbstractBitbucketRepository<B extends AbstractBitbucketRepository
         @NotNull
         public B vcsType(@NotNull BitbucketRepository.VcsType vcsType) {
             this.vcsType = requireNonNull(vcsType, "vcsType");
+            return self();
+        }
+
+        @NotNull
+        public B vcsReferenceSupplier(@NotNull Supplier<String> vcsReferenceSupplier) {
+            this.vcsReferenceSupplier = requireNonNull(vcsReferenceSupplier, "vcsReferenceSupplier");
             return self();
         }
 

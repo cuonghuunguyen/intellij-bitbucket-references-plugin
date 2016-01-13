@@ -3,6 +3,7 @@ package com.atlassian.bitbucket.linky.discovery;
 import com.atlassian.bitbucket.idea.Constants;
 import com.atlassian.bitbucket.linky.hosting.HostingRegistry;
 import com.atlassian.bitbucket.linky.util.Uris;
+import com.intellij.dvcs.repo.Repository;
 import com.intellij.openapi.diagnostic.Logger;
 import org.jetbrains.annotations.NotNull;
 
@@ -10,6 +11,7 @@ import java.net.URI;
 import java.util.Optional;
 
 import static java.lang.String.format;
+import static java.util.Optional.ofNullable;
 
 public abstract class AbstractRemoteAnalyzer implements VcsRemoteAnalyzer {
 
@@ -19,6 +21,12 @@ public abstract class AbstractRemoteAnalyzer implements VcsRemoteAnalyzer {
 
     protected AbstractRemoteAnalyzer(HostingRegistry hostingRegistry) {
         this.hostingRegistry = hostingRegistry;
+    }
+
+    protected String getCurrentVcsReference(@NotNull Repository repository) {
+        return ofNullable(repository.getCurrentBranchName())
+                .orElseGet(() -> ofNullable(repository.getCurrentRevision())
+                        .orElse(""));
     }
 
     @NotNull
@@ -31,5 +39,4 @@ public abstract class AbstractRemoteAnalyzer implements VcsRemoteAnalyzer {
 
         return maybeUri;
     }
-
 }

@@ -8,6 +8,7 @@ import java.net.URI;
 import java.util.List;
 
 import static com.atlassian.bitbucket.linky.util.LineSelections.collectLinesSelections;
+import static java.lang.String.*;
 import static java.util.Collections.emptyList;
 
 public class ServerBitbucketRepository extends AbstractBitbucketRepository<ServerBitbucketRepository.Builder> {
@@ -25,7 +26,7 @@ public class ServerBitbucketRepository extends AbstractBitbucketRepository<Serve
     @NotNull
     @Override
     public URI getCommitViewUri(String commitReference) {
-        return uri.resolve(String.format("%s/%s", COMMITS_VIEW_RELATIVE_PATH, commitReference));
+        return uri.resolve(format("%s/%s", COMMITS_VIEW_RELATIVE_PATH, commitReference));
     }
 
     @NotNull
@@ -36,16 +37,16 @@ public class ServerBitbucketRepository extends AbstractBitbucketRepository<Serve
 
     @NotNull
     @Override
-    public URI getSourceViewUri(@NotNull VirtualFile file, @NotNull String commitReference) {
-        return getSourceViewUri(file, emptyList(), commitReference);
+    public URI getSourceViewUri(@NotNull VirtualFile file) {
+        return getSourceViewUri(file, emptyList());
     }
 
     @NotNull
     @Override
-    public URI getSourceViewUri(@NotNull VirtualFile file, @NotNull List<LinesSelection> linesSelections, @NotNull String vcsRef) {
+    public URI getSourceViewUri(@NotNull VirtualFile file, @NotNull List<LinesSelection> linesSelections) {
         String linesUriSuffix = collectLinesSelections(linesSelections, "#", ",", "-", "");
 
-        return uri.resolve(String.format("%s/%s?at=%s%s", SOURCE_VIEW_RELATIVE_PATH, getRelativeFilePath(file), vcsRef, linesUriSuffix));
+        return uri.resolve(format("%s/%s?at=%s%s", SOURCE_VIEW_RELATIVE_PATH, getRelativeFilePath(file), getCurrentVcsReference(), linesUriSuffix));
     }
 
     public static class Builder extends AbstractBitbucketRepository.Builder<Builder> {

@@ -5,6 +5,7 @@ import com.atlassian.bitbucket.linky.hosting.Hosting;
 import com.atlassian.bitbucket.linky.hosting.HostingRegistry;
 import com.atlassian.bitbucket.linky.repository.BitbucketRepository;
 import com.intellij.openapi.vfs.VirtualFile;
+import git4idea.repo.GitRepository;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -43,10 +44,12 @@ public class GitRemoteAnalyzerTest {
     private HostingRegistry hostingRegistry;
     @Mock
     private BitbucketServerDetector bitbucketServerDetector;
-    @Mock
-    private VirtualFile root;
     @InjectMocks
     private GitRemoteAnalyzer remoteAnalyzer;
+    @Mock
+    private GitRepository repository;
+    @Mock
+    private VirtualFile root;
 
     @Before
     public void setup() {
@@ -68,13 +71,15 @@ public class GitRemoteAnalyzerTest {
                     when(hosting.getBaseUri()).thenReturn(URI.create("https://" + baseUriString));
                     return of(hosting);
                 });
+
+        when(repository.getRoot()).thenReturn(root);
     }
 
 
     @Test
     public void testCloudHttp() {
         Optional<BitbucketRepository> maybeRepository =
-                remoteAnalyzer.bitbucketRepositoryFor(root, "http://user@bitbucket.org/atlas/some-project.git");
+                remoteAnalyzer.bitbucketRepositoryFor(repository, "http://user@bitbucket.org/atlas/some-project.git");
 
         assertRepository(maybeRepository, CLOUD_PROJECT);
         verify(hostingRegistry, times(1)).createBitbucketCloud(BITBUCKET_CLOUD_HOST);
@@ -83,7 +88,7 @@ public class GitRemoteAnalyzerTest {
     @Test
     public void testCloudHttps() {
         Optional<BitbucketRepository> maybeRepository =
-                remoteAnalyzer.bitbucketRepositoryFor(root, "https://user@bitbucket.org/atlas/some-project.git");
+                remoteAnalyzer.bitbucketRepositoryFor(repository, "https://user@bitbucket.org/atlas/some-project.git");
 
         assertRepository(maybeRepository, CLOUD_PROJECT);
         verify(hostingRegistry, times(1)).createBitbucketCloud(BITBUCKET_CLOUD_HOST);
@@ -92,7 +97,7 @@ public class GitRemoteAnalyzerTest {
     @Test
     public void testCloudSsh() {
         Optional<BitbucketRepository> maybeRepository =
-                remoteAnalyzer.bitbucketRepositoryFor(root, "ssh://git@bitbucket.org:atlas/some-project.git");
+                remoteAnalyzer.bitbucketRepositoryFor(repository, "ssh://git@bitbucket.org:atlas/some-project.git");
 
         assertRepository(maybeRepository, CLOUD_PROJECT);
         verify(hostingRegistry, times(1)).createBitbucketCloud(BITBUCKET_CLOUD_HOST);
@@ -101,7 +106,7 @@ public class GitRemoteAnalyzerTest {
     @Test
     public void testCloudSshWithoutScheme() {
         Optional<BitbucketRepository> maybeRepository =
-                remoteAnalyzer.bitbucketRepositoryFor(root, "git@bitbucket.org:atlas/some-project.git");
+                remoteAnalyzer.bitbucketRepositoryFor(repository, "git@bitbucket.org:atlas/some-project.git");
 
         assertRepository(maybeRepository, CLOUD_PROJECT);
         verify(hostingRegistry, times(1)).createBitbucketCloud(BITBUCKET_CLOUD_HOST);
@@ -110,7 +115,7 @@ public class GitRemoteAnalyzerTest {
     @Test
     public void testCloudSshWithoutSuffix() {
         Optional<BitbucketRepository> maybeRepository =
-                remoteAnalyzer.bitbucketRepositoryFor(root, "ssh://git@bitbucket.org:atlas/some-project");
+                remoteAnalyzer.bitbucketRepositoryFor(repository, "ssh://git@bitbucket.org:atlas/some-project");
 
         assertRepository(maybeRepository, CLOUD_PROJECT);
         verify(hostingRegistry, times(1)).createBitbucketCloud(BITBUCKET_CLOUD_HOST);
@@ -119,7 +124,7 @@ public class GitRemoteAnalyzerTest {
     @Test
     public void testCloudSshWithoutSchemeWithCustomUser() {
         Optional<BitbucketRepository> maybeRepository =
-                remoteAnalyzer.bitbucketRepositoryFor(root, "git-staging@bitbucket.org:atlas/some-project");
+                remoteAnalyzer.bitbucketRepositoryFor(repository, "git-staging@bitbucket.org:atlas/some-project");
 
         assertRepository(maybeRepository, CLOUD_PROJECT);
         verify(hostingRegistry, times(1)).createBitbucketCloud(BITBUCKET_CLOUD_HOST);
@@ -128,7 +133,7 @@ public class GitRemoteAnalyzerTest {
     @Test
     public void testCloudSshWithoutSchemeWithCustomUserAndSubdomain() {
         Optional<BitbucketRepository> maybeRepository =
-                remoteAnalyzer.bitbucketRepositoryFor(root, "git-staging@staging.bitbucket.org:atlas/some-project");
+                remoteAnalyzer.bitbucketRepositoryFor(repository, "git-staging@staging.bitbucket.org:atlas/some-project");
 
         assertRepository(maybeRepository, CLOUD_WITH_SUBDOMAIN_PROJECT);
         verify(hostingRegistry, times(1)).createBitbucketCloud(BITBUCKET_CLOUD_WITH_SUBDOMAIN_HOST);
@@ -137,7 +142,7 @@ public class GitRemoteAnalyzerTest {
     @Test
     public void testCloudSshWithSubdomain() {
         Optional<BitbucketRepository> maybeRepository =
-                remoteAnalyzer.bitbucketRepositoryFor(root, "git@staging.bitbucket.org:atlas/some-project");
+                remoteAnalyzer.bitbucketRepositoryFor(repository, "git@staging.bitbucket.org:atlas/some-project");
 
         assertRepository(maybeRepository, CLOUD_WITH_SUBDOMAIN_PROJECT);
         verify(hostingRegistry, times(1)).createBitbucketCloud(BITBUCKET_CLOUD_WITH_SUBDOMAIN_HOST);
@@ -145,77 +150,77 @@ public class GitRemoteAnalyzerTest {
 
     @Test
     public void testServerHttp() {
-        remoteAnalyzer.bitbucketRepositoryFor(root, "http://user@some-host.com/atlas/some-project.git");
+        remoteAnalyzer.bitbucketRepositoryFor(repository, "http://user@some-host.com/atlas/some-project.git");
 
         verify(bitbucketServerDetector, times(1)).discoverBitbucketServer(HTTP, SERVER_HOST, -1, "");
     }
 
     @Test
     public void testServerHttpWithoutSuffix() {
-        remoteAnalyzer.bitbucketRepositoryFor(root, "http://user@some-host.com/atlas/some-project");
+        remoteAnalyzer.bitbucketRepositoryFor(repository, "http://user@some-host.com/atlas/some-project");
 
         verify(bitbucketServerDetector, times(1)).discoverBitbucketServer(HTTP, SERVER_HOST, -1, "");
     }
 
     @Test
     public void testServerHttpWithAppPath() {
-        remoteAnalyzer.bitbucketRepositoryFor(root, "http://git@some-host.com/some/path/atlas/some-project.git");
+        remoteAnalyzer.bitbucketRepositoryFor(repository, "http://git@some-host.com/some/path/atlas/some-project.git");
 
         verify(bitbucketServerDetector, times(1)).discoverBitbucketServer(HTTP, SERVER_HOST, -1, SERVER_APP_PATH);
     }
 
     @Test
     public void testServerHttpWithPortAndAppPath() {
-        remoteAnalyzer.bitbucketRepositoryFor(root, "http://git@some-host.com:7999/some/path/atlas/some-project.git");
+        remoteAnalyzer.bitbucketRepositoryFor(repository, "http://git@some-host.com:7999/some/path/atlas/some-project.git");
 
         verify(bitbucketServerDetector, times(1)).discoverBitbucketServer(HTTP, SERVER_HOST, 7999, SERVER_APP_PATH);
     }
 
     @Test
     public void testServerHttps() {
-        remoteAnalyzer.bitbucketRepositoryFor(root, "https://git@some-host.com/atlas/some-project.git");
+        remoteAnalyzer.bitbucketRepositoryFor(repository, "https://git@some-host.com/atlas/some-project.git");
 
         verify(bitbucketServerDetector, times(1)).discoverBitbucketServer(HTTPS, SERVER_HOST, -1, "");
     }
 
     @Test
     public void testServerSsh() {
-        remoteAnalyzer.bitbucketRepositoryFor(root, "ssh://git@some-host.com/atlas/some-project.git");
+        remoteAnalyzer.bitbucketRepositoryFor(repository, "ssh://git@some-host.com/atlas/some-project.git");
 
         verify(bitbucketServerDetector, times(1)).discoverBitbucketServer(SSH, SERVER_HOST, -1, "");
     }
 
     @Test
     public void testServerSshWithoutScheme() {
-        remoteAnalyzer.bitbucketRepositoryFor(root, "git@some-host.com/atlas/some-project.git");
+        remoteAnalyzer.bitbucketRepositoryFor(repository, "git@some-host.com/atlas/some-project.git");
 
         verify(bitbucketServerDetector, times(1)).discoverBitbucketServer(SSH, SERVER_HOST, -1, "");
     }
 
     @Test
     public void testServerSshWithoutSchemeWithCustomUser() {
-        remoteAnalyzer.bitbucketRepositoryFor(root, "git@some-host.com/atlas/some-project.git");
+        remoteAnalyzer.bitbucketRepositoryFor(repository, "git@some-host.com/atlas/some-project.git");
 
         verify(bitbucketServerDetector, times(1)).discoverBitbucketServer(SSH, SERVER_HOST, -1, "");
     }
 
     @Test
     public void testServerSshWithoutSuffix() {
-        remoteAnalyzer.bitbucketRepositoryFor(root, "git@some-host.com/atlas/some-project.git");
+        remoteAnalyzer.bitbucketRepositoryFor(repository, "git@some-host.com/atlas/some-project.git");
 
         verify(bitbucketServerDetector, times(1)).discoverBitbucketServer(SSH, SERVER_HOST, -1, "");
     }
 
     @Test
     public void testServerSshWithAndAppPath() {
-        remoteAnalyzer.bitbucketRepositoryFor(root, "ssh://git@some-host.com/some/path/atlas/some-project.git");
+        remoteAnalyzer.bitbucketRepositoryFor(repository, "ssh://git@some-host.com/some/path/atlas/some-project.git");
 
         verify(bitbucketServerDetector, times(1)).discoverBitbucketServer(SSH, SERVER_HOST, -1, SERVER_APP_PATH);
     }
 
     @Test
     public void testServerSshWithPortAndAppPath() {
-        remoteAnalyzer.bitbucketRepositoryFor(root, "ssh://git@some-host.com:1234/some/path/atlas/some-project.git");
+        remoteAnalyzer.bitbucketRepositoryFor(repository, "ssh://git@some-host.com:1234/some/path/atlas/some-project.git");
 
         verify(bitbucketServerDetector, times(1)).discoverBitbucketServer(SSH, SERVER_HOST, 1234, SERVER_APP_PATH);
     }
@@ -227,7 +232,7 @@ public class GitRemoteAnalyzerTest {
                 .thenReturn(of(hosting));
 
         Optional<BitbucketRepository> maybeRepository =
-                remoteAnalyzer.bitbucketRepositoryFor(root, "git@some-host.com:1234/some/path/atlas/some-project");
+                remoteAnalyzer.bitbucketRepositoryFor(repository, "git@some-host.com:1234/some/path/atlas/some-project");
 
         assertRepository(maybeRepository, "https://some-host.com:1234/some/path/atlas/some-project");
     }
