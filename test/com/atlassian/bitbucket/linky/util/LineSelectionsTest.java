@@ -62,11 +62,25 @@ public class LineSelectionsTest {
                         ImmutableList.of(
                                 LinesSelection.of(14, 16),
                                 LinesSelection.of(19, 23),
+                                LinesSelection.of(19, 20),
+                                LinesSelection.of(21, 23),
                                 LinesSelection.of(19, 23),
                                 LinesSelection.of(25, 25),
                                 LinesSelection.of(25, 25),
                                 LinesSelection.of(27, 31))),
                 is("14:16,19:23,25,27:31"));
+    }
+
+    @Test
+    public void testOrderIntervals() {
+        assertThat(
+                collectWithDefaultDelimiters(
+                        ImmutableList.of(
+                                LinesSelection.of(12, 14),
+                                LinesSelection.of(1, 2),
+                                LinesSelection.of(22, 34),
+                                LinesSelection.of(10, 10))),
+                is("1:2,10,12:14,22:34"));
     }
 
     @Test

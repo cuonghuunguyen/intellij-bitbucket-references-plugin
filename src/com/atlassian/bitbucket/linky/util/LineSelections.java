@@ -65,8 +65,6 @@ public class LineSelections {
                     }
                     return String.valueOf(start);
                 })
-                .sorted()
-                .distinct()
                 .collect(joining(selectionsDelimiter, prefix, suffix));
     }
 }
