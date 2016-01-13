@@ -33,8 +33,8 @@ import static org.mockito.Mockito.*;
 public class GitRemoteAnalyzerTest {
     private static final String BITBUCKET_CLOUD_WITH_SUBDOMAIN_HOST = "staging.bitbucket.org";
 
-    public static final String CLOUD_PROJECT = "https://bitbucket.org/atlas/some-project";
-    public static final String CLOUD_WITH_SUBDOMAIN_PROJECT = "https://staging.bitbucket.org/atlas/some-project";
+    public static final String CLOUD_PROJECT = "https://bitbucket.org/atlas/some-project/";
+    public static final String CLOUD_WITH_SUBDOMAIN_PROJECT = "https://staging.bitbucket.org/atlas/some-project/";
     public static final String SERVER_HOST = "some-host.com";
     public static final String SERVER_APP_PATH = "/some/path";
 
@@ -68,7 +68,7 @@ public class GitRemoteAnalyzerTest {
                         baseUriString = host;
                     }
 
-                    when(hosting.getBaseUri()).thenReturn(URI.create("https://" + baseUriString));
+                    when(hosting.getBaseUri()).thenReturn(URI.create("https://" + baseUriString + "/"));
                     return of(hosting);
                 });
 
@@ -226,15 +226,28 @@ public class GitRemoteAnalyzerTest {
     }
 
     @Test
-    public void testServerHostingCreation() {
-        when(hosting.getBaseUri()).thenReturn(URI.create("https://some-host.com:1234/some/path/atlas"));
+    public void testServerNormalRepository() {
+        when(hosting.getBaseUri()).thenReturn(URI.create("https://some-host.com:1234/some/path/"));
         when(bitbucketServerDetector.discoverBitbucketServer(SSH, "some-host.com", 1234, "/some/path"))
                 .thenReturn(of(hosting));
 
         Optional<BitbucketRepository> maybeRepository =
                 remoteAnalyzer.bitbucketRepositoryFor(repository, "git@some-host.com:1234/some/path/atlas/some-project");
 
-        assertRepository(maybeRepository, "https://some-host.com:1234/some/path/atlas/some-project");
+        assertRepository(maybeRepository, "https://some-host.com:1234/some/path/projects/atlas/repos/some-project/");
+    }
+
+    @Test
+    public void testServerUserRepository() {
+        when(hosting.getBaseUri()).thenReturn(URI.create("https://some-host.com:7999/some/path/"));
+        when(bitbucketServerDetector.discoverBitbucketServer(SSH, "some-host.com", 7999, "/some/path"))
+                .thenReturn(of(hosting));
+
+        Optional<BitbucketRepository> maybeRepository =
+                remoteAnalyzer.bitbucketRepositoryFor(repository,
+                        "ssh://git@some-host.com:7999/some/path/~dpenkin/test-repository.git");
+
+        assertRepository(maybeRepository, "https://some-host.com:7999/some/path/users/dpenkin/repos/test-repository/");
     }
 
     private void assertRepository(Optional<BitbucketRepository> maybeRepository, String expectedUri) {

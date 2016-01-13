@@ -13,6 +13,7 @@ import java.util.Optional;
 import static com.atlassian.bitbucket.idea.Constants.LOGGER_NAME;
 import static com.atlassian.bitbucket.linky.util.UriScheme.HTTPS;
 import static com.atlassian.bitbucket.linky.util.Uris.buildUri;
+import static java.lang.String.format;
 import static java.util.Optional.*;
 
 public class DefaultHostingRegistry implements HostingRegistry {
@@ -70,11 +71,12 @@ public class DefaultHostingRegistry implements HostingRegistry {
     }
 
     private Optional<Hosting> constructBitbucketCloud(String host) {
-        return buildUri(HTTPS, host, empty(), empty(), e -> log.warn("Failed to build URI for Bitbucket Cloud", e))
+        return buildUri(HTTPS, host, empty(), of("/"), e -> log.warn("Failed to build URI for Bitbucket Cloud", e))
                 .map(uri -> DefaultHosting.cloud()
                         .baseUri(uri)
 //                        .baseRestUri() TODO yet no REST for Bitbucket cloud
-                        .build());
+                        .build())
+                .map(this::ongoingLog);
     }
 
     private Optional<Hosting> constructBitbucketServer(UriScheme scheme,
@@ -84,8 +86,14 @@ public class DefaultHostingRegistry implements HostingRegistry {
         return buildUri(scheme, host, port, path, e -> log.warn("Failed to build URI for Bitbucket Server", e))
                 .map(uri -> DefaultHosting.server()
                         .baseUri(uri)
-                        .baseRestUri(uri.resolve("/rest/api/latest"))
-                        .build());
+                        .baseRestUri(uri.resolve("/rest/api/latest/"))
+                        .build())
+                .map(this::ongoingLog);
+    }
+
+    private Hosting ongoingLog(Hosting hosting) {
+        log.debug(format("Created hosting '%s'", hosting));
+        return hosting;
     }
 
     private static class ServerKey {

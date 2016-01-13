@@ -48,9 +48,13 @@ public class BitbucketServerDetector {
         detectedHost = detectedHost.toLowerCase();
         detectedApplicationPath = detectedApplicationPath.toLowerCase();
 
+        final String appPath = detectedApplicationPath.isEmpty() ? "/" : detectedApplicationPath;
+
         return getUriListToCheck(detectedScheme, detectedHost, detectedPort, detectedApplicationPath).stream()
                 .filter(this::isBitbucketServerUri)
+//                .parallel()
                 .findFirst()
+                .map(uri -> uri.resolve(appPath))
                 .flatMap(hostingRegistry::createBitbucketServer);
     }
 
