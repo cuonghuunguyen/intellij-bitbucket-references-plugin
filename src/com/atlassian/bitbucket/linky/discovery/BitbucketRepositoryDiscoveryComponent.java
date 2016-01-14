@@ -104,7 +104,7 @@ public class BitbucketRepositoryDiscoveryComponent extends AbstractProjectCompon
             this.project = project;
             this.discoveryConsumer = discoveryConsumer;
 
-            this.hostingRegistry = ServiceManager.getService(HostingRegistry.class); // TODO this seems wrong
+            this.hostingRegistry = ServiceManager.getService(HostingRegistry.class);
             this.vcsAvailabilityService = ServiceManager.getService(VcsAvailabilityService.class);
 
             this.hgDiscoverer = createHgDiscoverer();
