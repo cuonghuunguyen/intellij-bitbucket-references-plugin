@@ -1,28 +1,39 @@
-package com.atlassian.bitbucket.linky.hosting;
+package com.atlassian.bitbucket.linky.service.hosting;
 
+import com.atlassian.bitbucket.linky.hosting.DefaultHosting;
+import com.atlassian.bitbucket.linky.hosting.Hosting;
 import com.atlassian.bitbucket.linky.util.UriScheme;
+import com.intellij.openapi.components.PersistentStateComponent;
+import com.intellij.openapi.components.State;
+import com.intellij.openapi.components.Storage;
+import com.intellij.openapi.components.StoragePathMacros;
 import com.intellij.openapi.diagnostic.Logger;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 
 import static com.atlassian.bitbucket.idea.Constants.LOGGER_NAME;
 import static com.atlassian.bitbucket.linky.util.UriScheme.HTTPS;
 import static com.atlassian.bitbucket.linky.util.Uris.buildUri;
 import static java.lang.String.format;
+import static java.util.Collections.unmodifiableMap;
 import static java.util.Optional.*;
 
-public class DefaultHostingRegistry implements HostingRegistry {
+@State(name = "BitbucketHostingRegistry",
+        storages = {
+                @Storage(id = "file", file = StoragePathMacros.APP_CONFIG + "/bitbucket-hosting-registry.xml")
+        }
+)
+public class DefaultHostingRegistry implements HostingRegistry, PersistentStateComponent<HostingRegistryState> {
 
     private static final Logger log = Logger.getInstance(LOGGER_NAME);
 
-    // TODO persist
     private final Map<String, Hosting> clouds = new HashMap<>();
-    private final Map<ServerKey, Hosting> servers = new HashMap<>();
+    private final Map<BitbucketServerKeyBean, Hosting> servers = new HashMap<>();
 
     @NotNull
     @Override
@@ -50,7 +61,7 @@ public class DefaultHostingRegistry implements HostingRegistry {
         Optional<Integer> port = of(applicationUri.getPort());
         Optional<String> path = ofNullable(applicationUri.getPath());
 
-        ServerKey serverKey = ServerKey.of(host, port, path);
+        BitbucketServerKeyBean serverKey = BitbucketServerKeyBean.of(host, port, path);
 
         Optional<Hosting> server = ofNullable(servers.get(serverKey));
         if (!server.isPresent()) {
@@ -66,8 +77,26 @@ public class DefaultHostingRegistry implements HostingRegistry {
     public Optional<Hosting> getHosting(@NotNull String host,
                                         @NotNull Optional<Integer> port,
                                         @NotNull Optional<String> path) {
-        return of(ofNullable(servers.get(ServerKey.of(host, port, path))))
+        return of(ofNullable(servers.get(BitbucketServerKeyBean.of(host, port, path))))
                 .orElseGet(() -> ofNullable(clouds.get(host)));
+    }
+
+    @Nullable
+    @Override
+    public HostingRegistryState getState() {
+        if (clouds.isEmpty() && servers.isEmpty()) {
+            return null;
+        }
+        return HostingRegistryState.with(unmodifiableMap(clouds), unmodifiableMap(servers));
+    }
+
+    @Override
+    public void loadState(HostingRegistryState state) {
+        clouds.clear();
+        clouds.putAll(state.getConvertedClouds());
+
+        servers.clear();
+        servers.putAll(state.getConvertedServers());
     }
 
     private Optional<Hosting> constructBitbucketCloud(String host) {
@@ -94,36 +123,5 @@ public class DefaultHostingRegistry implements HostingRegistry {
     private Hosting ongoingLog(Hosting hosting) {
         log.debug(format("Created hosting '%s'", hosting));
         return hosting;
-    }
-
-    private static class ServerKey {
-        private final String host;
-        private final int port;
-        private final String path;
-
-        public static ServerKey of(String host, Optional<Integer> port, Optional<String> path) {
-            return new ServerKey(host, port.orElse(-1), path.orElse(""));
-        }
-
-        private ServerKey(String host, int port, String path) {
-            this.host = host;
-            this.port = port;
-            this.path = path;
-        }
-
-        @Override
-        public boolean equals(Object o) {
-            if (this == o) return true;
-            if (o == null || getClass() != o.getClass()) return false;
-            ServerKey that = (ServerKey) o;
-            return port == that.port &&
-                    Objects.equals(host, that.host) &&
-                    Objects.equals(path, that.path);
-        }
-
-        @Override
-        public int hashCode() {
-            return Objects.hash(host, port, path);
-        }
     }
 }

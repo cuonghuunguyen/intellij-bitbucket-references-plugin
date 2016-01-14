@@ -1,5 +1,6 @@
-package com.atlassian.bitbucket.linky.hosting;
+package com.atlassian.bitbucket.linky.service.hosting;
 
+import com.atlassian.bitbucket.linky.hosting.Hosting;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.URI;

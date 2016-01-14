@@ -7,7 +7,7 @@ import java.util.Optional;
 
 public interface Hosting {
 
-    enum Type {CLOUD, SERVER, THIRDPARTY}
+    enum Type {CLOUD, SERVER}
 
     @NotNull
     URI getBaseUri();

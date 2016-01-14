@@ -1,6 +1,6 @@
 package com.atlassian.bitbucket.linky.discovery;
 
-import com.atlassian.bitbucket.linky.hosting.HostingRegistry;
+import com.atlassian.bitbucket.linky.service.hosting.HostingRegistry;
 import com.atlassian.bitbucket.linky.util.Uris;
 import com.intellij.dvcs.repo.Repository;
 import com.intellij.openapi.diagnostic.Logger;

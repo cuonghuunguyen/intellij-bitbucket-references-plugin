@@ -1,9 +1,9 @@
 package com.atlassian.bitbucket.linky.discovery.hg;
 
 import com.atlassian.bitbucket.linky.discovery.AbstractRemoteAnalyzer;
-import com.atlassian.bitbucket.linky.hosting.HostingRegistry;
 import com.atlassian.bitbucket.linky.repository.BitbucketRepository;
 import com.atlassian.bitbucket.linky.repository.CloudBitbucketRepository;
+import com.atlassian.bitbucket.linky.service.hosting.HostingRegistry;
 import com.intellij.dvcs.repo.Repository;
 import org.jetbrains.annotations.NotNull;
 

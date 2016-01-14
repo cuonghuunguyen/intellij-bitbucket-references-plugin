@@ -2,8 +2,8 @@ package com.atlassian.bitbucket.linky.discovery.git;
 
 import com.atlassian.bitbucket.linky.discovery.BitbucketServerDetector;
 import com.atlassian.bitbucket.linky.hosting.Hosting;
-import com.atlassian.bitbucket.linky.hosting.HostingRegistry;
 import com.atlassian.bitbucket.linky.repository.BitbucketRepository;
+import com.atlassian.bitbucket.linky.service.hosting.HostingRegistry;
 import com.intellij.openapi.vfs.VirtualFile;
 import git4idea.repo.GitRepository;
 import org.junit.Before;

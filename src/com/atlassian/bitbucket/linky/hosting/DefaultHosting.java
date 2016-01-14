@@ -9,7 +9,7 @@ import static java.util.Objects.requireNonNull;
 import static java.util.Optional.empty;
 import static java.util.Optional.of;
 
-class DefaultHosting implements Hosting {
+public class DefaultHosting implements Hosting {
     private final Optional<URI> baseRestUri;
     private final URI baseUri;
     private final Type type;

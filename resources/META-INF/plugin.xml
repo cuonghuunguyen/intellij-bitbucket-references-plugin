@@ -112,8 +112,8 @@
     </application-components>
 
     <extensions defaultExtensionNs="com.intellij">
-        <applicationService serviceInterface="com.atlassian.bitbucket.linky.hosting.HostingRegistry"
-                            serviceImplementation="com.atlassian.bitbucket.linky.hosting.DefaultHostingRegistry"/>
+        <applicationService serviceInterface="com.atlassian.bitbucket.linky.service.hosting.HostingRegistry"
+                            serviceImplementation="com.atlassian.bitbucket.linky.service.hosting.DefaultHostingRegistry"/>
         <applicationService serviceInterface="com.atlassian.bitbucket.linky.service.VcsAvailabilityService"
                             serviceImplementation="com.atlassian.bitbucket.linky.service.DefaultVcsAvailabilityService"/>
 
