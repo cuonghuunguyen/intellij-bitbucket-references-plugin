@@ -82,20 +82,31 @@ public class GitRemoteAnalyzer extends AbstractRemoteAnalyzer {
                 host = authority.substring(authority.indexOf("@") + 1, colonIndex);
                 String hierarchy = authority.substring(colonIndex + 1);
 
-                return hostingRegistry.createBitbucketCloud(host)
-                        .map(bb -> createCloudBitbucketRepository(bb, repository, hierarchy + finalPath));
+                return hostingRegistry.registerBitbucketCloud(host)
+                        .map(bb -> createCloudRepository(bb, repository, hierarchy + finalPath));
             }
         } else {
             if (host.contains(BITBUCKET_CLOUD_HOST)) {
-                return hostingRegistry.createBitbucketCloud(host)
-                        .map(bb -> createCloudBitbucketRepository(bb, repository, finalPath));
+                return hostingRegistry.registerBitbucketCloud(host)
+                        .map(bb -> createCloudRepository(bb, repository, finalPath));
             }
 
             Matcher matcher = BITBUCKET_SERVER_PATH_PATTERN.matcher(path);
             if (matcher.matches()) {
-                Optional<Hosting> bitbucket = bitbucketServerDetector.discoverBitbucketServer(scheme, host, port, matcher.group(1));
-                Optional<BitbucketRepository> serverBitbucketRepository = bitbucket
-                        .map(bb -> createServerBitbucketRepository(bb, repository, matcher.group(2), matcher.group(3)));
+                final String fHost = host;
+                String appPath = matcher.group(1);
+                String projectKey = matcher.group(2);
+                String repoSlug = matcher.group(3);
+
+                Optional<Hosting> maybeServer = hostingRegistry.getBitbucketServer(scheme, fHost, port, appPath);
+
+                if (!maybeServer.isPresent()) {
+                    maybeServer = bitbucketServerDetector.discoverBitbucketServer(scheme, fHost, port, appPath)
+                            .flatMap(uri -> hostingRegistry.registerBitbucketServer(scheme, fHost, port, appPath, uri));
+                }
+
+                Optional<BitbucketRepository> serverBitbucketRepository = maybeServer
+                        .map(bb -> createServerRepository(bb, repository, projectKey, repoSlug));
 
                 if (!serverBitbucketRepository.isPresent()) {
                     log.info(format("Path '%s' of git remote url '%s' matches Bitbucket Server " +
@@ -109,9 +120,9 @@ public class GitRemoteAnalyzer extends AbstractRemoteAnalyzer {
         return empty();
     }
 
-    private CloudBitbucketRepository createCloudBitbucketRepository(Hosting hosting,
-                                                                    Repository repository,
-                                                                    String repositoryPath) {
+    private CloudBitbucketRepository createCloudRepository(Hosting hosting,
+                                                           Repository repository,
+                                                           String repositoryPath) {
         return CloudBitbucketRepository.builder(repository.getRoot())
                 .bitbucket(hosting)
                 .vcsType(GIT)
@@ -122,10 +133,10 @@ public class GitRemoteAnalyzer extends AbstractRemoteAnalyzer {
                 .build();
     }
 
-    private ServerBitbucketRepository createServerBitbucketRepository(Hosting hosting,
-                                                                      Repository repository,
-                                                                      String projectKey,
-                                                                      String repoSlug) {
+    private ServerBitbucketRepository createServerRepository(Hosting hosting,
+                                                             Repository repository,
+                                                             String projectKey,
+                                                             String repoSlug) {
         return ServerBitbucketRepository.builder(repository.getRoot())
                 .bitbucket(hosting)
                 .vcsType(GIT)

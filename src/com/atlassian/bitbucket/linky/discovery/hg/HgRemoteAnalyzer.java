@@ -41,7 +41,7 @@ public class HgRemoteAnalyzer extends AbstractRemoteAnalyzer {
             return empty();
         }
 
-        return hostingRegistry.createBitbucketCloud(host)
+        return hostingRegistry.registerBitbucketCloud(host)
                 .map(bb -> CloudBitbucketRepository.builder(repository.getRoot())
                         .bitbucket(bb)
                         .vcsType(MERCURIAL)

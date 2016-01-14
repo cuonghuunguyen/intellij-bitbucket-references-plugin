@@ -13,8 +13,10 @@ import org.jetbrains.annotations.Nullable;
 
 import java.net.URI;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 import static com.atlassian.bitbucket.idea.Constants.LOGGER_NAME;
 import static com.atlassian.bitbucket.linky.util.UriScheme.HTTPS;
@@ -37,48 +39,35 @@ public class DefaultHostingRegistry implements HostingRegistry, PersistentStateC
 
     @NotNull
     @Override
-    public Optional<Hosting> createBitbucketCloud(@NotNull String host) {
-        Optional<Hosting> cloud = ofNullable(clouds.get(host));
-        if (!cloud.isPresent()) {
-            cloud = constructBitbucketCloud(host);
-            cloud.ifPresent(bb -> clouds.put(host, bb));
-        }
-
-        return cloud;
+    public Optional<Hosting> getBitbucketCloud(@NotNull String host) {
+        return ofNullable(clouds.get(host.toLowerCase()));
     }
 
     @NotNull
     @Override
-    public Optional<Hosting> createBitbucketServer(@NotNull URI applicationUri) {
-        Optional<UriScheme> maybeScheme = UriScheme.forName(applicationUri.getScheme());
-
-        if (!maybeScheme.isPresent()) {
-            return empty();
-        }
-
-        UriScheme scheme = maybeScheme.get();
-        String host = applicationUri.getHost();
-        Optional<Integer> port = of(applicationUri.getPort());
-        Optional<String> path = ofNullable(applicationUri.getPath());
-
-        BitbucketServerKeyBean serverKey = BitbucketServerKeyBean.of(host, port, path);
-
-        Optional<Hosting> server = ofNullable(servers.get(serverKey));
-        if (!server.isPresent()) {
-            server = constructBitbucketServer(scheme, host, port, path);
-            server.ifPresent(bb -> servers.put(serverKey, bb));
-        }
-
-        return server;
+    public Optional<Hosting> getBitbucketServer(@NotNull UriScheme scheme,
+                                                @NotNull String host,
+                                                int port,
+                                                @NotNull String path) {
+        return ofNullable(servers.get(BitbucketServerKeyBean.of(scheme, host, port, path)));
     }
 
     @NotNull
     @Override
-    public Optional<Hosting> getHosting(@NotNull String host,
-                                        @NotNull Optional<Integer> port,
-                                        @NotNull Optional<String> path) {
-        return of(ofNullable(servers.get(BitbucketServerKeyBean.of(host, port, path))))
-                .orElseGet(() -> ofNullable(clouds.get(host)));
+    public Optional<Hosting> registerBitbucketCloud(@NotNull String host) {
+        return getOrRegisterHosting(clouds, host, () -> createBitbucketCloud(host.toLowerCase(Locale.ROOT)));
+    }
+
+    @NotNull
+    @Override
+    public Optional<Hosting> registerBitbucketServer(@NotNull UriScheme scheme,
+                                                     @NotNull String host,
+                                                     int port,
+                                                     @NotNull String path,
+                                                     @NotNull URI applicationUri) {
+        BitbucketServerKeyBean serverKey = BitbucketServerKeyBean.of(scheme, host, port, path);
+
+        return getOrRegisterHosting(servers, serverKey, () -> createBitbucketServer(applicationUri));
     }
 
     @Nullable
@@ -99,29 +88,30 @@ public class DefaultHostingRegistry implements HostingRegistry, PersistentStateC
         servers.putAll(state.getConvertedServers());
     }
 
-    private Optional<Hosting> constructBitbucketCloud(String host) {
+    private Optional<Hosting> createBitbucketCloud(String host) {
         return buildUri(HTTPS, host, empty(), of("/"), e -> log.warn("Failed to build URI for Bitbucket Cloud", e))
                 .map(uri -> DefaultHosting.cloud()
                         .baseUri(uri)
 //                        .baseRestUri() TODO yet no REST for Bitbucket cloud
-                        .build())
-                .map(this::ongoingLog);
+                        .build());
     }
 
-    private Optional<Hosting> constructBitbucketServer(UriScheme scheme,
-                                                       String host,
-                                                       Optional<Integer> port,
-                                                       Optional<String> path) {
-        return buildUri(scheme, host, port, path, e -> log.warn("Failed to build URI for Bitbucket Server", e))
-                .map(uri -> DefaultHosting.server()
-                        .baseUri(uri)
-                        .baseRestUri(uri.resolve("/rest/api/latest/"))
-                        .build())
-                .map(this::ongoingLog);
+    private Optional<Hosting> createBitbucketServer(URI applicationUri) {
+        return of(DefaultHosting.server()
+                .baseUri(applicationUri)
+                .baseRestUri(applicationUri.resolve("/rest/api/latest/"))
+                .build());
     }
 
-    private Hosting ongoingLog(Hosting hosting) {
-        log.debug(format("Created hosting '%s'", hosting));
+    private <K, H> Optional<H> getOrRegisterHosting(Map<K, H> storage, K key, Supplier<Optional<H>> hostingSupplier) {
+        Optional<H> hosting = ofNullable(storage.get(key));
+        if (!hosting.isPresent()) {
+            hosting = hostingSupplier.get();
+            hosting.ifPresent(v -> {
+                storage.put(key, v);
+                log.debug(format("Created hosting '%s'", v));
+            });
+        }
         return hosting;
     }
 }

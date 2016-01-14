@@ -1,48 +1,28 @@
 package com.atlassian.bitbucket.linky.service.hosting;
 
+import com.atlassian.bitbucket.linky.util.UriScheme;
 import com.intellij.util.xmlb.annotations.Tag;
 
+import java.util.Locale;
 import java.util.Objects;
-import java.util.Optional;
 
 public class BitbucketServerKeyBean {
+    @Tag
+    private UriScheme scheme;
+    @Tag
     private String host;
+    @Tag
     private int port;
+    @Tag
     private String path;
 
-    public static BitbucketServerKeyBean of(String host, Optional<Integer> port, Optional<String> path) {
+    public static BitbucketServerKeyBean of(UriScheme scheme, String host, int port, String path) {
         BitbucketServerKeyBean bitbucketServerKeyBean = new BitbucketServerKeyBean();
-        bitbucketServerKeyBean.setHost(host);
-        bitbucketServerKeyBean.setPort(port.orElse(-1));
-        bitbucketServerKeyBean.setPath(path.orElse(""));
+        bitbucketServerKeyBean.scheme = scheme;
+        bitbucketServerKeyBean.host = host.toLowerCase(Locale.ROOT);
+        bitbucketServerKeyBean.port = port;
+        bitbucketServerKeyBean.path = path.toLowerCase(Locale.ROOT);
         return bitbucketServerKeyBean;
-    }
-
-    @Tag("host")
-    public String getHost() {
-        return host;
-    }
-
-    public void setHost(String host) {
-        this.host = host;
-    }
-
-    @Tag("port")
-    public int getPort() {
-        return port;
-    }
-
-    public void setPort(int port) {
-        this.port = port;
-    }
-
-    @Tag("path")
-    public String getPath() {
-        return path;
-    }
-
-    public void setPath(String path) {
-        this.path = path;
     }
 
     @Override

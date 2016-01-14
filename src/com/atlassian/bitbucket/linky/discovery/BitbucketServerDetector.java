@@ -1,7 +1,5 @@
 package com.atlassian.bitbucket.linky.discovery;
 
-import com.atlassian.bitbucket.linky.hosting.Hosting;
-import com.atlassian.bitbucket.linky.service.hosting.HostingRegistry;
 import com.atlassian.bitbucket.linky.util.Optionals;
 import com.atlassian.bitbucket.linky.util.UriScheme;
 import com.intellij.openapi.diagnostic.Logger;
@@ -34,17 +32,11 @@ public class BitbucketServerDetector {
     private static final String BITBUCKET_SERVER_RESPONSE_PATTERN =
             "^\\{(?=.*\\bversion\\b)(?=.*\\bbuildNumber\\b)(?=.*\\bbuildDate\\b)(?=.*\\bdisplayName\\b).*\\}$";
 
-    private final HostingRegistry hostingRegistry;
-
-    public BitbucketServerDetector(HostingRegistry hostingRegistry) {
-        this.hostingRegistry = hostingRegistry;
-    }
-
     @NotNull
-    public Optional<Hosting> discoverBitbucketServer(@NotNull UriScheme detectedScheme,
-                                                     @NotNull String detectedHost,
-                                                     int detectedPort,
-                                                     @NotNull String detectedApplicationPath) {
+    public Optional<URI> discoverBitbucketServer(@NotNull UriScheme detectedScheme,
+                                                 @NotNull String detectedHost,
+                                                 int detectedPort,
+                                                 @NotNull String detectedApplicationPath) {
         detectedHost = detectedHost.toLowerCase();
         detectedApplicationPath = detectedApplicationPath.toLowerCase();
 
@@ -54,8 +46,7 @@ public class BitbucketServerDetector {
                 .filter(this::isBitbucketServerUri)
                 .parallel()
                 .findFirst()
-                .map(uri -> uri.resolve(appPath))
-                .flatMap(hostingRegistry::createBitbucketServer);
+                .map(uri -> uri.resolve(appPath));
     }
 
     private List<URI> getUriListToCheck(UriScheme detectedScheme, String host, int port, String path) {

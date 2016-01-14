@@ -128,7 +128,7 @@ public class BitbucketRepositoryDiscoveryComponent extends AbstractProjectCompon
             return vcsAvailabilityService.isGitAvailable() ?
                     of(new GitRepositoryDiscoverer(
                             GitUtil.getRepositoryManager(project),
-                            new GitRemoteAnalyzer(hostingRegistry, new BitbucketServerDetector(hostingRegistry)))) :
+                            new GitRemoteAnalyzer(hostingRegistry, new BitbucketServerDetector()))) :
                     empty();
         }
 
