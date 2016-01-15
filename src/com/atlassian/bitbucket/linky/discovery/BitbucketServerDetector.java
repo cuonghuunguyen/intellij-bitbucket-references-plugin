@@ -21,6 +21,8 @@ import static com.atlassian.bitbucket.linky.util.UriScheme.HTTP;
 import static com.atlassian.bitbucket.linky.util.UriScheme.HTTPS;
 import static com.atlassian.bitbucket.linky.util.Uris.buildUri;
 import static java.lang.String.format;
+import static java.util.Collections.emptyMap;
+import static java.util.Optional.empty;
 import static java.util.Optional.of;
 import static java.util.stream.Collectors.toList;
 
@@ -65,8 +67,7 @@ public class BitbucketServerDetector {
     private Stream<URI> createUriForScheme(String host, int port, String fullTestPath, UriScheme scheme) {
         return IntStream.of(-1, port)
                 .distinct()
-                .mapToObj(p -> buildUri(
-                        scheme, host, of(p), of(fullTestPath),
+                .mapToObj(p -> buildUri(of(scheme), of(host), of(p), of(fullTestPath), emptyMap(), empty(),
                         e -> log.warn("Failed to prepare list of URIs to check Bitbucket Server presence", e)))
                 .flatMap(Optionals::toStream);
     }

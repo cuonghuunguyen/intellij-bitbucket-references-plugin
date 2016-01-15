@@ -22,6 +22,7 @@ import static com.atlassian.bitbucket.linky.Constants.LOGGER_NAME;
 import static com.atlassian.bitbucket.linky.util.UriScheme.HTTPS;
 import static com.atlassian.bitbucket.linky.util.Uris.buildUri;
 import static java.lang.String.format;
+import static java.util.Collections.emptyMap;
 import static java.util.Collections.unmodifiableMap;
 import static java.util.Optional.*;
 
@@ -89,7 +90,8 @@ public class DefaultHostingRegistry implements HostingRegistry, PersistentStateC
     }
 
     private Optional<Hosting> createBitbucketCloud(String host) {
-        return buildUri(HTTPS, host, empty(), of("/"), e -> log.warn("Failed to build URI for Bitbucket Cloud", e))
+        return buildUri(of(HTTPS), of(host), empty(), of("/"), emptyMap(), empty(),
+                e -> log.warn("Failed to build URI for Bitbucket Cloud", e))
                 .map(uri -> DefaultHosting.cloud()
                         .baseUri(uri)
 //                        .baseRestUri() TODO yet no REST for Bitbucket cloud

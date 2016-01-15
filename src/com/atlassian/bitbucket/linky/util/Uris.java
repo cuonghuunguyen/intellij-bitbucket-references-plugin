@@ -5,6 +5,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 
@@ -29,22 +30,27 @@ public class Uris {
     }
 
     @NotNull
-    public static Optional<URI> buildUri(@NotNull UriScheme scheme,
-                                         @NotNull String host,
+    public static Optional<URI> buildUri(@NotNull Optional<UriScheme> scheme,
+                                         @NotNull Optional<String> host,
                                          @NotNull Optional<Integer> port,
                                          @NotNull Optional<String> path,
+                                         @NotNull Map<String, String> parameters,
+                                         @NotNull Optional<String> fragment,
                                          @NotNull Consumer<URISyntaxException> onError) {
+        URIBuilder builder = new URIBuilder();
+        scheme.ifPresent(s -> builder.setScheme(s.toString()));
+        host.ifPresent(builder::setHost);
+        port.ifPresent(builder::setPort);
+        path.ifPresent(builder::setPath);
+        parameters.entrySet().stream()
+                .forEach(entry -> builder.addParameter(entry.getKey(), entry.getValue()));
+        fragment.ifPresent(builder::setFragment);
+
         try {
-            return of(new URIBuilder()
-                    .setScheme(scheme.toString())
-                    .setHost(host)
-                    .setPort(port.orElse(-1))
-                    .setPath(path.orElse(""))
-                    .build());
+            return of(builder.build());
         } catch (URISyntaxException e) {
             onError.accept(e);
             return empty();
         }
     }
-
 }

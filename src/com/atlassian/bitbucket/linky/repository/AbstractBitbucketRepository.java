@@ -1,7 +1,8 @@
 package com.atlassian.bitbucket.linky.repository;
 
+import com.atlassian.bitbucket.linky.Constants;
 import com.atlassian.bitbucket.linky.hosting.Hosting;
-import com.intellij.openapi.util.text.StringUtil;
+import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.vfs.VirtualFile;
 import org.jetbrains.annotations.NotNull;
 
@@ -14,6 +15,9 @@ import static java.util.Objects.requireNonNull;
 import static java.util.Optional.empty;
 
 abstract class AbstractBitbucketRepository<B extends AbstractBitbucketRepository.Builder<B>> implements BitbucketRepository {
+
+    protected static final Logger log = Logger.getInstance(Constants.LOGGER_NAME);
+
     protected final Hosting hosting;
     protected final VcsType vcsType;
     protected final Optional<String> name;

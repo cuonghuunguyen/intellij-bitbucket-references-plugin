@@ -1,6 +1,7 @@
 package com.atlassian.bitbucket.linky.repository;
 
 import com.atlassian.bitbucket.linky.LinesSelection;
+import com.google.common.collect.ImmutableMap;
 import com.intellij.openapi.vfs.VirtualFile;
 import org.jetbrains.annotations.NotNull;
 
@@ -8,8 +9,11 @@ import java.net.URI;
 import java.util.List;
 
 import static com.atlassian.bitbucket.linky.util.LineSelections.collectLinesSelections;
-import static java.lang.String.*;
+import static com.atlassian.bitbucket.linky.util.Uris.buildUri;
+import static java.lang.String.format;
 import static java.util.Collections.emptyList;
+import static java.util.Optional.empty;
+import static java.util.Optional.of;
 
 public class ServerBitbucketRepository extends AbstractBitbucketRepository<ServerBitbucketRepository.Builder> {
     private static final String SOURCE_VIEW_RELATIVE_PATH = "browse";
@@ -44,9 +48,14 @@ public class ServerBitbucketRepository extends AbstractBitbucketRepository<Serve
     @NotNull
     @Override
     public URI getSourceViewUri(@NotNull VirtualFile file, @NotNull List<LinesSelection> linesSelections) {
-        String linesUriSuffix = collectLinesSelections(linesSelections, "#", ",", "-", "");
+        String relativePath = format("%s/%s", SOURCE_VIEW_RELATIVE_PATH, getRelativeFilePath(file));
+        String fragment = collectLinesSelections(linesSelections, "", ",", "-", "");
 
-        return uri.resolve(format("%s/%s?at=%s%s", SOURCE_VIEW_RELATIVE_PATH, getRelativeFilePath(file), getCurrentVcsReference(), linesUriSuffix));
+        return buildUri(empty(), empty(), empty(),
+                of(relativePath), ImmutableMap.of("at", getCurrentVcsReference()), of(fragment),
+                e -> log.error(format("Failed to resolve a relative URI for the file '%s'", file), e))
+                .map(uri::resolve)
+                .orElse(uri);
     }
 
     public static class Builder extends AbstractBitbucketRepository.Builder<Builder> {
