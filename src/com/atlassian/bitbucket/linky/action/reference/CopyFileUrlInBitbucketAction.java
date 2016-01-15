@@ -15,7 +15,7 @@ import java.net.URI;
 public class CopyFileUrlInBitbucketAction extends AbstractFileUrlInBitbucketAction {
     @Override
     protected void actionPerformed(@Nullable Project project, @NotNull URI fileUri) {
-        String toCopy = fileUri.toString();
+        String toCopy = fileUri.toASCIIString();
         CopyPasteManager.getInstance().setContents(new StringSelection(toCopy));
         showPopupMessage(project, MessageType.INFO, toCopy + " has been copied");
     }

@@ -6,6 +6,7 @@ import com.intellij.openapi.vfs.VirtualFile;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.URI;
+import java.nio.file.Paths;
 import java.util.Optional;
 import java.util.function.Supplier;
 
@@ -73,7 +74,7 @@ abstract class AbstractBitbucketRepository<B extends AbstractBitbucketRepository
     }
 
     protected String getRelativeFilePath(VirtualFile file) {
-        return StringUtil.trimStart(file.getPath(), rootDirectory.getPath());
+        return Paths.get(rootDirectory.getPath()).relativize(Paths.get(file.getPath())).toString();
     }
 
     public static abstract class Builder<B> {

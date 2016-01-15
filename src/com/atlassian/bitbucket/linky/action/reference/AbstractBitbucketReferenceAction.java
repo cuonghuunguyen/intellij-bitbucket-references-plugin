@@ -101,7 +101,7 @@ public abstract class AbstractBitbucketReferenceAction extends DumbAwareAction {
     }
 
     protected void openInBrowser(Project project, URI uri) {
-        BrowserUtil.browse(uri);
+        BrowserUtil.browse(uri.toASCIIString());
         showPopupMessage(project, MessageType.INFO, uri.toString() + " is now being opened in browser");
     }
 
