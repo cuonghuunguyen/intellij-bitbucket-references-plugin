@@ -1,7 +1,7 @@
 <idea-plugin version="2">
     <id>com.atlassian.bitbucket.references</id>
     <name>Bitbucket Linky</name>
-    <version>1.5</version>
+    <version>1.6</version>
     <vendor email="dpenkin@atlassian.com"
             url="https://bitbucket.org/atlassianlabs/intellij-bitbucket-references-plugin">Atlassian Labs
     </vendor>
@@ -40,6 +40,17 @@
     ]]></description>
 
     <change-notes><![CDATA[
+      <p>
+        <strong>1.6:</strong> released on 15.01.2016
+        <ul>
+          <li>
+            <strong>Fix:</strong> Optional dependencies on Git and Hg plugins
+          </li>
+          <li>
+            <strong>Change:</strong> User-centric URL for Bitbucket Server personal projects
+          </li>
+        </ul>
+      </p>
       <p>
         <strong>1.5:</strong> released on 01.01.2016
         <ul>
