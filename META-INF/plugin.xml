@@ -140,8 +140,7 @@
                 class="com.atlassian.bitbucket.idea.actions.OpenFileInBitbucketAction"
                 text="Open in Bitbucket"
                 description="Open Bitbucket Source view of the current file">
-            <add-to-group group-id="VersionControlsGroup" relative-to-action="Bitbucket.CopyFileReference"
-                          anchor="after"/>
+            <add-to-group group-id="VersionControlsGroup" anchor="last"/>
             <keyboard-shortcut keymap="$default" first-keystroke="ctrl shift X" second-keystroke="B"/>
         </action>
     </actions>
