@@ -39,7 +39,7 @@ public abstract class AbstractBitbucketFileReferenceAction extends AbstractBitbu
         if (diffProvider != null) {
             VcsRevisionNumber currentRevision = diffProvider.getCurrentRevision(file);
             if (currentRevision != null) {
-                if (HgVcs.VCS_NAME.equals(vcs.getName())) {
+                if (isHgAvailable() && HgVcs.VCS_NAME.equals(vcs.getName())) {
                     vcsRef = ((HgRevisionNumber) currentRevision).getChangeset();
                 } else {
                     vcsRef = currentRevision.asString();
@@ -52,5 +52,15 @@ public abstract class AbstractBitbucketFileReferenceAction extends AbstractBitbu
         }
 
         return vcsRef;
+    }
+
+    private boolean isHgAvailable() {
+        try {
+            Class.forName("org.zmlx.hg4idea.HgVcs");
+            return true;
+        } catch (ClassNotFoundException e) {
+            return false;
+        }
+
     }
 }

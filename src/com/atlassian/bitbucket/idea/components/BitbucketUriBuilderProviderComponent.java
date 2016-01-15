@@ -52,9 +52,7 @@ public class BitbucketUriBuilderProviderComponent extends AbstractProjectCompone
 
         this.discoveryTask = new BitbucketRemoteDiscoveryTask(
                 buildersRef,
-                new GitRepositoriesAnalyzer(project),
-                new HgRepositoriesAnalyzer(project),
-                myProject.getName());
+                myProject);
     }
 
     @Override
@@ -90,13 +88,11 @@ public class BitbucketUriBuilderProviderComponent extends AbstractProjectCompone
         private final String projectName;
 
         private BitbucketRemoteDiscoveryTask(AtomicReference<Map<VirtualFile, BitbucketUriBuilder>> buildersRef,
-                                             GitRepositoriesAnalyzer gitRepositoriesAnalyzer,
-                                             HgRepositoriesAnalyzer hgRepositoriesAnalyzer,
-                                             String projectName) {
-            this.projectName = projectName;
+                                             Project project) {
+            this.projectName = project.getName();
             this.buildersRef = buildersRef;
-            this.hgRepositoriesAnalyzer = hgRepositoriesAnalyzer;
-            this.gitRepositoriesAnalyzer = gitRepositoriesAnalyzer;
+            this.gitRepositoriesAnalyzer = createGitRepositoriesAnalyzer(project);
+            this.hgRepositoriesAnalyzer = createHgRepositoriesAnalyzer(project);
         }
 
         @Override
@@ -104,8 +100,12 @@ public class BitbucketUriBuilderProviderComponent extends AbstractProjectCompone
             log.debug(String.format("Started discovery of Bitbucket remotes for project '%s'", projectName));
             try {
                 Map<VirtualFile, BitbucketUriBuilder> newBuilders = new HashMap<VirtualFile, BitbucketUriBuilder>();
-                newBuilders.putAll(collectUriBuilders(hgRepositoriesAnalyzer.discoverBitbucketRemotes()));
-                newBuilders.putAll(collectUriBuilders(gitRepositoriesAnalyzer.discoverBitbucketRemotes()));
+                if (gitRepositoriesAnalyzer != null) {
+                    newBuilders.putAll(collectUriBuilders(gitRepositoriesAnalyzer.discoverBitbucketRemotes()));
+                }
+                if (hgRepositoriesAnalyzer != null) {
+                    newBuilders.putAll(collectUriBuilders(hgRepositoriesAnalyzer.discoverBitbucketRemotes()));
+                }
                 if (newBuilders.isEmpty()) {
                     log.info(String.format("Discovered no Bitbucket remote repositories for project '%s'", projectName));
                 } else {
@@ -126,6 +126,32 @@ public class BitbucketUriBuilderProviderComponent extends AbstractProjectCompone
                     return bitbucketRemoteInfo.createBitbucketUriBuilder(root);
                 }
             });
+        }
+
+        @Nullable
+        private GitRepositoriesAnalyzer createGitRepositoriesAnalyzer(Project project) {
+            try {
+                Class.forName("git4idea.commands.Git");
+
+                return new GitRepositoriesAnalyzer(project);
+            } catch (ClassNotFoundException e) {
+                log.debug("Git seems to be unavailable");
+                return null;
+            }
+
+        }
+
+        @Nullable
+        private HgRepositoriesAnalyzer createHgRepositoriesAnalyzer(Project project) {
+            try {
+                Class.forName("org.zmlx.hg4idea.HgVcs");
+
+                return new HgRepositoriesAnalyzer(project);
+            } catch (ClassNotFoundException e) {
+                log.debug("Hg seems to be unavailable");
+                return null;
+            }
+
         }
     }
 }
