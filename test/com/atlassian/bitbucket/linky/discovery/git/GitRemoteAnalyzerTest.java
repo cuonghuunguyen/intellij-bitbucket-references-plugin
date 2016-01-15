@@ -17,7 +17,7 @@ import org.mockito.runners.MockitoJUnitRunner;
 import java.net.URI;
 import java.util.Optional;
 
-import static com.atlassian.bitbucket.idea.Constants.BITBUCKET_CLOUD_HOST;
+import static com.atlassian.bitbucket.linky.Constants.BITBUCKET_CLOUD_HOST;
 import static com.atlassian.bitbucket.linky.hosting.Hosting.Type.CLOUD;
 import static com.atlassian.bitbucket.linky.hosting.Hosting.Type.SERVER;
 import static com.atlassian.bitbucket.linky.repository.BitbucketRepository.VcsType.GIT;

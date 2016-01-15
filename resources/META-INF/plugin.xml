@@ -150,11 +150,6 @@
         <!--</implementation-class>-->
         <!--</component>-->
         <!--<component>-->
-        <!--<interface-class>com.atlassian.bitbucket.idea.components.VcsContextProvider</interface-class>-->
-        <!--<implementation-class>com.atlassian.bitbucket.idea.components.VcsContextProviderComponent-->
-        <!--</implementation-class>-->
-        <!--</component>-->
-        <!--<component>-->
         <!--<implementation-class>com.atlassian.bitbucket.idea.pullrequest.comment.ui.CommentComponent</implementation-class>-->
         <!--</component>-->
     </project-components>

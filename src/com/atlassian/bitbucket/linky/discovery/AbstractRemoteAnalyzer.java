@@ -9,7 +9,7 @@ import org.jetbrains.annotations.NotNull;
 import java.net.URI;
 import java.util.Optional;
 
-import static com.atlassian.bitbucket.idea.Constants.LOGGER_NAME;
+import static com.atlassian.bitbucket.linky.Constants.LOGGER_NAME;
 import static java.lang.String.format;
 import static java.util.Optional.ofNullable;
 

@@ -1,6 +1,6 @@
 package com.atlassian.bitbucket.idea.pullrequest;
 
-import com.atlassian.bitbucket.idea.Constants;
+import com.atlassian.bitbucket.linky.Constants;
 import com.atlassian.bitbucket.idea.pullrequest.rest.PullRequestRestApi;
 import com.atlassian.bitbucket.idea.pullrequest.rest.RestPullRequest;
 import com.atlassian.bitbucket.idea.pullrequest.rest.RestUser;
@@ -10,7 +10,6 @@ import com.intellij.openapi.diagnostic.Logger;
 
 import java.io.IOException;
 import java.net.URI;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 

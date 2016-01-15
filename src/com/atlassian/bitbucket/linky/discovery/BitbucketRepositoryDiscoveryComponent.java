@@ -30,7 +30,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
-import static com.atlassian.bitbucket.idea.Constants.LOGGER_NAME;
+import static com.atlassian.bitbucket.linky.Constants.LOGGER_NAME;
 import static java.lang.String.format;
 import static java.util.Collections.emptyMap;
 import static java.util.Collections.unmodifiableMap;

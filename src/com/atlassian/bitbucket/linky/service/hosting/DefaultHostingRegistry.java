@@ -18,7 +18,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
 
-import static com.atlassian.bitbucket.idea.Constants.LOGGER_NAME;
+import static com.atlassian.bitbucket.linky.Constants.LOGGER_NAME;
 import static com.atlassian.bitbucket.linky.util.UriScheme.HTTPS;
 import static com.atlassian.bitbucket.linky.util.Uris.buildUri;
 import static java.lang.String.format;

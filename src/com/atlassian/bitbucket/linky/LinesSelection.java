@@ -1,4 +1,4 @@
-package com.atlassian.bitbucket.idea;
+package com.atlassian.bitbucket.linky;
 
 import org.jetbrains.annotations.NotNull;
 

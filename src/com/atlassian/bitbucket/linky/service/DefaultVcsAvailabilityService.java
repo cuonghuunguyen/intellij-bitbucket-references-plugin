@@ -2,7 +2,7 @@ package com.atlassian.bitbucket.linky.service;
 
 import com.intellij.openapi.diagnostic.Logger;
 
-import static com.atlassian.bitbucket.idea.Constants.LOGGER_NAME;
+import static com.atlassian.bitbucket.linky.Constants.LOGGER_NAME;
 
 public class DefaultVcsAvailabilityService implements VcsAvailabilityService {
 

@@ -1,6 +1,6 @@
 package com.atlassian.bitbucket.idea.pullrequest.comment;
 
-import com.atlassian.bitbucket.idea.Constants;
+import com.atlassian.bitbucket.linky.Constants;
 import com.atlassian.bitbucket.idea.pullrequest.DefaultUser;
 import com.atlassian.bitbucket.idea.pullrequest.rest.*;
 import com.google.common.base.Function;

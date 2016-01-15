@@ -10,7 +10,7 @@ import org.jetbrains.annotations.NotNull;
 import java.net.URI;
 import java.util.Optional;
 
-import static com.atlassian.bitbucket.idea.Constants.BITBUCKET_CLOUD_HOST;
+import static com.atlassian.bitbucket.linky.Constants.BITBUCKET_CLOUD_HOST;
 import static com.atlassian.bitbucket.linky.repository.BitbucketRepository.VcsType.MERCURIAL;
 import static java.lang.String.format;
 import static java.util.Optional.empty;

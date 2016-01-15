@@ -1,6 +1,6 @@
 package com.atlassian.bitbucket.idea.pullrequest.comment.ui;
 
-import com.atlassian.bitbucket.idea.Constants;
+import com.atlassian.bitbucket.linky.Constants;
 import com.atlassian.bitbucket.idea.pullrequest.User;
 import com.atlassian.bitbucket.idea.pullrequest.comment.Comment;
 import com.atlassian.bitbucket.idea.pullrequest.comment.model.LineCommentsBlock;

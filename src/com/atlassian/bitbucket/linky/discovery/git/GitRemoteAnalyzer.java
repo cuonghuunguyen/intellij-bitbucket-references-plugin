@@ -16,7 +16,7 @@ import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import static com.atlassian.bitbucket.idea.Constants.BITBUCKET_CLOUD_HOST;
+import static com.atlassian.bitbucket.linky.Constants.BITBUCKET_CLOUD_HOST;
 import static com.atlassian.bitbucket.linky.repository.BitbucketRepository.VcsType.GIT;
 import static java.lang.String.format;
 import static java.util.Optional.empty;

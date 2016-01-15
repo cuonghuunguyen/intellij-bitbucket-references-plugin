@@ -1,6 +1,6 @@
 package com.atlassian.bitbucket.linky.util;
 
-import com.atlassian.bitbucket.idea.LinesSelection;
+import com.atlassian.bitbucket.linky.LinesSelection;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;

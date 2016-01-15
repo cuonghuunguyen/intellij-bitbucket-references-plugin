@@ -1,6 +1,6 @@
 package com.atlassian.bitbucket.idea.pullrequest.comment.ui;
 
-import com.atlassian.bitbucket.idea.Constants;
+import com.atlassian.bitbucket.linky.Constants;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.project.DumbAwareAction;
 import org.jetbrains.annotations.NotNull;

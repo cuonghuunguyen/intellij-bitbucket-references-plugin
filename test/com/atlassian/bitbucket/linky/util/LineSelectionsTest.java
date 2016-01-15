@@ -1,6 +1,6 @@
 package com.atlassian.bitbucket.linky.util;
 
-import com.atlassian.bitbucket.idea.LinesSelection;
+import com.atlassian.bitbucket.linky.LinesSelection;
 import com.google.common.collect.ImmutableList;
 import org.junit.Test;
 

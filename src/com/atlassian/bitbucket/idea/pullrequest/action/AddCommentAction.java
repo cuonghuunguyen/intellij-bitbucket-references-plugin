@@ -1,6 +1,6 @@
 package com.atlassian.bitbucket.idea.pullrequest.action;
 
-import com.atlassian.bitbucket.idea.Constants;
+import com.atlassian.bitbucket.linky.Constants;
 import com.atlassian.bitbucket.idea.pullrequest.PullRequestService;
 import com.atlassian.bitbucket.idea.pullrequest.rest.PullRequestRestApi;
 import com.atlassian.bitbucket.idea.pullrequest.rest.RestDiff;

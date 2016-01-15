@@ -1,6 +1,6 @@
 package com.atlassian.bitbucket.idea.rest;
 
-import com.atlassian.bitbucket.idea.Constants;
+import com.atlassian.bitbucket.linky.Constants;
 import com.atlassian.bitbucket.idea.configuration.BitbucketAuthentication;
 import com.atlassian.bitbucket.idea.configuration.BitbucketSettingsService;
 import com.google.gson.JsonObject;

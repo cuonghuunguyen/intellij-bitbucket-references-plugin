@@ -1,6 +1,6 @@
 package com.atlassian.bitbucket.idea.pullrequest.comment.ui;
 
-import com.atlassian.bitbucket.idea.Constants;
+import com.atlassian.bitbucket.linky.Constants;
 import com.atlassian.bitbucket.idea.pullrequest.PullRequestService;
 import com.atlassian.bitbucket.idea.pullrequest.change.ChangedFile;
 import com.atlassian.bitbucket.idea.pullrequest.change.ChangedFilesProvider;

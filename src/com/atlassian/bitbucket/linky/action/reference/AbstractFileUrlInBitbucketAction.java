@@ -1,6 +1,6 @@
 package com.atlassian.bitbucket.linky.action.reference;
 
-import com.atlassian.bitbucket.idea.LinesSelection;
+import com.atlassian.bitbucket.linky.LinesSelection;
 import com.atlassian.bitbucket.linky.BitbucketLinky;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.actionSystem.CommonDataKeys;

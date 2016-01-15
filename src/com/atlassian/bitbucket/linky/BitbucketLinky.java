@@ -1,6 +1,5 @@
 package com.atlassian.bitbucket.linky;
 
-import com.atlassian.bitbucket.idea.LinesSelection;
 import com.intellij.openapi.vfs.VirtualFile;
 import org.jetbrains.annotations.NotNull;
 
