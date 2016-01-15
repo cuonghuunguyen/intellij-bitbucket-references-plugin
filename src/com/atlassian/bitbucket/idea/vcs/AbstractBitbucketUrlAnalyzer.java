@@ -25,10 +25,15 @@ import java.net.URISyntaxException;
     }
 
     protected BitbucketRemoteInfo createBitbucketServerUriBuilder(URI serverBaseUri, String projectKey, String repoSlug) {
-        String path = String.format("/projects/%s/repos/%s/", projectKey, repoSlug);
-        // TODO refactor this
-        URI baseUri = URI.create(serverBaseUri.toString() + path);
+        URI baseUri = URI.create(serverBaseUri.toString() + getPath(projectKey, repoSlug));
         log.debug(String.format("Preparing Bitbucket Server URI Builder with base URI '%s'", baseUri));
         return new BitbucketServerRemoteInfo(baseUri);
+    }
+
+    private String getPath(String projectKey, String repoSlug) {
+        if (projectKey.startsWith("~")) {
+            return String.format("/users/%s/repos/%s/", projectKey.substring(1), repoSlug);
+        }
+        return String.format("/projects/%s/repos/%s/", projectKey, repoSlug);
     }
 }
