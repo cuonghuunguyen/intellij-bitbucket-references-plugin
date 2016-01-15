@@ -1,4 +1,4 @@
-package com.atlassian.bitbucket.linky.component;
+package com.atlassian.bitbucket.linky.action.reference;
 
 import com.atlassian.bitbucket.linky.action.reference.OpenCommitInBitbucketAction;
 import com.intellij.openapi.actionSystem.AnAction;

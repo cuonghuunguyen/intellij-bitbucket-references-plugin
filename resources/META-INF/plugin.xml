@@ -121,7 +121,7 @@
                         serviceImplementation="com.atlassian.bitbucket.linky.service.DefaultBitbucketRepositoryService"/>
 
         <vcsAnnotationGutterActionProvider
-                implementation="com.atlassian.bitbucket.linky.component.DefaultAnnotationGutterActionProvider"/>
+                implementation="com.atlassian.bitbucket.linky.action.reference.DefaultAnnotationGutterActionProvider"/>
 
         <!--<applicationConfigurable instance="com.atlassian.bitbucket.idea.configuration.BitbucketConfigurable"-->
         <!--id="com.atlassian.bitbucket.idea.configuration.BitbucketConfigurable" displayName="Bitbucket"/>-->
