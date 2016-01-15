@@ -10,7 +10,7 @@ public class OpenFileInBitbucketAction extends AbstractBitbucketFileReferenceAct
 
     @Override
     public void performActionWithUri(@NotNull Project project, URI uri) {
-        BrowserUtil.browse(uri);
+        BrowserUtil.browse(uri.toASCIIString());
         setStatusBarText(project, uri.toString() + " is now being opened in browser");
     }
 }

@@ -7,6 +7,7 @@ import com.intellij.openapi.vfs.VirtualFile;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.io.File;
 import java.net.URI;
 import java.util.Collections;
 import java.util.List;
@@ -69,7 +70,13 @@ public class BitbucketCloudUriBuilder implements BitbucketUriBuilder {
     }
 
     private String getRelativeFilePath(VirtualFile file) {
-        return StringUtil.trimStart(file.getPath(), rootDirectory.getPath());
+        String filePath = file.getPath();
+        String rootPath = rootDirectory.getPath();
+
+        String safeFilePath = new File(filePath).toURI().toString();
+        String safeRootPath = new File(rootPath).toURI().toString();
+
+        return StringUtil.trimStart(safeFilePath, safeRootPath);
     }
 
     @Override

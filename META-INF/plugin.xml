@@ -47,6 +47,9 @@
             <strong>Fix:</strong> Optional dependencies on Git and Hg plugins
           </li>
           <li>
+            <strong>Fix:</strong> Support spaces and other special characters in file path
+          </li>
+          <li>
             <strong>Change:</strong> User-centric URL for Bitbucket Server personal projects
           </li>
         </ul>

@@ -11,7 +11,7 @@ public class CopyFileUrlInBitbucketAction extends AbstractBitbucketFileReference
 
     @Override
     public void performActionWithUri(@NotNull Project project, URI uri) {
-        String toCopy = uri.toString();
+        String toCopy = uri.toASCIIString();
         CopyPasteManager.getInstance().setContents(new StringSelection(toCopy));
         setStatusBarText(project, toCopy + " has been copied");
     }
