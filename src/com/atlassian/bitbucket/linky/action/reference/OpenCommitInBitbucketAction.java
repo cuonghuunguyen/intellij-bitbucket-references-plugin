@@ -47,7 +47,6 @@ public class OpenCommitInBitbucketAction extends AbstractBitbucketReferenceActio
         }
     }
 
-
     @Override
     protected boolean couldActionBeEnabled(@NotNull Project project, @NotNull VirtualFile file) {
         return getActualLineNumber(project, file, lineNumber) >= 0;
