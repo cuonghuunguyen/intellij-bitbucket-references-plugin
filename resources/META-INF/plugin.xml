@@ -122,6 +122,8 @@
 
         <projectService serviceInterface="com.atlassian.bitbucket.linky.service.blame.GitBlameLineService"
                         serviceImplementation="com.atlassian.bitbucket.linky.service.blame.GitBlameLineService"/>
+        <projectService serviceInterface="com.atlassian.bitbucket.linky.service.blame.HgBlameLineService"
+                        serviceImplementation="com.atlassian.bitbucket.linky.service.blame.HgBlameLineService"/>
 
         <vcsAnnotationGutterActionProvider
                 implementation="com.atlassian.bitbucket.linky.action.reference.DefaultAnnotationGutterActionProvider"/>

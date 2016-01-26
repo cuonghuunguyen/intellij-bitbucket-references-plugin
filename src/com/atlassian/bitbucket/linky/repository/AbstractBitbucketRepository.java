@@ -5,6 +5,7 @@ import com.atlassian.bitbucket.linky.hosting.Hosting;
 import com.atlassian.bitbucket.linky.service.VcsAvailabilityService;
 import com.atlassian.bitbucket.linky.service.blame.BlameLineService;
 import com.atlassian.bitbucket.linky.service.blame.GitBlameLineService;
+import com.atlassian.bitbucket.linky.service.blame.HgBlameLineService;
 import com.intellij.openapi.components.ServiceManager;
 import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.project.Project;
@@ -48,8 +49,7 @@ abstract class AbstractBitbucketRepository<B extends AbstractBitbucketRepository
         if (vcsType == VcsType.GIT && vcsAvailabilityService.isGitAvailable()) {
             blameLineService = ServiceManager.getService(project, GitBlameLineService.class);
         } else if (vcsType == VcsType.MERCURIAL && vcsAvailabilityService.isHgAvailable()) {
-            // TODO support HG
-            blameLineService = (file, lineNumber) -> empty();
+            blameLineService = ServiceManager.getService(project, HgBlameLineService.class);
         } else {
             blameLineService = (file, lineNumber) -> empty();
         }
