@@ -41,7 +41,7 @@ public class OpenCommitInBitbucketAction extends AbstractBitbucketReferenceActio
         if (actualLineNumber >= 0) {
             VcsRevisionNumber revisionNumber = myAnnotation.getLineRevisionNumber(actualLineNumber);
             if (revisionNumber != null) {
-                URI uri = linky.getCommitViewUri(prepareRevisionHash(revisionNumber), file, actualLineNumber);
+                URI uri = linky.getCommitViewUri(prepareRevisionHash(revisionNumber), file, actualLineNumber + 1);
                 openInBrowser(project, uri);
             }
         }

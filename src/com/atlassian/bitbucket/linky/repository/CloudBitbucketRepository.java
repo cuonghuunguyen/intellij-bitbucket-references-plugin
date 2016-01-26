@@ -1,6 +1,7 @@
 package com.atlassian.bitbucket.linky.repository;
 
 import com.atlassian.bitbucket.linky.LinesSelection;
+import com.intellij.openapi.project.Project;
 import com.intellij.openapi.vfs.VirtualFile;
 import org.jetbrains.annotations.NotNull;
 
@@ -23,14 +24,16 @@ public class CloudBitbucketRepository extends AbstractBitbucketRepository<CloudB
         super(builder);
     }
 
-    public static CloudBitbucketRepository.Builder builder(@NotNull VirtualFile rootDirectory) {
-        return new Builder(rootDirectory);
+    public static CloudBitbucketRepository.Builder builder(@NotNull Project project, @NotNull VirtualFile rootDirectory) {
+        return new Builder(project, rootDirectory);
     }
 
     @NotNull
     @Override
     public URI getCommitViewUri(@NotNull String commitReference, @NotNull VirtualFile file, int lineNumber) {
-        return uri.resolve(format("%s/%s", COMMITS_VIEW_RELATIVE_PATH, commitReference));
+        return blameLineService.getBlameLineReference(file, lineNumber)
+                .map(pair -> uri.resolve(format("%s/%s#L%sT%d", COMMITS_VIEW_RELATIVE_PATH, commitReference, pair.first, pair.second)))
+                .orElseGet(() -> uri.resolve(format("%s/%s", COMMITS_VIEW_RELATIVE_PATH, commitReference)));
     }
 
     @NotNull
@@ -60,8 +63,8 @@ public class CloudBitbucketRepository extends AbstractBitbucketRepository<CloudB
 
     public static class Builder extends AbstractBitbucketRepository.Builder<Builder> {
 
-        protected Builder(@NotNull VirtualFile rootDirectory) {
-            super(rootDirectory);
+        protected Builder(@NotNull Project project, @NotNull VirtualFile rootDirectory) {
+            super(project, rootDirectory);
         }
 
         @NotNull

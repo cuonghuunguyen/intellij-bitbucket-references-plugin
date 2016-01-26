@@ -3,8 +3,8 @@ package com.atlassian.bitbucket.linky.discovery.hg;
 import com.atlassian.bitbucket.linky.discovery.AbstractRemoteAnalyzer;
 import com.atlassian.bitbucket.linky.repository.BitbucketRepository;
 import com.atlassian.bitbucket.linky.repository.CloudBitbucketRepository;
-import com.atlassian.bitbucket.linky.service.hosting.HostingRegistry;
 import com.intellij.dvcs.repo.Repository;
+import com.intellij.openapi.project.Project;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.URI;
@@ -18,8 +18,8 @@ import static java.util.Optional.ofNullable;
 
 public class HgRemoteAnalyzer extends AbstractRemoteAnalyzer {
 
-    public HgRemoteAnalyzer(HostingRegistry hostingRegistry) {
-        super(hostingRegistry);
+    public HgRemoteAnalyzer(Project project) {
+        super(project);
     }
 
     @NotNull
@@ -42,7 +42,7 @@ public class HgRemoteAnalyzer extends AbstractRemoteAnalyzer {
         }
 
         return hostingRegistry.registerBitbucketCloud(host)
-                .map(bb -> CloudBitbucketRepository.builder(repository.getRoot())
+                .map(bb -> CloudBitbucketRepository.builder(project, repository.getRoot())
                         .bitbucket(bb)
                         .vcsType(MERCURIAL)
 //                        .name() TODO yet no name for the repository

@@ -1,7 +1,11 @@
 package com.atlassian.bitbucket.linky.util;
 
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
+
+import static java.util.Optional.empty;
+import static java.util.Optional.of;
 
 /**
  * Helper methods to simplify common operations on {@link Optional Optionals}.
@@ -25,5 +29,14 @@ public class Optionals {
             return Stream.of(optional.get());
         }
         return Stream.empty();
+    }
+
+    public static Optional<Integer> parseInteger(String string, Consumer<NumberFormatException> exceptionConsumer) {
+        try {
+            return of(Integer.valueOf(string));
+        } catch (NumberFormatException e) {
+            exceptionConsumer.accept(e);
+            return empty();
+        }
     }
 }

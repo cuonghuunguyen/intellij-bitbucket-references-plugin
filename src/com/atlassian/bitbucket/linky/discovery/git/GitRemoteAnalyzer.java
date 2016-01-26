@@ -6,9 +6,9 @@ import com.atlassian.bitbucket.linky.hosting.Hosting;
 import com.atlassian.bitbucket.linky.repository.BitbucketRepository;
 import com.atlassian.bitbucket.linky.repository.CloudBitbucketRepository;
 import com.atlassian.bitbucket.linky.repository.ServerBitbucketRepository;
-import com.atlassian.bitbucket.linky.service.hosting.HostingRegistry;
 import com.atlassian.bitbucket.linky.util.UriScheme;
 import com.intellij.dvcs.repo.Repository;
+import com.intellij.openapi.project.Project;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.URI;
@@ -29,8 +29,8 @@ public class GitRemoteAnalyzer extends AbstractRemoteAnalyzer {
 
     private final BitbucketServerDetector bitbucketServerDetector;
 
-    public GitRemoteAnalyzer(HostingRegistry hostingRegistry, BitbucketServerDetector bitbucketServerDetector) {
-        super(hostingRegistry);
+    public GitRemoteAnalyzer(Project project, BitbucketServerDetector bitbucketServerDetector) {
+        super(project);
         this.bitbucketServerDetector = bitbucketServerDetector;
     }
 
@@ -123,7 +123,7 @@ public class GitRemoteAnalyzer extends AbstractRemoteAnalyzer {
     private CloudBitbucketRepository createCloudRepository(Hosting hosting,
                                                            Repository repository,
                                                            String repositoryPath) {
-        return CloudBitbucketRepository.builder(repository.getRoot())
+        return CloudBitbucketRepository.builder(project, repository.getRoot())
                 .bitbucket(hosting)
                 .vcsType(GIT)
 //                .name()
@@ -137,7 +137,7 @@ public class GitRemoteAnalyzer extends AbstractRemoteAnalyzer {
                                                              Repository repository,
                                                              String projectKey,
                                                              String repoSlug) {
-        return ServerBitbucketRepository.builder(repository.getRoot())
+        return ServerBitbucketRepository.builder(project, repository.getRoot())
                 .bitbucket(hosting)
                 .vcsType(GIT)
 //                .name()

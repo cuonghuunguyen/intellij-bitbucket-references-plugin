@@ -2,6 +2,7 @@ package com.atlassian.bitbucket.linky.repository;
 
 import com.atlassian.bitbucket.linky.LinesSelection;
 import com.google.common.collect.ImmutableMap;
+import com.intellij.openapi.project.Project;
 import com.intellij.openapi.vfs.VirtualFile;
 import org.jetbrains.annotations.NotNull;
 
@@ -23,14 +24,17 @@ public class ServerBitbucketRepository extends AbstractBitbucketRepository<Serve
         super(builder);
     }
 
-    public static ServerBitbucketRepository.Builder builder(VirtualFile rootDirectory) {
-        return new ServerBitbucketRepository.Builder(rootDirectory);
+    public static ServerBitbucketRepository.Builder builder(@NotNull Project project, @NotNull VirtualFile rootDirectory) {
+        return new ServerBitbucketRepository.Builder(project, rootDirectory);
     }
 
     @NotNull
     @Override
     public URI getCommitViewUri(@NotNull String commitReference, @NotNull VirtualFile file, int lineNumber) {
-        return uri.resolve(format("%s/%s", COMMITS_VIEW_RELATIVE_PATH, commitReference));
+        return blameLineService.getBlameLineReference(file, lineNumber)
+                // Bitbucket Server doesn't support line selection in the commit view
+                .map(pair -> uri.resolve(format("%s/%s#%s", COMMITS_VIEW_RELATIVE_PATH, commitReference, pair.first)))
+                .orElseGet(() -> uri.resolve(format("%s/%s", COMMITS_VIEW_RELATIVE_PATH, commitReference)));
     }
 
     @NotNull
@@ -60,8 +64,8 @@ public class ServerBitbucketRepository extends AbstractBitbucketRepository<Serve
 
     public static class Builder extends AbstractBitbucketRepository.Builder<Builder> {
 
-        protected Builder(@NotNull VirtualFile rootDirectory) {
-            super(rootDirectory);
+        protected Builder(@NotNull Project project, @NotNull VirtualFile rootDirectory) {
+            super(project, rootDirectory);
         }
 
         @NotNull

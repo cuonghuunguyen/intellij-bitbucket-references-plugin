@@ -14,9 +14,11 @@ public interface BitbucketLinky {
      *
      * @param commitReference reference to the commit: SHA, tag or branch name
      * @param file            file to build the URI for
-     * @param lineNumber      line number to make the URI focus on
+     * @param lineNumber      line number to make the URI focus on, starts from 1
      * @return URI to the requested commit view with requested file (or its ancestor) selected
-     * and with the focus on the line that historically corresponds to the requested line
+     * and with the focus on the line that historically corresponds to the requested line.
+     * If the file or line doesn't exist in the requested commit, URI will point to the commit
+     * itself, with no specific file selected.
      */
     @NotNull
     URI getCommitViewUri(@NotNull String commitReference, @NotNull VirtualFile file, int lineNumber);

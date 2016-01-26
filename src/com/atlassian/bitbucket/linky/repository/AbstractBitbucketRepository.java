@@ -2,7 +2,12 @@ package com.atlassian.bitbucket.linky.repository;
 
 import com.atlassian.bitbucket.linky.Constants;
 import com.atlassian.bitbucket.linky.hosting.Hosting;
+import com.atlassian.bitbucket.linky.service.VcsAvailabilityService;
+import com.atlassian.bitbucket.linky.service.blame.BlameLineService;
+import com.atlassian.bitbucket.linky.service.blame.GitBlameLineService;
+import com.intellij.openapi.components.ServiceManager;
 import com.intellij.openapi.diagnostic.Logger;
+import com.intellij.openapi.project.Project;
 import com.intellij.openapi.vfs.VirtualFile;
 import org.jetbrains.annotations.NotNull;
 
@@ -18,11 +23,13 @@ abstract class AbstractBitbucketRepository<B extends AbstractBitbucketRepository
 
     protected static final Logger log = Logger.getInstance(Constants.LOGGER_NAME);
 
+    protected final BlameLineService blameLineService;
     protected final Hosting hosting;
     protected final VcsType vcsType;
     protected final Optional<String> name;
     protected final Optional<String> remoteName;
     protected final URI uri;
+    protected final Project project;
     protected final VirtualFile rootDirectory;
     protected final Supplier<String> vcsReferenceSupplier;
 
@@ -31,10 +38,21 @@ abstract class AbstractBitbucketRepository<B extends AbstractBitbucketRepository
         this.hosting = requireNonNull(builder.hosting, "builder.hosting");
         this.vcsType = requireNonNull(builder.vcsType, "builder.vcsType");
         this.name = requireNonNull(builder.name, "builder.name");
+        this.project = requireNonNull(builder.project, "builder.project");
         this.remoteName = requireNonNull(builder.remoteName, "builder.remoteName");
         this.uri = requireNonNull(builder.uri, "builder.uri");
         this.rootDirectory = requireNonNull(builder.rootDirectory, "builder.rootDirectory");
         this.vcsReferenceSupplier = requireNonNull(builder.vcsReferenceSupplier, "builder.vcsReferenceSupplier");
+
+        VcsAvailabilityService vcsAvailabilityService = ServiceManager.getService(project, VcsAvailabilityService.class);
+        if (vcsType == VcsType.GIT && vcsAvailabilityService.isGitAvailable()) {
+            blameLineService = ServiceManager.getService(project, GitBlameLineService.class);
+        } else if (vcsType == VcsType.MERCURIAL && vcsAvailabilityService.isHgAvailable()) {
+            // TODO support HG
+            blameLineService = (file, lineNumber) -> empty();
+        } else {
+            blameLineService = (file, lineNumber) -> empty();
+        }
     }
 
     @NotNull
@@ -82,6 +100,7 @@ abstract class AbstractBitbucketRepository<B extends AbstractBitbucketRepository
     }
 
     public static abstract class Builder<B> {
+        private final Project project;
         private final VirtualFile rootDirectory;
 
         private Hosting hosting;
@@ -91,7 +110,8 @@ abstract class AbstractBitbucketRepository<B extends AbstractBitbucketRepository
         private VcsType vcsType;
         private Supplier<String> vcsReferenceSupplier;
 
-        protected Builder(@NotNull VirtualFile rootDirectory) {
+        protected Builder(@NotNull Project project, @NotNull VirtualFile rootDirectory) {
+            this.project = project;
             this.rootDirectory = requireNonNull(rootDirectory, "rootDirectory");
             this.name = empty();
             this.remoteName = empty();
