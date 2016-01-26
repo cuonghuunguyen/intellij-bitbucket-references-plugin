@@ -27,7 +27,7 @@ public class HgRemoteAnalyzer extends AbstractRemoteAnalyzer {
     public Optional<BitbucketRepository> bitbucketRepositoryFor(@NotNull Repository repository, @NotNull String remote) {
         log.debug(format("Analyzing hg remote url '%s'", remote));
 
-        return parseRemote(remote)
+        return parseRemote(remote.endsWith("/") ? remote : remote + "/")
                 .flatMap(uri -> bitbucketRepositoryFor(repository, uri));
     }
 
