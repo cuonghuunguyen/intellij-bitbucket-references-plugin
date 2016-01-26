@@ -29,7 +29,7 @@ public class CloudBitbucketRepository extends AbstractBitbucketRepository<CloudB
 
     @NotNull
     @Override
-    public URI getCommitViewUri(@NotNull String commitReference) {
+    public URI getCommitViewUri(@NotNull String commitReference, @NotNull VirtualFile file, int lineNumber) {
         return uri.resolve(format("%s/%s", COMMITS_VIEW_RELATIVE_PATH, commitReference));
     }
 

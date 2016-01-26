@@ -8,8 +8,18 @@ import java.util.List;
 
 public interface BitbucketLinky {
 
+    /**
+     * Builds a URI to the commit view with the requested line in the file selected.
+     * The file that appears in the commit is the ancestor of the requested file.
+     *
+     * @param commitReference reference to the commit: SHA, tag or branch name
+     * @param file            file to build the URI for
+     * @param lineNumber      line number to make the URI focus on
+     * @return URI to the requested commit view with requested file (or its ancestor) selected
+     * and with the focus on the line that historically corresponds to the requested line
+     */
     @NotNull
-    URI getCommitViewUri(@NotNull String commitReference);
+    URI getCommitViewUri(@NotNull String commitReference, @NotNull VirtualFile file, int lineNumber);
 
     /**
      * @return {@link URI} to the source view of current branch/commit of the repository
