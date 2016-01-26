@@ -9,7 +9,7 @@ import java.util.List;
 public interface BitbucketLinky {
 
     @NotNull
-    URI getCommitViewUri(String commitReference);
+    URI getCommitViewUri(@NotNull String commitReference);
 
     /**
      * @return {@link URI} to the source view of current branch/commit of the repository

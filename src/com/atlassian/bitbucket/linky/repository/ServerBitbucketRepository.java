@@ -29,7 +29,7 @@ public class ServerBitbucketRepository extends AbstractBitbucketRepository<Serve
 
     @NotNull
     @Override
-    public URI getCommitViewUri(String commitReference) {
+    public URI getCommitViewUri(@NotNull String commitReference) {
         return uri.resolve(format("%s/%s", COMMITS_VIEW_RELATIVE_PATH, commitReference));
     }
 
