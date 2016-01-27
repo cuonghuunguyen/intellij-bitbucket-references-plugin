@@ -2,6 +2,13 @@ plugins {
     id "org.jetbrains.intellij" version "0.0.38"
 }
 
+if (!hasProperty('usernameProperty')) {
+    ext.usernameProperty = ''
+}
+if (!hasProperty('passwordProperty')) {
+    ext.passwordProperty = ''
+}
+
 allprojects {
     apply plugin: 'java'
     compileJava {
