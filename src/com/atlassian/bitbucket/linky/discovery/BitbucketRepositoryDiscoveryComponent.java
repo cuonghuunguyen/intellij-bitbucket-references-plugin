@@ -6,6 +6,9 @@ import com.atlassian.bitbucket.linky.discovery.hg.HgRemoteAnalyzer;
 import com.atlassian.bitbucket.linky.discovery.hg.HgRepositoryDiscoverer;
 import com.atlassian.bitbucket.linky.repository.BitbucketRepository;
 import com.atlassian.bitbucket.linky.service.VcsAvailabilityService;
+import com.atlassian.bitbucket.linky.service.blame.GitBlameLineService;
+import com.atlassian.bitbucket.linky.service.blame.HgBlameLineService;
+import com.atlassian.bitbucket.linky.service.hosting.HostingRegistry;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.intellij.openapi.components.AbstractProjectComponent;
 import com.intellij.openapi.components.ServiceManager;
@@ -94,6 +97,7 @@ public class BitbucketRepositoryDiscoveryComponent extends AbstractProjectCompon
     private static class BitbucketDiscoveryTask implements Runnable {
         private final Project project;
         private final Consumer<Map<VirtualFile, BitbucketRepository>> discoveryConsumer;
+        private final HostingRegistry hostingRegistry;
         private final Optional<VcsRepositoryDiscoverer> hgDiscoverer;
         private final Optional<VcsRepositoryDiscoverer> gitDiscoverer;
         private final VcsAvailabilityService vcsAvailabilityService;
@@ -102,6 +106,7 @@ public class BitbucketRepositoryDiscoveryComponent extends AbstractProjectCompon
             this.project = project;
             this.discoveryConsumer = discoveryConsumer;
 
+            this.hostingRegistry = ServiceManager.getService(HostingRegistry.class);
             this.vcsAvailabilityService = ServiceManager.getService(VcsAvailabilityService.class);
 
             this.hgDiscoverer = createHgDiscoverer();
@@ -125,7 +130,10 @@ public class BitbucketRepositoryDiscoveryComponent extends AbstractProjectCompon
             return vcsAvailabilityService.isGitAvailable() ?
                     of(new GitRepositoryDiscoverer(
                             GitUtil.getRepositoryManager(project),
-                            new GitRemoteAnalyzer(project, new BitbucketServerDetector()))) :
+                            new GitRemoteAnalyzer(
+                                    hostingRegistry,
+                                    new BitbucketServerDetector(),
+                                    ServiceManager.getService(project, GitBlameLineService.class)))) :
                     empty();
         }
 
@@ -133,7 +141,9 @@ public class BitbucketRepositoryDiscoveryComponent extends AbstractProjectCompon
             return vcsAvailabilityService.isHgAvailable() ?
                     of(new HgRepositoryDiscoverer(
                             HgUtil.getRepositoryManager(project),
-                            new HgRemoteAnalyzer(project))) :
+                            new HgRemoteAnalyzer(
+                                    hostingRegistry,
+                                    ServiceManager.getService(project, HgBlameLineService.class)))) :
                     empty();
         }
     }

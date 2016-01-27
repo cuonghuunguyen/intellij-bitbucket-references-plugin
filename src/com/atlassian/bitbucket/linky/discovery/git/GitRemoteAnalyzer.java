@@ -6,9 +6,10 @@ import com.atlassian.bitbucket.linky.hosting.Hosting;
 import com.atlassian.bitbucket.linky.repository.BitbucketRepository;
 import com.atlassian.bitbucket.linky.repository.CloudBitbucketRepository;
 import com.atlassian.bitbucket.linky.repository.ServerBitbucketRepository;
+import com.atlassian.bitbucket.linky.service.blame.BlameLineService;
+import com.atlassian.bitbucket.linky.service.hosting.HostingRegistry;
 import com.atlassian.bitbucket.linky.util.UriScheme;
 import com.intellij.dvcs.repo.Repository;
-import com.intellij.openapi.project.Project;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.URI;
@@ -29,8 +30,10 @@ public class GitRemoteAnalyzer extends AbstractRemoteAnalyzer {
 
     private final BitbucketServerDetector bitbucketServerDetector;
 
-    public GitRemoteAnalyzer(Project project, BitbucketServerDetector bitbucketServerDetector) {
-        super(project);
+    public GitRemoteAnalyzer(HostingRegistry hostingRegistry,
+                             BitbucketServerDetector bitbucketServerDetector,
+                             BlameLineService blameLineService) {
+        super(hostingRegistry, blameLineService);
         this.bitbucketServerDetector = bitbucketServerDetector;
     }
 
@@ -123,9 +126,10 @@ public class GitRemoteAnalyzer extends AbstractRemoteAnalyzer {
     private CloudBitbucketRepository createCloudRepository(Hosting hosting,
                                                            Repository repository,
                                                            String repositoryPath) {
-        return CloudBitbucketRepository.builder(project, repository.getRoot())
+        return CloudBitbucketRepository.builder(repository.getRoot())
                 .bitbucket(hosting)
                 .vcsType(GIT)
+                .blameLineService(blameLineService)
 //                .name()
 //                .remoteName()
                 .uri(hosting.getBaseUri().resolve(repositoryPath))
@@ -137,9 +141,10 @@ public class GitRemoteAnalyzer extends AbstractRemoteAnalyzer {
                                                              Repository repository,
                                                              String projectKey,
                                                              String repoSlug) {
-        return ServerBitbucketRepository.builder(project, repository.getRoot())
+        return ServerBitbucketRepository.builder(repository.getRoot())
                 .bitbucket(hosting)
                 .vcsType(GIT)
+                .blameLineService(blameLineService)
 //                .name()
 //                .remoteName()
                 .uri(hosting.getBaseUri().resolve(createServerRepositoryPath(projectKey, repoSlug)))

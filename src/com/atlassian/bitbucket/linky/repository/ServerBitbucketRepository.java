@@ -2,7 +2,6 @@ package com.atlassian.bitbucket.linky.repository;
 
 import com.atlassian.bitbucket.linky.LinesSelection;
 import com.google.common.collect.ImmutableMap;
-import com.intellij.openapi.project.Project;
 import com.intellij.openapi.vfs.VirtualFile;
 import org.jetbrains.annotations.NotNull;
 
@@ -25,8 +24,8 @@ public class ServerBitbucketRepository extends AbstractBitbucketRepository<Serve
         super(builder);
     }
 
-    public static ServerBitbucketRepository.Builder builder(@NotNull Project project, @NotNull VirtualFile rootDirectory) {
-        return new ServerBitbucketRepository.Builder(project, rootDirectory);
+    public static ServerBitbucketRepository.Builder builder(@NotNull VirtualFile rootDirectory) {
+        return new ServerBitbucketRepository.Builder(rootDirectory);
     }
 
     @NotNull
@@ -65,8 +64,8 @@ public class ServerBitbucketRepository extends AbstractBitbucketRepository<Serve
 
     public static class Builder extends AbstractBitbucketRepository.Builder<Builder> {
 
-        protected Builder(@NotNull Project project, @NotNull VirtualFile rootDirectory) {
-            super(project, rootDirectory);
+        protected Builder(@NotNull VirtualFile rootDirectory) {
+            super(rootDirectory);
         }
 
         @NotNull

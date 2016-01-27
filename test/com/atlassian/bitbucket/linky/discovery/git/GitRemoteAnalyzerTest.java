@@ -3,6 +3,7 @@ package com.atlassian.bitbucket.linky.discovery.git;
 import com.atlassian.bitbucket.linky.discovery.BitbucketServerDetector;
 import com.atlassian.bitbucket.linky.hosting.Hosting;
 import com.atlassian.bitbucket.linky.repository.BitbucketRepository;
+import com.atlassian.bitbucket.linky.service.blame.BlameLineService;
 import com.atlassian.bitbucket.linky.service.hosting.HostingRegistry;
 import com.atlassian.bitbucket.linky.util.UriScheme;
 import com.intellij.openapi.vfs.VirtualFile;
@@ -38,6 +39,8 @@ public class GitRemoteAnalyzerTest {
     public static final String SERVER_HOST = "some-host.com";
     public static final String SERVER_APP_PATH = "/some/path";
 
+    @Mock
+    private BlameLineService blameLineService;
     @Mock
     private Hosting hosting;
     @Mock

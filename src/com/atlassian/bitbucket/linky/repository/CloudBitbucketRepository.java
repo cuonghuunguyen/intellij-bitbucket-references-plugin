@@ -1,7 +1,6 @@
 package com.atlassian.bitbucket.linky.repository;
 
 import com.atlassian.bitbucket.linky.LinesSelection;
-import com.intellij.openapi.project.Project;
 import com.intellij.openapi.vfs.VirtualFile;
 import org.jetbrains.annotations.NotNull;
 
@@ -25,8 +24,8 @@ public class CloudBitbucketRepository extends AbstractBitbucketRepository<CloudB
         super(builder);
     }
 
-    public static CloudBitbucketRepository.Builder builder(@NotNull Project project, @NotNull VirtualFile rootDirectory) {
-        return new Builder(project, rootDirectory);
+    public static CloudBitbucketRepository.Builder builder(@NotNull VirtualFile rootDirectory) {
+        return new Builder(rootDirectory);
     }
 
     @NotNull
@@ -64,8 +63,8 @@ public class CloudBitbucketRepository extends AbstractBitbucketRepository<CloudB
 
     public static class Builder extends AbstractBitbucketRepository.Builder<Builder> {
 
-        protected Builder(@NotNull Project project, @NotNull VirtualFile rootDirectory) {
-            super(project, rootDirectory);
+        protected Builder(@NotNull VirtualFile rootDirectory) {
+            super(rootDirectory);
         }
 
         @NotNull
