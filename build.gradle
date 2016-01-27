@@ -15,6 +15,7 @@ allprojects {
         version "IC-15.0"
         plugins 'hg4idea', 'git4idea'
         pluginName 'Bitbucket Linky'
+        updateSinceUntilBuild false
         publish {
             pluginId '8015'
             username usernameProperty
