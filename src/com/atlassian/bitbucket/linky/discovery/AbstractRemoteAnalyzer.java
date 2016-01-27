@@ -27,8 +27,8 @@ public abstract class AbstractRemoteAnalyzer implements VcsRemoteAnalyzer {
     }
 
     protected String getCurrentVcsReference(@NotNull Repository repository) {
-        return ofNullable(repository.getCurrentBranchName())
-                .orElseGet(() -> ofNullable(repository.getCurrentRevision())
+        return ofNullable(repository.getCurrentRevision())
+                .orElseGet(() -> ofNullable(repository.getCurrentBranchName())
                         .orElse(""));
     }
 
