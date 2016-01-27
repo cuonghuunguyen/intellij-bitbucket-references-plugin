@@ -20,31 +20,14 @@ to the repository in Bitbucket, hence no configuration is needed.
 
 ## Development
 
-To build the plugin you will need:
+To build the plugin:
 
-* [set up IntelliJ Platform SDK](http://www.jetbrains.org/intellij/sdk/docs/basics/getting_started/setting_up_environment.html)
-* add `git4idea` and `hg4idea` plugin jars to the classpath of IntelliJ Platform SDK (plugins are in `IDEA_HOME/plugins` directory)
-* create new IDEA project of type `IntelliJ Platform Plugin`
-* point it to the directory containing this file
-* once the project is opened, mark src directory as `Sources Root`, `test` as `Test Sources Root` and `resources`
-  as `Resources Root`
-* go to `File -> Project Structure`, select
+* install `gradle`
+* run `gradle clean build`
 
-To run unit tests you will need Mockito library, to set it up:
+To run IDEA with the plugin:
 
-* go to `File -> Project Structure`, select `Project Settings -> Libraries`
-* press `+` above the (empty) list, select `From Maven...`
-* a dialog will appear -- search for `org.mockito:mockito-all:1.10.19`
-* enable `Download to` checkbox, by default it downloads jar to `/lib` subdirectory which is already in `.gitignore`
-* confirm by clicking `Ok` button
-* accept adding library to the plugin module
-* go to `Project Settings -> Modules`, then open `Dependencies` tab on the right pane
-* change Scope for Mockito library to `Test`
-
-To run the plugin:
-
-* go to `Run -> Edit configurations...`
-* add new `Plugin` configuration and give it desired name
+* run `gradle runIdea` or use that gradle task to create a run/debug configuration in IDEA
 
 ## License and Copyright
 
