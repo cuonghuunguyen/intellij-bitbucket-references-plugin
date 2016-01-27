@@ -7,6 +7,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Optional;
 
 import static com.atlassian.bitbucket.linky.util.LineSelections.collectLinesSelections;
 import static com.atlassian.bitbucket.linky.util.Uris.buildUri;
@@ -53,9 +54,9 @@ public class CloudBitbucketRepository extends AbstractBitbucketRepository<CloudB
     public URI getSourceViewUri(@NotNull VirtualFile file, @NotNull List<LinesSelection> linesSelections) {
         String relativePath = format("%s/%s/%s",
                 SOURCE_VIEW_RELATIVE_PATH, getCurrentVcsReference(), getRelativeFilePath(file));
-        String fragment = collectLinesSelections(linesSelections, file.getName() + "-", ",", ":", "");
+        Optional<String> fragment = collectLinesSelections(linesSelections, file.getName() + "-", ",", ":", "");
 
-        return buildUri(empty(), empty(), empty(), of(relativePath), emptyMap(), of(fragment),
+        return buildUri(empty(), empty(), empty(), of(relativePath), emptyMap(), fragment,
                 e -> log.error(format("Failed to resolve a relative URI for the file '%s'", file), e))
                 .map(uri::resolve)
                 .orElse(uri);

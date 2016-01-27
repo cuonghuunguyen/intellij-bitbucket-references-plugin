@@ -1,7 +1,7 @@
 package com.atlassian.bitbucket.linky.action.reference;
 
-import com.atlassian.bitbucket.linky.LinesSelection;
 import com.atlassian.bitbucket.linky.BitbucketLinky;
+import com.atlassian.bitbucket.linky.LinesSelection;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.actionSystem.CommonDataKeys;
 import com.intellij.openapi.editor.Document;
@@ -15,6 +15,10 @@ import org.jetbrains.annotations.Nullable;
 
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.Optional;
+
+import static java.util.Optional.empty;
+import static java.util.Optional.of;
 
 public abstract class AbstractFileUrlInBitbucketAction extends AbstractBitbucketReferenceAction {
 
@@ -46,11 +50,29 @@ public abstract class AbstractFileUrlInBitbucketAction extends AbstractBitbucket
         Document document = editor.getDocument();
         ArrayList<LinesSelection> linesSelections = new ArrayList<>(starts.length);
         for (int i = 0; i < starts.length; i++) {
-            linesSelections.add(LinesSelection.of(
-                    document.getLineNumber(starts[i]) + 1,
-                    document.getLineNumber(ends[i]) + 1
-            ));
+            getLineSelection(document, starts[i], ends[i])
+                    .ifPresent(linesSelections::add);
         }
         return linky.getSourceViewUri(file, linesSelections);
+    }
+
+    private Optional<LinesSelection> getLineSelection(Document document, int selectionStartOffset, int selectionEndOffset) {
+        int startLineNumber = document.getLineNumber(selectionStartOffset);
+        int startLineEndOffset = document.getLineEndOffset(startLineNumber);
+        // exclude first line if selection starts from its very end
+        if (selectionStartOffset == startLineEndOffset) {
+            startLineNumber++;
+        }
+
+        int endLineNumber = document.getLineNumber(selectionEndOffset);
+        int endLineStartOffset = document.getLineStartOffset(endLineNumber);
+        // exclude last line if selection ends on its very beginning
+        if (selectionEndOffset == endLineStartOffset) {
+            endLineNumber--;
+        }
+
+        return startLineNumber <= endLineNumber ?
+                of(LinesSelection.of(startLineNumber + 1, endLineNumber + 1)) :
+                empty();
     }
 }

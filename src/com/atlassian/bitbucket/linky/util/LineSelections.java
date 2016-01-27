@@ -5,9 +5,12 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import static java.lang.Math.max;
 import static java.lang.Math.min;
+import static java.util.Optional.empty;
+import static java.util.Optional.of;
 import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toList;
 
@@ -18,11 +21,11 @@ public class LineSelections {
                 "and should not be instantiated.");
     }
 
-    public static String collectLinesSelections(@NotNull List<LinesSelection> linesSelections,
-                                                @NotNull CharSequence prefix,
-                                                @NotNull CharSequence selectionsDelimiter,
-                                                @NotNull CharSequence intervalSign,
-                                                @NotNull CharSequence suffix) {
+    public static Optional<String> collectLinesSelections(@NotNull List<LinesSelection> linesSelections,
+                                                          @NotNull CharSequence prefix,
+                                                          @NotNull CharSequence selectionsDelimiter,
+                                                          @NotNull CharSequence intervalSign,
+                                                          @NotNull CharSequence suffix) {
         List<LinesSelection> sortedDistinct = linesSelections.stream()
                 .distinct()
                 .sorted()
@@ -40,7 +43,6 @@ public class LineSelections {
                 int start = s.getFirstLineNumber();
                 int end = s.getLastLineNumber();
 
-
                 if (currentEnd >= start - 1) {
                     // if adjacent or overlaps, extend current selection
                     currentSelection = LinesSelection.of(min(currentStart, start), max(currentEnd, end));
@@ -56,7 +58,7 @@ public class LineSelections {
             selections.add(currentSelection);
         }
 
-        return selections.stream()
+        String serialized = selections.stream()
                 .map(selection -> {
                     int start = selection.getFirstLineNumber();
                     int end = selection.getLastLineNumber();
@@ -66,5 +68,6 @@ public class LineSelections {
                     return String.valueOf(start);
                 })
                 .collect(joining(selectionsDelimiter, prefix, suffix));
+        return serialized.length() == prefix.length() + suffix.length() ? empty() : of(serialized);
     }
 }
