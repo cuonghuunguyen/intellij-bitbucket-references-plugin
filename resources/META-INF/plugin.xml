@@ -44,8 +44,10 @@
         <strong>2.0:</strong> released on 27.01.2016
         <ul>
           <li>
-            <strong>New:</strong> Link to the Commit view now includes selected file and line
-                                  (Bitbucket Server doesn't support line selection)
+            <strong>New:</strong> Include the selected file and line in the link to the Commit view
+          </li>
+          <li>
+            <strong>Change:</strong> Improve text selections handling
           </li>
           <li>
             <strong>Change:</strong> Optimize hosting application discovery process
