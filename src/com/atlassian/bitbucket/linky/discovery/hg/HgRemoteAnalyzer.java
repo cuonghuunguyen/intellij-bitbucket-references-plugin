@@ -11,7 +11,6 @@ import org.jetbrains.annotations.NotNull;
 import java.net.URI;
 import java.util.Optional;
 
-import static com.atlassian.bitbucket.linky.Constants.BITBUCKET_CLOUD_HOST;
 import static com.atlassian.bitbucket.linky.repository.BitbucketRepository.VcsType.MERCURIAL;
 import static java.lang.String.format;
 import static java.util.Optional.empty;
@@ -37,7 +36,7 @@ public class HgRemoteAnalyzer extends AbstractRemoteAnalyzer {
         String host = remoteUri.getHost();
 
         if (!ofNullable(host)
-                .filter(uri -> uri.contains(BITBUCKET_CLOUD_HOST))
+                .filter(this::containsBitbucketCloudHost)
                 .isPresent()) {
             return empty();
         }

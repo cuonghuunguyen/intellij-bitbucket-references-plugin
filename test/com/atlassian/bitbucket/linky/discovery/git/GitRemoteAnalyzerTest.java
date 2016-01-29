@@ -18,6 +18,7 @@ import org.mockito.runners.MockitoJUnitRunner;
 import java.net.URI;
 import java.util.Optional;
 
+import static com.atlassian.bitbucket.linky.Constants.BITBUCKET_CLOUD_DEV_HOST;
 import static com.atlassian.bitbucket.linky.Constants.BITBUCKET_CLOUD_HOST;
 import static com.atlassian.bitbucket.linky.hosting.Hosting.Type.CLOUD;
 import static com.atlassian.bitbucket.linky.hosting.Hosting.Type.SERVER;
@@ -32,8 +33,10 @@ import static org.mockito.Mockito.*;
 
 @RunWith(MockitoJUnitRunner.class)
 public class GitRemoteAnalyzerTest {
-    private static final String BITBUCKET_CLOUD_WITH_SUBDOMAIN_HOST = "staging.bitbucket.org";
+    private static final String BITBUCKET_CLOUD_WITH_SUBDOMAIN_HOST = "staging." + BITBUCKET_CLOUD_HOST;
+    private static final String BITBUCKET_CLOUD_DEV_WITH_SUBDOMAIN_HOST = "staging." + BITBUCKET_CLOUD_DEV_HOST;
 
+    public static final String CLOUD_DEV_PROJECT = "https://staging.bb-inf.net/bitbucket/test/";
     public static final String CLOUD_PROJECT = "https://bitbucket.org/atlas/some-project/";
     public static final String CLOUD_WITH_SUBDOMAIN_PROJECT = "https://staging.bitbucket.org/atlas/some-project/";
     public static final String SERVER_HOST = "some-host.com";
@@ -66,7 +69,9 @@ public class GitRemoteAnalyzerTest {
                     String host = invocation.getArgumentAt(0, String.class);
 
                     String baseUriString = "invalid-cloud-host-provided";
-                    if (BITBUCKET_CLOUD_HOST.equals(host) || BITBUCKET_CLOUD_WITH_SUBDOMAIN_HOST.equals(host)) {
+                    if (BITBUCKET_CLOUD_HOST.equals(host) ||
+                            BITBUCKET_CLOUD_WITH_SUBDOMAIN_HOST.equals(host) ||
+                            BITBUCKET_CLOUD_DEV_WITH_SUBDOMAIN_HOST.equals(host)) {
                         baseUriString = host;
                     }
 
@@ -78,6 +83,24 @@ public class GitRemoteAnalyzerTest {
         when(hostingRegistry.registerBitbucketServer(any(), anyString(), anyInt(), any(), any())).thenReturn(empty());
 
         when(repository.getRoot()).thenReturn(root);
+    }
+
+    @Test
+    public void testCloudDevHttp() {
+        Optional<BitbucketRepository> maybeRepository =
+                remoteAnalyzer.bitbucketRepositoryFor(repository, "https://user@staging.bb-inf.net/bitbucket/test.git");
+
+        assertRepository(maybeRepository, CLOUD_DEV_PROJECT);
+        verify(hostingRegistry, times(1)).registerBitbucketCloud(BITBUCKET_CLOUD_DEV_WITH_SUBDOMAIN_HOST);
+    }
+
+    @Test
+    public void testCloudDevSsh() {
+        Optional<BitbucketRepository> maybeRepository =
+                remoteAnalyzer.bitbucketRepositoryFor(repository, "git-staging@staging.bb-inf.net:bitbucket/test.git");
+
+        assertRepository(maybeRepository, CLOUD_DEV_PROJECT);
+        verify(hostingRegistry, times(1)).registerBitbucketCloud(BITBUCKET_CLOUD_DEV_WITH_SUBDOMAIN_HOST);
     }
 
 

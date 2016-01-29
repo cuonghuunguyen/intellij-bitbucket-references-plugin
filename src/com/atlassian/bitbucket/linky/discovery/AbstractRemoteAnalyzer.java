@@ -10,7 +10,7 @@ import org.jetbrains.annotations.NotNull;
 import java.net.URI;
 import java.util.Optional;
 
-import static com.atlassian.bitbucket.linky.Constants.LOGGER_NAME;
+import static com.atlassian.bitbucket.linky.Constants.*;
 import static java.lang.String.format;
 import static java.util.Optional.ofNullable;
 
@@ -24,6 +24,11 @@ public abstract class AbstractRemoteAnalyzer implements VcsRemoteAnalyzer {
     protected AbstractRemoteAnalyzer(HostingRegistry hostingRegistry, BlameLineService blameLineService) {
         this.hostingRegistry = hostingRegistry;
         this.blameLineService = blameLineService;
+    }
+
+    // TODO switch to API check
+    protected boolean containsBitbucketCloudHost(String string) {
+        return string.contains(BITBUCKET_CLOUD_HOST) || string.contains(BITBUCKET_CLOUD_DEV_HOST);
     }
 
     protected String getCurrentVcsReference(@NotNull Repository repository) {
