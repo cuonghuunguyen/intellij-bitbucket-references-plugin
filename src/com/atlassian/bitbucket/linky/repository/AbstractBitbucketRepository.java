@@ -4,11 +4,11 @@ import com.atlassian.bitbucket.linky.Constants;
 import com.atlassian.bitbucket.linky.hosting.Hosting;
 import com.atlassian.bitbucket.linky.service.blame.BlameLineService;
 import com.intellij.openapi.diagnostic.Logger;
+import com.intellij.openapi.vfs.VfsUtil;
 import com.intellij.openapi.vfs.VirtualFile;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.URI;
-import java.nio.file.Paths;
 import java.util.Optional;
 import java.util.function.Supplier;
 
@@ -81,7 +81,7 @@ abstract class AbstractBitbucketRepository<B extends AbstractBitbucketRepository
     }
 
     protected String getRelativeFilePath(VirtualFile file) {
-        return Paths.get(rootDirectory.getPath()).relativize(Paths.get(file.getPath())).toString();
+        return VfsUtil.getRelativePath(file, rootDirectory);
     }
 
     public static abstract class Builder<B> {
