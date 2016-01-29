@@ -17,7 +17,6 @@ import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import static com.atlassian.bitbucket.linky.Constants.BITBUCKET_CLOUD_HOST;
 import static com.atlassian.bitbucket.linky.repository.BitbucketRepository.VcsType.GIT;
 import static java.lang.String.format;
 import static java.util.Optional.empty;
@@ -79,7 +78,7 @@ public class GitRemoteAnalyzer extends AbstractRemoteAnalyzer {
 
         // host might be null for Bitbucket Cloud SSH URLs
         if (host == null) {
-            if (authority != null && authority.contains(BITBUCKET_CLOUD_HOST)) {
+            if (authority != null && containsBitbucketCloudHost(authority)) {
                 int colonIndex = authority.lastIndexOf(":");
 
                 host = authority.substring(authority.indexOf("@") + 1, colonIndex);
@@ -89,7 +88,7 @@ public class GitRemoteAnalyzer extends AbstractRemoteAnalyzer {
                         .map(bb -> createCloudRepository(bb, repository, hierarchy + finalPath));
             }
         } else {
-            if (host.contains(BITBUCKET_CLOUD_HOST)) {
+            if (containsBitbucketCloudHost(host)) {
                 return hostingRegistry.registerBitbucketCloud(host)
                         .map(bb -> createCloudRepository(bb, repository, finalPath));
             }

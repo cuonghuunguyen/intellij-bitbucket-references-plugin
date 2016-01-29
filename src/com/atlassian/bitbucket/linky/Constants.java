@@ -11,6 +11,7 @@ public class Constants {
      * Do not use direct string comparison as there might be third-level domains (i.e. {@code staging.bitbucket.org}).
      */
     public static final String BITBUCKET_CLOUD_HOST = "bitbucket.org";
+    public static final String BITBUCKET_CLOUD_DEV_HOST = "bb-inf.net";
 
     /**
      * Icon that should be used for actions related to Bitbucket
