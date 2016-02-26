@@ -11,7 +11,6 @@ import java.util.Optional;
 import static com.atlassian.bitbucket.linky.util.LineSelections.collectLinesSelections;
 import static com.atlassian.bitbucket.linky.util.Uris.buildUri;
 import static java.lang.String.format;
-import static java.util.Collections.emptyList;
 import static java.util.Collections.emptyMap;
 import static java.util.Optional.empty;
 import static java.util.Optional.of;
@@ -40,12 +39,6 @@ public class CloudBitbucketRepository extends AbstractBitbucketRepository<CloudB
     @Override
     public URI getSourceViewUri() {
         return uri.resolve(SOURCE_VIEW_RELATIVE_PATH);
-    }
-
-    @NotNull
-    @Override
-    public URI getSourceViewUri(@NotNull VirtualFile file) {
-        return getSourceViewUri(file, emptyList());
     }
 
     @NotNull

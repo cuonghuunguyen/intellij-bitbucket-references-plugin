@@ -6,6 +6,8 @@ import org.jetbrains.annotations.NotNull;
 import java.net.URI;
 import java.util.List;
 
+import static java.util.Collections.emptyList;
+
 public interface BitbucketLinky {
 
     /**
@@ -33,7 +35,9 @@ public interface BitbucketLinky {
      * @return {@link URI} to the source view of current branch/commit of the provided file
      */
     @NotNull
-    URI getSourceViewUri(@NotNull VirtualFile file);
+    default URI getSourceViewUri(@NotNull VirtualFile file) {
+        return getSourceViewUri(file, emptyList());
+    }
 
     /**
      * @return {@link URI} to the source view selected lines of current branch/commit of the provided file
