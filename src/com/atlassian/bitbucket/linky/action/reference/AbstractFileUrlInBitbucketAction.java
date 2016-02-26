@@ -57,11 +57,6 @@ public abstract class AbstractFileUrlInBitbucketAction extends AbstractBitbucket
     }
 
     private Optional<LinesSelection> getLineSelection(Document document, int selectionStartOffset, int selectionEndOffset) {
-        // skip caret without selection
-        if (selectionStartOffset == selectionEndOffset) {
-            return empty();
-        }
-
         int startLineNumber = document.getLineNumber(selectionStartOffset);
         int startLineEndOffset = document.getLineEndOffset(startLineNumber);
         // exclude first line if selection starts from its very end
