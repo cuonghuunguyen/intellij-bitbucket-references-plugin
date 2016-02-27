@@ -12,12 +12,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.net.URI;
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.Supplier;
 
+import static com.atlassian.bitbucket.linky.Constants.BITBUCKET_CLOUD_HOST;
 import static com.atlassian.bitbucket.linky.Constants.LOGGER_NAME;
 import static com.atlassian.bitbucket.linky.util.UriScheme.HTTPS;
 import static com.atlassian.bitbucket.linky.util.Uris.buildUri;
@@ -25,6 +23,7 @@ import static java.lang.String.format;
 import static java.util.Collections.emptyMap;
 import static java.util.Collections.unmodifiableMap;
 import static java.util.Optional.*;
+import static java.util.stream.Collectors.toList;
 
 @State(name = "BitbucketHostingRegistry",
         storages = {
@@ -50,6 +49,14 @@ public class DefaultHostingRegistry implements HostingRegistry, PersistentStateC
                                                 int port,
                                                 @NotNull String path) {
         return ofNullable(accessMap.get(HostingAccessBean.of(scheme, host, port, path)));
+    }
+
+    @NotNull
+    @Override
+    public List<Hosting> getKnownHostings() {
+        return accessMap.values().stream()
+                .distinct()
+                .collect(toList());
     }
 
     @NotNull
@@ -94,7 +101,7 @@ public class DefaultHostingRegistry implements HostingRegistry, PersistentStateC
     }
 
     private Optional<URI> resolveCloudBaseRestUri(URI baseUri) {
-        if ("bitbucket.org".equals(baseUri.getHost())) {
+        if (BITBUCKET_CLOUD_HOST.equals(baseUri.getHost())) {
             return buildUri(of(HTTPS), of("api.bitbucket.org"), empty(), of("/2.0/"), emptyMap(), empty(),
                     e -> log.warn("Failed to build REST URI for Bitbucket Cloud", e));
         } else {

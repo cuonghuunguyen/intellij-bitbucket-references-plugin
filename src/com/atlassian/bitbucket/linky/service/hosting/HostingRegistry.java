@@ -5,6 +5,7 @@ import com.atlassian.bitbucket.linky.util.UriScheme;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.URI;
+import java.util.List;
 import java.util.Optional;
 
 public interface HostingRegistry {
@@ -16,6 +17,9 @@ public interface HostingRegistry {
                                          @NotNull String host,
                                          int port,
                                          @NotNull String path);
+
+    @NotNull
+    List<Hosting> getKnownHostings();
 
     @NotNull
     Optional<Hosting> registerBitbucketCloud(@NotNull String host);
