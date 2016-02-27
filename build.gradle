@@ -1,6 +1,37 @@
+buildscript {
+    ext.kotlin_version = '1.0.4'
+
+    repositories {
+        mavenCentral()
+    }
+
+    dependencies {
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+    }
+}
+
 plugins {
     id "org.jetbrains.intellij" version "0.1.10"
 }
+
+dependencies {
+    def jackson_version = '2.7.2'
+
+    compile "com.fasterxml.jackson.core:jackson-core:$jackson_version"
+    compile "com.fasterxml.jackson.core:jackson-annotations:$jackson_version"
+    compile "com.fasterxml.jackson.datatype:jackson-datatype-jdk8:$jackson_version"
+    compile "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:$jackson_version"
+    compile "org.bitbucket.dpenkin:bitbucket-cloud-rest-client:0.0.2"
+    compile "org.bitbucket.dpenkin:bitbucket-server-rest-client:0.0.2"
+    compile "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
+
+    testCompile "org.jetbrains.kotlin:kotlin-test:$kotlin_version"
+    testCompile "org.jetbrains.kotlin:kotlin-test-junit:$kotlin_version"
+    testCompile "org.hamcrest:hamcrest-library:1.3"
+    testCompile "org.mockito:mockito-core:1.10.19"
+    testCompile "org.skyscreamer:jsonassert:1.2.3"
+}
+
 
 if (!hasProperty('usernameProperty')) {
     ext.usernameProperty = ''
@@ -10,7 +41,7 @@ if (!hasProperty('passwordProperty')) {
 }
 
 allprojects {
-    apply plugin: 'java'
+    apply plugin: 'kotlin'
     compileJava {
         sourceCompatibility = 1.8
         targetCompatibility = 1.8
@@ -19,7 +50,7 @@ allprojects {
 
     apply plugin: 'org.jetbrains.intellij'
     intellij {
-        version "IC-2016.1"
+        version "IC-2016.3"
         plugins 'hg4idea', 'git4idea'
         pluginName 'Bitbucket Linky'
         updateSinceUntilBuild false
@@ -33,20 +64,22 @@ allprojects {
 
 sourceSets {
     main {
-        java.srcDirs 'src'
+        java.srcDirs 'src/java'
+        kotlin.srcDirs 'src/kotlin'
         resources.srcDirs 'resources'
     }
     test {
-        java.srcDirs 'test'
+        java.srcDirs 'test/java'
+        kotlin.srcDirs 'test/kotlin'
         resources.srcDirs 'testResources'
     }
 }
 
 repositories {
     mavenCentral()
+    mavenLocal()
 }
 
-dependencies {
-    testCompile "org.mockito:mockito-core:1.10.19"
-    testCompile "org.skyscreamer:jsonassert:1.2.3"
+task wrapper(type: Wrapper) {
+    gradleVersion = '3.1'
 }
