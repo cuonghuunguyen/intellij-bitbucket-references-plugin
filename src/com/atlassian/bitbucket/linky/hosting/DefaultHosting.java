@@ -3,6 +3,7 @@ package com.atlassian.bitbucket.linky.hosting;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.URI;
+import java.util.Objects;
 import java.util.Optional;
 
 import static java.util.Objects.requireNonNull;
@@ -46,6 +47,20 @@ public class DefaultHosting implements Hosting {
         return type;
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        DefaultHosting that = (DefaultHosting) o;
+        return Objects.equals(baseRestUri, that.baseRestUri) &&
+                Objects.equals(baseUri, that.baseUri) &&
+                type == that.type;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(baseRestUri, baseUri, type);
+    }
 
     public static final class Builder {
         private final Type type;

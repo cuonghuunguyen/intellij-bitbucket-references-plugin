@@ -12,14 +12,16 @@ public class HostingBean {
 
     private String baseUri;
     private String baseRestUri;
+    private String id;
     private Hosting.Type type;
 
-    public static HostingBean of(Hosting hosting) {
+    public static HostingBean of(String id, Hosting hosting) {
         HostingBean bean = new HostingBean();
         bean.setBaseUri(hosting.getBaseUri().toString());
         bean.setBaseRestUri(hosting.getBaseRestUri()
                 .map(URI::toString)
                 .orElse(""));
+        bean.setId(id);
         bean.setType(hosting.getType());
         return bean;
     }
@@ -40,6 +42,15 @@ public class HostingBean {
 
     public void setBaseRestUri(@NotNull String baseRestUri) {
         this.baseRestUri = baseRestUri;
+    }
+
+    @Tag("id")
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
     }
 
     @Tag("type")

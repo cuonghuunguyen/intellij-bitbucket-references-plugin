@@ -35,13 +35,12 @@ public class DefaultHostingRegistry implements HostingRegistry, PersistentStateC
 
     private static final Logger log = Logger.getInstance(LOGGER_NAME);
 
-    private final Map<String, Hosting> clouds = new HashMap<>();
-    private final Map<BitbucketServerKeyBean, Hosting> servers = new HashMap<>();
+    private final Map<HostingAccessBean, Hosting> accessMap = new HashMap<>();
 
     @NotNull
     @Override
     public Optional<Hosting> getBitbucketCloud(@NotNull String host) {
-        return ofNullable(clouds.get(host.toLowerCase()));
+        return ofNullable(accessMap.get(HostingAccessBean.of(host)));
     }
 
     @NotNull
@@ -50,13 +49,14 @@ public class DefaultHostingRegistry implements HostingRegistry, PersistentStateC
                                                 @NotNull String host,
                                                 int port,
                                                 @NotNull String path) {
-        return ofNullable(servers.get(BitbucketServerKeyBean.of(scheme, host, port, path)));
+        return ofNullable(accessMap.get(HostingAccessBean.of(scheme, host, port, path)));
     }
 
     @NotNull
     @Override
     public Optional<Hosting> registerBitbucketCloud(@NotNull String host) {
-        return getOrRegisterHosting(clouds, host, () -> createBitbucketCloud(host.toLowerCase(Locale.ROOT)));
+        return getOrRegisterHosting(accessMap, HostingAccessBean.of(host),
+                () -> createBitbucketCloud(host.toLowerCase(Locale.ROOT)));
     }
 
     @NotNull
@@ -66,36 +66,40 @@ public class DefaultHostingRegistry implements HostingRegistry, PersistentStateC
                                                      int port,
                                                      @NotNull String path,
                                                      @NotNull URI applicationUri) {
-        BitbucketServerKeyBean serverKey = BitbucketServerKeyBean.of(scheme, host, port, path);
 
-        return getOrRegisterHosting(servers, serverKey, () -> createBitbucketServer(applicationUri));
+        return getOrRegisterHosting(accessMap, HostingAccessBean.of(scheme, host, port, path),
+                () -> createBitbucketServer(applicationUri));
     }
 
     @Nullable
     @Override
     public HostingRegistryState getState() {
-        if (clouds.isEmpty() && servers.isEmpty()) {
-            return null;
-        }
-        return HostingRegistryState.with(unmodifiableMap(clouds), unmodifiableMap(servers));
+        return accessMap.isEmpty() ? null : HostingRegistryState.with(unmodifiableMap(accessMap));
     }
 
     @Override
     public void loadState(HostingRegistryState state) {
-        clouds.clear();
-        clouds.putAll(state.getConvertedClouds());
-
-        servers.clear();
-        servers.putAll(state.getConvertedServers());
+        accessMap.clear();
+        accessMap.putAll(state.getAccessMap());
     }
 
     private Optional<Hosting> createBitbucketCloud(String host) {
         return buildUri(of(HTTPS), of(host), empty(), of("/"), emptyMap(), empty(),
                 e -> log.warn("Failed to build URI for Bitbucket Cloud", e))
-                .map(uri -> DefaultHosting.cloud()
-                        .baseUri(uri)
-//                        .baseRestUri() TODO yet no REST for Bitbucket cloud
-                        .build());
+                .flatMap(uri -> resolveCloudBaseRestUri(uri)
+                        .map(restUri -> DefaultHosting.cloud()
+                                .baseUri(uri)
+                                .baseRestUri(restUri)
+                                .build()));
+    }
+
+    private Optional<URI> resolveCloudBaseRestUri(URI baseUri) {
+        if ("bitbucket.org".equals(baseUri.getHost())) {
+            return buildUri(of(HTTPS), of("api.bitbucket.org"), empty(), of("/2.0/"), emptyMap(), empty(),
+                    e -> log.warn("Failed to build REST URI for Bitbucket Cloud", e));
+        } else {
+            return of(baseUri.resolve("/!api/2.0/"));
+        }
     }
 
     private Optional<Hosting> createBitbucketServer(URI applicationUri) {
