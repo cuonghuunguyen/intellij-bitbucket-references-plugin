@@ -44,4 +44,10 @@ public interface BitbucketLinky {
      */
     @NotNull
     URI getSourceViewUri(@NotNull VirtualFile file, @NotNull List<LinesSelection> linesSelections);
+
+    /**
+     * Builds URI for pull request for currently selected branch
+     * @return {@link URI} to pull request creation page
+     */
+    URI getPullRequestUri();
 }

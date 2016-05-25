@@ -3,6 +3,7 @@ package com.atlassian.bitbucket.linky.repository;
 import com.atlassian.bitbucket.linky.Constants;
 import com.atlassian.bitbucket.linky.hosting.Hosting;
 import com.atlassian.bitbucket.linky.service.blame.BlameLineService;
+import com.intellij.dvcs.repo.Repository;
 import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.vfs.VfsUtil;
 import com.intellij.openapi.vfs.VirtualFile;
@@ -22,6 +23,7 @@ abstract class AbstractBitbucketRepository<B extends AbstractBitbucketRepository
     protected final BlameLineService blameLineService;
     protected final Hosting hosting;
     protected final VcsType vcsType;
+    protected final Repository vcsRepository;
     protected final Optional<String> name;
     protected final Optional<String> remoteName;
     protected final URI uri;
@@ -38,6 +40,7 @@ abstract class AbstractBitbucketRepository<B extends AbstractBitbucketRepository
         this.uri = requireNonNull(builder.uri, "builder.uri");
         this.rootDirectory = requireNonNull(builder.rootDirectory, "builder.rootDirectory");
         this.vcsReferenceSupplier = requireNonNull(builder.vcsReferenceSupplier, "builder.vcsReferenceSupplier");
+        this.vcsRepository = requireNonNull(builder.vcsRepository, "builder.vcsRepostiroy");
     }
 
     @NotNull
@@ -93,6 +96,7 @@ abstract class AbstractBitbucketRepository<B extends AbstractBitbucketRepository
         private Optional<String> remoteName;
         private URI uri;
         private VcsType vcsType;
+        private Repository vcsRepository;
         private Supplier<String> vcsReferenceSupplier;
 
         protected Builder(@NotNull VirtualFile rootDirectory) {
@@ -134,6 +138,12 @@ abstract class AbstractBitbucketRepository<B extends AbstractBitbucketRepository
         @NotNull
         public B vcsType(@NotNull BitbucketRepository.VcsType vcsType) {
             this.vcsType = requireNonNull(vcsType, "vcsType");
+            return self();
+        }
+
+        @NotNull
+        public B vcsRepository(@NotNull Repository vcsRepository) {
+            this.vcsRepository = requireNonNull(vcsRepository, "vcsRepository");
             return self();
         }
 

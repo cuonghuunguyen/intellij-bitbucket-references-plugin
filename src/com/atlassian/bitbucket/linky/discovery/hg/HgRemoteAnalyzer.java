@@ -45,6 +45,7 @@ public class HgRemoteAnalyzer extends AbstractRemoteAnalyzer {
                 .map(bb -> CloudBitbucketRepository.builder(repository.getRoot())
                         .bitbucket(bb)
                         .vcsType(MERCURIAL)
+                        .vcsRepository(repository)
                         .blameLineService(blameLineService)
 //                        .name() TODO yet no name for the repository
 //                        .remoteName() TODO yet yno remote name for the repository
