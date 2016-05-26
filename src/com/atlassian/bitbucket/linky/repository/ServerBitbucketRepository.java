@@ -18,6 +18,8 @@ import static java.util.Optional.of;
 public class ServerBitbucketRepository extends AbstractBitbucketRepository<ServerBitbucketRepository.Builder> {
     private static final String SOURCE_VIEW_RELATIVE_PATH = "browse";
     private static final String COMMITS_VIEW_RELATIVE_PATH = "commits";
+    private static final String PULL_REQUEST_RELATIVE_PATH = "/pull-requests?create";
+    private static final String QUERY_PARAM_FORMAT = "%s&sourceBranch=%s";
 
     private ServerBitbucketRepository(Builder builder) {
         super(builder);
@@ -53,6 +55,13 @@ public class ServerBitbucketRepository extends AbstractBitbucketRepository<Serve
                 e -> log.error(format("Failed to resolve a relative URI for the file '%s'", file), e))
                 .map(uri::resolve)
                 .orElse(uri);
+    }
+
+    @NotNull
+    @Override
+    public URI getPullRequestUri() {
+        String branchName = vcsRepository.getCurrentBranchName();
+        return uri.resolve(format(QUERY_PARAM_FORMAT, PULL_REQUEST_RELATIVE_PATH, branchName));
     }
 
     public static class Builder extends AbstractBitbucketRepository.Builder<Builder> {

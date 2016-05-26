@@ -226,6 +226,13 @@
             <add-to-group group-id="VersionControlsGroup" anchor="last"/>
             <keyboard-shortcut keymap="$default" first-keystroke="ctrl shift X" second-keystroke="B"/>
         </action>
+        <action id="Bitbucket.CreatePullRequest"
+                class="com.atlassian.bitbucket.linky.action.reference.BitbucketCreatePullRequestAction"
+                text="Bitbucket Pull request"
+                description="Create pull request in Bitbucket">
+            <add-to-group group-id="VersionControlsGroup" anchor="last"/>
+            <keyboard-shortcut keymap="$default" first-keystroke="ctrl shift X" second-keystroke="P"/>
+        </action>
 
         <!--<action id="Bitbucket.GitPullRequestAction"-->
         <!--class="com.atlassian.bitbucket.idea.actions.GitPullRequestAction"-->
