@@ -18,8 +18,8 @@ import static java.util.Optional.of;
 public class ServerBitbucketRepository extends AbstractBitbucketRepository<ServerBitbucketRepository.Builder> {
     private static final String SOURCE_VIEW_RELATIVE_PATH = "browse";
     private static final String COMMITS_VIEW_RELATIVE_PATH = "commits";
-    private static final String PULL_REQUEST_RELATIVE_PATH = "pull-requests/new";
-    private static final String QUERY_PARAM_FORMAT = "%s?source=%s";
+    private static final String PULL_REQUEST_RELATIVE_PATH = "/pull-requests?create";
+    private static final String QUERY_PARAM_FORMAT = "%s&sourceBranch=%s";
 
     private ServerBitbucketRepository(Builder builder) {
         super(builder);
