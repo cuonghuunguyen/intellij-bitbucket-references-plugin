@@ -1,5 +1,0 @@
-image: qlik/gradle
-pipeline:
-    - job:
-        script:
-            - gradle --console plain clean build
