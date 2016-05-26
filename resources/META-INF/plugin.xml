@@ -227,7 +227,7 @@
             <keyboard-shortcut keymap="$default" first-keystroke="ctrl shift X" second-keystroke="B"/>
         </action>
         <action id="Bitbucket.CreatePullRequest"
-                class="com.atlassian.bitbucket.linky.action.reference.BitbucketPullRequestAction"
+                class="com.atlassian.bitbucket.linky.action.reference.BitbucketCreatePullRequestAction"
                 text="Bitbucket Pull request"
                 description="Create pull request in Bitbucket">
             <add-to-group group-id="VersionControlsGroup" anchor="last"/>
