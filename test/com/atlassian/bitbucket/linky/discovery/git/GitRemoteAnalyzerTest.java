@@ -22,7 +22,6 @@ import static com.atlassian.bitbucket.linky.Constants.BITBUCKET_CLOUD_DEV_HOST;
 import static com.atlassian.bitbucket.linky.Constants.BITBUCKET_CLOUD_HOST;
 import static com.atlassian.bitbucket.linky.hosting.Hosting.Type.CLOUD;
 import static com.atlassian.bitbucket.linky.hosting.Hosting.Type.SERVER;
-import static com.atlassian.bitbucket.linky.repository.BitbucketRepository.VcsType.GIT;
 import static com.atlassian.bitbucket.linky.util.UriScheme.*;
 import static java.util.Optional.empty;
 import static java.util.Optional.of;
@@ -177,6 +176,13 @@ public class GitRemoteAnalyzerTest {
     }
 
     @Test
+    public void testServerGit() {
+        remoteAnalyzer.bitbucketRepositoryFor(repository, "git://some-host.com/ser/mer.git");
+
+        verify(bitbucketServerDetector, times(1)).discoverBitbucketServer(GIT, SERVER_HOST, -1, "");
+    }
+
+    @Test
     public void testServerHttp() {
         remoteAnalyzer.bitbucketRepositoryFor(repository, "http://user@some-host.com/atlas/some-project.git");
 
@@ -306,6 +312,6 @@ public class GitRemoteAnalyzerTest {
         assertThat(repo.getRemoteName(), is(empty()));
         assertThat(repo.getRootDirectory(), is(root));
         assertThat(repo.getUri(), is(URI.create(expectedUri)));
-        assertThat(repo.getVcsType(), is(GIT));
+        assertThat(repo.getVcsType(), is(BitbucketRepository.VcsType.GIT));
     }
 }

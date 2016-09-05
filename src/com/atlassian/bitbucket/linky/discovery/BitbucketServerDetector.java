@@ -17,8 +17,7 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import static com.atlassian.bitbucket.linky.Constants.LOGGER_NAME;
-import static com.atlassian.bitbucket.linky.util.UriScheme.HTTP;
-import static com.atlassian.bitbucket.linky.util.UriScheme.HTTPS;
+import static com.atlassian.bitbucket.linky.util.UriScheme.*;
 import static com.atlassian.bitbucket.linky.util.Uris.buildUri;
 import static java.lang.String.format;
 import static java.util.Collections.emptyMap;
@@ -54,7 +53,7 @@ public class BitbucketServerDetector {
     private List<URI> getUriListToCheck(UriScheme detectedScheme, String host, int port, String path) {
         String fullTestPath = path + BITBUCKET_SERVER_TEST_PATH;
 
-        if (detectedScheme == UriScheme.SSH) {
+        if (detectedScheme == SSH || detectedScheme == GIT) {
             return Stream.of(HTTP, HTTPS)
                     .flatMap(scheme -> createUriForScheme(host, port, fullTestPath, scheme))
                     .collect(toList());
