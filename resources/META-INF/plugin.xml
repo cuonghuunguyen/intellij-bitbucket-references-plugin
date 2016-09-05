@@ -1,7 +1,7 @@
 <idea-plugin version="2">
     <id>com.atlassian.bitbucket.references</id>
     <name>Bitbucket Linky</name>
-    <version>2.3</version>
+    <version>2.4</version>
     <vendor email="dpenkin@atlassian.com"
             url="https://bitbucket.org/atlassianlabs/intellij-bitbucket-references-plugin">Atlassian Labs
     </vendor>
@@ -47,12 +47,25 @@
 
     <change-notes><![CDATA[
       <p>
+        <strong>2.4:</strong> released on 05.09.2016
+        <ul>
+          <li>
+            <strong>Fix:</strong> Handle special characters in branch name (applicable to 'Create Pull Request' action)
+          </li>
+          <li>
+            <strong>New:</strong> Support <tt>git://</tt> protocol scheme
+          </li>
+        </ul>
+      </p>
+      <p>
         <strong>2.3:</strong> released on 26.05.2016
         <ul>
           <li>
             <strong>New:</strong> Introduced 'Create Pull Request' action
           </li>
         </ul>
+      </p>
+      <p>
         <strong>2.2:</strong> released on 04.03.2016
         <ul>
           <li>
