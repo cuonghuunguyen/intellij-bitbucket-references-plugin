@@ -94,8 +94,12 @@ public class BitbucketServerDetector {
                     if (response.matches(BITBUCKET_SERVER_RESPONSE_PATTERN)) {
                         log.info(format("Found Bitbucket Server on URI '%s'", uri));
                         return true;
+                    } else {
+                        log.debug(format("Response body didn't match the expected pattern: '%s'", response));
                     }
                 }
+            } else {
+                log.warn(format("Bad status code '%s' of response from '%s'", connection.getResponseCode(), uri));
             }
         } catch (IOException e) {
             log.debug(format("Error occurred while checking URI '%s'", uri), e);
