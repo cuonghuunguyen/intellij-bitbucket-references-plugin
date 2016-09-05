@@ -1,12 +1,14 @@
 package com.atlassian.bitbucket.linky.repository;
 
 import com.atlassian.bitbucket.linky.LinesSelection;
+import com.atlassian.bitbucket.linky.util.Uris;
 import com.google.common.collect.ImmutableMap;
 import com.intellij.openapi.vfs.VirtualFile;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 import static com.atlassian.bitbucket.linky.util.LineSelections.collectLinesSelections;
@@ -61,6 +63,8 @@ public class ServerBitbucketRepository extends AbstractBitbucketRepository<Serve
     @Override
     public URI getPullRequestUri() {
         String branchName = vcsRepository.getCurrentBranchName();
+        Objects.requireNonNull(branchName, "branch name should not be null");
+        branchName = Uris.quote(branchName);
         return uri.resolve(format(QUERY_PARAM_FORMAT, PULL_REQUEST_RELATIVE_PATH, branchName));
     }
 

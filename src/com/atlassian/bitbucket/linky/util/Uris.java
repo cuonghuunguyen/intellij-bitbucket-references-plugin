@@ -3,8 +3,11 @@ package com.atlassian.bitbucket.linky.util;
 import org.apache.http.client.utils.URIBuilder;
 import org.jetbrains.annotations.NotNull;
 
+import java.io.UnsupportedEncodingException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -26,6 +29,15 @@ public class Uris {
         } catch (URISyntaxException e) {
             onError.accept(e);
             return empty();
+        }
+    }
+
+    @NotNull
+    public static String quote(@NotNull String fragment) {
+        try {
+            return URLEncoder.encode(fragment, StandardCharsets.UTF_8.name());
+        } catch (UnsupportedEncodingException e) {
+            throw new RuntimeException("UTF-8 not supported");
         }
     }
 
