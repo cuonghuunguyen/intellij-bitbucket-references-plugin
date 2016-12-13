@@ -17,6 +17,13 @@ Bitbucket Linky supports both **Bitbucket Cloud** and **Bitbucket Server** (form
 The plugin uses your project's VCS settings (supports both Git and Mercurial) to build links 
 to the repository in Bitbucket, hence no configuration is needed.
 
+If your repository SSH URL is different from HTTPS URL, in order for the plugin to determine your Bitbucket URL,
+you need to add the HTTPS URL as another remote:
+
+    git remote add https https://username@bitbucket.example.com/scm/project/repository.git
+
+After that the plugin will be able to construct proper Bitbucket links.
+
 #### Please note that this plugin is not officially supported by Atlassian.
 
 ## Development
