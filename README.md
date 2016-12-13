@@ -13,8 +13,8 @@ It adds following IDE actions for projects hosted on Bitbucket:
 * open Create pull request form in Bitbucket for current branch (`Ctrl+Shift+X,P` on Windows / `Cmd+Shift+X,P` on Mac)
 
 Bitbucket Linky supports both **Bitbucket Cloud** and **Bitbucket Server** (formerly known as **Stash**).
-                
-The plugin uses your project's VCS settings (supports both Git and Mercurial) to build links 
+
+The plugin uses your project's VCS settings (supports both Git and Mercurial) to build links
 to the repository in Bitbucket, hence no configuration is needed.
 
 If your repository SSH URL is different from HTTPS URL, in order for the plugin to determine your Bitbucket URL,
@@ -41,7 +41,7 @@ To run IDEA with the plugin:
 
 Please see the included `license.txt` file for details
 
-Portions of this code are derived from [Crucible4IDEA](https://github.com/ktisha/Crucible4IDEA/) 
+Portions of this code are derived from [Crucible4IDEA](https://github.com/ktisha/Crucible4IDEA/)
 and are copyright (c) 2013-2015 Ekaterina Tuzova (ktisha)
 
 Huge thanks to [**Brent Plump**](https://bitbucket.org/silentj) and [**Piotr Wilczyński**](https://bitbucket.org/delwing)!
