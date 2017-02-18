@@ -9,20 +9,15 @@ It adds following IDE actions for projects hosted on Bitbucket:
 
 * copy Bitbucket link to the selected file or selected lines in the file (`Ctrl+Shift+X,C` on Windows / `Cmd+Shift+X,C` on Mac)
 * open selected file or selected lines in the file in Bitbucket in your Browser (`Ctrl+Shift+X,B` on Windows / `Cmd+Shift+X,B` on Mac)
-* open selected commit in Bitbucket in your Browser (from the gutter context menu)
-* open Create pull request form in Bitbucket for current branch (`Ctrl+Shift+X,P` on Windows / `Cmd+Shift+X,P` on Mac)
+* copy Bitbucket link to the selected commit
+* open selected commit in Bitbucket in your Browser
+* open _Create pull request_ form in Bitbucket for current branch (`Ctrl+Shift+X,P` on Windows / `Cmd+Shift+X,P` on Mac)
 
 Bitbucket Linky supports both **Bitbucket Cloud** and **Bitbucket Server** (formerly known as **Stash**).
-
-The plugin uses your project's VCS settings (supports both Git and Mercurial) to build links
-to the repository in Bitbucket, hence no configuration is needed.
-
-If your repository SSH URL is different from HTTPS URL, in order for the plugin to determine your Bitbucket URL,
-you need to add the HTTPS URL as another remote:
-
-    git remote add https https://username@bitbucket.example.com/scm/project/repository.git
-
-After that the plugin will be able to construct proper Bitbucket links.
+                
+The plugin uses your project's VCS settings (supports both Git and Mercurial) to build links 
+to the repository in Bitbucket, and in most cases doesn't require configuration. However, if
+Bitbucket hosting is not automatically recognized, it can be configured via IDE preferences.
 
 #### Please note that this plugin is not officially supported by Atlassian.
 
