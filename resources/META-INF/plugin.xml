@@ -1,7 +1,7 @@
 <idea-plugin version="2">
     <id>com.atlassian.bitbucket.references</id>
     <name>Bitbucket Linky</name>
-    <version>2.4</version>
+    <version>3.0</version>
     <vendor email="dpenkin@atlassian.com"
             url="https://bitbucket.org/atlassianlabs/intellij-bitbucket-references-plugin">Atlassian Labs
     </vendor>
@@ -17,7 +17,9 @@
           <ul>
             <li>copy Bitbucket link to the selected file or selected lines in the file (<tt>Ctrl+Shift+X,C</tt> on Windows / <tt>Cmd+Shift+X,C</tt> on Mac)</li>
             <li>open selected file or selected lines in the file in Bitbucket in your Browser (<tt>Ctrl+Shift+X,B</tt> on Windows / <tt>Cmd+Shift+X,B</tt> on Mac)</li>
-            <li>open selected commit in Bitbucket in your Browser (from the gutter context menu)</li>
+            <li>opy Bitbucket link to the selected commit (gutter context menu)</li>
+            <li>open selected commit in Bitbucket in your Browser (gutter context menu)</li>
+            <li>open <i>Create pull request</i> form in Bitbucket for current branch (<tt>Ctrl+Shift+X,P</tt> on Windows / <tt>Cmd+Shift+X,P</tt> on Mac)</li>
           </ul>
       </p>
 
@@ -26,7 +28,8 @@
         (formerly known as <strong>Stash</strong>).
         <br/>
         The plugin uses your project's VCS settings (supports both Git and Mercurial) to build links
-        to the repository in Bitbucket, hence no configuration is needed.
+        to the repository in Bitbucket, and in most cases doesn't require configuration. However, if
+        Bitbucket hosting is not automatically recognized, it can be configured via IDE preferences.
       </p>
 
       <br/>
@@ -40,12 +43,32 @@
       <p>
         <strong>Please note that this plugin is not officially supported by Atlassian.</strong>
       </p>
-
-      <br/>
-
     ]]></description>
 
     <change-notes><![CDATA[
+      <p>
+        <strong>3.0:</strong> released on 19.02.2017
+        <ul>
+          <li>
+            <strong>New:</strong> Copy commit link action
+          </li>
+          <li>
+            <strong>New:</strong> Configuration screens for manual linking to Bitbucket instance
+          </li>
+          <li>
+            <strong>New:</strong> Configurable default target branch for <i>Create pull request</i> action
+          </li>
+          <li>
+            <strong>Change:</strong> Update action icons
+          </li>
+          <li>
+            <strong>Change:</strong> Revamp discovered hosting properties storage
+          </li>
+          <li>
+            <strong>Change:</strong> Change the way Bitbucket is discovered
+          </li>
+        </ul>
+      </p>
       <p>
         <strong>2.4:</strong> released on 05.09.2016
         <ul>
@@ -175,7 +198,7 @@
     </change-notes>
 
     <!-- please see https://confluence.jetbrains.com/display/IDEADEV/Build+Number+Ranges for description -->
-    <idea-version since-build="143.2"/>
+    <idea-version since-build="145.0"/>
 
     <depends>com.intellij.modules.lang</depends>
     <depends optional="true">Git4Idea</depends>
