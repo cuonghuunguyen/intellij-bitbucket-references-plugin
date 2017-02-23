@@ -1,7 +1,7 @@
 <idea-plugin version="2">
     <id>com.atlassian.bitbucket.references</id>
     <name>Bitbucket Linky</name>
-    <version>3.0</version>
+    <version>3.1</version>
     <vendor email="dpenkin@atlassian.com"
             url="https://bitbucket.org/atlassianlabs/intellij-bitbucket-references-plugin">Atlassian Labs
     </vendor>
@@ -46,6 +46,17 @@
     ]]></description>
 
     <change-notes><![CDATA[
+      <p>
+        <strong>3.1:</strong> released on 23.02.2017
+        <ul>
+          <li>
+            <strong>Fix:</strong> Branch name escaping in Create Pull Request link
+          </li>
+          <li>
+            <strong>Fix:</strong> File line reference in Commit link for Bitbucket Cloud
+          </li>
+        </ul>
+      </p>
       <p>
         <strong>3.0:</strong> released on 19.02.2017
         <ul>
