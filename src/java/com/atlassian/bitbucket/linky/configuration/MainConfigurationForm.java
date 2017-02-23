@@ -196,8 +196,8 @@ public class MainConfigurationForm implements SearchableConfigurable, Configurab
         emptyStatePanel.add(selectRepoLabel);
         // added in reloadRepositoriesTree()
 
-        unsupportedRepositoryPanel = new JPanel(new BorderLayout());
-        JLabel unsupportedRepositoryLabel = new JLabel("Selected repository doesn't have remotes that match Bitbucket pattern");
+        unsupportedRepositoryPanel = new JPanel(new GridBagLayout());
+        JLabel unsupportedRepositoryLabel = new JLabel("Selected repository doesn't have remote URLs that match Bitbucket pattern");
         unsupportedRepositoryLabel.setForeground(JBColor.GRAY);
         unsupportedRepositoryPanel.add(unsupportedRepositoryLabel);
         // added in reloadRepositoriesTree()
