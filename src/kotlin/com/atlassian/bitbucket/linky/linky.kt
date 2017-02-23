@@ -4,7 +4,6 @@ import com.atlassian.bitbucket.linky.blame.BlameLineReferenceProvider
 import com.atlassian.bitbucket.linky.repository.BitbucketRepositorySettings
 import com.atlassian.bitbucket.linky.repository.SettingKey
 import com.atlassian.bitbucket.linky.util.LineSelections.collectLinesSelections
-import com.atlassian.bitbucket.linky.util.Uris
 import com.intellij.dvcs.repo.Repository
 import com.intellij.openapi.vfs.VfsUtil
 import com.intellij.openapi.vfs.VirtualFile
@@ -24,7 +23,7 @@ class CloudLinky(private val cloud: BitbucketRepository.Cloud,
                     .addPathSegment(commitReference)
                     .let { urlBuilder ->
                         blameLineReferenceProvider.getBlameLineReference(file, lineNumber)
-                                .map { urlBuilder.fragment("L${it.first}#${it.second}") }
+                                .map { urlBuilder.fragment("L${it.first}T${it.second}") }
                                 .orElse(urlBuilder)
                     }.build().uri()
 
@@ -45,8 +44,7 @@ class CloudLinky(private val cloud: BitbucketRepository.Cloud,
 
     override fun getPullRequestUri(): Optional<URI> =
             cloud.repository.currentBranchName.let {
-                Optional.ofNullable(it!!)
-                        .map(Uris::quote)
+                Optional.ofNullable(it)
                         .map {
                             cloud.baseUri.newBuilder()
                                     .addPathSegment("pull-requests")
@@ -97,8 +95,7 @@ class ServerLinky(private val server: BitbucketRepository.Server,
 
     override fun getPullRequestUri(): Optional<URI> {
         val branchName = server.repository.currentBranchName
-        return Optional.ofNullable(branchName!!)
-                .map(Uris::quote)
+        return Optional.ofNullable(branchName)
                 .map {
                     server.baseUri.newBuilder()
                             .addPathSegments("pull-requests")
