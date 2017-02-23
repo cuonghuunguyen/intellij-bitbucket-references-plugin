@@ -55,7 +55,6 @@ allprojects {
         pluginName 'Bitbucket Linky'
         updateSinceUntilBuild false
         publish {
-            pluginId '8015'
             username usernameProperty
             password passwordProperty
         }
