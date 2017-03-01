@@ -36,7 +36,7 @@ private fun GitRepository.getMainRemote(): Optional<GitRemote> {
 
 private fun GitRepository.getSortedRemotes(): List<GitRemote> {
     return getMainRemote()
-            .map { mainRemote -> listOf(mainRemote) + remotes.filterNot { it != mainRemote } }
+            .map { mainRemote -> listOf(mainRemote) + remotes.filterNot { it == mainRemote } }
             .orElse(ArrayList(remotes))
 }
 

@@ -19,7 +19,7 @@ fun HgRepository.getRemoteUrls(): List<RemoteUrl> =
 private fun HgRepository.getSortedRemotes(): List<String> =
         repositoryConfig.defaultPath.let { mainRemote ->
             listOf(mainRemote)
-                    .plus(repositoryConfig.paths.filter { it != mainRemote })
+                    .plus(repositoryConfig.paths.filterNot { it == mainRemote })
                     .filterNotNull()
         }
 
