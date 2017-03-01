@@ -4,7 +4,6 @@ import com.atlassian.bitbucket.linky.BitbucketRepository
 import com.intellij.openapi.components.PersistentStateComponent
 import com.intellij.openapi.components.State
 import com.intellij.openapi.components.Storage
-import com.intellij.util.attribute
 import org.jdom.Element
 import java.util.concurrent.ConcurrentHashMap
 
@@ -44,11 +43,11 @@ class DefaultRepositorySettings : BitbucketRepositorySettings, PersistentStateCo
             properties.forEach { entry ->
                 if (entry.value.isNotEmpty()) {
                     addContent(Element("repository").apply {
-                        attribute("relativeRootPath", entry.key)
+                        setAttribute("relativeRootPath", entry.key)
                         addContent(Element("properties").apply {
                             entry.value.forEach { property ->
                                 addContent(Element("property").apply {
-                                    attribute("name", property.key)
+                                    setAttribute("name", property.key)
                                     addContent(property.value)
                                 })
                             }

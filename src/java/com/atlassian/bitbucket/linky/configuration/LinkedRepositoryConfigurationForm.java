@@ -34,6 +34,10 @@ public class LinkedRepositoryConfigurationForm implements Configurable {
         urlLabel.setText("<html><a href=\"#\">" + bitbucketRepository.getBaseUri().toString() + "</a></html>");
     }
 
+    @Override
+    public void disposeUIResources() {
+    }
+
     @NotNull
     @Override
     public JComponent createComponent() {

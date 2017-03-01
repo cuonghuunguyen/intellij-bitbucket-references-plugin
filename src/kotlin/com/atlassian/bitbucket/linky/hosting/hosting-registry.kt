@@ -7,14 +7,10 @@ import com.intellij.openapi.components.PersistentStateComponent
 import com.intellij.openapi.components.State
 import com.intellij.openapi.components.Storage
 import com.intellij.openapi.diagnostic.Logger
-import com.intellij.util.attribute
 import org.jdom.Element
 import java.net.URI
 import java.util.*
 import java.util.function.Function
-
-
-private const val SERVICE_NAME_PREFIX = "com.atlassian.bitbucket.linky.hosting."
 
 private val log = Logger.getInstance(LOGGER_NAME)
 
@@ -49,8 +45,8 @@ open class AbstractHostingRegistry<T : Hosting> : HostingRegistry<T> {
         return Element("instances").apply {
             hostings.toSortedMap().forEach { e ->
                 addContent(Element("instance").apply {
-                    attribute("uuid", e.key.toString())
-                    attribute("baseUri", e.value.baseUri.toString())
+                    setAttribute("uuid", e.key.toString())
+                    setAttribute("baseUri", e.value.baseUri.toString())
                 })
             }
         }
@@ -92,10 +88,10 @@ class DefaultBitbucketCloudRegistry : AbstractHostingRegistry<BitbucketCloud>(),
             addContent(Element("lookup").apply {
                 lookupMap.toSortedMap().forEach { e ->
                     addContent(Element("record").apply {
-                        attribute("scheme", e.key.scheme.toString())
-                        attribute("hostname", e.key.hostname)
-                        attribute("port", e.key.port.toString())
-                        attribute("uuid", e.value.toString())
+                        setAttribute("scheme", e.key.scheme.toString())
+                        setAttribute("hostname", e.key.hostname)
+                        setAttribute("port", e.key.port.toString())
+                        setAttribute("uuid", e.value.toString())
                     })
                 }
             })
@@ -157,11 +153,11 @@ class DefaultBitbucketServerRegistry : AbstractHostingRegistry<BitbucketServer>(
             addContent(Element("lookup").apply {
                 lookupMap.toSortedMap().forEach { e ->
                     addContent(Element("record").apply {
-                        attribute("scheme", e.key.scheme.toString())
-                        attribute("hostname", e.key.hostname)
-                        attribute("port", e.key.port.toString())
-                        attribute("path", e.key.path)
-                        attribute("uuid", e.value.toString())
+                        setAttribute("scheme", e.key.scheme.toString())
+                        setAttribute("hostname", e.key.hostname)
+                        setAttribute("port", e.key.port.toString())
+                        setAttribute("path", e.key.path)
+                        setAttribute("uuid", e.value.toString())
                     })
                 }
             })

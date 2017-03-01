@@ -35,8 +35,8 @@ public class LinkConfigurationForm implements Configurable {
     private final ServerBitbucketRepositoryDiscoverer serverDiscoverer;
 
     private JPanel mainPanel;
-    private ComboBox<RemoteUrl> remoteComboBox;
-    private ComboBox<HostingType> hostingTypeComboBox;
+    private ComboBox remoteComboBox;
+    private ComboBox hostingTypeComboBox;
     private JBTextField hostingUrlTextField;
     private JBTextField repoUrlTextField;
     private JButton testInBrowserButton;
@@ -60,6 +60,10 @@ public class LinkConfigurationForm implements Configurable {
         if (remoteUrls.size() <= 1) {
             remoteComboBox.setEnabled(false);
         }
+    }
+
+    @Override
+    public void disposeUIResources() {
     }
 
     @Override
@@ -134,7 +138,7 @@ public class LinkConfigurationForm implements Configurable {
     }
 
     private void createUIComponents() {
-        remoteComboBox = new ComboBox<>();
+        remoteComboBox = new ComboBox();
         remoteComboBox.setRenderer(new ListCellRendererWrapper<RemoteUrl>() {
             @Override
             public void customize(JList list, RemoteUrl remoteUrl, int index, boolean selected, boolean hasFocus) {
@@ -149,7 +153,7 @@ public class LinkConfigurationForm implements Configurable {
         });
         remoteComboBox.addActionListener(e -> inputChanged());
 
-        hostingTypeComboBox = new ComboBox<>(new CollectionComboBoxModel<>(ImmutableList.of(HostingType.SERVER, HostingType.CLOUD)));
+        hostingTypeComboBox = new ComboBox(new CollectionComboBoxModel<>(ImmutableList.of(HostingType.SERVER, HostingType.CLOUD)));
         hostingTypeComboBox.setRenderer(new ListCellRendererWrapper<HostingType>() {
             @Override
             public void customize(JList list, HostingType hostingType, int index, boolean selected, boolean hasFocus) {

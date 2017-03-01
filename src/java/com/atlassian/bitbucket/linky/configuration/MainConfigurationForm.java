@@ -115,6 +115,16 @@ public class MainConfigurationForm implements SearchableConfigurable, Configurab
 
     @Nullable
     @Override
+    public Runnable enableSearch(String option) {
+        return null;
+    }
+
+    @Override
+    public void disposeUIResources() {
+    }
+
+    @Nullable
+    @Override
     public JComponent createComponent() {
         return mainPanel;
     }
