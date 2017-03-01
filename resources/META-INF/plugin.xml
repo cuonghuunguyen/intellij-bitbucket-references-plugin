@@ -228,8 +228,6 @@
                             serviceImplementation="com.atlassian.bitbucket.linky.hosting.DefaultBitbucketCloudRegistry"/>
         <applicationService serviceInterface="com.atlassian.bitbucket.linky.hosting.BitbucketServerRegistry"
                             serviceImplementation="com.atlassian.bitbucket.linky.hosting.DefaultBitbucketServerRegistry"/>
-        <applicationService serviceInterface="com.atlassian.bitbucket.linky.hosting.HostingCredentialsRegistry"
-                            serviceImplementation="com.atlassian.bitbucket.linky.hosting.DefaultHostingCredentialsRegistry"/>
 
         <applicationService serviceInterface="com.atlassian.bitbucket.linky.discovery.BitbucketCloudProbe"
                             serviceImplementation="com.atlassian.bitbucket.linky.discovery.DefaultBitbucketCloudProbe"/>

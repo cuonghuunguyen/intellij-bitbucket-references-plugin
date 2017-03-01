@@ -3,10 +3,6 @@ package com.atlassian.bitbucket.linky.hosting
 import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
 import com.atlassian.bitbucket.linky.UriScheme
 import com.atlassian.bitbucket.linky.UriScheme.HTTP
-import com.intellij.credentialStore.CredentialAttributes
-import com.intellij.credentialStore.CredentialStore
-import com.intellij.credentialStore.Credentials
-import com.intellij.ide.passwordSafe.PasswordSafe
 import com.intellij.openapi.components.PersistentStateComponent
 import com.intellij.openapi.components.State
 import com.intellij.openapi.components.Storage
@@ -201,22 +197,6 @@ class DefaultBitbucketServerRegistry : AbstractHostingRegistry<BitbucketServer>(
                         .thenComparing { t -> t.scheme }
                         .compare(this, other)
     }
-}
-
-class DefaultHostingCredentialsRegistry(passwordSafe: PasswordSafe) : HostingCredentialsRegistry {
-    private val credentialStore: CredentialStore = passwordSafe
-
-    override fun getCredentials(hosting: Hosting) = credentialStore.get(hostingCredentialAttributes(hosting))
-
-    override fun setCredentials(hosting: Hosting, credentials: Credentials) {
-        credentialStore.set(hostingCredentialAttributes(hosting), credentials)
-    }
-
-    override fun removeCredentials(hosting: Hosting) {
-        credentialStore.set(hostingCredentialAttributes(hosting), null)
-    }
-
-    private fun hostingCredentialAttributes(hosting: Hosting) = CredentialAttributes("$SERVICE_NAME_PREFIX${hosting.id}")
 }
 
 private fun Element.getString(attributeName: String): String? = this.getAttributeValue(attributeName)
