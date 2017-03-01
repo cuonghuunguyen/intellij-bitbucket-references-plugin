@@ -31,7 +31,3 @@ interface BitbucketServerRegistry : HostingRegistry<BitbucketServer> {
     fun getOrAdd(scheme: UriScheme, hostname: String, port: Int, path: String, uri: URI): BitbucketServer
     fun lookup(scheme: UriScheme, hostname: String, port: Int, path: String): BitbucketServer?
 }
-
-fun createBitbucketCloud(id: UUID, baseUri: URI): BitbucketCloud = BitbucketCloud(id, baseUri)
-
-fun createBitbucketServer(id: UUID, baseUri: URI): BitbucketServer = BitbucketServer(id, baseUri)

@@ -30,7 +30,6 @@ import java.util.List;
 import java.util.Optional;
 
 public class LinkConfigurationForm implements Configurable {
-    private final Repository repository;
     private final CloudBitbucketRepositoryDiscoverer cloudDiscoverer;
     private final ServerBitbucketRepositoryDiscoverer serverDiscoverer;
 
@@ -43,8 +42,6 @@ public class LinkConfigurationForm implements Configurable {
     private JTextField pathTextField;
 
     public LinkConfigurationForm(Repository repository) {
-        this.repository = repository;
-
         Project project = repository.getProject();
         this.cloudDiscoverer = ServiceManager.getService(project, CloudBitbucketRepositoryDiscoverer.class);
         this.serverDiscoverer = ServiceManager.getService(project, ServerBitbucketRepositoryDiscoverer.class);
