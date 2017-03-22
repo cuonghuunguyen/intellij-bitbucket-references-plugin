@@ -5,3 +5,8 @@ pipelines:
     - step:
         script:
           - gradle --console plain clean build
+  custom:
+    build:
+      - step:
+          script:
+            - gradle --console plain clean build

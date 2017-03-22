@@ -1,7 +1,7 @@
 <idea-plugin version="2">
     <id>com.atlassian.bitbucket.references</id>
     <name>Bitbucket Linky</name>
-    <version>3.2</version>
+    <version>3.3</version>
     <vendor email="dpenkin@atlassian.com"
             url="https://bitbucket.org/atlassianlabs/intellij-bitbucket-references-plugin">Atlassian Labs
     </vendor>
@@ -46,6 +46,14 @@
     ]]></description>
 
     <change-notes><![CDATA[
+      <p>
+        <strong>3.3:</strong> released on 22.03.2017
+        <ul>
+          <li>
+            <strong>New:</strong> Linky actions available in older revisions of a file
+          </li>
+        </ul>
+      </p>
       <p>
         <strong>3.2:</strong> released on 02.03.2017
         <ul>
