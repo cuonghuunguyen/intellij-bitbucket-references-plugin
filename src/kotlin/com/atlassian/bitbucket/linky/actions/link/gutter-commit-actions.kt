@@ -1,9 +1,11 @@
 package com.atlassian.bitbucket.linky.actions.link
 
 import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
+import com.atlassian.bitbucket.linky.Revision
 import com.atlassian.bitbucket.linky.action.ActionUtil
 import com.atlassian.bitbucket.linky.actions.LinkyFileActionContext
 import com.atlassian.bitbucket.linky.actions.linkyActionContext
+import com.atlassian.bitbucket.linky.revisionHash
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.diagnostic.Logger
@@ -43,7 +45,7 @@ class CommitLinkGutterAction(text: String,
         if (ctx is LinkyFileActionContext) {
             getLineNumberAndRevision(ctx)?.let { (actualLineNumber, lineRevisionNumber) ->
                 ctx.getLinky()
-                        ?.getCommitViewUri(prepareRevisionHash(lineRevisionNumber), ctx.file, actualLineNumber + 1)
+                        ?.getCommitViewUri(lineRevisionNumber, ctx.linkyFile, actualLineNumber + 1)
                         ?.let { commitLinkAction.invoke(ctx.project, it) }
             }
         }
@@ -60,24 +62,18 @@ class CommitLinkGutterAction(text: String,
         }
     }
 
-    private fun getLineNumberAndRevision(linkyFileActionContext: LinkyFileActionContext): Pair<Int, VcsRevisionNumber>? {
+    private fun getLineNumberAndRevision(linkyFileActionContext: LinkyFileActionContext): Pair<Int, Revision>? {
         val actualLineNumber = getActualLineNumber(linkyFileActionContext)
         return actualLineNumber.takeIf { it >= 0 }?.let { lineNumber ->
-            annotation.getLineRevisionNumber(lineNumber)?.let { revisionNumber ->
-                Pair(lineNumber, revisionNumber)
-            }
+            annotation.getLineRevisionNumber(lineNumber)
+                    ?.let(VcsRevisionNumber::revisionHash)
+                    ?.let { revision -> Pair(lineNumber, revision) }
         }
     }
 
-    private fun getActualLineNumber(linkyFileActionContext: LinkyFileActionContext) =
-            FileDocumentManager.getInstance().getDocument(linkyFileActionContext.file.virtualFile)?.let {
-                UpToDateLineNumberProviderImpl(it, linkyFileActionContext.project).getLineNumber(lineNumber)
-            } ?: -1
-
-    private fun prepareRevisionHash(vcsRevisionNumber: VcsRevisionNumber) =
-            vcsRevisionNumber.asString()
-                    // hg revision hash is prefixed with revision number separated by colon
-                    .substringAfter(':')
+    private fun getActualLineNumber(ctx: LinkyFileActionContext) =
+            FileDocumentManager.getInstance().getDocument(ctx.linkyFile.virtualFile)
+                    ?.let { UpToDateLineNumberProviderImpl(it, ctx.project).getLineNumber(lineNumber) } ?: -1
 }
 
 class OpenCommitInBitbucketGutterActionProvider : AnnotationGutterActionProvider {

@@ -1,24 +1,20 @@
 package com.atlassian.bitbucket.linky
 
-import com.atlassian.bitbucket.linky.blame.BlameLineService
 import com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesService
 import com.atlassian.bitbucket.linky.repository.BitbucketRepositorySettings
-import com.intellij.dvcs.repo.Repository
 
 interface BitbucketLinkyProvider {
-    fun getBitbucketLinky(repository: Repository): BitbucketLinky?
+    fun getBitbucketLinky(linkyFile: LinkyFile): BitbucketLinky?
 }
 
 class DefaultBitbucketLinkyProvider(private val bitbucketRepositoriesService: BitbucketRepositoriesService,
-                                    private val bitbucketRepositorySettings: BitbucketRepositorySettings,
-                                    private val blameLineService: BlameLineService) : BitbucketLinkyProvider {
+                                    private val bitbucketRepositorySettings: BitbucketRepositorySettings) : BitbucketLinkyProvider {
 
-    override fun getBitbucketLinky(repository: Repository): BitbucketLinky? {
-        return bitbucketRepositoriesService.getBitbucketRepository(repository)?.let {
-            val blameLineReferenceProvider = blameLineService.getBlameLineReferenceProvider(it)
+    override fun getBitbucketLinky(linkyFile: LinkyFile): BitbucketLinky? {
+        return bitbucketRepositoriesService.getBitbucketRepository(linkyFile.repository)?.let {
             when (it) {
-                is BitbucketRepository.Cloud -> CloudLinky(it, bitbucketRepositorySettings, blameLineReferenceProvider)
-                is BitbucketRepository.Server -> ServerLinky(it, bitbucketRepositorySettings, blameLineReferenceProvider)
+                is BitbucketRepository.Cloud -> CloudLinky(it, bitbucketRepositorySettings)
+                is BitbucketRepository.Server -> ServerLinky(it, bitbucketRepositorySettings)
             }
         }
     }

@@ -57,7 +57,7 @@ class DefaultBitbucketRepositoriesService(private val project: Project,
 
     override fun initComponent() {
         project.messageBus.connect()
-                .subscribe(ProjectLevelVcsManager.VCS_CONFIGURATION_CHANGED, this);
+                .subscribe(ProjectLevelVcsManager.VCS_CONFIGURATION_CHANGED, this)
     }
 
     override fun listBitbucketRepositories(): List<BitbucketRepository> =
@@ -72,7 +72,7 @@ class DefaultBitbucketRepositoriesService(private val project: Project,
         discoveryTaskFuture?.cancel(true)
         repositories.clear()
         val seenFinishedCount = discoveryFinished.get()
-        discoveryExecutor.scheduleAtFixedRate(discoveryTask, 0, discoveryDelay.toMinutes(), TimeUnit.MINUTES);
+        discoveryExecutor.scheduleAtFixedRate(discoveryTask, 0, discoveryDelay.toMinutes(), TimeUnit.MINUTES)
         if (awaitTimeout != null) {
             Completable.fromAction {
                 while (true) {

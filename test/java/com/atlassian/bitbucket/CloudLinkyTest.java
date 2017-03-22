@@ -3,14 +3,14 @@ package com.atlassian.bitbucket;
 import com.atlassian.bitbucket.linky.BitbucketRepository;
 import com.atlassian.bitbucket.linky.CloudLinky;
 import com.atlassian.bitbucket.linky.LinesSelection;
-import com.atlassian.bitbucket.linky.actions.LinkyFile;
-import com.atlassian.bitbucket.linky.blame.BlameLineReferenceProvider;
+import com.atlassian.bitbucket.linky.LinkyFile;
+import com.atlassian.bitbucket.linky.blame.LineBlamer;
 import com.atlassian.bitbucket.linky.hosting.BitbucketCloud;
 import com.atlassian.bitbucket.linky.repository.BitbucketRepositorySettings;
 import com.google.common.collect.ImmutableList;
 import com.intellij.dvcs.repo.Repository;
 import com.intellij.mock.MockVirtualFile;
-import com.intellij.openapi.util.Pair;
+import kotlin.Pair;
 import okhttp3.HttpUrl;
 import org.junit.Before;
 import org.junit.Rule;
@@ -27,8 +27,6 @@ import java.util.UUID;
 import static org.hamcrest.Matchers.hasToString;
 import static org.hamcrest.Matchers.is;
 import static org.junit.Assert.assertThat;
-import static org.mockito.Matchers.any;
-import static org.mockito.Matchers.eq;
 import static org.mockito.Mockito.when;
 
 public class CloudLinkyTest {
@@ -38,40 +36,35 @@ public class CloudLinkyTest {
     @Mock
     private BitbucketRepositorySettings settings;
     @Mock
-    private BlameLineReferenceProvider blameLineReferenceProvider;
+    private LineBlamer lineBlamer;
     @Mock
     private Repository repository;
 
-    private MockVirtualFile root;
-    private MockVirtualFile virtualFile;
     private LinkyFile linkyFile;
-    private BitbucketRepository.Cloud cloud;
     private CloudLinky linky;
 
     @Before
     public void setUp() throws Exception {
-        virtualFile = new MockVirtualFile("file");
-
-        linkyFile = new LinkyFile(virtualFile, "dir/file");
+        MockVirtualFile virtualFile = new MockVirtualFile("file");
+        linkyFile = new LinkyFile(virtualFile, repository, "someRevision", "dir/file", lineBlamer);
 
         BitbucketCloud hosting = new BitbucketCloud(UUID.randomUUID(), HttpUrl.parse("http://example.com:1234/path").uri());
-        cloud = new BitbucketRepository.Cloud(repository, hosting, "someOwner", "someSlug");
+        BitbucketRepository.Cloud cloud = new BitbucketRepository.Cloud(repository, hosting, "someOwner", "someSlug");
+        linky = new CloudLinky(cloud, settings);
 
-        linky = new CloudLinky(cloud, settings, blameLineReferenceProvider);
-
-        when(blameLineReferenceProvider.getBlameLineReference(any(), eq(239))).thenReturn(Optional.empty());
+        when(lineBlamer.blameLine(linkyFile, 239)).thenReturn(null);
     }
 
     @Test
     public void testGetCommitViewUriWithLinesSelected() {
-        when(blameLineReferenceProvider.getBlameLineReference(any(), eq(239))).thenReturn(
-                Optional.of(Pair.create("some/File", 405)));
+        when(lineBlamer.blameLine(linkyFile, 239)).thenReturn(new Pair<>("some/File", 405));
 
         URI commitUri = linky.getCommitViewUri("sha", linkyFile, 239);
 
         assertThat(commitUri, hasToString("http://example.com:1234/path/someOwner/someSlug/commits/sha#Lsome/FileT405"));
     }
 
+    // TODO this doesn't actually work in Cloud, should be commits/branch/commit%2Fref
     @Test
     public void testGetCommitViewUriWithBranchReference() {
         URI commitUri = linky.getCommitViewUri("branch-name", linkyFile, 239);
@@ -95,14 +88,14 @@ public class CloudLinkyTest {
 
     @Test
     public void testGetSourceViewUriForFile() {
-        URI sourceUri = linky.getSourceViewUri(linkyFile, "someRevision", Collections.emptyList());
+        URI sourceUri = linky.getSourceViewUri(linkyFile, Collections.emptyList());
 
         assertThat(sourceUri, hasToString("http://example.com:1234/path/someOwner/someSlug/src/someRevision/dir/file"));
     }
 
     @Test
     public void testGetSourceViewUriForFileWithSelections() {
-        URI sourceUri = linky.getSourceViewUri(linkyFile, "someRevision", ImmutableList.of(LinesSelection.of(1, 7), LinesSelection.of(239, 405)));
+        URI sourceUri = linky.getSourceViewUri(linkyFile, ImmutableList.of(LinesSelection.of(1, 7), LinesSelection.of(239, 405)));
 
         assertThat(sourceUri, hasToString("http://example.com:1234/path/someOwner/someSlug/src/someRevision/dir/file#file-1:7,239:405"));
     }
@@ -123,6 +116,19 @@ public class CloudLinkyTest {
         Optional<URI> maybePullRequestUri = linky.getPullRequestUri();
 
         assertThat(maybePullRequestUri.isPresent(), is(true));
-        assertThat(maybePullRequestUri.get(), hasToString("http://example.com:1234/path/someOwner/someSlug/pull-requests/new?source=someBranch"));
+        maybePullRequestUri.ifPresent(uri ->
+                assertThat(uri, hasToString("http://example.com:1234/path/someOwner/someSlug/pull-requests/new?source=someBranch")));
+    }
+
+    @Test
+    public void testBranchNameEscaped() {
+        when(repository.getCurrentBranchName()).thenReturn("branch#5><|.hello!&])({}@.@$&+_-`'\"");
+        String encodedBranch = "branch%235%3E%3C%7C.hello!%26])(%7B%7D@.@$%26%2B_-%60%27%22";
+
+        Optional<URI> maybePullRequestUri = linky.getPullRequestUri();
+
+        assertThat(maybePullRequestUri.isPresent(), is(true));
+        maybePullRequestUri.ifPresent(url ->
+                assertThat(url, hasToString("http://example.com:1234/path/someOwner/someSlug/pull-requests/new?source=" + encodedBranch)));
     }
 }

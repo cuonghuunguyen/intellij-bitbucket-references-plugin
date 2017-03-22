@@ -1,12 +1,8 @@
 package com.atlassian.bitbucket.linky
 
-import com.atlassian.bitbucket.linky.actions.LinkyFile
-import com.atlassian.bitbucket.linky.actions.Revision
-import com.atlassian.bitbucket.linky.blame.BlameLineReferenceProvider
 import com.atlassian.bitbucket.linky.repository.BitbucketRepositorySettings
 import com.atlassian.bitbucket.linky.repository.SettingKey
 import com.atlassian.bitbucket.linky.util.LineSelections.collectLinesSelections
-import com.intellij.dvcs.repo.Repository
 import java.net.URI
 import java.util.*
 
@@ -29,9 +25,9 @@ interface BitbucketLinky {
     fun getSourceViewUri(): URI
 
     /**
-     * @return [URI] to the source view with selected lines of specified revision of the provided file
+     * @return [URI] to the source view with selected lines of the specific file
      */
-    fun getSourceViewUri(linkyFile: LinkyFile, commitReference: Revision, linesSelections: List<LinesSelection>): URI
+    fun getSourceViewUri(linkyFile: LinkyFile, linesSelections: List<LinesSelection>): URI
 
     /**
      * Builds URI for pull request for currently selected branch
@@ -42,11 +38,8 @@ interface BitbucketLinky {
     fun getPullRequestUri(): Optional<URI>
 }
 
-// TODO BlameLineReferenceProvider might be returned from Repository which we already have: less fields to store
-
 class CloudLinky(private val cloud: BitbucketRepository.Cloud,
-                 private val settings: BitbucketRepositorySettings,
-                 private val blameLineReferenceProvider: BlameLineReferenceProvider) : BitbucketLinky {
+                 private val settings: BitbucketRepositorySettings) : BitbucketLinky {
     private val sourceViewRelativePath = "src"
 
     override fun getBaseUri(): URI = cloud.baseUri.uri()
@@ -56,19 +49,18 @@ class CloudLinky(private val cloud: BitbucketRepository.Cloud,
                     .addPathSegment("commits")
                     .addPathSegment(commitReference)
                     .let { urlBuilder ->
-                        blameLineReferenceProvider.getBlameLineReference(linkyFile.virtualFile, lineNumber)
-                                .map { urlBuilder.fragment("L${it.first}T${it.second}") }
-                                .orElse(urlBuilder)
+                        linkyFile.blameLine(lineNumber)
+                                ?.let { (file, line) -> urlBuilder.fragment("L${file}T$line") }
+                                ?: urlBuilder
                     }.build().uri()
 
     override fun getSourceViewUri(): URI = cloud.baseUri.newBuilder().addPathSegment(sourceViewRelativePath).build().uri()
 
     override fun getSourceViewUri(linkyFile: LinkyFile,
-                                  commitReference: Revision,
                                   linesSelections: List<LinesSelection>): URI {
         val urlBuilder = cloud.baseUri.newBuilder()
                 .addPathSegment(sourceViewRelativePath)
-                .addPathSegment(commitReference)
+                .addPathSegment(linkyFile.revision)
                 .addPathSegments(linkyFile.relativePath)
 
         val fragment = collectLinesSelections(linesSelections, linkyFile.name + "-", ",", ":", "")
@@ -96,8 +88,7 @@ class CloudLinky(private val cloud: BitbucketRepository.Cloud,
 }
 
 class ServerLinky(private val server: BitbucketRepository.Server,
-                  private val settings: BitbucketRepositorySettings,
-                  private val blameLineReferenceProvider: BlameLineReferenceProvider) : BitbucketLinky {
+                  private val settings: BitbucketRepositorySettings) : BitbucketLinky {
     private val sourceViewRelativePath = "browse"
 
     override fun getBaseUri(): URI = server.baseUri.uri()
@@ -107,21 +98,20 @@ class ServerLinky(private val server: BitbucketRepository.Server,
                     .addPathSegment("commits")
                     .addPathSegment(commitReference)
                     .let { urlBuilder ->
-                        blameLineReferenceProvider.getBlameLineReference(linkyFile.virtualFile, lineNumber)
-                                // Bitbucket Server doesn't support line selection in the commit view
-                                .map { urlBuilder.fragment(it.first) }
-                                .orElse(urlBuilder)
+                        linkyFile.blameLine(lineNumber)
+                                // Bitbucket Server doesn't support line selection in the commit view, so just jump on the file
+                                ?.let { (file, _) -> urlBuilder.fragment(file) }
+                                ?: urlBuilder
                     }.build().uri()
 
     override fun getSourceViewUri(): URI = server.baseUri.newBuilder().addPathSegment(sourceViewRelativePath).build().uri()
 
     override fun getSourceViewUri(linkyFile: LinkyFile,
-                                  commitReference: Revision,
                                   linesSelections: List<LinesSelection>): URI {
         val urlBuilder = server.baseUri.newBuilder()
                 .addPathSegment(sourceViewRelativePath)
                 .addPathSegments(linkyFile.relativePath)
-                .addQueryParameter("at", commitReference)
+                .addQueryParameter("at", linkyFile.revision)
 
         val fragment = collectLinesSelections(linesSelections, "", ",", "-", "")
         fragment.ifPresent { urlBuilder.fragment(it) }
@@ -146,5 +136,3 @@ class ServerLinky(private val server: BitbucketRepository.Server,
                 }
     }
 }
-
-fun Repository.currentVcsReference() = currentRevision ?: currentBranchName ?: ""

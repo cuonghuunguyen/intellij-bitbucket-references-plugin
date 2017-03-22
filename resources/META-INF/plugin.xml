@@ -255,12 +255,10 @@
         <projectService serviceInterface="com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesDiscoveryService"
                         serviceImplementation="com.atlassian.bitbucket.linky.discovery.DefaultBitbucketRepositoriesDiscoveryService"/>
 
-        <projectService serviceInterface="com.atlassian.bitbucket.linky.blame.BlameLineService"
-                        serviceImplementation="com.atlassian.bitbucket.linky.blame.DefaultBlameLineService"/>
-        <projectService serviceInterface="com.atlassian.bitbucket.linky.blame.GitBlameLineReferenceProvider"
-                        serviceImplementation="com.atlassian.bitbucket.linky.blame.GitBlameLineReferenceProvider"/>
-        <projectService serviceInterface="com.atlassian.bitbucket.linky.blame.HgBlameLineReferenceProvider"
-                        serviceImplementation="com.atlassian.bitbucket.linky.blame.HgBlameLineReferenceProvider"/>
+        <projectService serviceInterface="com.atlassian.bitbucket.linky.blame.GitLineBlamer"
+                        serviceImplementation="com.atlassian.bitbucket.linky.blame.GitLineBlamer"/>
+        <projectService serviceInterface="com.atlassian.bitbucket.linky.blame.HgLineBlamer"
+                        serviceImplementation="com.atlassian.bitbucket.linky.blame.HgLineBlamer"/>
 
         <projectService serviceInterface="com.atlassian.bitbucket.linky.BitbucketLinkyProvider"
                         serviceImplementation="com.atlassian.bitbucket.linky.DefaultBitbucketLinkyProvider"/>

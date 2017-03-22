@@ -2,7 +2,9 @@ package com.atlassian.bitbucket.linky.actions
 
 import com.atlassian.bitbucket.linky.BitbucketLinkyProvider
 import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
-import com.atlassian.bitbucket.linky.currentVcsReference
+import com.atlassian.bitbucket.linky.LinkyFile
+import com.atlassian.bitbucket.linky.blame.blameLineReferenceProvider
+import com.atlassian.bitbucket.linky.revisionHash
 import com.google.common.cache.CacheBuilder
 import com.google.common.cache.CacheLoader
 import com.google.common.cache.LoadingCache
@@ -27,20 +29,12 @@ import java.util.concurrent.TimeUnit
 
 private val log = Logger.getInstance(LOGGER_NAME)
 
-typealias RelativePath = String
-typealias Revision = String
-
 sealed class LinkyActionContext
 
-data class LinkyFile(val virtualFile: VirtualFile, val relativePath: RelativePath) {
-    val name = virtualFile.name
-}
-
-data class LinkyFileActionContext(val project: Project,
-                                  val file: LinkyFile,
-                                  val repository: Repository,
-                                  val revision: Revision) : LinkyActionContext() {
-    fun getLinky() = ServiceManager.getService(project, BitbucketLinkyProvider::class.java).getBitbucketLinky(repository)
+data class LinkyFileActionContext(val linkyFile: LinkyFile) : LinkyActionContext() {
+    val project = linkyFile.repository.project
+    fun getLinky() = ServiceManager.getService(linkyFile.repository.project, BitbucketLinkyProvider::class.java)
+            .getBitbucketLinky(linkyFile)
 }
 
 object EmptyLinkyActionContext : LinkyActionContext()
@@ -77,15 +71,15 @@ class CachingLinkyActionContextProvider(val project: Project,
         if (file is VcsVirtualFile) {
             filePath = VcsUtil.getFilePath(file.getPath())
             repository = repositoryForFile(filePath)
-            fileRevision = file.fileRevision?.revisionNumber?.asString()
+            fileRevision = file.fileRevision?.revisionNumber?.revisionHash
         } else if (file is ContentRevisionVirtualFile) {
             filePath = file.contentRevision.file
             repository = repositoryForFile(filePath)
-            fileRevision = file.contentRevision.revisionNumber.asString()
+            fileRevision = file.contentRevision.revisionNumber.revisionHash
         } else {
             filePath = VcsUtil.getFilePath(file.path)
             repository = repositoryForFile(filePath)
-            fileRevision = repository?.currentVcsReference()
+            fileRevision = repository?.let { it.currentRevision ?: it.currentBranchName }
         }
 
         if (filePath == null) {
@@ -104,7 +98,7 @@ class CachingLinkyActionContextProvider(val project: Project,
         val relativePath = FileUtil.getRelativePath(repository.root.path, filePath.path, '/') ?:
                 return emptyLinkActionContext("empty relative path")
 
-        return LinkyFileActionContext(project, LinkyFile(file, relativePath), repository, fileRevision)
+        return LinkyFileActionContext(LinkyFile(file, repository, fileRevision, relativePath, repository.blameLineReferenceProvider()))
     }
 
     private fun fileTrackedStatus(project: Project, file: VirtualFile) =

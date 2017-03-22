@@ -24,7 +24,7 @@ abstract class AbstractFileSourceViewAction : DumbAwareAction() {
             val editor = CommonDataKeys.EDITOR.getData(event.dataContext)
             val lineSelections = editor?.let { getLineSelections(it) } ?: listOf()
             ctx.getLinky()
-                    ?.getSourceViewUri(ctx.file, ctx.revision, lineSelections)
+                    ?.getSourceViewUri(ctx.linkyFile, lineSelections)
                     ?.let { actionPerformed(ctx.project, it) }
         }
     }
@@ -67,15 +67,15 @@ abstract class AbstractFileSourceViewAction : DumbAwareAction() {
 
 class CopyFileUrlInBitbucketAction : AbstractFileSourceViewAction() {
     override fun actionPerformed(project: Project, fileSourceViewUri: URI) {
-        val toCopy = fileSourceViewUri.toASCIIString();
-        CopyPasteManager.getInstance().setContents(StringSelection(toCopy));
-        ActionUtil.showStatusBarPopupMessage(project, MessageType.INFO, toCopy + " has been copied");
+        val toCopy = fileSourceViewUri.toASCIIString()
+        CopyPasteManager.getInstance().setContents(StringSelection(toCopy))
+        ActionUtil.showStatusBarPopupMessage(project, MessageType.INFO, toCopy + " has been copied")
     }
 }
 
 class OpenFileInBitbucketAction : AbstractFileSourceViewAction() {
     override fun actionPerformed(project: Project, fileSourceViewUri: URI) {
-        ActionUtil.openUriInBrowser(project, fileSourceViewUri);
+        ActionUtil.openUriInBrowser(project, fileSourceViewUri)
     }
 }
 
