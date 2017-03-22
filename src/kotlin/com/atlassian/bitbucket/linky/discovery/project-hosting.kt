@@ -160,7 +160,7 @@ class ServerBitbucketRepositoryDiscoverer(private val serverRegistry: BitbucketS
 
     override fun getRepositoryRelativeUrlPath(remoteUrl: RemoteUrl): String? =
             parseRemoteUrlPath(remoteUrl)?.let {
-                val (appPath, projectKey, slug) = it
+                val (_, projectKey, slug) = it
                 "projects/$projectKey/repos/$slug"
             }
 

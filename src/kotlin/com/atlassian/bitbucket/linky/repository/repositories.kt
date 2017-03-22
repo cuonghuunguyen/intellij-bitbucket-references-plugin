@@ -4,6 +4,7 @@ import com.atlassian.bitbucket.linky.discovery.RemoteUrl
 import com.atlassian.bitbucket.linky.discovery.getRemoteUrls
 import com.intellij.dvcs.repo.Repository
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.vcs.AbstractVcs
 import com.intellij.openapi.vfs.VfsUtil
 import git4idea.GitUtil
 import git4idea.repo.GitRepository
@@ -42,8 +43,11 @@ class ProjectRepositoriesTraverser(private val project: Project) : RepositoriesT
     }
 }
 
-fun Repository.isGit() = this.vcs.keyInstanceMethod.name == "Git"
-fun Repository.isHg() = this.vcs.keyInstanceMethod.name == "hg4idea"
+fun AbstractVcs<*>.isGit() = this.keyInstanceMethod.name == "Git"
+fun AbstractVcs<*>.isHg() = this.keyInstanceMethod.name == "hg4idea"
+
+fun Repository.isGit() = this.vcs.isGit()
+fun Repository.isHg() = this.vcs.isHg()
 
 private fun isClassAvailable(className: String): Boolean {
     try {

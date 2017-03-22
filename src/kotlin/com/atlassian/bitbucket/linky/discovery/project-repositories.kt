@@ -9,7 +9,6 @@ import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vcs.ProjectLevelVcsManager
 import com.intellij.openapi.vcs.VcsListener
-import com.intellij.openapi.vfs.VirtualFile
 import rx.Completable
 import java.time.Duration
 import java.util.*
@@ -23,7 +22,7 @@ private val log = Logger.getInstance(LOGGER_NAME)
 
 interface BitbucketRepositoriesService {
     fun listBitbucketRepositories(): List<BitbucketRepository>
-    fun getBitbucketRepository(rootDirectory: VirtualFile): BitbucketRepository?
+    fun getBitbucketRepository(repository: Repository): BitbucketRepository?
     fun configurationChanged(awaitTimeout: Duration? = null)
 }
 
@@ -66,8 +65,8 @@ class DefaultBitbucketRepositoriesService(private val project: Project,
                     .sortedBy { it.repository.root.path }
                     .toList()
 
-    override fun getBitbucketRepository(rootDirectory: VirtualFile) =
-            repositories.entries.find { it.key.root == rootDirectory }?.value
+    override fun getBitbucketRepository(repository: Repository) =
+            repositories.entries.find { it.key == repository }?.value
 
     override fun configurationChanged(awaitTimeout: Duration?) {
         discoveryTaskFuture?.cancel(true)

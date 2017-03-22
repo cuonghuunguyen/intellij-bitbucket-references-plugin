@@ -5,10 +5,7 @@ import org.hamcrest.Matcher;
 import org.junit.Test;
 
 import static com.atlassian.bitbucket.linky.UriScheme.*;
-import static com.atlassian.bitbucket.linky.UriScheme.SSH;
-import static org.hamcrest.Matchers.is;
-import static org.hamcrest.Matchers.notNullValue;
-import static org.hamcrest.Matchers.nullValue;
+import static org.hamcrest.Matchers.*;
 import static org.junit.Assert.assertThat;
 
 public class HgRemoteUrlParserTest {

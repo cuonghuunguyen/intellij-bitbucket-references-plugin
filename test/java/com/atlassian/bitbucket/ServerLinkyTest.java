@@ -3,6 +3,7 @@ package com.atlassian.bitbucket;
 import com.atlassian.bitbucket.linky.BitbucketRepository;
 import com.atlassian.bitbucket.linky.LinesSelection;
 import com.atlassian.bitbucket.linky.ServerLinky;
+import com.atlassian.bitbucket.linky.actions.LinkyFile;
 import com.atlassian.bitbucket.linky.blame.BlameLineReferenceProvider;
 import com.atlassian.bitbucket.linky.hosting.BitbucketServer;
 import com.atlassian.bitbucket.linky.repository.BitbucketRepositorySettings;
@@ -42,17 +43,16 @@ public class ServerLinkyTest {
     private Repository repository;
 
     private MockVirtualFile root;
-    private MockVirtualFile file;
+    private MockVirtualFile virtualFile;
+    private LinkyFile linkyFile;
     private BitbucketRepository.Server server;
     private ServerLinky linky;
 
     @Before
     public void setUp() throws Exception {
-        root = new MockVirtualFile("root");
-        MockVirtualFile dir = new MockVirtualFile("dir");
-        dir.setParent(root);
-        file = new MockVirtualFile("file");
-        file.setParent(dir);
+        virtualFile = new MockVirtualFile("file");
+
+        linkyFile = new LinkyFile(virtualFile, "dir/file");
 
         BitbucketServer hosting = new BitbucketServer(UUID.randomUUID(), HttpUrl.parse("http://example.com:1234/path").uri());
         server = new BitbucketRepository.Server(repository, hosting, "someProject", "someSlug");
@@ -60,8 +60,6 @@ public class ServerLinkyTest {
         linky = new ServerLinky(server, settings, blameLineReferenceProvider);
 
         when(blameLineReferenceProvider.getBlameLineReference(any(), eq(239))).thenReturn(Optional.empty());
-        when(repository.getRoot()).thenReturn(root);
-        when(repository.getCurrentRevision()).thenReturn("someRevision");
     }
 
     @Test
@@ -69,7 +67,7 @@ public class ServerLinkyTest {
         when(blameLineReferenceProvider.getBlameLineReference(any(), eq(239))).thenReturn(
                 Optional.of(Pair.create("some/File", 405)));
 
-        URI commitUri = linky.getCommitViewUri("sha", file, 239);
+        URI commitUri = linky.getCommitViewUri("sha", linkyFile, 239);
 
         assertThat(commitUri, hasToString("http://example.com:1234/path/projects/someProject/repos/someSlug/commits/sha#some/File"));
     }
@@ -77,14 +75,14 @@ public class ServerLinkyTest {
     // TODO this doesn't actually work in Cloud, should be commits/branch/commit%2Fref
     @Test
     public void testGetCommitViewUriWithBranchReference() {
-        URI commitUri = linky.getCommitViewUri("commit/ref", file, 239);
+        URI commitUri = linky.getCommitViewUri("commit/ref", linkyFile, 239);
 
         assertThat(commitUri, hasToString("http://example.com:1234/path/projects/someProject/repos/someSlug/commits/commit%2Fref"));
     }
 
     @Test
     public void testGetCommitViewUriWithShaReference() {
-        URI commitUri = linky.getCommitViewUri("abcdef", file, 239);
+        URI commitUri = linky.getCommitViewUri("abcdef", linkyFile, 239);
 
         assertThat(commitUri, hasToString("http://example.com:1234/path/projects/someProject/repos/someSlug/commits/abcdef"));
     }
@@ -98,14 +96,14 @@ public class ServerLinkyTest {
 
     @Test
     public void testGetSourceViewUriForFile() {
-        URI sourceUri = linky.getSourceViewUri(file, Collections.emptyList());
+        URI sourceUri = linky.getSourceViewUri(linkyFile, "someRevision", Collections.emptyList());
 
         assertThat(sourceUri, hasToString("http://example.com:1234/path/projects/someProject/repos/someSlug/browse/dir/file?at=someRevision"));
     }
 
     @Test
     public void testGetSourceViewUriForFileWithSelections() {
-        URI sourceUri = linky.getSourceViewUri(file, ImmutableList.of(LinesSelection.of(1, 7), LinesSelection.of(239, 405)));
+        URI sourceUri = linky.getSourceViewUri(linkyFile, "someRevision", ImmutableList.of(LinesSelection.of(1, 7), LinesSelection.of(239, 405)));
 
         assertThat(sourceUri, hasToString("http://example.com:1234/path/projects/someProject/repos/someSlug/browse/dir/file?at=someRevision#1-7,239-405"));
     }
