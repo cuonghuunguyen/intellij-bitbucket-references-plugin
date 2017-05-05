@@ -17,10 +17,7 @@ import com.intellij.openapi.components.ServiceManager
 import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.io.FileUtil
-import com.intellij.openapi.vcs.FilePath
-import com.intellij.openapi.vcs.FileStatus
-import com.intellij.openapi.vcs.FileStatusManager
-import com.intellij.openapi.vcs.ProjectLevelVcsManager
+import com.intellij.openapi.vcs.*
 import com.intellij.openapi.vcs.vfs.ContentRevisionVirtualFile
 import com.intellij.openapi.vcs.vfs.VcsVirtualFile
 import com.intellij.openapi.vfs.VirtualFile
@@ -79,7 +76,8 @@ class CachingLinkyActionContextProvider(val project: Project,
         } else {
             filePath = VcsUtil.getFilePath(file.path)
             repository = repositoryForFile(filePath)
-            fileRevision = repository?.let { it.currentRevision ?: it.currentBranchName }
+            fileRevision = VcsDataKeys.VCS_FILE_REVISION.getData(context)?.revisionNumber?.revisionHash ?:
+                    repository?.let { it.currentRevision ?: it.currentBranchName }
         }
 
         if (filePath == null) {
