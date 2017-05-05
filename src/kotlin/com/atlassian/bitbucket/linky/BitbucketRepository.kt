@@ -1,5 +1,6 @@
 package com.atlassian.bitbucket.linky
 
+import com.atlassian.bitbucket.linky.discovery.RemoteUrl
 import com.atlassian.bitbucket.linky.hosting.BitbucketCloud
 import com.atlassian.bitbucket.linky.hosting.BitbucketServer
 import com.atlassian.bitbucket.linky.repository.isGit
@@ -7,37 +8,47 @@ import com.atlassian.bitbucket.linky.repository.isHg
 import com.intellij.dvcs.repo.Repository
 import okhttp3.HttpUrl
 
-sealed class BitbucketRepository(val repository: Repository, val slug: String) {
+sealed class BitbucketRepository(val repository: Repository,
+                                 val remoteUrl: RemoteUrl,
+                                 val slug: String) {
     abstract val baseUri: HttpUrl
 
+    abstract val fullSlug: String
+
     class Cloud(repository: Repository,
+                remoteUrl: RemoteUrl,
                 val hosting: BitbucketCloud,
                 val owner: String,
-                slug: String) : BitbucketRepository(repository, slug) {
+                slug: String) : BitbucketRepository(repository, remoteUrl, slug) {
         override val baseUri: HttpUrl
             get() = HttpUrl.get(hosting.baseUri).newBuilder()
                     .addPathSegment(owner)
                     .addPathSegment(slug)
                     .build()
+        override val fullSlug: String
+            get() = "$owner/$slug"
 
         override fun toString(): String {
-            return "BitbucketCloudRepository{$owner/$slug}"
+            return "BitbucketCloudRepository{$fullSlug}"
         }
     }
 
     class Server(repository: Repository,
+                 remoteUrl: RemoteUrl,
                  val hosting: BitbucketServer,
                  val projectKey: String,
-                 slug: String) : BitbucketRepository(repository, slug) {
+                 slug: String) : BitbucketRepository(repository, remoteUrl, slug) {
         override val baseUri: HttpUrl
             get() = HttpUrl.get(hosting.baseUri).newBuilder()
                     .addPathSegment("projects").addPathSegment(projectKey)
                     .addPathSegment("repos")
                     .addPathSegment(slug)
                     .build()
+        override val fullSlug: String
+            get() = "$projectKey/$slug"
 
         override fun toString(): String {
-            return "BitbucketServerRepository{$projectKey/$slug}"
+            return "BitbucketServerRepository{$fullSlug}"
         }
     }
 

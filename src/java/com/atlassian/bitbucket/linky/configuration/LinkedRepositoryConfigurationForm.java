@@ -1,12 +1,19 @@
 package com.atlassian.bitbucket.linky.configuration;
 
 import com.atlassian.bitbucket.linky.BitbucketRepository;
-import com.atlassian.bitbucket.linky.repository.BitbucketRepositorySettings;
+import com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesService;
+import com.atlassian.bitbucket.linky.discovery.RemoteUrl;
+import com.atlassian.bitbucket.linky.repository.RepositoriesKt;
+import com.atlassian.bitbucket.linky.repository.RepositorySettings;
 import com.atlassian.bitbucket.linky.repository.SettingKey;
+import com.intellij.dvcs.repo.Repository;
 import com.intellij.ide.BrowserUtil;
 import com.intellij.openapi.options.Configurable;
 import com.intellij.openapi.options.ConfigurationException;
+import com.intellij.openapi.ui.ComboBox;
+import com.intellij.ui.CollectionComboBoxModel;
 import com.intellij.ui.DocumentAdapter;
+import com.intellij.ui.ListCellRendererWrapper;
 import com.intellij.ui.components.JBTextField;
 import org.apache.commons.lang.StringUtils;
 import org.jetbrains.annotations.Nls;
@@ -18,20 +25,38 @@ import javax.swing.event.DocumentEvent;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.*;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class LinkedRepositoryConfigurationForm implements Configurable {
-    private final TwoStepBitbucketRepositorySettings settings;
-    private final BitbucketRepository repository;
+    private final TwoStepRepositorySettings settings;
+    private final Repository repository;
+    private final BitbucketRepositoriesService bitbucketRepositoriesService;
 
     private JBTextField branchNameTextField;
     private JPanel mainPanel;
     private JLabel urlLabel;
+    private JRadioButton automaticRadioButton;
+    private JRadioButton fixedRadioButton;
+    private ComboBox bbReposComboBox;
 
-    public LinkedRepositoryConfigurationForm(BitbucketRepositorySettings settings, BitbucketRepository bitbucketRepository) {
-        this.settings = new TwoStepBitbucketRepositorySettings(settings);
-        this.repository = bitbucketRepository;
+    private BitbucketRepository currentBitbucketRepository;
 
-        urlLabel.setText("<html><a href=\"#\">" + bitbucketRepository.getBaseUri().toString() + "</a></html>");
+    private AtomicBoolean updatingState = new AtomicBoolean(false);
+
+    public LinkedRepositoryConfigurationForm(RepositorySettings settings,
+                                             Repository repository,
+                                             BitbucketRepositoriesService bitbucketRepositoriesService) {
+        this.settings = new TwoStepRepositorySettings(settings);
+        this.repository = repository;
+        this.bitbucketRepositoriesService = bitbucketRepositoriesService;
+
+        List<BitbucketRepository> bbRepos = new ArrayList<>(bitbucketRepositoriesService.getBitbucketRepositories(repository).values());
+        bbReposComboBox.setModel(new CollectionComboBoxModel<>(bbRepos));
+
+        automaticRadioButton.addActionListener(event -> remoteSelectionChanged());
+        fixedRadioButton.addActionListener(event -> remoteSelectionChanged());
     }
 
     @Override
@@ -68,8 +93,26 @@ public class LinkedRepositoryConfigurationForm implements Configurable {
 
     @Override
     public void reset() {
+        updatingState.set(true);
+
         settings.reset();
         branchNameTextField.setText(settings.getProperty(repository, SettingKey.PULL_REQUEST_DEFAULT_TARGET_BRANCH_NAME, ""));
+
+        Optional<RemoteUrl> fixedRemoteUrl = getFixedRemoteUrl();
+        if (fixedRemoteUrl.isPresent()) {
+            BitbucketRepository bbRepo = bitbucketRepositoriesService.getBitbucketRepositories(repository).get(fixedRemoteUrl.get());
+            bbReposComboBox.setSelectedItem(bbRepo);
+            fixedBitbucketRepositoryEnabled(bbRepo);
+        } else {
+            automaticSelectionEnabled();
+        }
+
+        updatingState.set(false);
+    }
+
+    private Optional<RemoteUrl> getFixedRemoteUrl() {
+        return Optional.ofNullable(settings.getProperty(repository, SettingKey.ALWAYS_LINK_TO_SELECTED_REMOTE, null))
+                .flatMap(fixedRemote -> Optional.ofNullable(RemoteUrl.Companion.parse(fixedRemote)));
     }
 
     private void createUIComponents() {
@@ -78,9 +121,18 @@ public class LinkedRepositoryConfigurationForm implements Configurable {
         urlLabel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                BrowserUtil.browse(repository.getBaseUri().uri());
+                BrowserUtil.browse(currentBitbucketRepository.getBaseUri().uri());
             }
         });
+
+        bbReposComboBox = new ComboBox();
+        bbReposComboBox.setRenderer(new ListCellRendererWrapper<BitbucketRepository>() {
+            @Override
+            public void customize(JList list, BitbucketRepository bbRepo, int index, boolean selected, boolean hasFocus) {
+                setText(String.format("<html><b>%s:</b> %s</html>", bbRepo.getClass().getSimpleName(), bbRepo.getFullSlug()));
+            }
+        });
+        bbReposComboBox.addActionListener(e -> remoteSelectionChanged());
 
         branchNameTextField = new JBTextField();
         branchNameTextField.getEmptyText().setText("<default branch>");
@@ -98,5 +150,47 @@ public class LinkedRepositoryConfigurationForm implements Configurable {
                 }
             }
         });
+    }
+
+    private void remoteSelectionChanged() {
+        if (updatingState.get()) {
+            return;
+        }
+
+        if (automaticRadioButton.isSelected()) {
+            settings.removeProperty(repository, SettingKey.ALWAYS_LINK_TO_SELECTED_REMOTE);
+            automaticSelectionEnabled();
+        } else {
+            BitbucketRepository bbRepo = (BitbucketRepository) bbReposComboBox.getSelectedItem();
+            settings.setProperty(repository, SettingKey.ALWAYS_LINK_TO_SELECTED_REMOTE, bbRepo.getRemoteUrl().serialize());
+            fixedBitbucketRepositoryEnabled(bbRepo);
+        }
+    }
+
+    private void automaticSelectionEnabled() {
+        Map<RemoteUrl, BitbucketRepository> bbRepos = bitbucketRepositoriesService.getBitbucketRepositories(repository);
+        RepositoriesKt.getOrderedRemoteUrls(repository).stream()
+                .map(bbRepos::get)
+                .filter(Objects::nonNull)
+                .findFirst()
+                .ifPresent(bbRepo -> currentBitbucketRepository = bbRepo);
+        updateBitbucketUrl();
+
+        automaticRadioButton.setSelected(true);
+        fixedRadioButton.setSelected(false);
+        bbReposComboBox.setEnabled(false);
+    }
+
+    private void fixedBitbucketRepositoryEnabled(BitbucketRepository bbRepo) {
+        currentBitbucketRepository = bbRepo;
+        updateBitbucketUrl();
+
+        automaticRadioButton.setSelected(false);
+        fixedRadioButton.setSelected(true);
+        bbReposComboBox.setEnabled(true);
+    }
+
+    private void updateBitbucketUrl() {
+        urlLabel.setText("<html><a href=\"#\">" + currentBitbucketRepository.getBaseUri().toString() + "</a></html>");
     }
 }

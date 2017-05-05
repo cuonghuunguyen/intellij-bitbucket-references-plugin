@@ -1,7 +1,8 @@
-package com.atlassian.bitbucket.linky.discovery
+package com.atlassian.bitbucket.linky.repository
 
 import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
 import com.atlassian.bitbucket.linky.UriScheme
+import com.atlassian.bitbucket.linky.discovery.RemoteUrl
 import com.intellij.openapi.diagnostic.Logger
 import org.zmlx.hg4idea.repo.HgRepository
 import java.net.URI
@@ -10,20 +11,16 @@ import java.net.URISyntaxException
 private val log = Logger.getInstance(LOGGER_NAME)
 private val remoteUrlParser: HgRemoteUrlParser = HgRemoteUrlParser()
 
+fun HgRepository.getCurrentRemoteUrl(): RemoteUrl? =
+        repositoryConfig.defaultPushPath?.let { remoteUrlParser.parseRemoteUrl(it) }
+
 fun HgRepository.getRemoteUrls(): List<RemoteUrl> =
-        getSortedRemotes()
+        repositoryConfig.paths
                 .distinct()
                 .map { remoteUrlParser.parseRemoteUrl(it) }
                 .filterNotNull()
 
-private fun HgRepository.getSortedRemotes(): List<String> =
-        repositoryConfig.defaultPath.let { mainRemote ->
-            listOf(mainRemote)
-                    .plus(repositoryConfig.paths.filterNot { it == mainRemote })
-                    .filterNotNull()
-        }
-
-internal class HgRemoteUrlParser {
+private class HgRemoteUrlParser {
 
     fun parseRemoteUrl(url: String): RemoteUrl? {
         val urlToParse = url.toLowerCase()
@@ -36,14 +33,13 @@ internal class HgRemoteUrlParser {
     }
 
     private fun parseRemoteCoordinates(uri: URI): RemoteUrl? {
-        val maybeScheme = UriScheme.forName(uri.scheme)
+        val scheme = UriScheme.forName(uri.scheme)
 
-        if (!maybeScheme.isPresent) {
+        if (scheme == null) {
             log.warn("Unknown scheme '${uri.scheme}' in the URI '$uri'")
             return null
         }
 
-        val scheme = maybeScheme.get()
         val host = uri.host
         val port = uri.port
         var path = uri.path ?: ""

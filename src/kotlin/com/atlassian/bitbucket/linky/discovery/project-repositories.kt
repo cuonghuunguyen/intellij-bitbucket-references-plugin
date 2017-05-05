@@ -2,6 +2,9 @@ package com.atlassian.bitbucket.linky.discovery
 
 import com.atlassian.bitbucket.linky.BitbucketRepository
 import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
+import com.atlassian.bitbucket.linky.repository.RepositorySettings
+import com.atlassian.bitbucket.linky.repository.SettingKey
+import com.atlassian.bitbucket.linky.repository.getOrderedRemoteUrls
 import com.google.common.util.concurrent.ThreadFactoryBuilder
 import com.intellij.dvcs.repo.Repository
 import com.intellij.openapi.components.AbstractProjectComponent
@@ -21,16 +24,18 @@ import java.util.concurrent.atomic.AtomicInteger
 private val log = Logger.getInstance(LOGGER_NAME)
 
 interface BitbucketRepositoriesService {
-    fun listBitbucketRepositories(): List<BitbucketRepository>
+    fun getBitbucketRepositories(repository: Repository): Map<RemoteUrl, BitbucketRepository>
     fun getBitbucketRepository(repository: Repository): BitbucketRepository?
+
     fun configurationChanged(awaitTimeout: Duration? = null)
 }
 
 class DefaultBitbucketRepositoriesService(private val project: Project,
-                                          private val discoveryService: BitbucketRepositoriesDiscoveryService) :
+                                          private val discoveryService: BitbucketRepositoriesDiscoveryService,
+                                          private val repositorySettings: RepositorySettings) :
         AbstractProjectComponent(project), BitbucketRepositoriesService, VcsListener {
     private val discoveryDelay = Duration.ofMinutes(10)
-    private val repositories: MutableMap<Repository, BitbucketRepository> = ConcurrentHashMap(8)
+    private val repositories: MutableMap<Repository, MutableMap<RemoteUrl, BitbucketRepository>> = ConcurrentHashMap()
     private val discoveryExecutor = Executors.newSingleThreadScheduledExecutor(
             ThreadFactoryBuilder()
                     .setNameFormat("bitbucket-reference-plugin-remote-discoverer-%d")
@@ -38,12 +43,14 @@ class DefaultBitbucketRepositoriesService(private val project: Project,
                     .build())
     private val discoveryFinished = AtomicInteger(0)
     private val discoveryTask = Runnable {
-        val seenFinishedCount = discoveryFinished.get()
-        // exclude already resolved repositories
-        discoveryService.discoverBitbucketRepositories(repositories.keys)
-                .doOnCompleted { discoveryFinished.compareAndSet(seenFinishedCount, seenFinishedCount + 1) }
+        discoveryService.discoverBitbucketRepositories()
+                .doOnCompleted { discoveryFinished.incrementAndGet() }
                 .subscribe(
-                        { repo -> repositories.put(repo.repository, repo.bitbucketRepository) },
+                        { (repository, remoteUrl, bitbucketRepository) ->
+                            repositories
+                                    .getOrPut(repository) { ConcurrentHashMap() }
+                                    .putIfAbsent(remoteUrl, bitbucketRepository)
+                        },
                         { error ->
                             if (error is NoSuchElementException) {
                                 log.info("No Bitbucket repositories discovered in the project", error)
@@ -60,13 +67,16 @@ class DefaultBitbucketRepositoriesService(private val project: Project,
                 .subscribe(ProjectLevelVcsManager.VCS_CONFIGURATION_CHANGED, this)
     }
 
-    override fun listBitbucketRepositories(): List<BitbucketRepository> =
-            repositories.values
-                    .sortedBy { it.repository.root.path }
-                    .toList()
+    override fun getBitbucketRepositories(repository: Repository): Map<RemoteUrl, BitbucketRepository> {
+        return repositories[repository] ?: emptyMap()
+    }
 
     override fun getBitbucketRepository(repository: Repository) =
-            repositories.entries.find { it.key == repository }?.value
+            getBitbucketRepositories(repository).let { bbRepos ->
+                repository.remoteUrlCandidates()
+                        .find { bbRepos.keys.contains(it) }
+                        ?.let { bbRepos[it] }
+            }
 
     override fun configurationChanged(awaitTimeout: Duration?) {
         discoveryTaskFuture?.cancel(true)
@@ -87,4 +97,13 @@ class DefaultBitbucketRepositoriesService(private val project: Project,
     override fun directoryMappingChanged() {
         configurationChanged()
     }
+
+    private fun Repository.remoteUrlCandidates(): List<RemoteUrl> =
+            // if specific remote URL is defined in properties, use it
+            repositorySettings.getProperty(this, SettingKey.ALWAYS_LINK_TO_SELECTED_REMOTE)
+                    // fallback to remote URL selected based on the repository
+                    ?.let { serializedRemote -> RemoteUrl.parse(serializedRemote) }
+                    ?.let { listOf(it) }
+                    // same for the case when no specific remote URL is defined
+                    ?: getOrderedRemoteUrls()
 }

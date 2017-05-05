@@ -1,43 +1,36 @@
-package com.atlassian.bitbucket.linky.discovery
+package com.atlassian.bitbucket.linky.repository
 
 import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
 import com.atlassian.bitbucket.linky.UriScheme
-import com.intellij.openapi.diagnostic.Logger
+import com.atlassian.bitbucket.linky.discovery.RemoteUrl
 import git4idea.GitUtil
 import git4idea.repo.GitRemote
 import git4idea.repo.GitRepository
-import java.net.URI
-import java.net.URISyntaxException
-import java.util.*
 
-private val log = Logger.getInstance(LOGGER_NAME)
+private val log = com.intellij.openapi.diagnostic.Logger.getInstance(LOGGER_NAME)
 private val remoteUrlParser = GitRemoteUrlParser()
 
+fun GitRepository.getCurrentRemoteUrl(): RemoteUrl? =
+        getMainRemote()?.pushUrls?.first()?.let { remoteUrlParser.parseRemoteUrl(it) }
+
 fun GitRepository.getRemoteUrls(): List<RemoteUrl> =
-        getSortedRemotes()
-                .flatMap { it.urls }
+        remotes.flatMap { it.pushUrls }
                 .distinct()
                 .map { remoteUrlParser.parseRemoteUrl(it) }
                 .filterNotNull()
 
-private fun GitRepository.getMainRemote(): Optional<GitRemote> {
+private fun GitRepository.getMainRemote(): GitRemote? {
     val trackInfo = GitUtil.getTrackInfoForCurrentBranch(this)
     if (trackInfo != null) {
-        return Optional.of(trackInfo.remote)
+        return trackInfo.remote
     }
 
     val defaultRemote = GitUtil.getDefaultRemote(remotes)
     if (defaultRemote != null) {
-        return Optional.of(defaultRemote)
+        return defaultRemote
     }
 
-    return Optional.ofNullable(remotes.firstOrNull())
-}
-
-private fun GitRepository.getSortedRemotes(): List<GitRemote> {
-    return getMainRemote()
-            .map { mainRemote -> listOf(mainRemote) + remotes.filterNot { it == mainRemote } }
-            .orElse(ArrayList(remotes))
+    return null
 }
 
 private class GitRemoteUrlParser {
@@ -47,22 +40,21 @@ private class GitRemoteUrlParser {
             urlToParse = "ssh://$urlToParse"
         }
         try {
-            return parseRemoteCoordinates(URI(urlToParse))
-        } catch(e: URISyntaxException) {
+            return parseRemoteCoordinates(java.net.URI(urlToParse))
+        } catch(e: java.net.URISyntaxException) {
             log.warn("Failed to parse URI '$url' -> '$urlToParse'")
             return null
         }
     }
 
-    private fun parseRemoteCoordinates(uri: URI): RemoteUrl? {
-        val maybeScheme = UriScheme.forName(uri.scheme)
+    private fun parseRemoteCoordinates(uri: java.net.URI): RemoteUrl? {
+        val scheme = UriScheme.forName(uri.scheme)
 
-        if (!maybeScheme.isPresent) {
+        if (scheme == null) {
             log.warn("Unknown scheme '${uri.scheme}' in the URI '$uri'")
             return null
         }
 
-        val scheme = maybeScheme.get()
         var host = uri.host
         val port = uri.port
         val authority = uri.authority

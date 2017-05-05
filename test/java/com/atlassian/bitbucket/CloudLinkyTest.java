@@ -1,12 +1,10 @@
 package com.atlassian.bitbucket;
 
-import com.atlassian.bitbucket.linky.BitbucketRepository;
-import com.atlassian.bitbucket.linky.CloudLinky;
-import com.atlassian.bitbucket.linky.LinesSelection;
-import com.atlassian.bitbucket.linky.LinkyFile;
+import com.atlassian.bitbucket.linky.*;
 import com.atlassian.bitbucket.linky.blame.LineBlamer;
+import com.atlassian.bitbucket.linky.discovery.RemoteUrl;
 import com.atlassian.bitbucket.linky.hosting.BitbucketCloud;
-import com.atlassian.bitbucket.linky.repository.BitbucketRepositorySettings;
+import com.atlassian.bitbucket.linky.repository.RepositorySettings;
 import com.google.common.collect.ImmutableList;
 import com.intellij.dvcs.repo.Repository;
 import com.intellij.mock.MockVirtualFile;
@@ -34,7 +32,7 @@ public class CloudLinkyTest {
     public MockitoRule rule = MockitoJUnit.rule();
 
     @Mock
-    private BitbucketRepositorySettings settings;
+    private RepositorySettings settings;
     @Mock
     private LineBlamer lineBlamer;
     @Mock
@@ -48,8 +46,10 @@ public class CloudLinkyTest {
         MockVirtualFile virtualFile = new MockVirtualFile("file");
         linkyFile = new LinkyFile(virtualFile, repository, "someRevision", "dir/file", lineBlamer);
 
+        RemoteUrl remoteUrl = new RemoteUrl(UriScheme.HTTP, "example.com", 80, "/");
+
         BitbucketCloud hosting = new BitbucketCloud(UUID.randomUUID(), HttpUrl.parse("http://example.com:1234/path").uri());
-        BitbucketRepository.Cloud cloud = new BitbucketRepository.Cloud(repository, hosting, "someOwner", "someSlug");
+        BitbucketRepository.Cloud cloud = new BitbucketRepository.Cloud(repository, remoteUrl, hosting, "someOwner", "someSlug");
         linky = new CloudLinky(cloud, settings);
 
         when(lineBlamer.blameLine(linkyFile, 239)).thenReturn(null);

@@ -1,6 +1,6 @@
 package com.atlassian.bitbucket.linky
 
-import com.atlassian.bitbucket.linky.repository.BitbucketRepositorySettings
+import com.atlassian.bitbucket.linky.repository.RepositorySettings
 import com.atlassian.bitbucket.linky.repository.SettingKey
 import com.atlassian.bitbucket.linky.util.LineSelections.collectLinesSelections
 import java.net.URI
@@ -39,7 +39,7 @@ interface BitbucketLinky {
 }
 
 class CloudLinky(private val cloud: BitbucketRepository.Cloud,
-                 private val settings: BitbucketRepositorySettings) : BitbucketLinky {
+                 private val settings: RepositorySettings) : BitbucketLinky {
     private val sourceViewRelativePath = "src"
 
     override fun getBaseUri(): URI = cloud.baseUri.uri()
@@ -78,7 +78,7 @@ class CloudLinky(private val cloud: BitbucketRepository.Cloud,
                                     .addPathSegment("new")
                                     .addQueryParameter("source", it)
                                     .apply {
-                                        settings.getProperty(cloud, SettingKey.PULL_REQUEST_DEFAULT_TARGET_BRANCH_NAME)?.let {
+                                        settings.getProperty(cloud.repository, SettingKey.PULL_REQUEST_DEFAULT_TARGET_BRANCH_NAME)?.let {
                                             addQueryParameter("dest", it)
                                         }
                                     }
@@ -88,7 +88,7 @@ class CloudLinky(private val cloud: BitbucketRepository.Cloud,
 }
 
 class ServerLinky(private val server: BitbucketRepository.Server,
-                  private val settings: BitbucketRepositorySettings) : BitbucketLinky {
+                  private val settings: RepositorySettings) : BitbucketLinky {
     private val sourceViewRelativePath = "browse"
 
     override fun getBaseUri(): URI = server.baseUri.uri()
@@ -128,7 +128,7 @@ class ServerLinky(private val server: BitbucketRepository.Server,
                             .query("create")
                             .addQueryParameter("sourceBranch", it)
                             .apply {
-                                settings.getProperty(server, SettingKey.PULL_REQUEST_DEFAULT_TARGET_BRANCH_NAME)?.let {
+                                settings.getProperty(server.repository, SettingKey.PULL_REQUEST_DEFAULT_TARGET_BRANCH_NAME)?.let {
                                     addQueryParameter("targetBranch", it)
                                 }
                             }

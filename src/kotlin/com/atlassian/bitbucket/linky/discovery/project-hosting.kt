@@ -21,10 +21,12 @@ import java.util.regex.Pattern
 private val log = Logger.getInstance(LOGGER_NAME)
 
 interface BitbucketRepositoriesDiscoveryService {
-    fun discoverBitbucketRepositories(excludeRepositories: Collection<Repository> = emptyList()): Observable<RepositoryHostedOnBitbucket>
+    fun discoverBitbucketRepositories(): Observable<RepositoryHostedOnBitbucket>
 }
 
-data class RepositoryHostedOnBitbucket(val repository: Repository, val bitbucketRepository: BitbucketRepository)
+data class RepositoryHostedOnBitbucket(val repository: Repository,
+                                       val remoteUrl: RemoteUrl,
+                                       val bitbucketRepository: BitbucketRepository)
 
 data class RemoteUrl(val scheme: UriScheme, val hostname: String, val port: Int, val path: String) {
     init {
@@ -35,28 +37,36 @@ data class RemoteUrl(val scheme: UriScheme, val hostname: String, val port: Int,
             throw IllegalArgumentException("Path '$path' should not end with a slash")
         }
     }
+
+    fun serialize() = URI(scheme.presentation, null, hostname, port, path, null, null).toString()
+
+    companion object {
+        fun parse(string: String): RemoteUrl? {
+            val url = URI.create(string)
+            return UriScheme.forName(url.scheme)
+                    ?.let { RemoteUrl(it, url.host, url.port, url.path) }
+        }
+    }
 }
 
 class DefaultBitbucketRepositoriesDiscoveryService(private val projectRepositoriesTraverser: ProjectRepositoriesTraverser,
                                                    private val cloudDiscoverer: CloudBitbucketRepositoryDiscoverer,
                                                    private val serverDiscoverer: ServerBitbucketRepositoryDiscoverer) : BitbucketRepositoriesDiscoveryService {
 
-    override fun discoverBitbucketRepositories(excludeRepositories: Collection<Repository>): Observable<RepositoryHostedOnBitbucket> {
+    override fun discoverBitbucketRepositories(): Observable<RepositoryHostedOnBitbucket> {
         return Observable
-                .from(projectRepositoriesTraverser
-                        .traverseRepositories()
-                        .filter { it !in excludeRepositories })
+                .from(projectRepositoriesTraverser.traverseRepositories())
                 .flatMap { repository ->
                     val remoteUrls = repository.getRemoteUrls()
                     Observable.from(remoteUrls)
-                            .flatMap {
+                            .flatMap { remoteUrl ->
                                 Observable.concat(
-                                        cloudDiscoverer.discover(repository, it),
-                                        serverDiscoverer.discover(repository, it),
-                                        cloudDiscoverer.discover(repository, it, active = true),
-                                        serverDiscoverer.discover(repository, it, active = true))
+                                        cloudDiscoverer.discover(repository, remoteUrl),
+                                        serverDiscoverer.discover(repository, remoteUrl),
+                                        cloudDiscoverer.discover(repository, remoteUrl, active = true),
+                                        serverDiscoverer.discover(repository, remoteUrl, active = true))
                                         .first()
-                                        .map { RepositoryHostedOnBitbucket(repository, it) }
+                                        .map { RepositoryHostedOnBitbucket(repository, remoteUrl, it) }
                                         .onErrorResumeNext(Observable.empty())
                             }
                 }
@@ -84,10 +94,10 @@ class CloudBitbucketRepositoryDiscoverer(private val cloudRegistry: BitbucketClo
                 val (scheme, host, port, path) = remoteUrl
                 log.debug("Remote URL path '$path' matches Bitbucket Cloud repository path pattern")
                 discoverCloudHosting(scheme, host, port, active)
-                        .map {
+                        .map { hosting ->
                             val owner = matcher.group(1)
                             val slug = matcher.group(2)
-                            BitbucketRepository.Cloud(repository, it, owner, slug)
+                            BitbucketRepository.Cloud(repository, remoteUrl, hosting, owner, slug)
                         }
             } else {
                 Observable.empty()
@@ -142,7 +152,7 @@ class ServerBitbucketRepositoryDiscoverer(private val serverRegistry: BitbucketS
                 val (appPath, projectKey, slug) = triple
                 log.debug("Remote URL path '$path' matches Bitbucket Server repository path pattern")
                 discoverServerHosting(scheme, host, port, appPath, active)
-                        .map { BitbucketRepository.Server(repository, it, projectKey, slug) }
+                        .map { hosting -> BitbucketRepository.Server(repository, remoteUrl, hosting, projectKey, slug) }
             } else {
                 Observable.empty()
             }

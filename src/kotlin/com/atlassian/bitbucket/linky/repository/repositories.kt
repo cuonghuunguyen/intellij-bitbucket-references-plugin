@@ -1,7 +1,6 @@
 package com.atlassian.bitbucket.linky.repository
 
 import com.atlassian.bitbucket.linky.discovery.RemoteUrl
-import com.atlassian.bitbucket.linky.discovery.getRemoteUrls
 import com.intellij.dvcs.repo.Repository
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vcs.AbstractVcs
@@ -58,6 +57,13 @@ private fun isClassAvailable(className: String): Boolean {
     }
 }
 
+fun Repository.getCurrentRemoteUrl(): RemoteUrl? =
+        if (this.isGit() && this is GitRepository) {
+            this.getCurrentRemoteUrl()
+        } else if (this.isHg() && this is HgRepository) {
+            this.getCurrentRemoteUrl()
+        } else null
+
 fun Repository.getRemoteUrls(): List<RemoteUrl> =
         if (this.isGit() && this is GitRepository) {
             this.getRemoteUrls()
@@ -66,5 +72,10 @@ fun Repository.getRemoteUrls(): List<RemoteUrl> =
         } else {
             emptyList()
         }
+
+fun Repository.getOrderedRemoteUrls(): List<RemoteUrl> =
+        getCurrentRemoteUrl()
+                ?.let { current -> listOf(current) + getRemoteUrls().filterNot { it == current } }
+                ?: getRemoteUrls()
 
 fun Repository.getRelativePathInProject() = StringUtils.defaultIfEmpty(VfsUtil.getRelativePath(root, project.baseDir), "/")

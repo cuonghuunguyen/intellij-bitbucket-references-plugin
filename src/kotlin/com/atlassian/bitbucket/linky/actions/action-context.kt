@@ -34,7 +34,7 @@ sealed class LinkyActionContext
 data class LinkyFileActionContext(val linkyFile: LinkyFile) : LinkyActionContext() {
     val project = linkyFile.repository.project
     fun getLinky() = ServiceManager.getService(linkyFile.repository.project, BitbucketLinkyProvider::class.java)
-            .getBitbucketLinky(linkyFile)
+            .getBitbucketLinky(linkyFile.repository)
 }
 
 object EmptyLinkyActionContext : LinkyActionContext()

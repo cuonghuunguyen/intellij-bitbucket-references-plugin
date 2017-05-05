@@ -4,9 +4,9 @@ import com.atlassian.bitbucket.linky.BitbucketRepository;
 import com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesService;
 import com.atlassian.bitbucket.linky.discovery.CloudBitbucketRepositoryDiscoverer;
 import com.atlassian.bitbucket.linky.discovery.ServerBitbucketRepositoryDiscoverer;
-import com.atlassian.bitbucket.linky.repository.BitbucketRepositorySettings;
 import com.atlassian.bitbucket.linky.repository.ProjectRepositoriesTraverser;
 import com.atlassian.bitbucket.linky.repository.RepositoriesKt;
+import com.atlassian.bitbucket.linky.repository.RepositorySettings;
 import com.intellij.dvcs.repo.Repository;
 import com.intellij.ide.BrowserUtil;
 import com.intellij.openapi.options.Configurable;
@@ -52,10 +52,10 @@ public class MainConfigurationForm implements SearchableConfigurable, Configurab
     private final BitbucketRepositoriesService bitbucketRepositoriesService;
     private final CloudBitbucketRepositoryDiscoverer cloudBitbucketRepositoryDiscoverer;
     private final ServerBitbucketRepositoryDiscoverer serverBitbucketRepositoryDiscoverer;
-    private final BitbucketRepositorySettings bitbucketRepositorySettings;
+    private final RepositorySettings repositorySettings;
 
     private final Map<Repository, LinkConfigurationForm> linkableForms = new HashMap<>();
-    private final Map<BitbucketRepository, LinkedRepositoryConfigurationForm> linkedForms = new HashMap<>();
+    private final Map<Repository, LinkedRepositoryConfigurationForm> linkedForms = new HashMap<>();
 
     private Repository lastSelectedRepository;
 
@@ -82,13 +82,13 @@ public class MainConfigurationForm implements SearchableConfigurable, Configurab
                                  BitbucketRepositoriesService bitbucketRepositoriesService,
                                  CloudBitbucketRepositoryDiscoverer cloudBitbucketRepositoryDiscoverer,
                                  ServerBitbucketRepositoryDiscoverer serverBitbucketRepositoryDiscoverer,
-                                 BitbucketRepositorySettings bitbucketRepositorySettings) {
+                                 RepositorySettings repositorySettings) {
         this.project = project;
         this.repositoriesTraverser = repositoriesTraverser;
         this.bitbucketRepositoriesService = bitbucketRepositoriesService;
         this.cloudBitbucketRepositoryDiscoverer = cloudBitbucketRepositoryDiscoverer;
         this.serverBitbucketRepositoryDiscoverer = serverBitbucketRepositoryDiscoverer;
-        this.bitbucketRepositorySettings = bitbucketRepositorySettings;
+        this.repositorySettings = repositorySettings;
 
         // reloadRepositoriesTree might change tree selection, so first set right pane to empty
         switchRightPane(EMPTY);
@@ -243,12 +243,12 @@ public class MainConfigurationForm implements SearchableConfigurable, Configurab
     }
 
     private void reloadRepositoriesTree() {
-        List<BitbucketRepository> bitbucketRepositories = bitbucketRepositoriesService.listBitbucketRepositories();
-        List<Repository> linkedRepositories = bitbucketRepositories.stream()
-                .map(BitbucketRepository::getRepository)
+        Collection<Repository> allRepositories = repositoriesTraverser.traverseRepositories();
+
+        List<Repository> linkedRepositories = allRepositories.stream()
+                .filter(repo -> !bitbucketRepositoriesService.getBitbucketRepositories(repo).isEmpty())
                 .collect(Collectors.toList());
 
-        Collection<Repository> allRepositories = repositoriesTraverser.traverseRepositories();
         List<Repository> linkableRepositories = allRepositories.stream()
                 .filter(repo -> !linkedRepositories.contains(repo))
                 .filter(repo -> RepositoriesKt.getRemoteUrls(repo).stream()
@@ -286,13 +286,13 @@ public class MainConfigurationForm implements SearchableConfigurable, Configurab
                 linkableForms.put(repo, form);
             });
         }
-        if (!bitbucketRepositories.isEmpty()) {
+        if (!linkedRepositories.isEmpty()) {
             repositoryTreeRoot.add(linkedRepositoriesNode);
-            bitbucketRepositories.forEach(bitbucketRepo -> {
-                linkedRepositoriesNode.add(new DefaultMutableTreeNode(bitbucketRepo));
-                LinkedRepositoryConfigurationForm form = new LinkedRepositoryConfigurationForm(bitbucketRepositorySettings, bitbucketRepo);
-                rightPanel.add(form.createComponent(), repositoryRelativePath(bitbucketRepo.getRepository()));
-                linkedForms.put(bitbucketRepo, form);
+            linkedRepositories.forEach(repo -> {
+                linkedRepositoriesNode.add(new DefaultMutableTreeNode(repo));
+                LinkedRepositoryConfigurationForm form = new LinkedRepositoryConfigurationForm(repositorySettings, repo, bitbucketRepositoriesService);
+                rightPanel.add(form.createComponent(), repositoryRelativePath(repo));
+                linkedForms.put(repo, form);
             });
         }
 
@@ -345,11 +345,11 @@ public class MainConfigurationForm implements SearchableConfigurable, Configurab
                     renderRepository((Repository) node.getUserObject());
                     setIcon(BitbucketLinkyIcons.Settings.LinkableRepository);
                 } else if (linkedRepositoriesNode.equals(parent)) {
-                    BitbucketRepository bitbucketRepository = (BitbucketRepository) node.getUserObject();
-                    renderRepository(bitbucketRepository.getRepository());
-                    if (bitbucketRepository.isGit()) {
+                    Repository repository = (Repository) node.getUserObject();
+                    renderRepository(repository);
+                    if (RepositoriesKt.isGit(repository)) {
                         setIcon(BitbucketLinkyIcons.Settings.BitbucketGit);
-                    } else if (bitbucketRepository.isHg()) {
+                    } else if (RepositoriesKt.isHg(repository)) {
                         setIcon(BitbucketLinkyIcons.Settings.BitbucketHg);
                     } else {
                         setIcon(BitbucketLinkyIcons.Settings.BitbucketUnknown);
@@ -381,16 +381,12 @@ public class MainConfigurationForm implements SearchableConfigurable, Configurab
                     DefaultMutableTreeNode parent = (DefaultMutableTreeNode) selectedNode.getParent();
                     if (unsupportedRepositoriesNode.equals(parent)) {
                         switchRightPane(UNSUPPORTED);
-                    } else if (linkableRepositoriesNode.equals(parent)) {
+                    } else if (linkableRepositoriesNode.equals(parent) || linkedRepositoriesNode.equals(parent)) {
                         Repository repo = (Repository) userObject;
                         switchRightPane(repo);
                     } else {
                         throw new IllegalStateException("Unknown root node " + parent);
                     }
-                } else if (userObject instanceof BitbucketRepository) {
-                    BitbucketRepository bitbucketRepo = (BitbucketRepository) userObject;
-                    lastSelectedRepository = bitbucketRepo.getRepository();
-                    switchRightPane(bitbucketRepo.getRepository());
                 } else {
                     lastSelectedRepository = null;
                     switchRightPane(EMPTY);

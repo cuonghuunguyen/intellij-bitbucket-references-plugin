@@ -274,7 +274,7 @@
         <projectService serviceInterface="com.atlassian.bitbucket.linky.repository.ProjectRepositoriesTraverser"
                         serviceImplementation="com.atlassian.bitbucket.linky.repository.ProjectRepositoriesTraverser"/>
 
-        <projectService serviceInterface="com.atlassian.bitbucket.linky.repository.BitbucketRepositorySettings"
+        <projectService serviceInterface="com.atlassian.bitbucket.linky.repository.RepositorySettings"
                         serviceImplementation="com.atlassian.bitbucket.linky.repository.DefaultRepositorySettings"/>
 
         <vcsAnnotationGutterActionProvider

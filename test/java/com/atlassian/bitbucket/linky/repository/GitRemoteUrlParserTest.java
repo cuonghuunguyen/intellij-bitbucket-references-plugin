@@ -1,6 +1,7 @@
-package com.atlassian.bitbucket.linky.discovery;
+package com.atlassian.bitbucket.linky.repository;
 
 import com.atlassian.bitbucket.linky.UriScheme;
+import com.atlassian.bitbucket.linky.discovery.RemoteUrl;
 import org.hamcrest.Matcher;
 import org.junit.Test;
 
