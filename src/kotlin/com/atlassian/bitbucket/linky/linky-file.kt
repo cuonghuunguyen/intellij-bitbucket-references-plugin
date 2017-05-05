@@ -8,7 +8,6 @@ import git4idea.GitRevisionNumber
 import org.zmlx.hg4idea.HgRevisionNumber
 
 typealias RelativePath = String
-typealias Revision = String
 
 class LinkyFile(val virtualFile: VirtualFile,
                 val repository: Repository,

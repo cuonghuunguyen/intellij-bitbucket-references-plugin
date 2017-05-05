@@ -322,5 +322,19 @@
             <add-to-group group-id="VersionControlsGroup" anchor="last"/>
             <keyboard-shortcut keymap="$default" first-keystroke="ctrl shift X" second-keystroke="P"/>
         </action>
+        <action id="Bitbucket.CopyCommitUrlInBitbucket"
+                class="com.atlassian.bitbucket.linky.actions.link.CopyCommitLinkAction"
+                icon="BitbucketLinkyIcons.Actions.CopyBitbucketUrl"
+                text="Copy Bitbucket Commit link"
+                description="Copy URL for Bitbucket Commit view of the selected commit">
+            <add-to-group group-id="Vcs.Log.ContextMenu" anchor="last"/>
+        </action>
+        <action id="Bitbucket.OpenCommitInBitbucket"
+                class="com.atlassian.bitbucket.linky.actions.link.OpenCommitInBitbucketAction"
+                icon="BitbucketLinkyIcons.Actions.CopyBitbucketUrl"
+                text="Open Commit in Bitbucket"
+                description="Open selected Commit in Bitbucket">
+            <add-to-group group-id="Vcs.Log.ContextMenu" anchor="last"/>
+        </action>
     </actions>
 </idea-plugin>

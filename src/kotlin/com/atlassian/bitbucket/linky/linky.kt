@@ -6,11 +6,18 @@ import com.atlassian.bitbucket.linky.util.LineSelections.collectLinesSelections
 import java.net.URI
 import java.util.*
 
+typealias Revision = String
+
 interface BitbucketLinky {
     /**
      * @return base [URI] of the repository
      */
     fun getBaseUri(): URI
+
+    /**
+     * Builds a [URI] to the requested commit view.
+     */
+    fun getCommitViewUri(commitReference: Revision): URI
 
     /**
      * Builds a [URI] to the commit view with the requested line in the file selected.
@@ -43,6 +50,12 @@ class CloudLinky(private val cloud: BitbucketRepository.Cloud,
     private val sourceViewRelativePath = "src"
 
     override fun getBaseUri(): URI = cloud.baseUri.uri()
+
+    override fun getCommitViewUri(commitReference: Revision): URI =
+            cloud.baseUri.newBuilder()
+                    .addPathSegment("commits")
+                    .addPathSegment(commitReference)
+                    .build().uri()
 
     override fun getCommitViewUri(commitReference: Revision, linkyFile: LinkyFile, lineNumber: Int): URI =
             cloud.baseUri.newBuilder()
@@ -92,6 +105,12 @@ class ServerLinky(private val server: BitbucketRepository.Server,
     private val sourceViewRelativePath = "browse"
 
     override fun getBaseUri(): URI = server.baseUri.uri()
+
+    override fun getCommitViewUri(commitReference: Revision): URI =
+            server.baseUri.newBuilder()
+                    .addPathSegment("commits")
+                    .addPathSegment(commitReference)
+                    .build().uri()
 
     override fun getCommitViewUri(commitReference: Revision, linkyFile: LinkyFile, lineNumber: Int): URI =
             server.baseUri.newBuilder()
