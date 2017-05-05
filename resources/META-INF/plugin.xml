@@ -1,7 +1,7 @@
 <idea-plugin version="2">
     <id>com.atlassian.bitbucket.references</id>
     <name>Bitbucket Linky</name>
-    <version>3.3</version>
+    <version>3.4</version>
     <vendor email="dpenkin@atlassian.com"
             url="https://bitbucket.org/atlassianlabs/intellij-bitbucket-references-plugin">Atlassian Labs
     </vendor>
@@ -17,8 +17,8 @@
           <ul>
             <li>copy Bitbucket link to the selected file or selected lines in the file (<tt>Ctrl+Shift+X,C</tt> on Windows / <tt>Cmd+Shift+X,C</tt> on Mac)</li>
             <li>open selected file or selected lines in the file in Bitbucket in your Browser (<tt>Ctrl+Shift+X,B</tt> on Windows / <tt>Cmd+Shift+X,B</tt> on Mac)</li>
-            <li>opy Bitbucket link to the selected commit (gutter context menu)</li>
-            <li>open selected commit in Bitbucket in your Browser (gutter context menu)</li>
+            <li>copy Bitbucket link to the selected commit (VCS log and editor gutter context menus)</li>
+            <li>open selected commit in Bitbucket in your Browser (VCS log and editor gutter context menus)</li>
             <li>open <i>Create pull request</i> form in Bitbucket for current branch (<tt>Ctrl+Shift+X,P</tt> on Windows / <tt>Cmd+Shift+X,P</tt> on Mac)</li>
           </ul>
       </p>
@@ -46,6 +46,20 @@
     ]]></description>
 
     <change-notes><![CDATA[
+      <p>
+        <strong>3.4:</strong> released on 06.05.2017
+        <ul>
+          <li>
+            <strong>Fix:</strong> Remote selection algorithm in case of multiple registered remotes is now deterministic
+          </li>
+          <li>
+            <strong>New:</strong> Configurable remote selection strategy: automatic selection or fixed remote
+          </li>
+          <li>
+            <strong>New:</strong> Linky actions added to the VCS log, changes viewer and diff viewer
+          </li>
+        </ul>
+      </p>
       <p>
         <strong>3.3:</strong> released on 22.03.2017
         <ul>
