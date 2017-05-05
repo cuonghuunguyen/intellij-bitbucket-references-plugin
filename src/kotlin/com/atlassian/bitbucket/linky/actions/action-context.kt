@@ -6,6 +6,8 @@ import com.atlassian.bitbucket.linky.blame.blameLineReferenceProvider
 import com.google.common.cache.CacheBuilder
 import com.google.common.cache.CacheLoader
 import com.google.common.cache.LoadingCache
+import com.intellij.diff.requests.ContentDiffRequest
+import com.intellij.diff.tools.util.DiffDataKeys
 import com.intellij.dvcs.repo.Repository
 import com.intellij.dvcs.repo.VcsRepositoryManager
 import com.intellij.openapi.actionSystem.AnActionEvent
@@ -17,6 +19,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.io.FileUtil
 import com.intellij.openapi.vcs.*
 import com.intellij.openapi.vcs.changes.Change
+import com.intellij.openapi.vcs.changes.ContentRevision
 import com.intellij.openapi.vcs.vfs.ContentRevisionVirtualFile
 import com.intellij.openapi.vcs.vfs.VcsVirtualFile
 import com.intellij.openapi.vfs.VirtualFile
@@ -71,8 +74,13 @@ class CachingLinkyActionContextProvider(val project: Project,
             return EmptyLinkyActionContext
         }
 
-        return gatherFileActionContext(context) ?:
-                gatherChangeListViewFileActionContext(context) ?:
+        // Try to get specific Change list view context
+        return gatherChangeListViewFileActionContext(context) ?:
+                // Try to get specific Diff view context
+                gatherDiffViewFileActionContext(context) ?:
+                // Try to get normal file action context
+                gatherFileActionContext(context) ?:
+                // Finally, try to get commit context
                 gatherCommitActionContext(context) ?: EmptyLinkyActionContext
     }
 
@@ -113,12 +121,37 @@ class CachingLinkyActionContextProvider(val project: Project,
 
         val contentRevision = if (change.type === Change.Type.DELETED) change.beforeRevision else change.afterRevision
 
+        return createLinkyFileActionContext(contentRevision)
+    }
+
+    private fun gatherDiffViewFileActionContext(context: DataContext): LinkyFileActionContext? {
+        val diffRequest = DiffDataKeys.DIFF_REQUEST.getData(context) ?: return null
+        val currentContent = DiffDataKeys.CURRENT_CONTENT.getData(context) ?: return null
+        val currentChange = VcsDataKeys.CURRENT_CHANGE.getData(context) ?: return null
+
+        if (diffRequest is ContentDiffRequest) {
+            val indexOfCurrentContent = diffRequest.contents.indexOf(currentContent)
+            val contentRevision =
+                    if (indexOfCurrentContent == 0) {
+                        currentChange.beforeRevision
+                    } else if (indexOfCurrentContent == 1) {
+                        currentChange.afterRevision
+                    } else return null
+
+            return createLinkyFileActionContext(contentRevision)
+        }
+
+        return null
+    }
+
+    private fun createLinkyFileActionContext(contentRevision: ContentRevision?): LinkyFileActionContext? {
         val filePath = contentRevision?.file ?: return null
         val file = ContentRevisionVirtualFile.create(contentRevision)
         val repository = repositoryForFile(filePath) ?: return null
         val fileRevision = contentRevision.revisionNumber.revisionHash ?: return null
 
         return createLinkyFileActionContext(repository, file, filePath, fileRevision)
+
     }
 
     private fun createLinkyFileActionContext(repository: Repository,
