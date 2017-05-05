@@ -1,11 +1,8 @@
 package com.atlassian.bitbucket.linky.actions
 
-import com.atlassian.bitbucket.linky.BitbucketLinkyProvider
+import com.atlassian.bitbucket.linky.*
 import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
-import com.atlassian.bitbucket.linky.LinkyFile
-import com.atlassian.bitbucket.linky.Revision
 import com.atlassian.bitbucket.linky.blame.blameLineReferenceProvider
-import com.atlassian.bitbucket.linky.revisionHash
 import com.google.common.cache.CacheBuilder
 import com.google.common.cache.CacheLoader
 import com.google.common.cache.LoadingCache
@@ -19,6 +16,7 @@ import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.io.FileUtil
 import com.intellij.openapi.vcs.*
+import com.intellij.openapi.vcs.changes.Change
 import com.intellij.openapi.vcs.vfs.ContentRevisionVirtualFile
 import com.intellij.openapi.vcs.vfs.VcsVirtualFile
 import com.intellij.openapi.vfs.VirtualFile
@@ -26,24 +24,29 @@ import com.intellij.vcs.log.VcsLogDataKeys
 import com.intellij.vcsUtil.VcsUtil
 import java.util.concurrent.TimeUnit
 
+
 private val log = Logger.getInstance(LOGGER_NAME)
 
-sealed class LinkyActionContext
+sealed class LinkyActionContext {
+    abstract fun getLinky(): BitbucketLinky?
+}
 
 data class LinkyFileActionContext(val linkyFile: LinkyFile) : LinkyActionContext() {
     val project = linkyFile.repository.project
-    fun getLinky() = ServiceManager.getService(linkyFile.repository.project, BitbucketLinkyProvider::class.java)
+    override fun getLinky() = ServiceManager.getService(linkyFile.repository.project, BitbucketLinkyProvider::class.java)
             .getBitbucketLinky(linkyFile.repository)
 }
 
 data class LinkyCommitActionContext(val repository: Repository,
                                     val revision: Revision) : LinkyActionContext() {
     val project = repository.project
-    fun getLinky() = ServiceManager.getService(repository.project, BitbucketLinkyProvider::class.java)
+    override fun getLinky() = ServiceManager.getService(repository.project, BitbucketLinkyProvider::class.java)
             .getBitbucketLinky(repository)
 }
 
-object EmptyLinkyActionContext : LinkyActionContext()
+object EmptyLinkyActionContext : LinkyActionContext() {
+    override fun getLinky() = null
+}
 
 interface LinkyActionContextProvider {
     fun getLinkyActionContext(event: AnActionEvent): LinkyActionContext
@@ -68,7 +71,9 @@ class CachingLinkyActionContextProvider(val project: Project,
             return EmptyLinkyActionContext
         }
 
-        return gatherFileActionContext(context) ?: gatherCommitActionContext(context) ?: EmptyLinkyActionContext
+        return gatherFileActionContext(context) ?:
+                gatherChangeListViewFileActionContext(context) ?:
+                gatherCommitActionContext(context) ?: EmptyLinkyActionContext
     }
 
     private fun gatherFileActionContext(context: DataContext): LinkyFileActionContext? {
@@ -96,13 +101,33 @@ class CachingLinkyActionContextProvider(val project: Project,
             return null
         }
 
-        val relativePath = FileUtil.getRelativePath(repository.root.path, filePath.path, '/') ?: return null
-
-        return LinkyFileActionContext(LinkyFile(file, repository, fileRevision, relativePath, repository.blameLineReferenceProvider()))
+        return createLinkyFileActionContext(repository, file, filePath, fileRevision)
     }
 
     private fun fileTrackedStatus(project: Project, file: VirtualFile) =
             FileStatusManager.getInstance(project)?.getStatus(file) !in listOf(FileStatus.UNKNOWN, FileStatus.IGNORED)
+
+    private fun gatherChangeListViewFileActionContext(context: DataContext): LinkyFileActionContext? {
+        val changes = VcsDataKeys.SELECTED_CHANGES.getData(context)
+        val change = if (changes?.size == 1) changes[0] else return null
+
+        val contentRevision = if (change.type === Change.Type.DELETED) change.beforeRevision else change.afterRevision
+
+        val filePath = contentRevision?.file ?: return null
+        val file = ContentRevisionVirtualFile.create(contentRevision)
+        val repository = repositoryForFile(filePath) ?: return null
+        val fileRevision = contentRevision.revisionNumber.revisionHash ?: return null
+
+        return createLinkyFileActionContext(repository, file, filePath, fileRevision)
+    }
+
+    private fun createLinkyFileActionContext(repository: Repository,
+                                             file: VirtualFile,
+                                             filePath: FilePath,
+                                             fileRevision: Revision): LinkyFileActionContext? {
+        val relativePath = FileUtil.getRelativePath(repository.root.path, filePath.path, '/') ?: return null
+        return LinkyFileActionContext(LinkyFile(file, repository, fileRevision, relativePath, repository.blameLineReferenceProvider()))
+    }
 
     private fun gatherCommitActionContext(context: DataContext): LinkyCommitActionContext? {
         // Try to get commit from the VCS log

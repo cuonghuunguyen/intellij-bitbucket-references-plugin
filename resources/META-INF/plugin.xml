@@ -303,6 +303,7 @@
                 description="Copy URL for Bitbucket Source view of the current file">
             <add-to-group group-id="VersionControlsGroup" anchor="last"/>
             <add-to-group group-id="VcsHistoryActionsGroup" anchor="last"/>
+            <add-to-group group-id="RepositoryChangesBrowserToolbar" anchor="last"/>
             <keyboard-shortcut keymap="$default" first-keystroke="ctrl shift X" second-keystroke="C"/>
         </action>
         <action id="Bitbucket.OpenFileInBitbucket"
@@ -312,6 +313,7 @@
                 description="Open Bitbucket Source view of the current file">
             <add-to-group group-id="VersionControlsGroup" anchor="last"/>
             <add-to-group group-id="VcsHistoryActionsGroup" anchor="last"/>
+            <add-to-group group-id="RepositoryChangesBrowserToolbar" anchor="last"/>
             <keyboard-shortcut keymap="$default" first-keystroke="ctrl shift X" second-keystroke="B"/>
         </action>
         <action id="Bitbucket.CreatePullRequest"
