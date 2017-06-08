@@ -72,7 +72,7 @@ public class GitPullRequestAction extends GitRepositoryAction {
         ChangeListManager changeListManager = ChangeListManager.getInstance(project);
         Collection<Change> allChanges = changeListManager.getAllChanges();
         if (allChanges.size() != 0) {
-            showError(project);
+            showError(project, "You have unsaved changes.  Please save/stash your work first.");
             return;
         }
 
@@ -157,10 +157,6 @@ public class GitPullRequestAction extends GitRepositoryAction {
             }
 
         }.queue();
-    }
-
-    private void showError(@NotNull Project project) {
-        Messages.showMessageDialog(project, "You have unsaved changes.  Please save/stash your work first.", "Pull Request Review", Messages.getErrorIcon());
     }
 
     @Override
