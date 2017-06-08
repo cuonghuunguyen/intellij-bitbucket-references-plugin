@@ -1,6 +1,7 @@
 package com.atlassian.bitbucket.linky.pullrequest
 
 import com.atlassian.bitbucket.linky.BitbucketRepository
+import com.atlassian.bitbucket.linky.hosting.HostingCredentialsRegistry
 import com.atlassian.bitbucket.server.rest.BitbucketServerApi
 import com.atlassian.bitbucket.server.rest.PullRequest
 import com.atlassian.bitbucket.server.rest.PullRequestState
@@ -31,18 +32,14 @@ interface PullRequestService {
     fun stopReviewingPullRequest()
 }
 
-class DefaultPullRequestService(private var activePullRequest: PullRequest? = null) : PullRequestService {
+class DefaultPullRequestService(private val hostingCredentialsRegistry: HostingCredentialsRegistry) : PullRequestService {
+    private var activePullRequest: PullRequest? = null
 
-    private fun getServerPullRequests(repository: BitbucketRepository.Server): List<PullRequest> =
-            BitbucketServerApi
-                    .authenticated(repository.baseUri.toString(), "username", "password")
-                    .repository(repository.projectKey, repository.slug)
-                    .pullRequests()
-                    .withState(PullRequestState.OPEN)
-                    .list()
-                    .toList()
-                    .toBlocking()
-                    .single()
+    override fun getOpenPullRequests(repository: BitbucketRepository): List<PullRequest> =
+            when (repository) {
+                is BitbucketRepository.Server -> getServerPullRequests(repository)
+                else -> emptyList()
+            }
 
     override fun getReviewedPullRequest(): PullRequest? = activePullRequest
 
@@ -54,9 +51,20 @@ class DefaultPullRequestService(private var activePullRequest: PullRequest? = nu
         activePullRequest = null
     }
 
-    override fun getOpenPullRequests(repository: BitbucketRepository): List<PullRequest> =
-            when (repository) {
-                is BitbucketRepository.Server -> getServerPullRequests(repository)
-                else -> emptyList()
-            }
+    private fun getServerPullRequests(repository: BitbucketRepository.Server): List<PullRequest> =
+            serverApi(repository)
+                    .repository(repository.projectKey, repository.slug)
+                    .pullRequests()
+                    .withState(PullRequestState.OPEN)
+                    .list()
+                    .toList()
+                    .toBlocking()
+                    .single()
+
+    private fun serverApi(repository: BitbucketRepository.Server): BitbucketServerApi {
+        val hosting = repository.hosting
+        return hostingCredentialsRegistry.getCredentials(hosting)
+                ?.let { BitbucketServerApi.authenticated(hosting.baseUri.toString(), it.username, it.password) }
+                ?: BitbucketServerApi.guest(hosting.baseUri.toString())
+    }
 }

@@ -5,7 +5,7 @@ import com.atlassian.bitbucket.linky.pullrequest.PullRequestService;
 import com.atlassian.bitbucket.server.rest.PullRequest;
 
 import javax.swing.table.AbstractTableModel;
-import java.util.Date;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.function.Function;
 
@@ -71,7 +71,7 @@ public class PullRequestTableModel extends AbstractTableModel {
         ID("ID", Integer.class, PullRequest::getId),
         DESCRIPTION("Title", String.class, PullRequest::getTitle),
         AUTHOR("Author", String.class, pullRequest -> pullRequest.getAuthor().getName()),
-        DATE("Created", Date.class, PullRequest::getCreatedDate);
+        DATE("Created", OffsetDateTime.class, PullRequest::getCreatedDate);
 
         private final String name;
         private final Class<?> clazz;
