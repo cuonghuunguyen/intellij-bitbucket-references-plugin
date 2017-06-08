@@ -291,6 +291,9 @@
         <projectService serviceInterface="com.atlassian.bitbucket.linky.repository.RepositorySettings"
                         serviceImplementation="com.atlassian.bitbucket.linky.repository.DefaultRepositorySettings"/>
 
+        <projectService serviceInterface="com.atlassian.bitbucket.linky.hosting.HostingCredentialsRegistry"
+                        serviceImplementation="com.atlassian.bitbucket.linky.hosting.DefaultHostingCredentialsRegistry"/>
+
         <projectService serviceInterface="com.atlassian.bitbucket.linky.pullrequest.PullRequestService"
                         serviceImplementation="com.atlassian.bitbucket.linky.pullrequest.DefaultPullRequestService"/>
 

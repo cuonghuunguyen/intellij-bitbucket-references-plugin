@@ -4,6 +4,9 @@ import com.atlassian.bitbucket.linky.BitbucketRepository;
 import com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesService;
 import com.atlassian.bitbucket.linky.discovery.CloudBitbucketRepositoryDiscoverer;
 import com.atlassian.bitbucket.linky.discovery.ServerBitbucketRepositoryDiscoverer;
+import com.atlassian.bitbucket.linky.hosting.BitbucketCloudRegistry;
+import com.atlassian.bitbucket.linky.hosting.BitbucketServerRegistry;
+import com.atlassian.bitbucket.linky.hosting.HostingCredentialsRegistry;
 import com.atlassian.bitbucket.linky.repository.ProjectRepositoriesTraverser;
 import com.atlassian.bitbucket.linky.repository.RepositoriesKt;
 import com.atlassian.bitbucket.linky.repository.RepositorySettings;
@@ -18,6 +21,7 @@ import com.intellij.ui.ColoredTreeCellRenderer;
 import com.intellij.ui.JBColor;
 import com.intellij.ui.JBSplitter;
 import com.intellij.ui.SimpleTextAttributes;
+import com.intellij.ui.components.JBTabbedPane;
 import com.intellij.ui.treeStructure.SimpleTree;
 import com.intellij.util.ui.UIUtil;
 import com.intellij.util.ui.tree.TreeUtil;
@@ -56,6 +60,7 @@ public class MainConfigurationForm implements SearchableConfigurable, Configurab
 
     private final Map<Repository, LinkConfigurationForm> linkableForms = new HashMap<>();
     private final Map<Repository, LinkedRepositoryConfigurationForm> linkedForms = new HashMap<>();
+    private final CredentialsConfigurationForm credentialsForm;
 
     private Repository lastSelectedRepository;
 
@@ -63,6 +68,7 @@ public class MainConfigurationForm implements SearchableConfigurable, Configurab
 
     private JBSplitter splitter;
     private JLabel letMeKnowLabel;
+    private JTabbedPane tabbedPane;
 
     private JPanel leftPanel;
     private SimpleTree repositoryTree;
@@ -82,13 +88,19 @@ public class MainConfigurationForm implements SearchableConfigurable, Configurab
                                  BitbucketRepositoriesService bitbucketRepositoriesService,
                                  CloudBitbucketRepositoryDiscoverer cloudBitbucketRepositoryDiscoverer,
                                  ServerBitbucketRepositoryDiscoverer serverBitbucketRepositoryDiscoverer,
-                                 RepositorySettings repositorySettings) {
+                                 RepositorySettings repositorySettings,
+                                 HostingCredentialsRegistry hostingCredentialsRegistry,
+                                 BitbucketCloudRegistry bitbucketCloudRegistry,
+                                 BitbucketServerRegistry bitbucketServerRegistry) {
         this.project = project;
         this.repositoriesTraverser = repositoriesTraverser;
         this.bitbucketRepositoriesService = bitbucketRepositoriesService;
         this.cloudBitbucketRepositoryDiscoverer = cloudBitbucketRepositoryDiscoverer;
         this.serverBitbucketRepositoryDiscoverer = serverBitbucketRepositoryDiscoverer;
         this.repositorySettings = repositorySettings;
+
+        credentialsForm = new CredentialsConfigurationForm(hostingCredentialsRegistry, bitbucketCloudRegistry, bitbucketServerRegistry);
+        tabbedPane.add("Credentials", credentialsForm.createComponent());
 
         // reloadRepositoriesTree might change tree selection, so first set right pane to empty
         switchRightPane(EMPTY);
@@ -141,6 +153,7 @@ public class MainConfigurationForm implements SearchableConfigurable, Configurab
         for (LinkedRepositoryConfigurationForm form : linkedForms.values()) {
             form.apply();
         }
+        credentialsForm.apply();
 
         if (atLeastOneLinkableFormModified) {
             SwingUtilities.invokeLater(() -> {
@@ -160,13 +173,14 @@ public class MainConfigurationForm implements SearchableConfigurable, Configurab
         for (LinkedRepositoryConfigurationForm form : linkedForms.values()) {
             form.reset();
         }
+        credentialsForm.reset();
     }
 
     @Override
     public boolean isModified() {
         return Stream.of(linkableForms, linkedForms)
                 .flatMap(m -> m.values().stream())
-                .anyMatch(Configurable::isModified);
+                .anyMatch(Configurable::isModified) || credentialsForm.isModified();
     }
 
     private void createUIComponents() {
@@ -211,6 +225,8 @@ public class MainConfigurationForm implements SearchableConfigurable, Configurab
         unsupportedRepositoryLabel.setForeground(JBColor.GRAY);
         unsupportedRepositoryPanel.add(unsupportedRepositoryLabel);
         // added in reloadRepositoriesTree()
+
+        tabbedPane = new JBTabbedPane();
 
         letMeKnowLabel = new JLabel();
         letMeKnowLabel.setCursor(new Cursor(Cursor.HAND_CURSOR));

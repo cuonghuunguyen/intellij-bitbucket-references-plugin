@@ -7,13 +7,6 @@
     <properties/>
     <border type="none"/>
     <children>
-      <grid id="a476f" class="com.intellij.ui.JBSplitter" binding="splitter" custom-create="true" layout-manager="GridLayoutManager" row-count="1" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
-        <margin top="0" left="0" bottom="0" right="0"/>
-        <constraints border-constraint="Center"/>
-        <properties/>
-        <border type="none"/>
-        <children/>
-      </grid>
       <grid id="9bff5" layout-manager="BorderLayout" hgap="5" vgap="5">
         <constraints border-constraint="South"/>
         <properties/>
@@ -35,6 +28,28 @@
           </component>
         </children>
       </grid>
+      <tabbedpane id="3fe88" binding="tabbedPane" custom-create="true">
+        <constraints border-constraint="Center"/>
+        <properties/>
+        <border type="none"/>
+        <children>
+          <grid id="d2861" layout-manager="BorderLayout" hgap="0" vgap="0">
+            <constraints>
+              <tabbedpane title="Links"/>
+            </constraints>
+           <border type="none"/>
+            <children>
+              <grid id="a476f" class="com.intellij.ui.JBSplitter" binding="splitter" custom-create="true" layout-manager="GridLayoutManager" row-count="1" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
+                <margin top="0" left="0" bottom="0" right="0"/>
+                <constraints border-constraint="Center"/>
+                <properties/>
+                <border type="none"/>
+                <children/>
+              </grid>
+            </children>
+          </grid>
+        </children>
+      </tabbedpane>
     </children>
   </grid>
 </form>
