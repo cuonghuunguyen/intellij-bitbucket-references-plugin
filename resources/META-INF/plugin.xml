@@ -291,6 +291,9 @@
         <projectService serviceInterface="com.atlassian.bitbucket.linky.repository.RepositorySettings"
                         serviceImplementation="com.atlassian.bitbucket.linky.repository.DefaultRepositorySettings"/>
 
+        <projectService serviceInterface="com.atlassian.bitbucket.linky.pullrequest.PullRequestService"
+                        serviceImplementation="com.atlassian.bitbucket.linky.pullrequest.DefaultPullRequestService"/>
+
         <vcsAnnotationGutterActionProvider
                 implementation="com.atlassian.bitbucket.linky.actions.link.CopyCommitLinkGutterActionProvider"/>
         <vcsAnnotationGutterActionProvider
@@ -357,6 +360,14 @@
                 text="Open Commit in Bitbucket"
                 description="Open selected Commit in Bitbucket">
             <add-to-group group-id="Vcs.Log.ContextMenu" anchor="last"/>
+        </action>
+
+        <action id="Bitbucket.GitPullRequestAction"
+                class="com.atlassian.bitbucket.linky.pullrequest.GitPullRequestAction"
+                text="Review Pull Request"
+                description="Review a Bitbucket pull request">
+            <add-to-group group-id="GitRepositoryActions" anchor="last"/>
+            <keyboard-shortcut keymap="$default" first-keystroke="ctrl X" second-keystroke="R"/>
         </action>
     </actions>
 </idea-plugin>
