@@ -1,4 +1,4 @@
-<idea-plugin version="2">
+<idea-plugin>
     <id>com.atlassian.bitbucket.references</id>
     <name>Bitbucket Linky</name>
     <version>3.4</version>
@@ -245,10 +245,6 @@
     <depends optional="true">Git4Idea</depends>
     <depends optional="true">hg4idea</depends>
 
-    <extensions defaultExtensionNs="com.intellij">
-        <!-- Add your extensions here -->
-    </extensions>
-
     <application-components>
         <!-- Add your application components here -->
     </application-components>
@@ -306,6 +302,8 @@
                              id="com.atlassian.bitbucket.linky"
                              displayName="Bitbucket Linky"
                              nonDefaultProject="true"/>
+
+        <writingAccessProvider implementation="com.atlassian.bitbucket.linky.pullrequest.PullRequestModeWritingAccessProvider"/>
     </extensions>
 
     <project-components>
