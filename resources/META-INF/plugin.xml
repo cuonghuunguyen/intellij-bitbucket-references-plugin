@@ -363,9 +363,9 @@
             <add-to-group group-id="Vcs.Log.ContextMenu" anchor="last"/>
         </action>
 
-        <action id="Bitbucket.GitPullRequestAction"
-                class="com.atlassian.bitbucket.linky.pullrequest.GitPullRequestAction"
-                text="Review Pull Request"
+        <action id="Bitbucket.GitReviewPullRequestAction"
+                class="com.atlassian.bitbucket.linky.actions.pullrequest.GitReviewPullRequestAction"
+                text="Review pull request"
                 description="Review a Bitbucket pull request">
             <add-to-group group-id="GitRepositoryActions" anchor="last"/>
             <keyboard-shortcut keymap="$default" first-keystroke="ctrl X" second-keystroke="R"/>
