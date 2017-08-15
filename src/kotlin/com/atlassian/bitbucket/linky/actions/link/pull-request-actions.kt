@@ -1,8 +1,8 @@
 package com.atlassian.bitbucket.linky.actions.link
 
-import com.atlassian.bitbucket.linky.action.ActionUtil
 import com.atlassian.bitbucket.linky.actions.LinkyFileActionContext
 import com.atlassian.bitbucket.linky.actions.linkyActionContext
+import com.atlassian.bitbucket.linky.actions.openUriInBrowser
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.project.DumbAwareAction
 
@@ -13,7 +13,7 @@ class BitbucketCreatePullRequestAction : DumbAwareAction() {
         if (ctx is LinkyFileActionContext) {
             ctx.getLinky()
                     ?.getPullRequestUri()
-                    ?.ifPresent { ActionUtil.openUriInBrowser(ctx.project, it) }
+                    ?.ifPresent { openUriInBrowser(ctx.project, it) }
         }
     }
 

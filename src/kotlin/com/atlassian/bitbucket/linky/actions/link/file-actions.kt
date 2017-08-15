@@ -1,18 +1,14 @@
 package com.atlassian.bitbucket.linky.actions.link
 
 import com.atlassian.bitbucket.linky.LinesSelection
-import com.atlassian.bitbucket.linky.action.ActionUtil
-import com.atlassian.bitbucket.linky.actions.LinkyFileActionContext
-import com.atlassian.bitbucket.linky.actions.linkyActionContext
+import com.atlassian.bitbucket.linky.actions.*
+import com.atlassian.bitbucket.linky.repository.hasRevisionBeenPushed
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.CommonDataKeys
 import com.intellij.openapi.editor.Document
 import com.intellij.openapi.editor.Editor
-import com.intellij.openapi.ide.CopyPasteManager
 import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.ui.MessageType
-import java.awt.datatransfer.StringSelection
 import java.net.URI
 
 
@@ -23,9 +19,16 @@ abstract class AbstractFileSourceViewAction : DumbAwareAction() {
         if (ctx is LinkyFileActionContext) {
             val editor = CommonDataKeys.EDITOR.getData(event.dataContext)
             val lineSelections = editor?.let { getLineSelections(it) } ?: listOf()
+            val linkyFile = ctx.linkyFile
             ctx.getLinky()
-                    ?.getSourceViewUri(ctx.linkyFile, lineSelections)
-                    ?.let { actionPerformed(ctx.project, it) }
+                    ?.getSourceViewUri(linkyFile, lineSelections)
+                    ?.let { uri ->
+                        val revisionNotPushed = !linkyFile.repository.hasRevisionBeenPushed(linkyFile.revision)
+                        if (revisionNotPushed) {
+                            showRevisionNotPushedError(ctx.project, linkyFile.repository, linkyFile.revision)
+                        }
+                        actionPerformed(ctx.project, uri, revisionNotPushed)
+                    }
         }
     }
 
@@ -35,7 +38,7 @@ abstract class AbstractFileSourceViewAction : DumbAwareAction() {
                 actionContext is LinkyFileActionContext && actionContext.getLinky() != null
     }
 
-    protected abstract fun actionPerformed(project: Project, fileSourceViewUri: URI)
+    protected abstract fun actionPerformed(project: Project, fileSourceViewUri: URI, warn: Boolean = false)
 
     private fun getLineSelections(editor: Editor): List<LinesSelection> =
             with(editor.selectionModel) {
@@ -66,16 +69,15 @@ abstract class AbstractFileSourceViewAction : DumbAwareAction() {
 }
 
 class CopyFileUrlInBitbucketAction : AbstractFileSourceViewAction() {
-    override fun actionPerformed(project: Project, fileSourceViewUri: URI) {
+    override fun actionPerformed(project: Project, fileSourceViewUri: URI, warn: Boolean) {
         val toCopy = fileSourceViewUri.toASCIIString()
-        CopyPasteManager.getInstance().setContents(StringSelection(toCopy))
-        ActionUtil.showStatusBarPopupMessage(project, MessageType.INFO, toCopy + " has been copied")
+        copyToClipboard(project, toCopy, warn)
     }
 }
 
 class OpenFileInBitbucketAction : AbstractFileSourceViewAction() {
-    override fun actionPerformed(project: Project, fileSourceViewUri: URI) {
-        ActionUtil.openUriInBrowser(project, fileSourceViewUri)
+    override fun actionPerformed(project: Project, fileSourceViewUri: URI, warn: Boolean) {
+        openUriInBrowser(project, fileSourceViewUri, warn)
     }
 }
 

@@ -282,6 +282,11 @@
         <projectService serviceInterface="com.atlassian.bitbucket.linky.blame.HgLineBlamer"
                         serviceImplementation="com.atlassian.bitbucket.linky.blame.HgLineBlamer"/>
 
+        <projectService serviceInterface="com.atlassian.bitbucket.linky.repository.GitRevisionPushStatusReporter"
+                        serviceImplementation="com.atlassian.bitbucket.linky.repository.GitRevisionPushStatusReporter"/>
+        <projectService serviceInterface="com.atlassian.bitbucket.linky.repository.HgRevisionPushStatusReporter"
+                        serviceImplementation="com.atlassian.bitbucket.linky.repository.HgRevisionPushStatusReporter"/>
+
         <projectService serviceInterface="com.atlassian.bitbucket.linky.BitbucketLinkyProvider"
                         serviceImplementation="com.atlassian.bitbucket.linky.DefaultBitbucketLinkyProvider"/>
 
@@ -306,6 +311,11 @@
         <component>
             <interface-class>com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesService</interface-class>
             <implementation-class>com.atlassian.bitbucket.linky.discovery.DefaultBitbucketRepositoriesService
+            </implementation-class>
+        </component>
+        <component>
+            <interface-class>com.atlassian.bitbucket.linky.repository.HgOutgoingRevisionsProvider</interface-class>
+            <implementation-class>com.atlassian.bitbucket.linky.repository.DefaultHgOutgoingRevisionsProvider
             </implementation-class>
         </component>
     </project-components>

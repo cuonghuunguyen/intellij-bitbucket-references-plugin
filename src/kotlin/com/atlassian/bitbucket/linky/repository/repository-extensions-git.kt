@@ -1,13 +1,15 @@
 package com.atlassian.bitbucket.linky.repository
 
-import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
+import com.atlassian.bitbucket.linky.Revision
 import com.atlassian.bitbucket.linky.UriScheme
 import com.atlassian.bitbucket.linky.discovery.RemoteUrl
+import com.atlassian.bitbucket.linky.logger
+import com.intellij.openapi.components.service
 import git4idea.GitUtil
 import git4idea.repo.GitRemote
 import git4idea.repo.GitRepository
 
-private val log = com.intellij.openapi.diagnostic.Logger.getInstance(LOGGER_NAME)
+private val log = logger()
 private val remoteUrlParser = GitRemoteUrlParser()
 
 fun GitRepository.getCurrentRemoteUrl(): RemoteUrl? =
@@ -18,6 +20,9 @@ fun GitRepository.getRemoteUrls(): List<RemoteUrl> =
                 .distinct()
                 .map { remoteUrlParser.parseRemoteUrl(it) }
                 .filterNotNull()
+
+fun GitRepository.hasRevisionBeenPushed(revision: Revision) =
+        project.service<GitRevisionPushStatusReporter>().hasRevisionBeenPushed(this, revision)
 
 private fun GitRepository.getMainRemote(): GitRemote? {
     val trackInfo = GitUtil.getTrackInfoForCurrentBranch(this)

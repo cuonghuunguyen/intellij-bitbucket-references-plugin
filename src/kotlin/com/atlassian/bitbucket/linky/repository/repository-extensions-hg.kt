@@ -1,8 +1,10 @@
 package com.atlassian.bitbucket.linky.repository
 
 import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
+import com.atlassian.bitbucket.linky.Revision
 import com.atlassian.bitbucket.linky.UriScheme
 import com.atlassian.bitbucket.linky.discovery.RemoteUrl
+import com.intellij.openapi.components.service
 import com.intellij.openapi.diagnostic.Logger
 import org.zmlx.hg4idea.repo.HgRepository
 import java.net.URI
@@ -19,6 +21,9 @@ fun HgRepository.getRemoteUrls(): List<RemoteUrl> =
                 .distinct()
                 .map { remoteUrlParser.parseRemoteUrl(it) }
                 .filterNotNull()
+
+fun HgRepository.hasRevisionBeenPushed(revision: Revision) =
+        project.service<HgRevisionPushStatusReporter>().hasRevisionBeenPushed(this, revision)
 
 private class HgRemoteUrlParser {
 

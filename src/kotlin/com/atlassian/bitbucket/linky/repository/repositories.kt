@@ -1,5 +1,6 @@
 package com.atlassian.bitbucket.linky.repository
 
+import com.atlassian.bitbucket.linky.Revision
 import com.atlassian.bitbucket.linky.discovery.RemoteUrl
 import com.intellij.dvcs.repo.Repository
 import com.intellij.openapi.project.Project
@@ -58,17 +59,17 @@ private fun isClassAvailable(className: String): Boolean {
 }
 
 fun Repository.getCurrentRemoteUrl(): RemoteUrl? =
-        if (this.isGit() && this is GitRepository) {
-            this.getCurrentRemoteUrl()
-        } else if (this.isHg() && this is HgRepository) {
-            this.getCurrentRemoteUrl()
+        if (isGit() && this is GitRepository) {
+            getCurrentRemoteUrl()
+        } else if (isHg() && this is HgRepository) {
+            getCurrentRemoteUrl()
         } else null
 
 fun Repository.getRemoteUrls(): List<RemoteUrl> =
-        if (this.isGit() && this is GitRepository) {
-            this.getRemoteUrls()
-        } else if (this.isHg() && this is HgRepository) {
-            this.getRemoteUrls()
+        if (isGit() && this is GitRepository) {
+            getRemoteUrls()
+        } else if (isHg() && this is HgRepository) {
+            getRemoteUrls()
         } else {
             emptyList()
         }
@@ -78,4 +79,12 @@ fun Repository.getOrderedRemoteUrls(): List<RemoteUrl> =
                 ?.let { current -> listOf(current) + getRemoteUrls().filterNot { it == current } }
                 ?: getRemoteUrls()
 
-fun Repository.getRelativePathInProject() = StringUtils.defaultIfEmpty(VfsUtil.getRelativePath(root, project.baseDir), "/")
+fun Repository.getRelativePathInProject(): String =
+        StringUtils.defaultIfEmpty(VfsUtil.getRelativePath(root, project.baseDir), "/")
+
+fun Repository.hasRevisionBeenPushed(revision: Revision): Boolean =
+        when {
+            this.isGit() && this is GitRepository -> hasRevisionBeenPushed(revision)
+            this.isHg() && this is HgRepository -> hasRevisionBeenPushed(revision)
+            else -> true
+        } ?: true // if push status is unknown, assume the happy case
