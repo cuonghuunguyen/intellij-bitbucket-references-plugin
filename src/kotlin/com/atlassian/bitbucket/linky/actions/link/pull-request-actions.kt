@@ -1,25 +1,27 @@
 package com.atlassian.bitbucket.linky.actions.link
 
+import com.atlassian.bitbucket.linky.BitbucketLinky
 import com.atlassian.bitbucket.linky.actions.LinkyFileActionContext
+import com.atlassian.bitbucket.linky.actions.LinkyRepositoryActionContext
 import com.atlassian.bitbucket.linky.actions.linkyActionContext
 import com.atlassian.bitbucket.linky.actions.openUriInBrowser
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.project.DumbAwareAction
+import com.intellij.openapi.project.Project
 
 class BitbucketCreatePullRequestAction : DumbAwareAction() {
 
     override fun actionPerformed(event: AnActionEvent) {
         val ctx = event.linkyActionContext()
-        if (ctx is LinkyFileActionContext) {
-            ctx.getLinky()
-                    ?.getPullRequestUri()
-                    ?.ifPresent { openUriInBrowser(ctx.project, it) }
+        when (ctx) {
+            is LinkyFileActionContext -> navigateToBitbucket(ctx.getLinky(), ctx.project)
+            is LinkyRepositoryActionContext -> navigateToBitbucket(ctx.getLinky(), ctx.project)
         }
     }
 
     override fun update(event: AnActionEvent) {
         val actionContext = event.linkyActionContext()
-        if (actionContext is LinkyFileActionContext) {
+        if (actionContext is LinkyFileActionContext || actionContext is LinkyRepositoryActionContext) {
             val linky = actionContext.getLinky()
             if (linky != null) {
                 event.presentation.isVisible = true
@@ -36,4 +38,7 @@ class BitbucketCreatePullRequestAction : DumbAwareAction() {
             event.presentation.isEnabledAndVisible = false
         }
     }
+
+    private fun navigateToBitbucket(linky: BitbucketLinky?, project: Project) =
+            linky?.getPullRequestUri()?.ifPresent { openUriInBrowser(project, it) }
 }

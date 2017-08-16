@@ -6,7 +6,7 @@ import com.atlassian.bitbucket.linky.RelativePath
 import com.atlassian.bitbucket.linky.repository.isGit
 import com.atlassian.bitbucket.linky.repository.isHg
 import com.intellij.dvcs.repo.Repository
-import com.intellij.openapi.components.ServiceManager
+import com.intellij.openapi.components.service
 import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vcs.VcsException
@@ -124,10 +124,10 @@ class HgLineBlamer(private val project: Project) : LineBlamer {
 }
 
 fun Repository.blameLineReferenceProvider(): LineBlamer =
-        if (this.isGit()) {
-            ServiceManager.getService(this.project, GitLineBlamer::class.java)
-        } else if (this.isHg()) {
-            ServiceManager.getService(this.project, HgLineBlamer::class.java)
+        if (isGit()) {
+            project.service<GitLineBlamer>()
+        } else if (isHg()) {
+            project.service<HgLineBlamer>()
         } else {
             object : LineBlamer {}
         }
