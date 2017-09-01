@@ -2,6 +2,8 @@ package com.atlassian.bitbucket.linky.repository
 
 import com.atlassian.bitbucket.linky.Revision
 import com.atlassian.bitbucket.linky.discovery.RemoteUrl
+import com.atlassian.bitbucket.linky.isGitAvailable
+import com.atlassian.bitbucket.linky.isHgAvailable
 import com.intellij.dvcs.repo.Repository
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vcs.AbstractVcs
@@ -25,14 +27,14 @@ class ProjectRepositoriesTraverser(private val project: Project) : RepositoriesT
     override fun <T> traverseRepositories(onAnyRepository: (Repository) -> T) = traverseRepositories(onAnyRepository, onAnyRepository)
 
     override fun <T> traverseRepositories(onGitRepository: (Repository) -> T, onHgRepository: (Repository) -> T): Collection<T> {
-        val gitItems = if (isClassAvailable("git4idea.commands.Git")) {
+        val gitItems = if (isGitAvailable()) {
             GitUtil.getRepositoryManager(project)
                     .repositories
                     .map { onGitRepository.invoke(it) }
         } else {
             emptyList()
         }
-        val hgItems = if (isClassAvailable("org.zmlx.hg4idea.HgVcs")) {
+        val hgItems = if (isHgAvailable()) {
             HgUtil.getRepositoryManager(project)
                     .repositories
                     .map { onHgRepository.invoke(it) }
@@ -48,15 +50,6 @@ fun AbstractVcs<*>.isHg() = this.keyInstanceMethod.name == "hg4idea"
 
 fun Repository.isGit() = this.vcs.isGit()
 fun Repository.isHg() = this.vcs.isHg()
-
-private fun isClassAvailable(className: String): Boolean {
-    try {
-        Class.forName(className)
-        return true
-    } catch (e: ClassNotFoundException) {
-        return false
-    }
-}
 
 fun Repository.getCurrentRemoteUrl(): RemoteUrl? =
         if (isGit() && this is GitRepository) {

@@ -1,6 +1,7 @@
 package com.atlassian.bitbucket.linky.repository
 
 import com.atlassian.bitbucket.linky.Revision
+import com.atlassian.bitbucket.linky.isHgAvailable
 import com.atlassian.bitbucket.linky.logger
 import com.intellij.dvcs.repo.Repository
 import com.intellij.openapi.components.AbstractProjectComponent
@@ -49,9 +50,13 @@ class DefaultHgOutgoingRevisionsProvider(private val project: Project) :
     private val revisionPrefix = "#-"
 
     override fun initComponent() =
-            project.messageBus.connect()
-                    .subscribe(HgVcs.STATUS_TOPIC, HgUpdater { project, root -> root?.let { updateOutgoingRevisions(project, it) } })
-
+            if (isHgAvailable()) {
+                project.messageBus.connect()
+                        .subscribe(HgVcs.STATUS_TOPIC, HgUpdater { project, root ->
+                            root?.let { updateOutgoingRevisions(project, it) }
+                        })
+            } else {
+            }
 
     override fun listOutgoingRevisions(repository: Repository): Set<Revision> {
         return outgoingRevisionsMap[repository.root] ?: setOf()
