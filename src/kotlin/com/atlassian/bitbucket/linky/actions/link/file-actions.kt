@@ -25,7 +25,7 @@ abstract class AbstractFileSourceViewAction : DumbAwareAction() {
                     ?.let { uri ->
                         val revisionNotPushed = !linkyFile.repository.hasRevisionBeenPushed(linkyFile.revision)
                         if (revisionNotPushed) {
-                            showRevisionNotPushedError(ctx.project, linkyFile.repository, linkyFile.revision)
+                            showRevisionNotPushedError(ctx.project, linkyFile.repository)
                         }
                         actionPerformed(ctx.project, uri, revisionNotPushed)
                     }

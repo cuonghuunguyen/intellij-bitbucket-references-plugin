@@ -52,8 +52,11 @@ class DefaultBitbucketServerProbe : BitbucketServerProbe {
     private fun isBitbucketServerUrl(url: HttpUrl): Boolean {
         try {
             log.debug("Probing for Bitbucket Server at '$url")
-            return BitbucketServerApi.guest(url.toString()).testConnectivity().await(3, TimeUnit.SECONDS)
-        } catch(e: RuntimeException) {
+            return BitbucketServerApi.guest(url.toString())
+                    .withLogResponses(log.isDebugEnabled)
+                    .testConnectivity()
+                    .await(3, TimeUnit.SECONDS)
+        } catch (e: RuntimeException) {
             log.debug("Error while checking Bitbucket Server candidate url '${url.toString()}", e)
             return false
         }

@@ -6,6 +6,7 @@ import com.atlassian.bitbucket.linky.UriScheme
 import com.atlassian.bitbucket.linky.UriScheme.*
 import com.intellij.openapi.diagnostic.Logger
 import okhttp3.HttpUrl
+import org.slf4j.LoggerFactory
 import java.net.URI
 import java.util.concurrent.TimeUnit
 
@@ -47,8 +48,11 @@ class DefaultBitbucketCloudProbe : BitbucketCloudProbe {
     private fun isBitbucketCloudUrl(url: HttpUrl): Boolean {
         try {
             log.debug("Probing for Bitbucket Cloud at '$url")
-            return BitbucketCloudApi.guest(url.toString()).testConnectivity().await(3, TimeUnit.SECONDS)
-        } catch(e: RuntimeException) {
+            return BitbucketCloudApi.guest(url.toString())
+                    .withLogResponses(log.isDebugEnabled)
+                    .testConnectivity()
+                    .await(3, TimeUnit.SECONDS)
+        } catch (e: RuntimeException) {
             log.debug("Error while checking Bitbucket Cloud candidate url '${url.toString()}", e)
             return false
         }

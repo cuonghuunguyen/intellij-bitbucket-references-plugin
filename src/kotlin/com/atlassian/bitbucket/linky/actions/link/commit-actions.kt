@@ -26,7 +26,7 @@ open class CommitLinkAction(private val commitLinkAction: (Project, URI, Boolean
                 ?.let { uri ->
                     val revisionNotPushed = !repository.hasRevisionBeenPushed(revision)
                     if (revisionNotPushed) {
-                        showRevisionNotPushedError(repository.project, repository, revision)
+                        showRevisionNotPushedError(repository.project, repository)
                     }
                     commitLinkAction.invoke(repository.project, uri, revisionNotPushed)
                 }

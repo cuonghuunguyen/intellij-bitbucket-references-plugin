@@ -88,7 +88,7 @@ class CachingLinkyActionContextProvider(val project: Project,
                 // Try to get commit context
                 gatherCommitActionContext(context) ?:
                 // Finally, try to get global repository context
-                gatherRepositoryActionContext(context) ?:
+                gatherRepositoryActionContext() ?:
                 // No suitable context for Linky
                 EmptyLinkyActionContext
     }
@@ -187,7 +187,7 @@ class CachingLinkyActionContextProvider(val project: Project,
     private fun repositoryForFile(filePath: FilePath) =
             vcsRepositoryManager.getRepositoryForRoot(vcsManager.getVcsRootFor(filePath))
 
-    private fun gatherRepositoryActionContext(context: DataContext): LinkyRepositoryActionContext? =
+    private fun gatherRepositoryActionContext(): LinkyRepositoryActionContext? =
             // If there's only one recognized remote Bitbucket repository,
             // it is considered as a context for Linky actions
             vcsRepositoryManager.repositories

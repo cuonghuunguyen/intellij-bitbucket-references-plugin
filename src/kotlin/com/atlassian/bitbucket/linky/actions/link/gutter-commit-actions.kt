@@ -46,7 +46,7 @@ class CommitLinkGutterAction(text: String,
                         ?.let { uri ->
                             val revisionNotPushed = !linkyFile.repository.hasRevisionBeenPushed(linkyFile.revision)
                             if (revisionNotPushed) {
-                                showRevisionNotPushedError(ctx.project, linkyFile.repository, linkyFile.revision)
+                                showRevisionNotPushedError(ctx.project, linkyFile.repository)
                             }
                             commitLinkAction.invoke(ctx.project, uri, revisionNotPushed)
                         }

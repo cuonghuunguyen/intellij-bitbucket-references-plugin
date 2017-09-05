@@ -1,6 +1,5 @@
 package com.atlassian.bitbucket.linky.actions
 
-import com.atlassian.bitbucket.linky.Revision
 import com.atlassian.bitbucket.linky.logger
 import com.intellij.dvcs.push.ui.VcsPushDialog
 import com.intellij.dvcs.repo.Repository
@@ -17,10 +16,10 @@ private val log = logger()
 
 private val ACTIONS_NOTIFICATION_GROUP = NotificationGroup("Bitbucket Linky", NotificationDisplayType.STICKY_BALLOON, true)
 
-fun showRevisionNotPushedError(project: Project, repository: Repository, revision: Revision) {
+fun showRevisionNotPushedError(project: Project, repository: Repository) {
     ACTIONS_NOTIFICATION_GROUP.createNotification(
             "Bitbucket Linky: link to a local commit",
-            "<p>You created a link for a commit that exists only in your local repository and has not been pushed to a remote repository.</p>" +
+            "<p>You created a link for a commit that exists only in your local repository and has not been pushed to the remote repository.</p>" +
                     "</p>You'll get <b>404 Not Found</b> error when you open this link in the browser.</p>" +
                     "<p><br></p>" +
                     "<a href=\"#push\">Push changes to the remote repository</a>" +

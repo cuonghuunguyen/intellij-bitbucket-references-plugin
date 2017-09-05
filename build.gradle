@@ -1,5 +1,5 @@
 buildscript {
-    ext.kotlin_version = '1.1.0'
+    ext.kotlin_version = '1.1.4-3'
 
     repositories {
         mavenCentral()
@@ -11,18 +11,19 @@ buildscript {
 }
 
 plugins {
-    id "org.jetbrains.intellij" version "0.1.10"
+    id "org.jetbrains.intellij" version "0.2.17"
 }
 
 dependencies {
     def jackson_version = '2.7.2'
+    def excludeSlf4jApi = { exclude group: "org.slf4j", module: "slf4j-api" }
 
     compile "com.fasterxml.jackson.core:jackson-core:$jackson_version"
     compile "com.fasterxml.jackson.core:jackson-annotations:$jackson_version"
     compile "com.fasterxml.jackson.datatype:jackson-datatype-jdk8:$jackson_version"
     compile "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:$jackson_version"
-    compile "org.bitbucket.dpenkin:bitbucket-cloud-rest-client:0.0.2"
-    compile "org.bitbucket.dpenkin:bitbucket-server-rest-client:0.0.2"
+    compile "org.bitbucket.dpenkin:bitbucket-cloud-rest-client:0.1.0", excludeSlf4jApi
+    compile "org.bitbucket.dpenkin:bitbucket-server-rest-client:0.1.0", excludeSlf4jApi
     compile "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
 
     testCompile "org.jetbrains.kotlin:kotlin-test:$kotlin_version"
@@ -58,10 +59,10 @@ allprojects {
         plugins 'hg4idea', 'git4idea'
         pluginName 'Bitbucket Linky'
         updateSinceUntilBuild false
-        publish {
-            username usernameProperty
-            password passwordProperty
-        }
+    }
+    publishPlugin {
+        username usernameProperty
+        password passwordProperty
     }
 }
 

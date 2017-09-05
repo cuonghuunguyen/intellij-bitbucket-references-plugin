@@ -21,10 +21,10 @@ sealed class BitbucketRepository(val repository: Repository,
                 val owner: String,
                 slug: String) : BitbucketRepository(repository, remoteUrl, slug) {
         override val baseUri: HttpUrl
-            get() = HttpUrl.get(hosting.baseUri).newBuilder()
-                    .addPathSegment(owner)
-                    .addPathSegment(slug)
-                    .build()
+            get() = HttpUrl.get(hosting.baseUri)?.newBuilder()
+                    ?.addPathSegment(owner)
+                    ?.addPathSegment(slug)
+                    ?.build() ?: throw IllegalArgumentException("Malformed Cloud hosting URL '${hosting.baseUri}'")
         override val fullSlug: String
             get() = "$owner/$slug"
 
@@ -39,11 +39,12 @@ sealed class BitbucketRepository(val repository: Repository,
                  val projectKey: String,
                  slug: String) : BitbucketRepository(repository, remoteUrl, slug) {
         override val baseUri: HttpUrl
-            get() = HttpUrl.get(hosting.baseUri).newBuilder()
-                    .addPathSegment("projects").addPathSegment(projectKey)
-                    .addPathSegment("repos")
-                    .addPathSegment(slug)
-                    .build()
+            get() = HttpUrl.get(hosting.baseUri)?.newBuilder()
+                    ?.addPathSegment("projects")
+                    ?.addPathSegment(projectKey)
+                    ?.addPathSegment("repos")
+                    ?.addPathSegment(slug)
+                    ?.build() ?: throw IllegalArgumentException("Malformed Server hosting URL '${hosting.baseUri}'")
         override val fullSlug: String
             get() = "$projectKey/$slug"
 
