@@ -64,7 +64,7 @@ class DefaultHgOutgoingRevisionsProvider(private val project: Project) :
 
     private fun updateOutgoingRevisions(project: Project, root: VirtualFile) {
         log.debug("Updating outgoing revisions for Mercurial repository at ${root.path}")
-        val hgCommandExecutor = HgRemoteCommandExecutor(project, null, true)
+        val hgCommandExecutor = HgRemoteCommandExecutor(project, null, null, true)
         hgCommandExecutor.execute(root, "outgoing", listOf("--template", "$revisionPrefix{node}\n")) { result ->
             val outgoingRevisions = result?.outputLines
                     ?.filter { it.startsWith(revisionPrefix) }
