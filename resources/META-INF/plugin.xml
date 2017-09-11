@@ -1,7 +1,7 @@
-<idea-plugin version="2">
+<idea-plugin>
     <id>com.atlassian.bitbucket.references</id>
     <name>Bitbucket Linky</name>
-    <version>3.4</version>
+    <version>3.5</version>
     <vendor email="dpenkin@atlassian.com"
             url="https://bitbucket.org/atlassianlabs/intellij-bitbucket-references-plugin">Atlassian Labs
     </vendor>
@@ -46,6 +46,23 @@
     ]]></description>
 
     <change-notes><![CDATA[
+      <p>
+        <strong>3.5:</strong> released on 12.09.2017
+        <ul>
+          <li>
+            <strong>Fix:</strong> Compatibility issues with Hg plugin
+          </li>
+          <li>
+            <strong>New:</strong> Create Pull Request action is available in VCS tool window for projects with single repository
+          </li>
+          <li>
+            <strong>New:</strong> Linky warns if link was created for a commit that has not been pushed to the remote
+          </li>
+          <li>
+            <strong>Change:</strong> Low level logs of HTTP requests during Bitbucket discovery
+          </li>
+        </ul>
+      </p>
       <p>
         <strong>3.4:</strong> released on 06.05.2017
         <ul>
