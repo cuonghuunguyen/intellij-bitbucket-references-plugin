@@ -302,6 +302,9 @@
         <applicationService serviceInterface="com.atlassian.bitbucket.linky.discovery.BitbucketServerProbe"
                             serviceImplementation="com.atlassian.bitbucket.linky.discovery.DefaultBitbucketServerProbe"/>
 
+        <applicationService serviceInterface="com.atlassian.bitbucket.linky.rest.BitbucketRestClientProvider"
+                            serviceImplementation="com.atlassian.bitbucket.linky.rest.DefaultBitbucketRestClientProvider"/>
+
         <applicationService
                 serviceInterface="com.atlassian.bitbucket.linky.discovery.CloudBitbucketRepositoryDiscoverer"
                 serviceImplementation="com.atlassian.bitbucket.linky.discovery.CloudBitbucketRepositoryDiscoverer"/>
