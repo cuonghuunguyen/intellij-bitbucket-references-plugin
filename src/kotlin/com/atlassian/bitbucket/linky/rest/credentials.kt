@@ -8,9 +8,9 @@ const val SERVICE_NAME_PREFIX = "IntelliJ Platform"
 
 fun generateServiceName(subsystem: String, key: String) = "$SERVICE_NAME_PREFIX $subsystem — $key"
 
-fun accessTokenCredentialAttributes(cloud: BitbucketCloud) = credentialAttributes(cloud, "access key")
-fun refreshTokenCredentialAttributes(cloud: BitbucketCloud) = credentialAttributes(cloud, "refresh key")
+fun accessTokenCredentialAttributes(cloud: BitbucketCloud) = credentialAttributes(cloud, "access token")
+fun refreshTokenCredentialAttributes(cloud: BitbucketCloud) = credentialAttributes(cloud, "refresh token")
 
 private fun credentialAttributes(cloud: BitbucketCloud, type: String): CredentialAttributes {
-    return CredentialAttributes(generateServiceName("Linky", "$type - $cloud.id"), null)
+    return CredentialAttributes(generateServiceName("Linky", "$type - ${cloud.baseUri}"), null, null, false)
 }

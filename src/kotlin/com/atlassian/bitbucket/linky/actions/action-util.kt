@@ -1,6 +1,7 @@
 package com.atlassian.bitbucket.linky.actions
 
 import com.intellij.ide.BrowserUtil
+import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.ide.CopyPasteManager
 import com.intellij.openapi.progress.ProgressIndicator
 import com.intellij.openapi.progress.util.ProgressIndicatorUtils
@@ -30,6 +31,19 @@ fun openUriInBrowser(project: Project?, uri: URI, warn: Boolean = false) {
     delayAction(delay) { BrowserUtil.browse(uri.toASCIIString()) }
 }
 
+fun showStatusBarPopupMessage(project: Project?, messageType: MessageType, message: String) {
+    ApplicationManager.getApplication().invokeLater {
+        WindowManager.getInstance().getStatusBar(project)?.let { statusBar ->
+            JBPopupFactory.getInstance()
+                    .createHtmlTextBalloonBuilder(message, messageType, null)
+                    .setFadeoutTime(5000)
+                    .createBalloon()
+                    .show(RelativePoint.getCenterOf(statusBar.getComponent()),
+                            Balloon.Position.atRight)
+        }
+    }
+}
+
 private fun delayAction(delay: Duration, action: () -> Unit) {
     ProgressIndicatorUtils.scheduleWithWriteActionPriority(object : ReadTask() {
         override fun performInReadAction(indicator: ProgressIndicator): Continuation? {
@@ -41,15 +55,4 @@ private fun delayAction(delay: Duration, action: () -> Unit) {
             ProgressIndicatorUtils.scheduleWithWriteActionPriority(this);
         }
     })
-}
-
-private fun showStatusBarPopupMessage(project: Project?, messageType: MessageType, message: String) {
-    WindowManager.getInstance().getStatusBar(project)?.let { statusBar ->
-        JBPopupFactory.getInstance()
-                .createHtmlTextBalloonBuilder(message, messageType, null)
-                .setFadeoutTime(5000)
-                .createBalloon()
-                .show(RelativePoint.getCenterOf(statusBar.getComponent()),
-                        Balloon.Position.atRight)
-    }
 }

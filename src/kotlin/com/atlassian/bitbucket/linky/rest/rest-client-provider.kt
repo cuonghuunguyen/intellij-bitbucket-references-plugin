@@ -1,30 +1,31 @@
 package com.atlassian.bitbucket.linky.rest
 
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloudApi
-import com.atlassian.bitbucket.cloud.rest.oauth.OAuthConsumer
 import com.atlassian.bitbucket.linky.hosting.BitbucketCloud
 import com.atlassian.bitbucket.linky.hosting.BitbucketServer
+import com.atlassian.bitbucket.linky.rest.oauth.cloudOAuthConsumer
 import com.atlassian.bitbucket.server.rest.BitbucketServerApi
-import com.intellij.credentialStore.CredentialStore
+import com.intellij.ide.passwordSafe.PasswordSafe
 
 interface BitbucketRestClientProvider {
     fun bitbucketCloudRestClient(cloud: BitbucketCloud, authenticated: Boolean): BitbucketCloudApi
     fun bitbucketServerRestClient(server: BitbucketServer, authenticated: Boolean): BitbucketServerApi
 }
 
-class DefaultBitbucketRestClientProvider(private val credentialsStore: CredentialStore) : BitbucketRestClientProvider {
+class DefaultBitbucketRestClientProvider(private val passwordSafe: PasswordSafe) : BitbucketRestClientProvider {
 
     override fun bitbucketCloudRestClient(cloud: BitbucketCloud, authenticated: Boolean): BitbucketCloudApi {
         val bitbucketUrl = cloud.baseUri.toString()
         return if (!authenticated) {
             BitbucketCloudApi.guest(bitbucketUrl)
         } else {
-            val accessToken = credentialsStore.getPassword(accessTokenCredentialAttributes(cloud))
-            val refreshToken = credentialsStore.getPassword(refreshTokenCredentialAttributes(cloud))
+            val accessToken = passwordSafe.getPassword(accessTokenCredentialAttributes(cloud))
+            val refreshToken = passwordSafe.getPassword(refreshTokenCredentialAttributes(cloud))
                     ?: throw NoCredentialsException("No OAuth refresh key for Bitbucket Cloud ($bitbucketUrl)")
-            BitbucketCloudApi.oAuth(bitbucketUrl, CloudOAuthConsumer, refreshToken, accessToken) { tokens ->
-                credentialsStore.setPassword(accessTokenCredentialAttributes(cloud), tokens.accessToken)
-                credentialsStore.setPassword(refreshTokenCredentialAttributes(cloud), tokens.refreshToken)
+
+            BitbucketCloudApi.oAuth(bitbucketUrl, cloudOAuthConsumer(cloud), refreshToken, accessToken) { tokens ->
+                passwordSafe.setPassword(accessTokenCredentialAttributes(cloud), tokens.accessToken)
+                passwordSafe.setPassword(refreshTokenCredentialAttributes(cloud), tokens.refreshToken)
             }
         }
     }
@@ -39,10 +40,4 @@ class DefaultBitbucketRestClientProvider(private val credentialsStore: Credentia
 }
 
 class NoCredentialsException(message: String) : RuntimeException(message)
-
-private object CloudOAuthConsumer : OAuthConsumer {
-    override val id: String
-        get() = "WuCc3RmCsHYjWNfFzC"
-    override val secret: String
-        get() = "S6DKhcxYHzPvNTuUkySnJUy7aCDNcW3y"
-}
+class NoOAuthConsumerException(message: String) : RuntimeException(message)

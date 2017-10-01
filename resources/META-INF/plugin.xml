@@ -302,9 +302,6 @@
         <applicationService serviceInterface="com.atlassian.bitbucket.linky.discovery.BitbucketServerProbe"
                             serviceImplementation="com.atlassian.bitbucket.linky.discovery.DefaultBitbucketServerProbe"/>
 
-        <applicationService serviceInterface="com.atlassian.bitbucket.linky.rest.BitbucketRestClientProvider"
-                            serviceImplementation="com.atlassian.bitbucket.linky.rest.DefaultBitbucketRestClientProvider"/>
-
         <applicationService
                 serviceInterface="com.atlassian.bitbucket.linky.discovery.CloudBitbucketRepositoryDiscoverer"
                 serviceImplementation="com.atlassian.bitbucket.linky.discovery.CloudBitbucketRepositoryDiscoverer"/>
@@ -336,6 +333,13 @@
 
         <projectService serviceInterface="com.atlassian.bitbucket.linky.repository.RepositorySettings"
                         serviceImplementation="com.atlassian.bitbucket.linky.repository.DefaultRepositorySettings"/>
+
+        <projectService serviceInterface="com.atlassian.bitbucket.linky.rest.BitbucketRestClientProvider"
+                        serviceImplementation="com.atlassian.bitbucket.linky.rest.DefaultBitbucketRestClientProvider"/>
+        <projectService serviceInterface="com.atlassian.bitbucket.linky.rest.oauth.OAuthCallbackListener"
+                        serviceImplementation="com.atlassian.bitbucket.linky.rest.oauth.DefaultOAuthCallbackListener"/>
+        <projectService serviceInterface="com.atlassian.bitbucket.linky.rest.oauth.BitbucketCloudOAuthConfigurer"
+                        serviceImplementation="com.atlassian.bitbucket.linky.rest.oauth.DefaultBitbucketCloudOAuthConfigurer"/>
 
         <vcsAnnotationGutterActionProvider
                 implementation="com.atlassian.bitbucket.linky.actions.link.CopyCommitLinkGutterActionProvider"/>
@@ -408,6 +412,16 @@
                 text="Open Commit in Bitbucket"
                 description="Open selected Commit in Bitbucket">
             <add-to-group group-id="Vcs.Log.ContextMenu" anchor="last"/>
+        </action>
+        <action id="Bitbucket.Create.Snippet"
+                class="com.atlassian.bitbucket.linky.actions.CreateSnippetAction"
+                icon="BitbucketLinkyIcons.Bitbucket"
+                text="Create Snippet"
+                description="Create Bitbucket Snippet with selection">
+            <add-to-group group-id="EditorPopupMenu"/>
+            <add-to-group group-id="ProjectViewPopupMenu"/>
+            <add-to-group group-id="EditorTabPopupMenu"/>
+            <add-to-group group-id="ConsoleEditorPopupMenu"/>
         </action>
     </actions>
 </idea-plugin>
