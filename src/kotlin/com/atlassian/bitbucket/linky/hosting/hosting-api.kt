@@ -18,7 +18,23 @@ interface HostingRegistry<T : Hosting> {
     fun remove(hosting: T)
 }
 
-data class BitbucketCloud(override val id: UUID, override val baseUri: URI) : Hosting
+data class BitbucketCloud(override val id: UUID, override val baseUri: URI) : Hosting {
+    internal val type: BitbucketCloudType =
+            when (baseUri.toString()) {
+                "https://bitbucket.org/" -> BitbucketCloudType.PRODUCTION
+                "https://staging.bb-inf.net/" -> BitbucketCloudType.STAGING
+                else -> BitbucketCloudType.OTHER
+            }
+
+    val name: String
+        get() = type.displayName
+}
+
+internal enum class BitbucketCloudType(val displayName: String) {
+    PRODUCTION("Production"),
+    STAGING("Staging"),
+    OTHER("Other")
+}
 
 interface BitbucketCloudRegistry : HostingRegistry<BitbucketCloud> {
     fun getOrAdd(scheme: UriScheme, hostname: String, port: Int, uri: URI): BitbucketCloud

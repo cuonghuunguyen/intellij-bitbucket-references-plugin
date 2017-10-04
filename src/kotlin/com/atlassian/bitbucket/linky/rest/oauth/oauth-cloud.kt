@@ -2,23 +2,22 @@ package com.atlassian.bitbucket.linky.rest.oauth
 
 import com.atlassian.bitbucket.cloud.rest.oauth.AuthorizationCode
 import com.atlassian.bitbucket.cloud.rest.oauth.BitbucketCloudOAuthApi
+import com.atlassian.bitbucket.cloud.rest.oauth.OAuthException
 import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
-import com.atlassian.bitbucket.linky.actions.showStatusBarPopupMessage
 import com.atlassian.bitbucket.linky.hosting.BitbucketCloud
 import com.atlassian.bitbucket.linky.rest.accessTokenCredentialAttributes
 import com.atlassian.bitbucket.linky.rest.refreshTokenCredentialAttributes
 import com.google.common.util.concurrent.ThreadFactoryBuilder
+import com.intellij.ide.BrowserUtil
 import com.intellij.ide.passwordSafe.PasswordSafe
 import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.ui.MessageType
 import org.eclipse.jetty.server.Request
 import org.eclipse.jetty.server.Server
 import org.eclipse.jetty.server.handler.AbstractHandler
 import rx.Completable
 import rx.Single
 import rx.subjects.PublishSubject
-import java.net.URI
 import java.time.Duration
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
@@ -34,19 +33,19 @@ private val log = Logger.getInstance(LOGGER_NAME)
 private const val SERVER_PORT = 23945
 
 interface BitbucketCloudOAuthConfigurer {
-    fun configureOAuth(cloud: BitbucketCloud, authorizationUrlHandler: (URI) -> Completable): Completable
+    fun configureOAuth(cloud: BitbucketCloud): Completable
 }
 
 class DefaultBitbucketCloudOAuthConfigurer(private val project: Project,
                                            private val oAuthCallbackListener: OAuthCallbackListener,
                                            private val passwordSafe: PasswordSafe) : BitbucketCloudOAuthConfigurer {
 
-    override fun configureOAuth(cloud: BitbucketCloud, followAuthorizationUrl: (URI) -> Completable): Completable =
+    override fun configureOAuth(cloud: BitbucketCloud): Completable =
             Single.fromCallable { cloudOAuthConsumer(cloud) }
                     .flatMapCompletable { oAuthConsumer ->
                         val stateToken = UUID.randomUUID().toString()
                         val url = oAuthConsumer.authorizationUrl(stateToken)
-                        oAuthCallbackListener.expectOAuthCallback(stateToken, followAuthorizationUrl(url))
+                        oAuthCallbackListener.expectOAuthCallback(stateToken, Completable.fromAction { BrowserUtil.browse(url) })
                                 .flatMap { authorizationCode ->
                                     BitbucketCloudOAuthApi.create(cloud.baseUri.toString(), oAuthConsumer)
                                             .requestOAuthTokens(authorizationCode)
@@ -57,11 +56,14 @@ class DefaultBitbucketCloudOAuthConfigurer(private val project: Project,
                                         passwordSafe.setPassword(refreshTokenCredentialAttributes(cloud), tokens.refreshToken)
                                     }
                                 }
-                                .doOnError { e ->
-                                    if (e is TimeoutExpectingOAuthCallbackException) {
-                                        showStatusBarPopupMessage(project, MessageType.ERROR, "Timeout! $e")
-                                    } else {
-                                        showStatusBarPopupMessage(project, MessageType.ERROR, "Something else: $e")
+                                .doOnError { error ->
+                                    when (error) {
+                                        is TimeoutExpectingOAuthCallbackException, is OAuthException ->
+                                            log.warn("Failed to configure OAuth: ${error.message}")
+                                        is OAuthDeclinedException ->
+                                            log.info(error.message)
+                                        else ->
+                                            log.error("Failed to configure OAuth", error)
                                     }
                                 }
                     }
@@ -154,26 +156,20 @@ class DefaultOAuthCallbackListener : OAuthCallbackListener {
 
     private fun authorizationDeclined(stateToken: String): Boolean {
         val publishSubject = publishSubjectForCallback(stateToken)
-        publishSubject?.let {
-            log.info("OAuth authorization declined for state token '$stateToken'")
-            it.onError(AccessDeniedException(stateToken))
-        }
+        publishSubject?.onError(OAuthDeclinedException(stateToken))
         return publishSubject != null
     }
 
     private fun authorizationFailed(stateToken: String, errorMessage: String): Boolean {
         val publishSubject = publishSubjectForCallback(stateToken)
-        publishSubject?.let {
-            log.warn("OAuth authorization failed for state token '$stateToken': $errorMessage")
-            it.onError(OAuthCallbackException("OAuth authorization failed: $errorMessage"))
-        }
+        publishSubject?.onError(OAuthCallbackException("OAuth authorization failed for state token $stateToken: $errorMessage"))
         return publishSubject != null
     }
 
     private fun authorizationGranted(stateToken: String, code: AuthorizationCode): Boolean {
         val publishSubject = publishSubjectForCallback(stateToken)
         publishSubject?.let {
-            log.info("Received OAuth callback for state token '$stateToken'")
+            log.debug("Received OAuth callback for state token '$stateToken'")
             it.onNext(code)
             it.onCompleted()
         }
@@ -236,4 +232,4 @@ open class OAuthCallbackException(message: String, cause: Throwable? = null) : R
 class TimeoutExpectingOAuthCallbackException(stateToken: String, timeout: Duration) :
         OAuthCallbackException("OAuth callback for state token '$stateToken' has not been received within ${timeout.toMillis()} ms")
 
-class AccessDeniedException(stateToken: String) : OAuthCallbackException("User denied Bitbucket OAuth authorization for state token '$stateToken'")
+class OAuthDeclinedException(stateToken: String) : OAuthCallbackException("User declined Bitbucket OAuth authorization for state token '$stateToken'")

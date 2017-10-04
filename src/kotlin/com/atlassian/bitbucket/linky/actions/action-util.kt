@@ -28,7 +28,7 @@ fun openUriInBrowser(project: Project?, uri: URI, warn: Boolean = false) {
     showStatusBarPopupMessage(project, messageType, uri.toString() + " is now being opened in browser")
 
     val delay = if (warn) Duration.ofSeconds(2) else Duration.ZERO
-    delayAction(delay) { BrowserUtil.browse(uri.toASCIIString()) }
+    delayAction(delay) { BrowserUtil.browse(uri) }
 }
 
 fun showStatusBarPopupMessage(project: Project?, messageType: MessageType, message: String) {

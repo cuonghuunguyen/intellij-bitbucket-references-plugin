@@ -341,6 +341,11 @@
         <projectService serviceInterface="com.atlassian.bitbucket.linky.rest.oauth.BitbucketCloudOAuthConfigurer"
                         serviceImplementation="com.atlassian.bitbucket.linky.rest.oauth.DefaultBitbucketCloudOAuthConfigurer"/>
 
+        <projectService serviceInterface="com.atlassian.bitbucket.linky.actions.authenticated.CloudAuthenticationHelper"
+                        serviceImplementation="com.atlassian.bitbucket.linky.actions.authenticated.DefaultCloudAuthenticationHelper"/>
+        <projectService serviceInterface="com.atlassian.bitbucket.linky.actions.authenticated.CloudSelectionHelper"
+                        serviceImplementation="com.atlassian.bitbucket.linky.actions.authenticated.DefaultCloudSelectionHelper"/>
+
         <vcsAnnotationGutterActionProvider
                 implementation="com.atlassian.bitbucket.linky.actions.link.CopyCommitLinkGutterActionProvider"/>
         <vcsAnnotationGutterActionProvider
@@ -414,7 +419,7 @@
             <add-to-group group-id="Vcs.Log.ContextMenu" anchor="last"/>
         </action>
         <action id="Bitbucket.Create.Snippet"
-                class="com.atlassian.bitbucket.linky.actions.CreateSnippetAction"
+                class="com.atlassian.bitbucket.linky.actions.authenticated.CreateSnippetAction"
                 icon="BitbucketLinkyIcons.Bitbucket"
                 text="Create Snippet"
                 description="Create Bitbucket Snippet with selection">

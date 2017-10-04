@@ -13,6 +13,7 @@ interface BitbucketRestClientProvider {
 }
 
 class DefaultBitbucketRestClientProvider(private val passwordSafe: PasswordSafe) : BitbucketRestClientProvider {
+    // TODO cache REST clients
 
     override fun bitbucketCloudRestClient(cloud: BitbucketCloud, authenticated: Boolean): BitbucketCloudApi {
         val bitbucketUrl = cloud.baseUri.toString()
