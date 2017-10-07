@@ -1,17 +1,18 @@
 package com.atlassian.bitbucket.linky.rest.oauth
 
+import com.atlassian.bitbucket.cloud.rest.BitbucketCloudInstance
+import com.atlassian.bitbucket.cloud.rest.Production
+import com.atlassian.bitbucket.cloud.rest.Staging
 import com.atlassian.bitbucket.cloud.rest.oauth.OAuthConsumer
-import com.atlassian.bitbucket.linky.hosting.BitbucketCloud
-import com.atlassian.bitbucket.linky.hosting.BitbucketCloudType
 import com.atlassian.bitbucket.linky.rest.NoOAuthConsumerException
 import java.net.URI
 
-fun cloudOAuthConsumer(cloud: BitbucketCloud) =
-        when (cloud.type) {
-            BitbucketCloudType.PRODUCTION -> BitbucketOrgOAuthConsumer
-            BitbucketCloudType.STAGING -> StagingBbInfNetOAuthConsumer
-            else -> throw NoOAuthConsumerException("No OAuth consumer registered for Bitbucket Cloud (${cloud.baseUri})")
-        }
+val BitbucketCloudInstance.oAuthConsumer: BitbucketCloudOAuthConsumer
+    get() = when (this) {
+        is Production -> BitbucketOrgOAuthConsumer
+        is Staging -> StagingBbInfNetOAuthConsumer
+        else -> throw NoOAuthConsumerException("No OAuth consumer registered for Bitbucket Cloud ($baseUrl)")
+    }
 
 interface BitbucketCloudOAuthConsumer : OAuthConsumer {
     fun authorizationUrl(stateToken: String): URI

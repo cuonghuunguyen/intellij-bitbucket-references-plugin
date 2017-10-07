@@ -1,13 +1,20 @@
 package com.atlassian.bitbucket.linky.rest
 
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloudApi
+import com.atlassian.bitbucket.cloud.rest.BitbucketCloudInstance
+import com.atlassian.bitbucket.cloud.rest.oauth.BitbucketCloudOAuthApi
+import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
 import com.atlassian.bitbucket.linky.hosting.BitbucketCloud
 import com.atlassian.bitbucket.linky.hosting.BitbucketServer
-import com.atlassian.bitbucket.linky.rest.oauth.cloudOAuthConsumer
+import com.atlassian.bitbucket.linky.rest.oauth.oAuthConsumer
 import com.atlassian.bitbucket.server.rest.BitbucketServerApi
 import com.intellij.ide.passwordSafe.PasswordSafe
+import com.intellij.openapi.diagnostic.Logger
+
+private val log = Logger.getInstance(LOGGER_NAME)
 
 interface BitbucketRestClientProvider {
+    fun bitbucketCloudOAuthClient(cloud: BitbucketCloud): BitbucketCloudOAuthApi
     fun bitbucketCloudRestClient(cloud: BitbucketCloud, authenticated: Boolean): BitbucketCloudApi
     fun bitbucketServerRestClient(server: BitbucketServer, authenticated: Boolean): BitbucketServerApi
 }
@@ -15,16 +22,23 @@ interface BitbucketRestClientProvider {
 class DefaultBitbucketRestClientProvider(private val passwordSafe: PasswordSafe) : BitbucketRestClientProvider {
     // TODO cache REST clients
 
+    override fun bitbucketCloudOAuthClient(cloud: BitbucketCloud): BitbucketCloudOAuthApi {
+        val oAuthClientCloud = convertCloud(cloud)
+        return BitbucketCloudOAuthApi.create(oAuthClientCloud, oAuthClientCloud.oAuthConsumer)
+    }
+
     override fun bitbucketCloudRestClient(cloud: BitbucketCloud, authenticated: Boolean): BitbucketCloudApi {
-        val bitbucketUrl = cloud.baseUri.toString()
+        val restClientCloud = convertCloud(cloud)
+        val debug = log.isDebugEnabled
         return if (!authenticated) {
-            BitbucketCloudApi.guest(bitbucketUrl)
+            BitbucketCloudApi.guest(restClientCloud, debug)
         } else {
+            val oAuthConsumer = restClientCloud.oAuthConsumer
             val accessToken = passwordSafe.getPassword(accessTokenCredentialAttributes(cloud))
             val refreshToken = passwordSafe.getPassword(refreshTokenCredentialAttributes(cloud))
-                    ?: throw NoCredentialsException("No OAuth refresh key for Bitbucket Cloud ($bitbucketUrl)")
+                    ?: throw NoCredentialsException("No OAuth refresh key for Bitbucket Cloud ($cloud)")
 
-            BitbucketCloudApi.oAuth(bitbucketUrl, cloudOAuthConsumer(cloud), refreshToken, accessToken) { tokens ->
+            BitbucketCloudApi.oAuth(restClientCloud, debug, oAuthConsumer, refreshToken, accessToken) { tokens ->
                 passwordSafe.setPassword(accessTokenCredentialAttributes(cloud), tokens.accessToken)
                 passwordSafe.setPassword(refreshTokenCredentialAttributes(cloud), tokens.refreshToken)
             }
@@ -38,6 +52,8 @@ class DefaultBitbucketRestClientProvider(private val passwordSafe: PasswordSafe)
             throw UnsupportedOperationException("Authenticated Bitbucket Server REST API is not implemented")
         }
     }
+
+    private fun convertCloud(cloud: BitbucketCloud) = BitbucketCloudInstance.forUrl(cloud.baseUri)
 }
 
 class NoCredentialsException(message: String) : RuntimeException(message)

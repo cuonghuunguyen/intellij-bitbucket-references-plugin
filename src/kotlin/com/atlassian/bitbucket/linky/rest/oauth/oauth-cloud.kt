@@ -1,15 +1,17 @@
 package com.atlassian.bitbucket.linky.rest.oauth
 
+import com.atlassian.bitbucket.cloud.rest.BitbucketCloudInstance
 import com.atlassian.bitbucket.cloud.rest.oauth.AuthorizationCode
-import com.atlassian.bitbucket.cloud.rest.oauth.BitbucketCloudOAuthApi
 import com.atlassian.bitbucket.cloud.rest.oauth.OAuthException
 import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
 import com.atlassian.bitbucket.linky.hosting.BitbucketCloud
+import com.atlassian.bitbucket.linky.rest.BitbucketRestClientProvider
 import com.atlassian.bitbucket.linky.rest.accessTokenCredentialAttributes
 import com.atlassian.bitbucket.linky.rest.refreshTokenCredentialAttributes
 import com.google.common.util.concurrent.ThreadFactoryBuilder
 import com.intellij.ide.BrowserUtil
 import com.intellij.ide.passwordSafe.PasswordSafe
+import com.intellij.openapi.components.ServiceManager
 import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.project.Project
 import org.eclipse.jetty.server.Request
@@ -36,18 +38,19 @@ interface BitbucketCloudOAuthConfigurer {
     fun configureOAuth(cloud: BitbucketCloud): Completable
 }
 
-class DefaultBitbucketCloudOAuthConfigurer(private val project: Project,
+class DefaultBitbucketCloudOAuthConfigurer(project: Project,
                                            private val oAuthCallbackListener: OAuthCallbackListener,
                                            private val passwordSafe: PasswordSafe) : BitbucketCloudOAuthConfigurer {
+    private val restClientProvider = ServiceManager.getService(project, BitbucketRestClientProvider::class.java)
 
     override fun configureOAuth(cloud: BitbucketCloud): Completable =
-            Single.fromCallable { cloudOAuthConsumer(cloud) }
+            Single.fromCallable { BitbucketCloudInstance.forUrl(cloud.baseUri).oAuthConsumer }
                     .flatMapCompletable { oAuthConsumer ->
                         val stateToken = UUID.randomUUID().toString()
                         val url = oAuthConsumer.authorizationUrl(stateToken)
                         oAuthCallbackListener.expectOAuthCallback(stateToken, Completable.fromAction { BrowserUtil.browse(url) })
                                 .flatMap { authorizationCode ->
-                                    BitbucketCloudOAuthApi.create(cloud.baseUri.toString(), oAuthConsumer)
+                                    restClientProvider.bitbucketCloudOAuthClient(cloud)
                                             .requestOAuthTokens(authorizationCode)
                                 }
                                 .flatMapCompletable { tokens ->
@@ -216,7 +219,7 @@ class DefaultOAuthCallbackListener : OAuthCallbackListener {
         }
     }
 
-    private fun Request.describe() = "${method} ${httpURI}"
+    private fun Request.describe() = "$method $httpURI"
 
     private fun HttpServletResponse.replyWith(status: Int, template: String) {
         this.contentType = "text/html; charset=utf-8"

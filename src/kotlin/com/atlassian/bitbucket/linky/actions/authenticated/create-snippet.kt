@@ -62,7 +62,7 @@ class CreateSnippetAction : DumbAwareAction() {
 
         val createSnippet = cloudAuthHelper.cloudAuthenticatedAction(actionDescription, cloud) {
             Single.fromCallable { restClientProvider.bitbucketCloudRestClient(cloud, true) }
-                    .flatMapCompletable { it.testConnectivity() }
+                    .flatMapCompletable { it.testConnectivity().authenticated() }
                     .andThen(Completable.fromAction { showStatusBarPopupMessage(project, MessageType.INFO, "Success") })
         }
 
