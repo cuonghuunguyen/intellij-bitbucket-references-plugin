@@ -343,8 +343,6 @@
 
         <projectService serviceInterface="com.atlassian.bitbucket.linky.actions.authenticated.CloudAuthenticationHelper"
                         serviceImplementation="com.atlassian.bitbucket.linky.actions.authenticated.DefaultCloudAuthenticationHelper"/>
-        <projectService serviceInterface="com.atlassian.bitbucket.linky.actions.authenticated.CloudSelectionHelper"
-                        serviceImplementation="com.atlassian.bitbucket.linky.actions.authenticated.DefaultCloudSelectionHelper"/>
 
         <vcsAnnotationGutterActionProvider
                 implementation="com.atlassian.bitbucket.linky.actions.link.CopyCommitLinkGutterActionProvider"/>
@@ -418,15 +416,12 @@
                 description="Open selected Commit in Bitbucket">
             <add-to-group group-id="Vcs.Log.ContextMenu" anchor="last"/>
         </action>
-        <action id="Bitbucket.Create.Snippet"
-                class="com.atlassian.bitbucket.linky.actions.authenticated.CreateSnippetAction"
+        <action id="Bitbucket.CommitRelatedPullRequests"
+                class="com.atlassian.bitbucket.linky.actions.prlinks.FindCommitRelatedPullRequestsAction"
                 icon="BitbucketLinkyIcons.Bitbucket"
-                text="Create Snippet"
-                description="Create Bitbucket Snippet with selection">
-            <add-to-group group-id="EditorPopupMenu"/>
-            <add-to-group group-id="ProjectViewPopupMenu"/>
-            <add-to-group group-id="EditorTabPopupMenu"/>
-            <add-to-group group-id="ConsoleEditorPopupMenu"/>
+                text="Find related Pull Requests"
+                description="Find Pull Requests that reviewed the selected commit">
+            <add-to-group group-id="Vcs.Log.ContextMenu" anchor="last"/>
         </action>
     </actions>
 </idea-plugin>

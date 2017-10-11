@@ -16,11 +16,11 @@ open class CommitLinkAction(private val commitLinkAction: (Project, URI, Boolean
     override fun actionPerformed(event: AnActionEvent) {
         val ctx = event.linkyActionContext()
         val (revision, repository) =
-                if (ctx is LinkyCommitActionContext)
-                    Pair(ctx.revision, ctx.repository)
-                else if (ctx is LinkyFileActionContext)
-                    Pair(ctx.linkyFile.revision, ctx.linkyFile.repository)
-                else return
+                when (ctx) {
+                    is LinkyCommitActionContext -> Pair(ctx.revision, ctx.repository)
+                    is LinkyFileActionContext -> Pair(ctx.linkyFile.revision, ctx.linkyFile.repository)
+                    else -> return
+                }
         ctx.getLinky()
                 ?.getCommitViewUri(revision)
                 ?.let { uri ->

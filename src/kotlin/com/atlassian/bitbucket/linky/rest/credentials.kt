@@ -10,6 +10,7 @@ fun generateServiceName(subsystem: String, key: String) = "$SERVICE_NAME_PREFIX 
 
 fun accessTokenCredentialAttributes(cloud: BitbucketCloud) = credentialAttributes(cloud, "access token")
 fun refreshTokenCredentialAttributes(cloud: BitbucketCloud) = credentialAttributes(cloud, "refresh token")
+fun usernameCredentialAttributes(cloud: BitbucketCloud) = credentialAttributes(cloud, "username")
 
 private fun credentialAttributes(cloud: BitbucketCloud, type: String): CredentialAttributes {
     return CredentialAttributes(generateServiceName("Linky", "$type - ${cloud.baseUri}"), null, null, false)

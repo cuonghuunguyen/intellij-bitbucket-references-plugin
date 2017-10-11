@@ -8,6 +8,7 @@ import com.atlassian.bitbucket.linky.hosting.BitbucketCloud
 import com.atlassian.bitbucket.linky.rest.BitbucketRestClientProvider
 import com.atlassian.bitbucket.linky.rest.accessTokenCredentialAttributes
 import com.atlassian.bitbucket.linky.rest.refreshTokenCredentialAttributes
+import com.atlassian.bitbucket.linky.rest.usernameCredentialAttributes
 import com.google.common.util.concurrent.ThreadFactoryBuilder
 import com.intellij.ide.BrowserUtil
 import com.intellij.ide.passwordSafe.PasswordSafe
@@ -57,6 +58,15 @@ class DefaultBitbucketCloudOAuthConfigurer(project: Project,
                                     Completable.fromAction {
                                         passwordSafe.setPassword(accessTokenCredentialAttributes(cloud), tokens.accessToken)
                                         passwordSafe.setPassword(refreshTokenCredentialAttributes(cloud), tokens.refreshToken)
+                                    }
+                                }
+                                .andThen(Single.defer {
+                                    restClientProvider.bitbucketCloudRestClient(cloud, true)
+                                            .users().self()
+                                })
+                                .flatMapCompletable { user ->
+                                    Completable.fromAction {
+                                        passwordSafe.setPassword(usernameCredentialAttributes(cloud), user.username)
                                     }
                                 }
                                 .doOnError { error ->

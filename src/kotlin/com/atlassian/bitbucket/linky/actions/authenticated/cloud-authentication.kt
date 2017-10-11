@@ -10,7 +10,6 @@ import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.MessageDialogBuilder
 import com.intellij.openapi.ui.Messages
-import icons.BitbucketLinkyIcons
 import rx.Completable
 import java.util.concurrent.atomic.AtomicReference
 
@@ -61,7 +60,6 @@ class DefaultCloudAuthenticationHelper(private val project: Project,
                             """.trimMargin())
                     .yesText("Configure OAuth")
                     .noText("Cancel")
-                    .icon(BitbucketLinkyIcons.Bitbucket) // TODO Linky icon?
                     .project(project)
                     .show()
             userWantsToConfigureOAuth.set(result == Messages.YES)

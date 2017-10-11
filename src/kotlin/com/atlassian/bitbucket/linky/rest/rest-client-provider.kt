@@ -15,7 +15,10 @@ private val log = Logger.getInstance(LOGGER_NAME)
 
 interface BitbucketRestClientProvider {
     fun bitbucketCloudOAuthClient(cloud: BitbucketCloud): BitbucketCloudOAuthApi
+
     fun bitbucketCloudRestClient(cloud: BitbucketCloud, authenticated: Boolean): BitbucketCloudApi
+    fun bitbucketCloudAuthenticatedUsername(cloud: BitbucketCloud): String
+
     fun bitbucketServerRestClient(server: BitbucketServer, authenticated: Boolean): BitbucketServerApi
 }
 
@@ -44,6 +47,10 @@ class DefaultBitbucketRestClientProvider(private val passwordSafe: PasswordSafe)
             }
         }
     }
+
+    override fun bitbucketCloudAuthenticatedUsername(cloud: BitbucketCloud): String =
+            passwordSafe.getPassword(usernameCredentialAttributes(cloud))
+                    ?: throw NoCredentialsException("No authenticated username for Bitbucket Cloud ($cloud)")
 
     override fun bitbucketServerRestClient(server: BitbucketServer, authenticated: Boolean): BitbucketServerApi {
         return if (!authenticated) {
