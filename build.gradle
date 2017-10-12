@@ -22,8 +22,8 @@ dependencies {
     compile "com.fasterxml.jackson.core:jackson-annotations:$jackson_version"
     compile "com.fasterxml.jackson.datatype:jackson-datatype-jdk8:$jackson_version"
     compile "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:$jackson_version"
-    compile "org.bitbucket.dpenkin:bitbucket-cloud-rest-client:0.1.0", excludeSlf4jApi
-    compile "org.bitbucket.dpenkin:bitbucket-server-rest-client:0.1.0", excludeSlf4jApi
+    compile "org.bitbucket.dpenkin:bitbucket-cloud-rest-client:2.0.0", excludeSlf4jApi
+    compile "org.bitbucket.dpenkin:bitbucket-server-rest-client:1.0.0", excludeSlf4jApi
     compile "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
 
     testCompile "org.jetbrains.kotlin:kotlin-test:$kotlin_version"

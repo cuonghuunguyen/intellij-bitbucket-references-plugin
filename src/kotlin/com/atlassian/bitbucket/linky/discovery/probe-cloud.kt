@@ -1,12 +1,12 @@
 package com.atlassian.bitbucket.linky.discovery
 
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloudApi
+import com.atlassian.bitbucket.cloud.rest.BitbucketCloudInstance
 import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
 import com.atlassian.bitbucket.linky.UriScheme
 import com.atlassian.bitbucket.linky.UriScheme.*
 import com.intellij.openapi.diagnostic.Logger
 import okhttp3.HttpUrl
-import org.slf4j.LoggerFactory
 import java.net.URI
 import java.util.concurrent.TimeUnit
 
@@ -48,9 +48,9 @@ class DefaultBitbucketCloudProbe : BitbucketCloudProbe {
     private fun isBitbucketCloudUrl(url: HttpUrl): Boolean {
         try {
             log.debug("Probing for Bitbucket Cloud at '$url")
-            return BitbucketCloudApi.guest(url.toString())
-                    .withLogResponses(log.isDebugEnabled)
+            return BitbucketCloudApi.guest(BitbucketCloudInstance.Companion.forUrl(url), debug = log.isDebugEnabled)
                     .testConnectivity()
+                    .unauthenticated()
                     .await(3, TimeUnit.SECONDS)
         } catch (e: RuntimeException) {
             log.debug("Error while checking Bitbucket Cloud candidate url '${url.toString()}", e)

@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>com.atlassian.bitbucket.references</id>
     <name>Bitbucket Linky</name>
-    <version>3.5</version>
+    <version>3.6</version>
     <vendor email="dpenkin@atlassian.com"
             url="https://bitbucket.org/atlassianlabs/intellij-bitbucket-references-plugin">Atlassian Labs
     </vendor>
@@ -32,6 +32,13 @@
         Bitbucket hosting is not automatically recognized, it can be configured via IDE preferences.
       </p>
 
+      <p>
+        Bitbucket Linky uses <strong>Git integration</strong> and <strong>hg4idea</strong> plugins to integrate
+        with Git and Mercurial, respectively. These plugins come with every JetBrains IDE, but you might need to
+        enable them in order to use Bitbucket Linky actions. Both dependencies are optional though, so you can
+        enable only one for the VCS you are using.
+      </p>
+
       <br/>
 
       <p>
@@ -46,6 +53,20 @@
     ]]></description>
 
     <change-notes><![CDATA[
+      <p>
+        <strong>3.6:</strong> released on 12.10.2017
+        <ul>
+          <li>
+            <strong>Fix:</strong> Discovery of a wrong Bitbucket instance type
+          </li>
+          <li>
+            <strong>Fix:</strong> Crash on certain type of Git remote repository URL format
+          </li>
+          <li>
+            <strong>Fix:</strong> Update plugin description to mention dependencies on Git and Mercurial plugins
+          </li>
+        </ul>
+      </p>
       <p>
         <strong>3.5:</strong> released on 12.09.2017
         <ul>

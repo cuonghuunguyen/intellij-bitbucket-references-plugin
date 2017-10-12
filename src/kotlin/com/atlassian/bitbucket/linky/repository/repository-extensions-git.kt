@@ -68,8 +68,10 @@ private class GitRemoteUrlParser {
         // host might be null for Bitbucket Cloud SSH URLs
         if (host == null && authority != null) {
             val colonIndex = authority.lastIndexOf(':')
-            host = authority.substring(authority.indexOf('@') + 1, colonIndex)
-            path = authority.substring(colonIndex + 1) + path
+            if (colonIndex > 0) {
+                host = authority.substring(authority.indexOf('@') + 1, colonIndex)
+                path = authority.substring(colonIndex + 1) + path
+            }
         }
 
         path = path.removeSuffix("/")
