@@ -1,51 +1,57 @@
 package com.atlassian.bitbucket.linky.actions.authenticated
 
+import com.atlassian.bitbucket.cloud.rest.BitbucketCloudApi
 import com.atlassian.bitbucket.cloud.rest.oauth.OAuthNotConfiguredException
 import com.atlassian.bitbucket.linky.hosting.BitbucketCloud
+import com.atlassian.bitbucket.linky.logger
+import com.atlassian.bitbucket.linky.rest.BitbucketRestClientProvider
 import com.atlassian.bitbucket.linky.rest.NoCredentialsException
 import com.atlassian.bitbucket.linky.rest.oauth.BitbucketCloudOAuthConfigurer
-import com.atlassian.bitbucket.linky.rest.oauth.OAuthDeclinedException
-import com.atlassian.bitbucket.linky.rest.oauth.TimeoutExpectingOAuthCallbackException
+import com.atlassian.bitbucket.linky.rest.oauth.OAuthCallbackException
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.MessageDialogBuilder
 import com.intellij.openapi.ui.Messages
-import rx.Completable
 import java.util.concurrent.atomic.AtomicReference
 
-interface CloudAuthenticationHelper {
-    fun cloudAuthenticatedAction(description: String,
-                                 cloud: BitbucketCloud,
-                                 action: () -> Completable): Completable
+private val log = logger()
+
+interface CloudAuthenticator {
+    operator fun invoke(cloud: BitbucketCloud, actionDescription: String, action: (BitbucketCloudApi, String) -> Unit)
 }
 
-class DefaultCloudAuthenticationHelper(private val project: Project,
-                                       private val cloudOAuthConfigurer: BitbucketCloudOAuthConfigurer) : CloudAuthenticationHelper {
+class DefaultCloudAuthenticator(private val project: Project,
+                                private val restClientProvider: BitbucketRestClientProvider,
+                                private val cloudOAuthConfigurer: BitbucketCloudOAuthConfigurer) : CloudAuthenticator {
 
-    override fun cloudAuthenticatedAction(description: String,
-                                          cloud: BitbucketCloud,
-                                          action: () -> Completable): Completable =
-            action().onErrorResumeNext { error ->
-                when (error) {
-                    is NoCredentialsException, is OAuthNotConfiguredException ->
-                        askToConfigureOAuth(description, cloud).andThen(action())
-                    else -> Completable.error(error)
-                }
-            }
+    operator override fun invoke(cloud: BitbucketCloud, actionDescription: String, action: (BitbucketCloudApi, String) -> Unit) {
+        fun configureOAuth(message: String) {
+            log.debug(message)
+            configureOAuth(cloud, actionDescription)
+        }
 
-    private fun askToConfigureOAuth(description: String, cloud: BitbucketCloud): Completable =
-            if (userWantsToConfigureOAuth(description)) {
-                cloudOAuthConfigurer.configureOAuth(cloud)
-                        .onErrorResumeNext { error ->
-                            when (error) {
-                                is TimeoutExpectingOAuthCallbackException, is OAuthDeclinedException ->
-                                    Completable.error(UserCanceledActionException(error.message ?: "User aborted OAuth configuration"))
-                                else -> Completable.error(error)
-                            }
-                        }
-            } else {
-                Completable.error(UserCanceledActionException("User refused to grant Linky access to Bitbucket Cloud"))
+        try {
+            val restClient = restClientProvider.bitbucketCloudRestClient(cloud, true)
+            val username = restClientProvider.bitbucketCloudAuthenticatedUsername(cloud)
+            action(restClient, username)
+        } catch (e: NoCredentialsException) {
+            configureOAuth("No credentials for $cloud, trying to configure OAuth...")
+        } catch (e: OAuthNotConfiguredException) {
+            configureOAuth("OAuth misconfigured for $cloud, trying to re-configure...")
+        }
+    }
+
+    private fun configureOAuth(cloud: BitbucketCloud, actionDescription: String) {
+        if (userWantsToConfigureOAuth(actionDescription)) {
+            try {
+                cloudOAuthConfigurer.asyncConfigureOAuth(cloud)
+            } catch (e: OAuthCallbackException) {
+                log.info("User didn't configure OAuth for $cloud: ${e.message}")
             }
+        } else {
+            log.info("User refused to configure OAuth for $cloud")
+        }
+    }
 
     private fun userWantsToConfigureOAuth(actionDescription: String): Boolean {
         val userWantsToConfigureOAuth = AtomicReference<Boolean>()
@@ -67,5 +73,3 @@ class DefaultCloudAuthenticationHelper(private val project: Project,
         return userWantsToConfigureOAuth.get()
     }
 }
-
-class UserCanceledActionException(message: String) : RuntimeException(message)

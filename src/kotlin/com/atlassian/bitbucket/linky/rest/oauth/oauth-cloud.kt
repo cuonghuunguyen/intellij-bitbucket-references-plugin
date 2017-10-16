@@ -2,7 +2,6 @@ package com.atlassian.bitbucket.linky.rest.oauth
 
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloudInstance
 import com.atlassian.bitbucket.cloud.rest.oauth.AuthorizationCode
-import com.atlassian.bitbucket.cloud.rest.oauth.OAuthException
 import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
 import com.atlassian.bitbucket.linky.hosting.BitbucketCloud
 import com.atlassian.bitbucket.linky.rest.BitbucketRestClientProvider
@@ -15,12 +14,11 @@ import com.intellij.ide.passwordSafe.PasswordSafe
 import com.intellij.openapi.components.ServiceManager
 import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.project.Project
+import kotlinx.coroutines.experimental.*
+import kotlinx.coroutines.experimental.rx1.await
 import org.eclipse.jetty.server.Request
 import org.eclipse.jetty.server.Server
 import org.eclipse.jetty.server.handler.AbstractHandler
-import rx.Completable
-import rx.Single
-import rx.subjects.PublishSubject
 import java.time.Duration
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
@@ -36,59 +34,41 @@ private val log = Logger.getInstance(LOGGER_NAME)
 private const val SERVER_PORT = 23945
 
 interface BitbucketCloudOAuthConfigurer {
-    fun configureOAuth(cloud: BitbucketCloud): Completable
+    fun asyncConfigureOAuth(cloud: BitbucketCloud): Job
 }
 
 class DefaultBitbucketCloudOAuthConfigurer(project: Project,
-                                           private val oAuthCallbackListener: OAuthCallbackListener,
                                            private val passwordSafe: PasswordSafe) : BitbucketCloudOAuthConfigurer {
     private val restClientProvider = ServiceManager.getService(project, BitbucketRestClientProvider::class.java)
 
-    override fun configureOAuth(cloud: BitbucketCloud): Completable =
-            Single.fromCallable { BitbucketCloudInstance.forUrl(cloud.baseUri).oAuthConsumer }
-                    .flatMapCompletable { oAuthConsumer ->
-                        val stateToken = UUID.randomUUID().toString()
-                        val url = oAuthConsumer.authorizationUrl(stateToken)
-                        oAuthCallbackListener.expectOAuthCallback(stateToken, Completable.fromAction { BrowserUtil.browse(url) })
-                                .flatMap { authorizationCode ->
-                                    restClientProvider.bitbucketCloudOAuthClient(cloud)
-                                            .requestOAuthTokens(authorizationCode)
-                                }
-                                .flatMapCompletable { tokens ->
-                                    Completable.fromAction {
-                                        passwordSafe.setPassword(accessTokenCredentialAttributes(cloud), tokens.accessToken)
-                                        passwordSafe.setPassword(refreshTokenCredentialAttributes(cloud), tokens.refreshToken)
-                                    }
-                                }
-                                .andThen(Single.defer {
-                                    restClientProvider.bitbucketCloudRestClient(cloud, true)
-                                            .users().self()
-                                })
-                                .flatMapCompletable { user ->
-                                    Completable.fromAction {
-                                        passwordSafe.setPassword(usernameCredentialAttributes(cloud), user.username)
-                                    }
-                                }
-                                .doOnError { error ->
-                                    when (error) {
-                                        is TimeoutExpectingOAuthCallbackException, is OAuthException ->
-                                            log.warn("Failed to configure OAuth: ${error.message}")
-                                        is OAuthDeclinedException ->
-                                            log.info(error.message)
-                                        else ->
-                                            log.error("Failed to configure OAuth", error)
-                                    }
-                                }
-                    }
+    override fun asyncConfigureOAuth(cloud: BitbucketCloud) = launch(CommonPool) {
+        val oAuthConsumer = BitbucketCloudInstance.forUrl(cloud.baseUri).oAuthConsumer
+        val stateToken = UUID.randomUUID().toString()
+        val url = oAuthConsumer.authorizationUrl(stateToken)
+
+        val authorizationCode = withTimeout(20, TimeUnit.MINUTES) {
+            val deferred = OAuthCallbackListener.authorizationCode(stateToken)
+            BrowserUtil.browse(url)
+            deferred.await()
+        }
+
+        val tokens = restClientProvider.bitbucketCloudOAuthClient(cloud)
+                .requestOAuthTokens(authorizationCode)
+                .await()
+        passwordSafe.setPassword(accessTokenCredentialAttributes(cloud), tokens.accessToken)
+        passwordSafe.setPassword(refreshTokenCredentialAttributes(cloud), tokens.refreshToken)
+
+        val self = restClientProvider.bitbucketCloudRestClient(cloud, true)
+                .users()
+                .self()
+                .await()
+        passwordSafe.setPassword(usernameCredentialAttributes(cloud), self.username)
+    }
 }
 
-interface OAuthCallbackListener {
-    fun expectOAuthCallback(stateToken: String, onServerReady: Completable): Single<AuthorizationCode>
-}
-
-class DefaultOAuthCallbackListener : OAuthCallbackListener {
+object OAuthCallbackListener {
     private val expectCallbackTimeout = Duration.ofMinutes(20)
-    private val expectedCallbacks = ConcurrentHashMap<String, PublishSubject<AuthorizationCode>>()
+    private val expectedCallbacks = ConcurrentHashMap<String, CompletableDeferred<AuthorizationCode>>()
 
     private val serverLifecycleLock = ReentrantLock()
     private val server = Server(SERVER_PORT)
@@ -146,36 +126,28 @@ class DefaultOAuthCallbackListener : OAuthCallbackListener {
         }
     }
 
-    override fun expectOAuthCallback(stateToken: String, onServerReady: Completable): Single<AuthorizationCode> {
-        val publishSubject = PublishSubject.create<AuthorizationCode>()
-        val existingSubject = expectedCallbacks.putIfAbsent(stateToken, publishSubject)
-        return if (existingSubject != null) {
-            Single.error<AuthorizationCode>(
-                    IllegalStateException("Already expecting callback for state token '$stateToken'"))
-        } else {
-            Completable.fromAction { startUpServerIfRequired() }
-                    .onErrorResumeNext { error ->
-                        Completable.error(
-                                IllegalStateException("Failed to start OAuth callback listening HTTP server on port $SERVER_PORT", error))
-                    }
-                    .andThen(onServerReady)
-                    .andThen(publishSubject.toSingle())
-                    .doOnSubscribe {
-                        cleanupExecutor.schedule({ timeoutExpectingCallback(stateToken) },
-                                expectCallbackTimeout.toMillis(), TimeUnit.MILLISECONDS)
-                    }
+    fun authorizationCode(stateToken: String): CompletableDeferred<AuthorizationCode> {
+        val deferredAuthorizationCode = CompletableDeferred<AuthorizationCode>()
+        val existingDeferred = expectedCallbacks.putIfAbsent(stateToken, deferredAuthorizationCode)
+        if (existingDeferred != null) {
+            throw IllegalStateException("Already expecting callback for state token '$stateToken'")
         }
+
+        cleanupExecutor.schedule({ timeoutExpectingCallback(stateToken) }, expectCallbackTimeout.toMillis(), TimeUnit.MILLISECONDS)
+        startUpServerIfRequired()
+
+        return deferredAuthorizationCode
     }
 
     private fun authorizationDeclined(stateToken: String): Boolean {
         val publishSubject = publishSubjectForCallback(stateToken)
-        publishSubject?.onError(OAuthDeclinedException(stateToken))
+        publishSubject?.completeExceptionally(OAuthDeclinedException(stateToken))
         return publishSubject != null
     }
 
     private fun authorizationFailed(stateToken: String, errorMessage: String): Boolean {
         val publishSubject = publishSubjectForCallback(stateToken)
-        publishSubject?.onError(OAuthCallbackException("OAuth authorization failed for state token $stateToken: $errorMessage"))
+        publishSubject?.completeExceptionally(OAuthCallbackException("OAuth authorization failed for state token $stateToken: $errorMessage"))
         return publishSubject != null
     }
 
@@ -183,13 +155,12 @@ class DefaultOAuthCallbackListener : OAuthCallbackListener {
         val publishSubject = publishSubjectForCallback(stateToken)
         publishSubject?.let {
             log.debug("Received OAuth callback for state token '$stateToken'")
-            it.onNext(code)
-            it.onCompleted()
+            it.complete(code)
         }
         return publishSubject != null
     }
 
-    private fun publishSubjectForCallback(stateToken: String): PublishSubject<AuthorizationCode>? {
+    private fun publishSubjectForCallback(stateToken: String): CompletableDeferred<AuthorizationCode>? {
         val publishSubject = expectedCallbacks.remove(stateToken)
         if (publishSubject == null) {
             log.info("Received unexpected OAuth callback for state token '$stateToken'")
@@ -199,22 +170,21 @@ class DefaultOAuthCallbackListener : OAuthCallbackListener {
 
     private fun timeoutExpectingCallback(stateToken: String) {
         expectedCallbacks.remove(stateToken)
-                ?.onError(TimeoutExpectingOAuthCallbackException(stateToken, expectCallbackTimeout))
+                ?.completeExceptionally(TimeoutExpectingOAuthCallbackException(stateToken, expectCallbackTimeout))
         shutDownServerIfRequired()
     }
 
-    private fun startUpServerIfRequired(): Boolean {
+    private fun startUpServerIfRequired() {
         serverLifecycleLock.withLock {
             if (server.isRunning.not()) {
                 log.info("Starting OAuth callback listening HTTP server on port $SERVER_PORT")
                 try {
                     server.start()
                 } catch (e: RuntimeException) {
-                    return false
+                    throw IllegalStateException("Failed to start OAuth callback listening HTTP server on port $SERVER_PORT", e)
                 }
             }
         }
-        return true
     }
 
     private fun shutDownServerIfRequired() {
@@ -234,7 +204,7 @@ class DefaultOAuthCallbackListener : OAuthCallbackListener {
     private fun HttpServletResponse.replyWith(status: Int, template: String) {
         this.contentType = "text/html; charset=utf-8"
         this.status = status
-        DefaultOAuthCallbackListener::class.java.classLoader
+        javaClass.classLoader
                 .getResourceAsStream("/html/oauth/$template")
                 .copyTo(this.outputStream)
     }

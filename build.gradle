@@ -1,5 +1,6 @@
 buildscript {
     ext.kotlin_version = '1.1.51'
+    ext.kotlin_coroutines_version = '0.19.1'
 
     repositories {
         mavenCentral()
@@ -30,6 +31,8 @@ dependencies {
     compile "org.bitbucket.dpenkin:bitbucket-cloud-rest-client:$bitbucket_cloud_rest_client_version", excludeSlf4jApi
     compile "org.bitbucket.dpenkin:bitbucket-server-rest-client:$bitbucket_server_rest_client_version", excludeSlf4jApi
     compile "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
+    compile "org.jetbrains.kotlinx:kotlinx-coroutines-core:$kotlin_coroutines_version"
+    compile "org.jetbrains.kotlinx:kotlinx-coroutines-rx1:$kotlin_coroutines_version"
 
     testCompile "org.jetbrains.kotlin:kotlin-test:$kotlin_version"
     testCompile "org.jetbrains.kotlin:kotlin-test-junit:$kotlin_version"
@@ -91,4 +94,10 @@ repositories {
 
 task wrapper(type: Wrapper) {
     gradleVersion = '3.1'
+}
+
+kotlin {
+    experimental {
+        coroutines "enable"
+    }
 }
