@@ -1,13 +1,19 @@
 package com.atlassian.bitbucket.linky.actions.prlinks
 
+import com.atlassian.bitbucket.cloud.rest.BitbucketCloudAddOn
 import com.atlassian.bitbucket.cloud.rest.pullrequest.PullRequest
+import com.atlassian.bitbucket.linky.Constants
+import com.atlassian.bitbucket.linky.actions.showLogInFileManager
 import com.atlassian.bitbucket.linky.logger
+import com.intellij.ide.BrowserUtil
 import com.intellij.openapi.ui.PanelWithActionsAndCloseButton
 import com.intellij.ui.JBSplitter
+import com.intellij.ui.SimpleTextAttributes
 import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.content.ContentManager
 import com.intellij.ui.table.JBTable
 import java.awt.BorderLayout
+import java.net.URI
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import javax.swing.JPanel
@@ -20,7 +26,6 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
 
     private val prTable = JBTable(PullRequestTableModel(listOf())).apply {
         showVerticalLines = false
-        tableHeader
     }
     private val prTablePanel = JPanel(BorderLayout()).apply { add(JBScrollPane(prTable), BorderLayout.CENTER) }
 
@@ -41,8 +46,40 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
     override fun createCenterPanel() = mainPanel
     override fun dispose() = Unit
 
+    fun showLoading() {
+        prTable.apply {
+            emptyText.clear().appendText("Looking for related Pull Requests...")
+        }
+    }
+
     fun showPullRequests(pullRequests: List<PullRequest>) {
         prTable.model = PullRequestTableModel(pullRequests)
+    }
+
+    fun showAddOnMissingError(addOn: BitbucketCloudAddOn, installUrl: URI) {
+        prTable.emptyText.clear()
+                .appendText(addOn.name, SimpleTextAttributes.LINK_ATTRIBUTES) { BrowserUtil.browse(addOn.url) }
+                .appendText(" add-on for Bitbucket Cloud is required to find related Pull Requests, click ")
+                .appendText("here", SimpleTextAttributes.LINK_ATTRIBUTES) { BrowserUtil.browse(installUrl) }
+                .appendText(" to install it now")
+    }
+
+    fun showAuthenticationRequiredError() {
+        prTable.emptyText.clear()
+                .appendText("Authentication required to find related Pull Requests")
+    }
+
+    fun showGenericError() {
+        prTable.emptyText.clear()
+                .appendText("Failed to lookup related Pull Requests, please ")
+                .appendText("check the log", SimpleTextAttributes.LINK_ATTRIBUTES) { showLogInFileManager() }
+                .appendText(" and ")
+                .appendText("raise an issue", SimpleTextAttributes.LINK_ATTRIBUTES) { BrowserUtil.browse(Constants.LINKY_ISSUES_URL) }
+    }
+
+    fun showNetworkError() {
+        prTable.emptyText.clear()
+                .appendText("Bitbucket seems unreachable, check your network connection")
     }
 
     private class PullRequestTableModel(private val pullRequests: List<PullRequest>) : AbstractTableModel() {

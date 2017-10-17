@@ -1,17 +1,14 @@
 package com.atlassian.bitbucket.linky.actions
 
-import com.atlassian.bitbucket.cloud.rest.BitbucketCloudAddOn
 import com.atlassian.bitbucket.linky.logger
 import com.intellij.dvcs.push.ui.VcsPushDialog
 import com.intellij.dvcs.repo.Repository
-import com.intellij.ide.BrowserUtil
 import com.intellij.notification.*
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vcs.changes.ui.ChangesViewContentManager
 import com.intellij.openapi.wm.ToolWindowManager
 import com.intellij.vcs.log.impl.VcsLogContentProvider
 import icons.BitbucketLinkyIcons
-import java.net.URI
 import javax.swing.event.HyperlinkEvent
 
 
@@ -46,30 +43,6 @@ fun showRevisionNotPushedError(project: Project, repository: Repository) {
                                 window.activate(null, true);
                             }
                         }
-                    }
-                }
-            })
-            .setIcon(BitbucketLinkyIcons.Bitbucket)
-            .setImportant(true)
-            .notify(project)
-}
-
-fun showBitbucketCloudAddOnRequiredError(project: Project,
-                                         action: String,
-                                         addOn: BitbucketCloudAddOn,
-                                         installViewUrl: URI) {
-    ACTIONS_NOTIFICATION_GROUP.createNotification(
-            "Bitbucket Linky: related pull requests",
-            "<p>\"${addOn.name}\" add-on for Bitbucket Cloud is required to $action in this repository.</p>" +
-                    "<p><br></p>" +
-                    "<p><a href=\"#navigateToAddOnInfoPage\">Show on Atlassian Marketplace</a></p>" +
-                    "<p><a href=\"#navigateToInstallPage\">Install to Bitbucket Cloud</a></p>",
-            NotificationType.ERROR,
-            object : NotificationListener.Adapter() {
-                override fun hyperlinkActivated(notification: Notification, event: HyperlinkEvent) {
-                    when (event.description) {
-                        "#navigateToAddOnInfoPage" -> BrowserUtil.browse(addOn.url)
-                        "#navigateToInstallPage" -> BrowserUtil.browse(installViewUrl)
                     }
                 }
             })

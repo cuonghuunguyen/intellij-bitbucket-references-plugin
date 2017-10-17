@@ -1,6 +1,7 @@
 package com.atlassian.bitbucket.linky.configuration;
 
 import com.atlassian.bitbucket.linky.BitbucketRepository;
+import com.atlassian.bitbucket.linky.Constants;
 import com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesService;
 import com.atlassian.bitbucket.linky.discovery.CloudBitbucketRepositoryDiscoverer;
 import com.atlassian.bitbucket.linky.discovery.ServerBitbucketRepositoryDiscoverer;
@@ -43,7 +44,6 @@ import java.util.stream.Stream;
 import static com.atlassian.bitbucket.linky.configuration.UiUtil.repositoryRelativePath;
 
 public class MainConfigurationForm implements SearchableConfigurable, Configurable.NoScroll {
-    private static final String LET_ME_KNOW_URL = "https://bitbucket.org/atlassianlabs/intellij-bitbucket-references-plugin/issues?status=new&status=open";
     private static final String EMPTY = "empty";
     private static final String UNSUPPORTED = "unsupported";
 
@@ -217,7 +217,7 @@ public class MainConfigurationForm implements SearchableConfigurable, Configurab
         letMeKnowLabel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                BrowserUtil.browse(LET_ME_KNOW_URL);
+                BrowserUtil.browse(Constants.LINKY_ISSUES_URL);
             }
         });
     }

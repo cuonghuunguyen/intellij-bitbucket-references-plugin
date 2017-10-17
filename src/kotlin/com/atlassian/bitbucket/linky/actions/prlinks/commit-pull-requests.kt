@@ -1,6 +1,8 @@
 package com.atlassian.bitbucket.linky.actions.prlinks
 
+import com.atlassian.bitbucket.cloud.rest.AddOnMissingException
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloudApi
+import com.atlassian.bitbucket.cloud.rest.oauth.OAuthNotConfiguredException
 import com.atlassian.bitbucket.linky.BitbucketRepository
 import com.atlassian.bitbucket.linky.Revision
 import com.atlassian.bitbucket.linky.actions.LinkyCommitActionContext
@@ -10,6 +12,8 @@ import com.atlassian.bitbucket.linky.actions.linkyActionContext
 import com.atlassian.bitbucket.linky.coroutines.selectFirstSuccessful
 import com.atlassian.bitbucket.linky.gutter.DefaultGutterCommitDataProvider
 import com.atlassian.bitbucket.linky.gutter.GutterCommitDataProvider
+import com.atlassian.bitbucket.linky.hosting.BitbucketCloud
+import com.atlassian.bitbucket.linky.logger
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.components.service
@@ -24,8 +28,12 @@ import icons.BitbucketLinkyIcons
 import kotlinx.coroutines.experimental.CommonPool
 import kotlinx.coroutines.experimental.async
 import kotlinx.coroutines.experimental.launch
+import kotlinx.coroutines.experimental.runBlocking
 import kotlinx.coroutines.experimental.rx1.awaitSingle
+import java.io.IOException
 import com.atlassian.bitbucket.linky.coroutines.EDT as UI
+
+private val log = logger()
 
 open class FindCommitRelatedPullRequestsAction : DumbAwareAction(
         "Find related Pull Requests", "Find Pull Requests that reviewed the selected commit", BitbucketLinkyIcons.Bitbucket) {
@@ -73,20 +81,22 @@ open class FindCommitRelatedPullRequestsAction : DumbAwareAction(
                     .awaitSingle()
         }
 
-        cloudAuthHelper(cloud, "list related pull requests") { restClient, user ->
-            val prPanel = showRelatedPullRequestsToolWindow(project, revision)
+        launch(CommonPool) {
+            cloudAuthHelper(cloud, "list related pull requests") { restClient, user ->
+                val prPanel = showRelatedPullRequestsToolWindow(project, revision)
+                runBlocking {
+                    async(CommonPool) {
+                        val deferredList = listOf(user, cloudRepository.owner)
+                                .distinct()
+                                .map { asyncGetRelatedPullRequests(restClient, it) }
 
-            launch(CommonPool) {
-                val deferredList = listOf(user, cloudRepository.owner)
-                        .distinct()
-                        .map { asyncGetRelatedPullRequests(restClient, it) }
-
-                val (prList, errors) = selectFirstSuccessful(deferredList)
-
-                if (prList == null) {
-                    // TODO analyze error case
-                } else {
-                    launch(UI) { prPanel.showPullRequests(prList) }
+                        val (prList, errors) = selectFirstSuccessful(deferredList)
+                        if (prList == null) {
+                            showError(cloud, user, prPanel, errors.mapNotNull { it.getCompletionExceptionOrNull() })
+                        } else {
+                            launch(UI) { prPanel.showPullRequests(prList) }
+                        }
+                    }.await()
                 }
             }
         }
@@ -95,9 +105,10 @@ open class FindCommitRelatedPullRequestsAction : DumbAwareAction(
     private fun showRelatedPullRequestsToolWindow(project: Project, revision: Revision): CommitPullRequestsPanel {
         val vcsToolWindow = ToolWindowManager.getInstance(project).getToolWindow(ToolWindowId.VCS);
         val commitPullRequestsPanel = CommitPullRequestsPanel(vcsToolWindow.contentManager)
+        commitPullRequestsPanel.showLoading()
 
         val revisionDisplayName = revision.substring(0, minOf(revision.length, 7))
-        val tabTitle = "Pull Requests for $revisionDisplayName"
+        val tabTitle = "Pull Requests: $revisionDisplayName"
 
         launch(UI) {
             val content = ContentFactory.SERVICE.getInstance()
@@ -112,53 +123,34 @@ open class FindCommitRelatedPullRequestsAction : DumbAwareAction(
         return commitPullRequestsPanel
     }
 
+    private fun showError(cloud: BitbucketCloud,
+                          user: String,
+                          prPanel: CommitPullRequestsPanel,
+                          errors: List<Throwable>) {
+        val authenticationError = errors.firstOfTypeOrNull<OAuthNotConfiguredException>()
+        val addOnMissingError = errors.firstOfTypeOrNull<AddOnMissingException>()
+        val ioError = errors.firstOfTypeOrNull<IOException>()
+        if (authenticationError != null) {
+            launch(UI) { prPanel.showAuthenticationRequiredError() }
+            throw authenticationError
+        } else if (addOnMissingError != null) {
+            val addOn = addOnMissingError.addOn
+            val installAddOnUrl = cloud.installAddOnViewUrl(user, addOn.key)
+            launch(UI) { prPanel.showAddOnMissingError(addOn, installAddOnUrl) }
+        } else if (ioError != null) {
+            log.warn("Failed to fetch related Pull Requests from $cloud", ioError)
+            launch(UI) { prPanel.showNetworkError() }
+        } else {
+            log.error("Failed to fetch related Pull Requests from $cloud")
+            errors.forEachIndexed { index, error -> log.warn("Attempt #$index to fetch Pull Requests failed", error) }
+            launch(UI) { prPanel.showGenericError() }
+        }
+    }
 
-//        Single.fromCallable { }
-//                .flatMapObservable { restClient ->
-//                    val authenticatedUsername = restClientProvider.bitbucketCloudAuthenticatedUsername(cloud)
-//                    listPullRequestsUsingAddOnOfUser(restClient, authenticatedUsername)
-//                            .onErrorResumeNext { error ->
-//                                if (error is AddOnMissingException && authenticatedUsername != cloudRepository.owner) {
-//                                    listPullRequestsUsingAddOnOfUser(restClient, cloudRepository.owner)
-//                                } else {
-//                                    Observable.error(error)
-//                                }
-//                            }
-//                }
-//                .toList()
-//                .flatMapCompletable { list -> Completable.fromAction { showPullRequests(project, revision, list) } }
-//                .toCompletable()
-//                .onErrorComplete { error ->
-//                    return@onErrorComplete if (error is AddOnMissingException) {
-//                        val authenticatedUsername = restClientProvider.bitbucketCloudAuthenticatedUsername(cloud)
-//                        val addOn = error.addOn
-//                        val installViewUrl = cloud.installAddOnViewUrl(authenticatedUsername, addOn.key)
-//                        showBitbucketCloudAddOnRequiredError(project, "find pull requests for the selected commit", addOn, installViewUrl)
-//                        true
-//                    } else {
-//                        false
-//                    }
-//                }
-//    }
-//
-//    listPullRequests
-//    .onErrorComplete
-//    {
-//        error ->
-//        if (error is UserCanceledActionException) {
-//            log.info("User canceled listing pull requests related to commit '$revision': ${error.message}")
-//        } else {
-//            log.error("Failed to list pull requests related to commit '$revision'", error)
-//        }
-//        return@onErrorComplete true
-//    }
-//    .subscribeOn(Schedulers.io())
-//    .subscribe()
-//}
-//
-//private fun BitbucketCloud.installAddOnViewUrl(username: String, addOnKey: String): URI =
-//        baseUri.resolve("/account/user/$username/addon-directory?addon=$addOnKey")
+    private inline fun <reified T> List<Any>.firstOfTypeOrNull(): T? = firstOrNull { it is T }?.let { it as T }
 
+    private fun BitbucketCloud.installAddOnViewUrl(username: String, addOnKey: String) =
+            baseUri.resolve("/account/user/$username/addon-directory?addon=$addOnKey")
 }
 
 class FindCommitRelatedPullRequestsGutterActionProvider : AnnotationGutterActionProvider {
