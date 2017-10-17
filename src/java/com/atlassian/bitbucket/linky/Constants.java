@@ -1,13 +1,10 @@
 package com.atlassian.bitbucket.linky;
 
+import java.net.URI;
+
 public class Constants {
 
-    /**
-     * Second- and top-level domains of Bitbucket Cloud.
-     * Do not use direct string comparison as there might be third-level domains (i.e. {@code staging.bitbucket.org}).
-     */
-    public static final String BITBUCKET_CLOUD_HOST = "bitbucket.org";
-    public static final String BITBUCKET_CLOUD_DEV_HOST = "bb-inf.net";
+    public static final URI LINKY_ISSUES_URL = URI.create("https://bitbucket.org/atlassianlabs/intellij-bitbucket-references-plugin/issues?status=new&status=open");
 
     /**
      * Key that should be used to create {@link org.slf4j.Logger} instance.

@@ -20,7 +20,7 @@ fun showRevisionNotPushedError(project: Project, repository: Repository) {
     ACTIONS_NOTIFICATION_GROUP.createNotification(
             "Bitbucket Linky: link to a local commit",
             "<p>You created a link for a commit that exists only in your local repository and has not been pushed to the remote repository.</p>" +
-                    "</p>You'll get <b>404 Not Found</b> error when you open this link in the browser.</p>" +
+                    "<p>You'll get <b>404 Not Found</b> error when you open this link in the browser.</p>" +
                     "<p><br></p>" +
                     "<a href=\"#push\">Push changes to the remote repository</a>" +
                     "<br>" +

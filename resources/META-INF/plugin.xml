@@ -334,10 +334,20 @@
         <projectService serviceInterface="com.atlassian.bitbucket.linky.repository.RepositorySettings"
                         serviceImplementation="com.atlassian.bitbucket.linky.repository.DefaultRepositorySettings"/>
 
+        <projectService serviceInterface="com.atlassian.bitbucket.linky.rest.BitbucketRestClientProvider"
+                        serviceImplementation="com.atlassian.bitbucket.linky.rest.DefaultBitbucketRestClientProvider"/>
+        <projectService serviceInterface="com.atlassian.bitbucket.linky.rest.oauth.BitbucketCloudOAuthConfigurer"
+                        serviceImplementation="com.atlassian.bitbucket.linky.rest.oauth.DefaultBitbucketCloudOAuthConfigurer"/>
+
+        <projectService serviceInterface="com.atlassian.bitbucket.linky.actions.authenticated.CloudAuthenticator"
+                        serviceImplementation="com.atlassian.bitbucket.linky.actions.authenticated.DefaultCloudAuthenticator"/>
+
         <vcsAnnotationGutterActionProvider
                 implementation="com.atlassian.bitbucket.linky.actions.link.CopyCommitLinkGutterActionProvider"/>
         <vcsAnnotationGutterActionProvider
                 implementation="com.atlassian.bitbucket.linky.actions.link.OpenCommitInBitbucketGutterActionProvider"/>
+        <vcsAnnotationGutterActionProvider
+                implementation="com.atlassian.bitbucket.linky.actions.prlinks.FindCommitRelatedPullRequestsGutterActionProvider"/>
 
         <projectConfigurable instance="com.atlassian.bitbucket.linky.configuration.MainConfigurationForm"
                              id="com.atlassian.bitbucket.linky"
@@ -359,10 +369,7 @@
     </project-components>
     <actions>
         <action id="Bitbucket.CopyFileUrlInBitbucket"
-                class="com.atlassian.bitbucket.linky.actions.link.CopyFileUrlInBitbucketAction"
-                icon="BitbucketLinkyIcons.Actions.CopyBitbucketUrl"
-                text="Copy Bitbucket link"
-                description="Copy URL for Bitbucket Source view of the current file">
+                class="com.atlassian.bitbucket.linky.actions.link.CopyFileUrlInBitbucketAction">
             <add-to-group group-id="VersionControlsGroup" anchor="last"/>
             <add-to-group group-id="VcsHistoryActionsGroup" anchor="last"/>
             <add-to-group group-id="RepositoryChangesBrowserToolbar" anchor="last"/>
@@ -372,10 +379,7 @@
             <keyboard-shortcut keymap="$default" first-keystroke="ctrl shift X" second-keystroke="C"/>
         </action>
         <action id="Bitbucket.OpenFileInBitbucket"
-                class="com.atlassian.bitbucket.linky.actions.link.OpenFileInBitbucketAction"
-                icon="BitbucketLinkyIcons.Actions.OpenInBitbucket"
-                text="Open in Bitbucket"
-                description="Open Bitbucket Source view of the current file">
+                class="com.atlassian.bitbucket.linky.actions.link.OpenFileInBitbucketAction">
             <add-to-group group-id="VersionControlsGroup" anchor="last"/>
             <add-to-group group-id="VcsHistoryActionsGroup" anchor="last"/>
             <add-to-group group-id="RepositoryChangesBrowserToolbar" anchor="last"/>
@@ -385,25 +389,20 @@
             <keyboard-shortcut keymap="$default" first-keystroke="ctrl shift X" second-keystroke="B"/>
         </action>
         <action id="Bitbucket.CreatePullRequest"
-                class="com.atlassian.bitbucket.linky.actions.link.BitbucketCreatePullRequestAction"
-                icon="BitbucketLinkyIcons.Actions.CreatePullRequest"
-                text="Bitbucket Pull Request"
-                description="Create Bitbucket Pull Request">
+                class="com.atlassian.bitbucket.linky.actions.link.BitbucketCreatePullRequestAction">
             <add-to-group group-id="VersionControlsGroup" anchor="last"/>
             <keyboard-shortcut keymap="$default" first-keystroke="ctrl shift X" second-keystroke="P"/>
         </action>
         <action id="Bitbucket.CopyCommitUrlInBitbucket"
-                class="com.atlassian.bitbucket.linky.actions.link.CopyCommitLinkAction"
-                icon="BitbucketLinkyIcons.Actions.CopyBitbucketUrl"
-                text="Copy Bitbucket Commit link"
-                description="Copy URL for Bitbucket Commit view of the selected commit">
+                class="com.atlassian.bitbucket.linky.actions.link.CopyCommitLinkAction">
             <add-to-group group-id="Vcs.Log.ContextMenu" anchor="last"/>
         </action>
         <action id="Bitbucket.OpenCommitInBitbucket"
-                class="com.atlassian.bitbucket.linky.actions.link.OpenCommitInBitbucketAction"
-                icon="BitbucketLinkyIcons.Actions.CopyBitbucketUrl"
-                text="Open Commit in Bitbucket"
-                description="Open selected Commit in Bitbucket">
+                class="com.atlassian.bitbucket.linky.actions.link.OpenCommitInBitbucketAction">
+            <add-to-group group-id="Vcs.Log.ContextMenu" anchor="last"/>
+        </action>
+        <action id="Bitbucket.CommitRelatedPullRequests"
+                class="com.atlassian.bitbucket.linky.actions.prlinks.FindCommitRelatedPullRequestsAction">
             <add-to-group group-id="Vcs.Log.ContextMenu" anchor="last"/>
         </action>
     </actions>

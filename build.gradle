@@ -1,5 +1,6 @@
 buildscript {
-    ext.kotlin_version = '1.1.4-3'
+    ext.kotlin_version = '1.1.51'
+    ext.kotlin_coroutines_version = '0.19.1'
 
     repositories {
         mavenCentral()
@@ -14,17 +15,21 @@ plugins {
     id "org.jetbrains.intellij" version "0.2.17"
 }
 
+
 dependencies {
-    def jackson_version = '2.7.2'
+    def bitbucket_cloud_rest_client_version = '2.0.1'
+    def bitbucket_server_rest_client_version = '1.0.1'
+    def commonmark_version = '0.10.0'
+    def jetty_version = '9.4.7.v20170914'
     def excludeSlf4jApi = { exclude group: "org.slf4j", module: "slf4j-api" }
 
-    compile "com.fasterxml.jackson.core:jackson-core:$jackson_version"
-    compile "com.fasterxml.jackson.core:jackson-annotations:$jackson_version"
-    compile "com.fasterxml.jackson.datatype:jackson-datatype-jdk8:$jackson_version"
-    compile "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:$jackson_version"
-    compile "org.bitbucket.dpenkin:bitbucket-cloud-rest-client:2.0.0", excludeSlf4jApi
-    compile "org.bitbucket.dpenkin:bitbucket-server-rest-client:1.0.0", excludeSlf4jApi
+    compile "com.atlassian.commonmark:commonmark:$commonmark_version"
+    compile "org.eclipse.jetty:jetty-server:$jetty_version"
+    compile "org.bitbucket.dpenkin:bitbucket-cloud-rest-client:$bitbucket_cloud_rest_client_version", excludeSlf4jApi
+    compile "org.bitbucket.dpenkin:bitbucket-server-rest-client:$bitbucket_server_rest_client_version", excludeSlf4jApi
     compile "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
+    compile "org.jetbrains.kotlinx:kotlinx-coroutines-core:$kotlin_coroutines_version"
+    compile "org.jetbrains.kotlinx:kotlinx-coroutines-rx1:$kotlin_coroutines_version"
 
     testCompile "org.jetbrains.kotlin:kotlin-test:$kotlin_version"
     testCompile "org.jetbrains.kotlin:kotlin-test-junit:$kotlin_version"
@@ -55,7 +60,7 @@ allprojects {
 
     apply plugin: 'org.jetbrains.intellij'
     intellij {
-        version "IC-2016.1"
+        version "IC-2016.3"
         plugins 'hg4idea', 'git4idea'
         pluginName 'Bitbucket Linky'
         updateSinceUntilBuild false
@@ -86,4 +91,10 @@ repositories {
 
 task wrapper(type: Wrapper) {
     gradleVersion = '3.1'
+}
+
+kotlin {
+    experimental {
+        coroutines "enable"
+    }
 }

@@ -46,15 +46,16 @@ class DefaultBitbucketCloudProbe : BitbucketCloudProbe {
                     }
 
     private fun isBitbucketCloudUrl(url: HttpUrl): Boolean {
-        try {
+        return try {
             log.debug("Probing for Bitbucket Cloud at '$url")
-            return BitbucketCloudApi.guest(BitbucketCloudInstance.Companion.forUrl(url), debug = log.isDebugEnabled)
+            val maybeCloud = BitbucketCloudInstance.forUrl(url)
+            BitbucketCloudApi.guest(maybeCloud, debug = log.isDebugEnabled)
                     .testConnectivity()
                     .unauthenticated()
                     .await(3, TimeUnit.SECONDS)
         } catch (e: RuntimeException) {
             log.debug("Error while checking Bitbucket Cloud candidate url '${url.toString()}", e)
-            return false
+            false
         }
     }
 }

@@ -9,10 +9,14 @@ import com.intellij.openapi.editor.Document
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
+import icons.BitbucketLinkyIcons.Actions.CopyBitbucketUrl
+import icons.BitbucketLinkyIcons.Actions.OpenInBitbucket
 import java.net.URI
+import javax.swing.Icon
 
 
-abstract class AbstractFileSourceViewAction : DumbAwareAction() {
+abstract class AbstractFileSourceViewAction(text: String, description: String, icon: Icon) :
+        DumbAwareAction(text, description, icon) {
 
     override fun actionPerformed(event: AnActionEvent) {
         val ctx = event.linkyActionContext()
@@ -68,14 +72,16 @@ abstract class AbstractFileSourceViewAction : DumbAwareAction() {
     }
 }
 
-class CopyFileUrlInBitbucketAction : AbstractFileSourceViewAction() {
+class CopyFileUrlInBitbucketAction : AbstractFileSourceViewAction(
+        "Copy Bitbucket link", "Copy URL for Bitbucket Source view of the current file", CopyBitbucketUrl) {
     override fun actionPerformed(project: Project, fileSourceViewUri: URI, warn: Boolean) {
         val toCopy = fileSourceViewUri.toASCIIString()
         copyToClipboard(project, toCopy, warn)
     }
 }
 
-class OpenFileInBitbucketAction : AbstractFileSourceViewAction() {
+class OpenFileInBitbucketAction : AbstractFileSourceViewAction(
+        "Open in Bitbucket", "Open Bitbucket Source view of the current file", OpenInBitbucket) {
     override fun actionPerformed(project: Project, fileSourceViewUri: URI, warn: Boolean) {
         openUriInBrowser(project, fileSourceViewUri, warn)
     }

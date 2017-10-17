@@ -8,8 +8,10 @@ import com.atlassian.bitbucket.linky.actions.openUriInBrowser
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
+import icons.BitbucketLinkyIcons.Actions.CreatePullRequest
 
-class BitbucketCreatePullRequestAction : DumbAwareAction() {
+class BitbucketCreatePullRequestAction : DumbAwareAction(
+        "Bitbucket Pull Request", "Create Bitbucket Pull Request", CreatePullRequest) {
 
     override fun actionPerformed(event: AnActionEvent) {
         val ctx = event.linkyActionContext()
