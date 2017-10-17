@@ -38,20 +38,20 @@ sealed class LinkyActionContext {
 
 data class LinkyFileActionContext(val linkyFile: LinkyFile) : LinkyActionContext() {
     val project = linkyFile.repository.project
-    override fun getBitbucketRepository() = project.service<BitbucketRepositoriesService>().getBitbucketRepository(linkyFile.repository)
+    override fun getBitbucketRepository() = project.getComponent(BitbucketRepositoriesService::class.java).getBitbucketRepository(linkyFile.repository)
     override fun getLinky() = linkyFile.repository.project.service<BitbucketLinkyProvider>().getBitbucketLinky(linkyFile.repository)
 }
 
 data class LinkyCommitActionContext(val repository: Repository,
                                     val revision: Revision) : LinkyActionContext() {
     val project = repository.project
-    override fun getBitbucketRepository() = project.service<BitbucketRepositoriesService>().getBitbucketRepository(repository)
+    override fun getBitbucketRepository() = project.getComponent(BitbucketRepositoriesService::class.java).getBitbucketRepository(repository)
     override fun getLinky() = repository.project.service<BitbucketLinkyProvider>().getBitbucketLinky(repository)
 }
 
 data class LinkyRepositoryActionContext(val repository: Repository) : LinkyActionContext() {
     val project = repository.project
-    override fun getBitbucketRepository() = project.service<BitbucketRepositoriesService>().getBitbucketRepository(repository)
+    override fun getBitbucketRepository() = project.getComponent(BitbucketRepositoriesService::class.java).getBitbucketRepository(repository)
     override fun getLinky() = project.service<BitbucketLinkyProvider>().getBitbucketLinky(repository)
 }
 

@@ -17,16 +17,13 @@ plugins {
 
 
 dependencies {
-    def bitbucket_cloud_rest_client_version = 'DEV'
-    def bitbucket_server_rest_client_version = '1.0.0'
-    def jackson_version = '2.7.2'
+    def bitbucket_cloud_rest_client_version = '2.0.1'
+    def bitbucket_server_rest_client_version = '1.0.1'
+    def commonmark_version = '0.10.0'
     def jetty_version = '9.4.7.v20170914'
     def excludeSlf4jApi = { exclude group: "org.slf4j", module: "slf4j-api" }
 
-    compile "com.fasterxml.jackson.core:jackson-core:$jackson_version"
-    compile "com.fasterxml.jackson.core:jackson-annotations:$jackson_version"
-    compile "com.fasterxml.jackson.datatype:jackson-datatype-jdk8:$jackson_version"
-    compile "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:$jackson_version"
+    compile "com.atlassian.commonmark:commonmark:$commonmark_version"
     compile "org.eclipse.jetty:jetty-server:$jetty_version"
     compile "org.bitbucket.dpenkin:bitbucket-cloud-rest-client:$bitbucket_cloud_rest_client_version", excludeSlf4jApi
     compile "org.bitbucket.dpenkin:bitbucket-server-rest-client:$bitbucket_server_rest_client_version", excludeSlf4jApi

@@ -21,8 +21,10 @@ import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vcs.annotate.AnnotationGutterActionProvider
 import com.intellij.openapi.vcs.annotate.FileAnnotation
+import com.intellij.openapi.wm.ToolWindow
 import com.intellij.openapi.wm.ToolWindowId
 import com.intellij.openapi.wm.ToolWindowManager
+import com.intellij.ui.content.Content
 import com.intellij.ui.content.ContentFactory
 import icons.BitbucketLinkyIcons
 import kotlinx.coroutines.experimental.CommonPool
@@ -104,16 +106,10 @@ open class FindCommitRelatedPullRequestsAction : DumbAwareAction(
 
     private fun showRelatedPullRequestsToolWindow(project: Project, revision: Revision): CommitPullRequestsPanel {
         val vcsToolWindow = ToolWindowManager.getInstance(project).getToolWindow(ToolWindowId.VCS);
-        val commitPullRequestsPanel = CommitPullRequestsPanel(vcsToolWindow.contentManager)
-        commitPullRequestsPanel.showLoading()
-
-        val revisionDisplayName = revision.substring(0, minOf(revision.length, 7))
-        val tabTitle = "Pull Requests: $revisionDisplayName"
+        val (commitPullRequestsPanel, content) = vcsToolWindow.getOrCreatePullRequestsPanel(revision)
 
         launch(UI) {
-            val content = ContentFactory.SERVICE.getInstance()
-                    .createContent(commitPullRequestsPanel, tabTitle, true)
-            vcsToolWindow.contentManager.addContent(content)
+            commitPullRequestsPanel.showLoading()
             vcsToolWindow.contentManager.setSelectedContent(content, true)
             if (vcsToolWindow.isActive.not()) {
                 vcsToolWindow.activate(null)
@@ -121,6 +117,22 @@ open class FindCommitRelatedPullRequestsAction : DumbAwareAction(
         }
 
         return commitPullRequestsPanel
+    }
+
+    private fun ToolWindow.getOrCreatePullRequestsPanel(revision: Revision): Pair<CommitPullRequestsPanel, Content> {
+        val revisionDisplayName = revision.substring(0, minOf(revision.length, 7))
+        val tabTitle = "Pull Requests: $revisionDisplayName"
+
+        val existingContent = contentManager.contents.firstOrNull { it.displayName == tabTitle }
+        return if (existingContent != null) {
+            existingContent.component as CommitPullRequestsPanel to existingContent
+        } else {
+            val commitPullRequestsPanel = CommitPullRequestsPanel(contentManager)
+            val content = ContentFactory.SERVICE.getInstance()
+                    .createContent(commitPullRequestsPanel, tabTitle, true)
+            launch(UI) { contentManager.addContent(content) }
+            commitPullRequestsPanel to content
+        }
     }
 
     private fun showError(cloud: BitbucketCloud,
