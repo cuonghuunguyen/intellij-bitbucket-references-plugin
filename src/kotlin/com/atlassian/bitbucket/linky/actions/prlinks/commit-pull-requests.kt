@@ -26,7 +26,7 @@ import com.intellij.openapi.wm.ToolWindowId
 import com.intellij.openapi.wm.ToolWindowManager
 import com.intellij.ui.content.Content
 import com.intellij.ui.content.ContentFactory
-import icons.BitbucketLinkyIcons
+import icons.BitbucketLinkyIcons.Actions.FindRelatedPullRequests
 import kotlinx.coroutines.experimental.CommonPool
 import kotlinx.coroutines.experimental.async
 import kotlinx.coroutines.experimental.launch
@@ -38,7 +38,7 @@ import com.atlassian.bitbucket.linky.coroutines.EDT as UI
 private val log = logger()
 
 open class FindCommitRelatedPullRequestsAction : DumbAwareAction(
-        "Find related Pull Requests", "Find Pull Requests that reviewed the selected commit", BitbucketLinkyIcons.Bitbucket) {
+        "Find related Pull Requests", "Find Pull Requests that reviewed the selected commit", FindRelatedPullRequests) {
 
     override fun update(event: AnActionEvent) {
         val repositoryRevision = getBitbucketRepositoryRevision(event)
