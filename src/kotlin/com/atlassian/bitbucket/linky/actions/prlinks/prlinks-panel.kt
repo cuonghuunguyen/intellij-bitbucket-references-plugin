@@ -3,18 +3,22 @@ package com.atlassian.bitbucket.linky.actions.prlinks
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloudAddOn
 import com.atlassian.bitbucket.cloud.rest.pullrequest.PullRequest
 import com.atlassian.bitbucket.linky.Constants
+import com.atlassian.bitbucket.linky.actions.copyToClipboard
+import com.atlassian.bitbucket.linky.actions.openUriInBrowser
 import com.atlassian.bitbucket.linky.actions.showLogInFileManager
 import com.atlassian.bitbucket.linky.logger
 import com.intellij.ide.BrowserUtil
-import com.intellij.openapi.actionSystem.ActionManager
-import com.intellij.openapi.actionSystem.DefaultActionGroup
-import com.intellij.openapi.actionSystem.IdeActions
+import com.intellij.openapi.actionSystem.*
+import com.intellij.openapi.project.DumbAwareAction
+import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.PanelWithActionsAndCloseButton
 import com.intellij.ui.JBSplitter
 import com.intellij.ui.SimpleTextAttributes
 import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.content.ContentManager
 import com.intellij.ui.table.JBTable
+import icons.BitbucketLinkyIcons.Actions.CopyBitbucketUrl
+import icons.BitbucketLinkyIcons.Actions.OpenInBitbucket
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.html.HtmlRenderer
 import java.awt.BorderLayout
@@ -54,6 +58,7 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
             if (selectedRow > -1) {
                 val pr = prTableModel.pullRequests[selectedRow]
                 prDetailsPane.text = "<html><head>${prDetailsStyle()}</head><body>${pr.html()}</body></html>"
+                prDetailsPane.caretPosition = 0
             } else {
                 prDetailsPane.text = ""
             }
@@ -87,6 +92,11 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
 
     override fun addActionsTo(group: DefaultActionGroup?) {
         actionGroup = group
+
+        val pullRequestProvider =
+                { prTable.selectedRow.takeIf { it > -1 }?.let { prTableModel.pullRequests[it] } }
+        actionGroup?.add(CopySelectedPullRequestUrlAction(pullRequestProvider))
+        actionGroup?.add(OpenSelectedPullRequestInBrowserAction(pullRequestProvider))
     }
 
     override fun createCenterPanel() = mainPanel
@@ -138,7 +148,7 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
         prTable.setPaintBusy(false)
     }
 
-    private class PullRequestTableModel() : AbstractTableModel() {
+    private class PullRequestTableModel : AbstractTableModel() {
         private val idColumn = 0
         private val createdDateColumn = 1
         private val stateColumn = 2
@@ -200,4 +210,39 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
         <hr/>
         ${commonmarkHtmlRenderer.render(commonmarkParser.parse(description))}
         """.trimIndent()
+
+    private abstract class SelectedPullRequestAction(text: String, description: String, icon: Icon,
+                                                     private val pullRequestProvider: () -> PullRequest?,
+                                                     private val action: (Project, PullRequest) -> Unit)
+        : DumbAwareAction(text, description, icon) {
+
+        override fun update(event: AnActionEvent) {
+            val pr = pullRequestProvider()
+            event.presentation.isEnabled = pr != null
+            event.presentation.isVisible = true
+        }
+
+        override fun actionPerformed(event: AnActionEvent) {
+            val project = CommonDataKeys.PROJECT.getData(event.dataContext) ?: return
+            pullRequestProvider()?.let { action(project, it) }
+        }
+    }
+
+    private class OpenSelectedPullRequestInBrowserAction(pullRequestProvider: () -> PullRequest?)
+        : SelectedPullRequestAction("Show in Bitbucket", "Open selected Pull Request in Bitbucket",
+            OpenInBitbucket, pullRequestProvider,
+            { project, pr -> pr.links["html"]?.href?.let { openUriInBrowser(project, it) } }) {
+        init {
+            copyShortcutFrom(ActionManager.getInstance().getAction("Bitbucket.OpenFileInBitbucket"))
+        }
+    }
+
+    private class CopySelectedPullRequestUrlAction(pullRequestProvider: () -> PullRequest?)
+        : SelectedPullRequestAction("Copy Bitbucket link", "Copy URL for the selected Pull Request",
+            CopyBitbucketUrl, pullRequestProvider,
+            { project, pr -> pr.links["html"]?.href?.let { copyToClipboard(project, it.toASCIIString()) } }) {
+        init {
+            copyShortcutFrom(ActionManager.getInstance().getAction("Bitbucket.CopyFileUrlInBitbucket"))
+        }
+    }
 }

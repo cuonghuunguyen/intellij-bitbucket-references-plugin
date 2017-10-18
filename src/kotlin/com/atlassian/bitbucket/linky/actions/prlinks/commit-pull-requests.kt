@@ -96,7 +96,7 @@ open class FindCommitRelatedPullRequestsAction : DumbAwareAction(
                         if (prList == null) {
                             showError(cloud, user, prPanel, errors.mapNotNull { it.getCompletionExceptionOrNull() })
                         } else {
-                            launch(UI) { prPanel.showPullRequests(prList) }
+                            launch(UI) { prPanel.showPullRequests(prList.sortedBy { it.id }) }
                         }
                     }.await()
                 }
