@@ -10,6 +10,8 @@ import com.atlassian.bitbucket.linky.actions.LinkyCommitActionContext
 import com.atlassian.bitbucket.linky.actions.LinkyFileActionContext
 import com.atlassian.bitbucket.linky.actions.authenticated.CloudAuthenticator
 import com.atlassian.bitbucket.linky.actions.linkyActionContext
+import com.atlassian.bitbucket.linky.coroutines.Background
+import com.atlassian.bitbucket.linky.coroutines.UI
 import com.atlassian.bitbucket.linky.coroutines.selectFirstSuccessful
 import com.atlassian.bitbucket.linky.gutter.DefaultGutterCommitDataProvider
 import com.atlassian.bitbucket.linky.gutter.GutterCommitDataProvider
@@ -28,13 +30,11 @@ import com.intellij.openapi.wm.ToolWindowManager
 import com.intellij.ui.content.Content
 import com.intellij.ui.content.ContentFactory
 import icons.BitbucketLinkyIcons.Actions.FindRelatedPullRequests
-import kotlinx.coroutines.experimental.CommonPool
 import kotlinx.coroutines.experimental.async
 import kotlinx.coroutines.experimental.launch
 import kotlinx.coroutines.experimental.runBlocking
 import kotlinx.coroutines.experimental.rx1.awaitSingle
 import java.io.IOException
-import com.atlassian.bitbucket.linky.coroutines.EDT as UI
 
 private val log = logger()
 
@@ -65,7 +65,7 @@ open class FindCommitRelatedPullRequestsAction : DumbAwareAction(
     private fun canShowPullRequestsForCommit(bitbucketRepository: BitbucketRepository, revision: Revision) =
             bitbucketRepository is BitbucketRepository.Cloud // TODO and revision.isPushed()
 
-    private fun showPullRequestsForCommit(bitbucketRepository: BitbucketRepository, revision: Revision) = launch(CommonPool) {
+    private fun showPullRequestsForCommit(bitbucketRepository: BitbucketRepository, revision: Revision) = launch(Background) {
         if (canShowPullRequestsForCommit(bitbucketRepository, revision).not()) {
             throw IllegalStateException("Can't show Pull Requests for $revision in this repository")
         }
@@ -76,7 +76,7 @@ open class FindCommitRelatedPullRequestsAction : DumbAwareAction(
 
         val cloudAuthHelper = project.service<CloudAuthenticator>()
 
-        fun asyncGetRelatedPullRequests(restClient: BitbucketCloudApi, addOnUser: String) = async(CommonPool) {
+        fun asyncGetRelatedPullRequests(restClient: BitbucketCloudApi, addOnUser: String) = async(Background) {
             restClient.repository(cloudRepository.owner, cloudRepository.slug)
                     .commit(revision)
                     .relatedPullRequests(addOnUser)
@@ -84,11 +84,11 @@ open class FindCommitRelatedPullRequestsAction : DumbAwareAction(
                     .awaitSingle()
         }
 
-        launch(CommonPool) {
+        launch(Background) {
             cloudAuthHelper(cloud, "list related pull requests") { restClient, user ->
                 val prPanel = showRelatedPullRequestsToolWindow(project, revision)
                 runBlocking {
-                    async(CommonPool) {
+                    async(Background) {
                         val deferredList = listOf(user, cloudRepository.owner)
                                 .distinct()
                                 .map { asyncGetRelatedPullRequests(restClient, it) }

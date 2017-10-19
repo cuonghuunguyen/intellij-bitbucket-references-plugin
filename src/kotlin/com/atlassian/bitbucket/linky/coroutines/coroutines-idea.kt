@@ -1,22 +1,27 @@
 package com.atlassian.bitbucket.linky.coroutines
 
+import com.atlassian.bitbucket.linky.logger
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.ModalityState
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Disposer
+import kotlinx.coroutines.experimental.CommonPool
 import kotlinx.coroutines.experimental.CoroutineDispatcher
+import kotlinx.coroutines.experimental.CoroutineExceptionHandler
 import kotlinx.coroutines.experimental.Job
 import kotlin.coroutines.experimental.AbstractCoroutineContextElement
 import kotlin.coroutines.experimental.CoroutineContext
+
+private val log = logger()
 
 /**
  * Copied over [org.jetbrains.kotlin.idea.core.util.EDT] from Kotlin `idea/idea-core` module
  *
  * See https://github.com/JetBrains/kotlin/blob/master/idea/idea-core/src/org/jetbrains/kotlin/idea/core/util/CoroutineUtils.kt
  */
-public object EDT : CoroutineDispatcher() {
+private object EDT : CoroutineDispatcher() {
     override fun isDispatchNeeded(context: CoroutineContext): Boolean {
         return !ApplicationManager.getApplication().isDispatchThread
     }
@@ -34,10 +39,10 @@ public object EDT : CoroutineDispatcher() {
 }
 
 // job that is cancelled when the project is disposed
-val Project.cancelOnDisposal: Job
+private val Project.cancelOnDisposal: Job
     get() = service<ProjectJob>().sharedJob
 
-internal class ProjectJob(project: Project) {
+private class ProjectJob(project: Project) {
     internal val sharedJob: Job = Job()
 
     init {
@@ -46,3 +51,10 @@ internal class ProjectJob(project: Project) {
         })
     }
 }
+
+private val loggingExceptionHandler = CoroutineExceptionHandler { _, throwable ->
+    log.error("Uncaught coroutine exception", throwable)
+}
+
+val UI = EDT + loggingExceptionHandler
+val Background = CommonPool + loggingExceptionHandler
