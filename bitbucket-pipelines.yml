@@ -1,12 +1,9 @@
-image: qlik/gradle
+image: gradle:alpine
 
 pipelines:
   default:
     - step:
+        caches:
+          - gradle
         script:
           - gradle --console plain clean build
-  custom:
-    build:
-      - step:
-          script:
-            - gradle --console plain clean build
