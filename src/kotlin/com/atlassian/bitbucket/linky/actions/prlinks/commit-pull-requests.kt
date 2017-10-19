@@ -2,6 +2,7 @@ package com.atlassian.bitbucket.linky.actions.prlinks
 
 import com.atlassian.bitbucket.cloud.rest.AddOnMissingException
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloudApi
+import com.atlassian.bitbucket.cloud.rest.commit.PullRequestLinksAreIndexing
 import com.atlassian.bitbucket.cloud.rest.oauth.OAuthNotConfiguredException
 import com.atlassian.bitbucket.linky.BitbucketRepository
 import com.atlassian.bitbucket.linky.Revision
@@ -139,10 +140,13 @@ open class FindCommitRelatedPullRequestsAction : DumbAwareAction(
                           user: String,
                           prPanel: CommitPullRequestsPanel,
                           errors: List<Throwable>) {
+        val prLinksIndexingError = errors.firstOfTypeOrNull<PullRequestLinksAreIndexing>()
         val authenticationError = errors.firstOfTypeOrNull<OAuthNotConfiguredException>()
         val addOnMissingError = errors.firstOfTypeOrNull<AddOnMissingException>()
         val ioError = errors.firstOfTypeOrNull<IOException>()
-        if (authenticationError != null) {
+        if (prLinksIndexingError != null) {
+            launch(UI) { prPanel.showPullRequestsAreBeingIndexed() }
+        } else if (authenticationError != null) {
             launch(UI) { prPanel.showAuthenticationRequiredError() }
             throw authenticationError
         } else if (addOnMissingError != null) {
@@ -171,8 +175,8 @@ class FindCommitRelatedPullRequestsGutterActionProvider : AnnotationGutterAction
                     GutterCommitDataProvider by DefaultGutterCommitDataProvider(annotation) {
 
                 override fun getBitbucketRepositoryRevision(event: AnActionEvent): Pair<BitbucketRepository, Revision>? {
-                    val (bitbucketRepository, r) = super.getBitbucketRepositoryRevision(event) ?: return null
-                    val (ctx, actualLineNumber, lineRevision) = getGutterCommitData(event) ?: return null
+                    val (bitbucketRepository, _) = super.getBitbucketRepositoryRevision(event) ?: return null
+                    val (_, _, lineRevision) = getGutterCommitData(event) ?: return null
                     return lineRevision?.let { Pair(bitbucketRepository, lineRevision) }
                 }
             }

@@ -54,7 +54,7 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
         showVerticalLines = false
         showHorizontalLines = false
         setSelectionMode(ListSelectionModel.SINGLE_SELECTION)
-        selectionModel.addListSelectionListener { event ->
+        selectionModel.addListSelectionListener { _ ->
             if (selectedRow > -1) {
                 val pr = prTableModel.pullRequests[selectedRow]
                 prDetailsPane.text = "<html><head>${prDetailsStyle()}</head><body>${pr.html()}</body></html>"
@@ -116,6 +116,12 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
         if (pullRequests.isNotEmpty()) {
             prTable.selectionModel.setSelectionInterval(0, 0)
         }
+    }
+
+    fun showPullRequestsAreBeingIndexed() {
+        prTable.emptyText.clear()
+                .appendText("Pull Requests are being indexed now, please try again in a few seconds")
+        prTable.setPaintBusy(false)
     }
 
     fun showAddOnMissingError(addOn: BitbucketCloudAddOn, installUrl: URI) {
