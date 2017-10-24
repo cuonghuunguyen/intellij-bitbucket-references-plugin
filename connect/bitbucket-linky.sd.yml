@@ -1,0 +1,40 @@
+version: 2
+notifications:
+  email: evzijst@atlassian.com
+organization: Engineering-Software
+static:
+  content: .
+  cache:
+    allowedMethods: [GET, HEAD, OPTIONS]
+    cachedMethods: [GET, HEAD, OPTIONS]
+    compress: true
+#  cors:
+#    - allowedMethods:
+#        - GET
+#        - HEAD
+#        - OPTIONS
+#      allowedOrigins: '*'
+#      maxAge: 600
+#  errors:
+#    - errorCode: 404
+#      responseCode: 404
+#      responsePagePath: /error.html
+#    - errorCode: 400
+#      responseCode: 400
+#      responsePagePath: /error.html
+#    - errorCode: 500
+#      responseCode: 500
+#      responsePagePath: /error.html
+environmentOverrides:
+  ddev:
+    static:
+      aliases:
+        - bitbucket-linky.dev.atl-paas.net
+  stg-east:
+    static:
+      aliases:
+        - bitbucket-linky.staging.atl-paas.net
+  prod-east:
+    static:
+      aliases:
+        - bitbucket-linky.prod.atl-paas.net

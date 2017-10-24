@@ -1,0 +1,85 @@
+{
+  "key": "org.bitbucket.linky",
+  "name": "Bitbucket Linky",
+  "description": "Bitbucket Linky connects your Bitbucket Cloud repositories to your local Jetbrains IDE.",
+  "baseUrl": "${baseurl}",
+  "contexts": ["account"],
+  "scopes": ["pullrequest"],
+  "modules": {
+    "webItems": [
+      {
+        "key": "OPENFILE",
+        "location": "org.bitbucket.source.file.actions",
+        "name": {
+          "value": "Open file in IDEA"
+        },
+        "icon": {
+          "url": "img/jetbrains.ico"
+        },
+        "url": "/file_dialog.html?file={file.links.self.href}",
+        "target": {
+          "type": "dialog",
+          "options": {
+            "chrome": false,
+            "height": 320,
+            "width": 650
+          }
+        },
+        "conditions": [
+          {
+            "type": "and",
+            "conditions": [
+              {
+                "target": "file.commit.repository",
+                "condition": "has_permission",
+                "params": {
+                  "permission": "read"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "PRACTION",
+        "location": "org.bitbucket.pullrequest.summary.actions",
+        "name": {
+          "value": "Resolve conflicts locally"
+        },
+        "icon": {
+          "url": "img/jetbrains.ico"
+        },
+        "url": "/merge_dialog.html?src_sha={pullrequest.source.commit.hash}&dest_sha={pullrequest.destination.commit.hash}&commits={pullrequest.destination.repository.links.commits.href}&",
+        "target": {
+          "type": "dialog",
+          "options": {
+            "chrome": false,
+            "height": 320,
+            "width": 650
+          }
+        },
+        "conditions": [
+          {
+            "type": "and",
+            "conditions": [
+              {
+                "target": "pullrequest.state",
+                "condition": "equals",
+                "params": {
+                  "value": "hide_this_webitem"
+                }
+              },
+              {
+                "target": "pullrequest.destination.repository",
+                "condition": "has_permission",
+                "params": {
+                  "permission": "read"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

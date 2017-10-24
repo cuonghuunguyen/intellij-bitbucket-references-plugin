@@ -99,3 +99,45 @@ kotlin {
         coroutines "enable"
     }
 }
+
+
+task environment {
+    def environments = [ddev: 'https://bitbucket-linky.dev.atl-paas.net',
+                    'stg-east': 'https://bitbucket-linky.staging.atl-paas.net',
+                    'prod-east': 'https://bitbucket-linky.prod.atl-paas.net']
+    doLast {
+        if (!environments[(String)(project.findProperty('env') ?: 'ddev')])
+            throw new InvalidUserDataException("Specify an evironment to deploy to using -P env=${environments.keySet()}");
+    }
+    project.ext.env = (String)project.findProperty('env') ?: 'ddev'
+    project.ext.baseurl = environments[project.ext.env]
+}
+
+task connect(dependsOn: environment) {
+    println "Building the Bitbucket-Linky Connect app for Micros environment ${project.ext.env}..."
+
+    copy {
+        from 'connect/static'
+        into 'connect/build'
+    }
+    copy {
+        from('connect') {
+            include 'descriptor.json.tmpl'
+        }
+        into 'connect/build'
+        rename { file -> 'descriptor.json' }
+        expand(baseurl: project.ext.baseurl)
+    }
+}
+
+task deployconnect(dependsOn: 'connect') {
+    doLast {
+        println "Deploying Bitbucket-Linky to Micros... ${project.findProperty('env') ?: 'ddev'}"
+        exec {
+            commandLine = ['micros', 'static:deploy', 'bitbucket-linky',
+                           '-e', project.ext.env,
+                           '-f', 'connect/bitbucket-linky.sd.yml',
+                           '--dir', 'connect/build']
+        }
+    }
+}

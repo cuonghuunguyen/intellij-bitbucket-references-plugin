@@ -1,0 +1,58 @@
+<!--
+Copyright 2017 Atlassian
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Opening file in your local Jetbrains IDE...</title>
+
+    <link rel="stylesheet" href="//aui-cdn.atlassian.com/aui-adg/6.0.6/css/aui.min.css" media="all">
+    <link rel="stylesheet" href="//aui-cdn.atlassian.com/aui-adg/6.0.6/css/aui-experimental.min.css" media="all">
+    <script src="//ajax.googleapis.com/ajax/libs/jquery/1.8.3/jquery.min.js"></script>
+    <script src="//aui-cdn.atlassian.com/aui-adg/6.0.6/js/aui.min.js"></script>
+
+    <link rel="stylesheet" href="css/linky.css">
+    <script>
+        var alljs = 'https://bitbucket.org/atlassian-connect/all.js';
+        var match = /^(https?:\/\/[^\/]+).*/.exec(document.referrer);
+        if (match != null && match.length >= 2) {
+            alljs = match[1] + '/atlassian-connect/all.js';
+        }
+        document.write('<scrip'+'t src="' + alljs + '"></s'+'cript>');
+    </script>
+    <script src="js/linky.js"></script>
+</head>
+<body>
+<div>
+    <header class="aui-dialog2-header"><h2 class="aui-dialog2-header-main">Opening file in your local Jetbrains IDE...</h2>
+        <a class="aui-dialog2-header-close"><span class="aui-icon aui-icon-small aui-iconfont-close-dialog kill-dialog">Close</span></a>
+    </header>
+
+    <div class="aui-dialog2-content">
+        <div class="centered">
+            <p style="font-size: 40pt;">&#x2639;</p>
+            Suddenly the dungeon collapses!! - You die...
+        </div>
+    </div>
+
+    <footer class="aui-dialog2-footer">
+        <div class="aui-dialog2-footer-actions">
+            <button class="aui-button aui-button-primary kill-dialog">Close</button>
+        </div>
+    </footer>
+</div>
+</body>
+</html>
