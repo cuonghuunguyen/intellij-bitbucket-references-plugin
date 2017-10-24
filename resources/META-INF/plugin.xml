@@ -1,58 +1,132 @@
 <idea-plugin>
     <id>com.atlassian.bitbucket.references</id>
     <name>Bitbucket Linky</name>
-    <version>3.6</version>
+    <version>4.0</version>
     <vendor email="dpenkin@atlassian.com"
             url="https://bitbucket.org/atlassianlabs/intellij-bitbucket-references-plugin">Atlassian Labs
     </vendor>
 
     <description><![CDATA[
-      <p>
-        <strong>Bitbucket/Stash References</strong> plugin is now called <strong>Bitbucket Linky</strong>
-      </p>
+        <div>
+          <div>
+            <b>Bitbucket Linky</b> provides easy navigation to <a href="https://www.atlassian.com/software/bitbucket">Atlassian Bitbucket</a>.
+          </div>
 
-      <p>
-          Bitbucket Linky plugin provides a handy ways to navigate to <a href="https://www.atlassian.com/software/bitbucket">Atlassian Bitbucket</a>.
-          This plugin adds following actions into your IDE:
-          <ul>
-            <li>copy Bitbucket link to the selected file or selected lines in the file (<tt>Ctrl+Shift+X,C</tt> on Windows / <tt>Cmd+Shift+X,C</tt> on Mac)</li>
-            <li>open selected file or selected lines in the file in Bitbucket in your Browser (<tt>Ctrl+Shift+X,B</tt> on Windows / <tt>Cmd+Shift+X,B</tt> on Mac)</li>
-            <li>copy Bitbucket link to the selected commit (VCS log and editor gutter context menus)</li>
-            <li>open selected commit in Bitbucket in your Browser (VCS log and editor gutter context menus)</li>
-            <li>open <i>Create pull request</i> form in Bitbucket for current branch (<tt>Ctrl+Shift+X,P</tt> on Windows / <tt>Cmd+Shift+X,P</tt> on Mac)</li>
-          </ul>
-      </p>
+          <div>
+            <p>
+              Linky automatically detects repositories hosted on <strong>Bitbucket Cloud</strong> or <strong>Bitbucket Server</strong>.
+            </p>
+            <p>
+               Both Git and Mercurial repositories are supported. <em>In most cases, no configuration is required.</em>
+               However, if Linky can't detect your repository automatically, you can manually point it to the repository in the IDE settings.
+            </p>
 
-      <p>
-        Bitbucket Linky supports both <strong>Bitbucket Cloud</strong> and <strong>Bitbucket Server</strong>
-        (formerly known as <strong>Stash</strong>).
-        <br/>
-        The plugin uses your project's VCS settings (supports both Git and Mercurial) to build links
-        to the repository in Bitbucket, and in most cases doesn't require configuration. However, if
-        Bitbucket hosting is not automatically recognized, it can be configured via IDE preferences.
-      </p>
+            <p>
+              Linky uses <strong>Git integration</strong> and <strong>hg4idea</strong> plugins to integrate
+              with Git and Mercurial, respectively. These plugins come with every JetBrains IDE, but you might need to
+              enable them in order to use Bitbucket Linky actions. Both dependencies are optional though, so you can
+              enable only one for the VCS you are using.
+            </p>
 
-      <p>
-        Bitbucket Linky uses <strong>Git integration</strong> and <strong>hg4idea</strong> plugins to integrate
-        with Git and Mercurial, respectively. These plugins come with every JetBrains IDE, but you might need to
-        enable them in order to use Bitbucket Linky actions. Both dependencies are optional though, so you can
-        enable only one for the VCS you are using.
-      </p>
+            <p>
+              <strong>Please note that Linky is not officially supported by Atlassian.</strong>
+            </p>
+          </div>
 
-      <br/>
+          <h3>Actions</h3>
+          <div>
+            Linky provides the following actions in your project:
+          </div>
 
-      <p>
-        Huge thanks to <b>Brent Plump</b> and <b>Piotr Wilczyński</b>!
-      </p>
+          <h4>Copy the link / Open in the Browser</h4>
+          <div>
+            Copies or opens a link to the selected file or commit in Bitbucket. Provides an easy way to generate link
+            to a specific place in the code or to navigate to your repository from the IDE.
+          </div>
+          <div>
+            <strong>Shortcuts:</strong>
+            <ul>
+              <li>Copy link: <strong><tt>Ctrl+Shift+X,C</tt></strong> on Windows / <strong><tt>Cmd+Shift+X,C</tt></strong> on Mac</li>
+              <li>Open in Browser: <strong><tt>Ctrl+Shift+X,B</tt></strong> on Windows / <strong><tt>Cmd+Shift+X,B</tt></strong> on Mac</li>
+            </ul>
+          </div>
+          <div>
+            <strong>Available for:</strong>
+            <ul>
+              <li>Files opened in the editor, including historical versions. Selected lines are included in the link.</li>
+              <li>Editor tabs.</li>
+              <li>Files in the Project tree tool window.</li>
+              <li>Files in the commit details panel in the Version Control tool window.</li>
+              <li>Files shown in the diff window.</li>
+              <li>Commits in the annotation gutter.</li>
+              <li>Commits in the VCS log shown in the Version Control tool window.</li>
+              <li>Pull Requests in the Related Pull Requests tool window.</li>
+            </ul>
+          </div>
+          <div>
+            <strong>Note:</strong> Linky will show a warning if the link you created is pointing to a commit that has not been pushed yet.
+          </div>
 
-      <br/>
+          <h4>Find related Pull Requests</h4>
+          <div>
+            Shows a list of all Pull Requests which include the selected commit.
+          </div>
+          <div>
+            <strong>Available for Bitbucket Cloud repositories only:</strong>
+            <ul>
+              <li>Commits in the annotation gutter.</li>
+              <li>Commits in the VCS log shown in the Version Control tool window.</li>
+            </ul>
+          </div>
+          <div>
+            <strong>Notes:</strong>
+            <ul>
+              <li>
+                Authentication with Bitbucket Cloud is required. Linky will suggest to configure OAuth when you trigger this action
+                for the first time. OAuth refresh and access tokens will be saved in your IDE's preferred password storage.
+              </li>
+              <li>
+                <a href="https://marketplace.atlassian.com/plugins/org.bitbucket.prlinks/cloud/overview" target="_blank">Pull Request Commit Links</a>
+                add-on for Bitbucket Cloud is required on either your account or the account that owns the repository you're working on.
+                Linky will suggest to install that add-on if it is unable to find it when you trigger this action.
+              </li>
+            </ul>
+          </div>
 
-      <p>
-        <strong>Please note that this plugin is not officially supported by Atlassian.</strong>
-      </p>
+          <h4>Open Pull Request creation page in the Browser</h4>
+          <div>
+            Opens the Pull Request creation page in Bitbucket with pre-filled source and target branches. Source branch will be the branch
+            your local repository is at, target branch will be either the default repository branch, or the branch you manually set for
+            this repository in the Linky configuration.
+          </div>
+          <div>
+            <strong>Shortcut:</strong> <strong><tt>Ctrl+Shift+X,P</tt></strong> on Windows / <strong><tt>Cmd+Shift+X,P</tt></strong> on Mac
+          </div>
+          <div>
+            <strong>Available:</strong>
+            <ul>
+              <li>Anywhere in the project via the shortcut if the project contains only one repository hosted on Bitbucket.</li>
+              <li>Otherwise, only on current (non-historical) versions of the files in your repository, including editor tabs and Project tree.</li>
+            </ul>
+          </div>
+
+          <h3>Contributors</h3>
+          Huge thanks to <b>Brent Plump</b> and <b>Piotr Wilczyński</b>!
+        </div>
     ]]></description>
 
     <change-notes><![CDATA[
+      <p>
+        <strong>4.0:</strong> released on 25.10.2017
+        <ul>
+          <li>
+            <strong>New:</strong> Find related Pull Requests action
+          </li>
+          <li>
+            <strong>Change:</strong> Update Bitbucket icons
+          </li>
+        </ul>
+      </p>
       <p>
         <strong>3.6:</strong> released on 12.10.2017
         <ul>
