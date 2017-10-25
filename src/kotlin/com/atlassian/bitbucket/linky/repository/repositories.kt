@@ -76,8 +76,9 @@ fun Repository.getRelativePathInProject(): String =
         StringUtils.defaultIfEmpty(VfsUtil.getRelativePath(root, project.baseDir), "/")
 
 fun Repository.hasRevisionBeenPushed(revision: Revision): Boolean =
+        // if push status is unknown, assume the happy case
         when {
             this.isGit() && this is GitRepository -> hasRevisionBeenPushed(revision)
             this.isHg() && this is HgRepository -> hasRevisionBeenPushed(revision)
             else -> true
-        } ?: true // if push status is unknown, assume the happy case
+        }

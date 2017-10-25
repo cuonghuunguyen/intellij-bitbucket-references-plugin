@@ -4,7 +4,6 @@ import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
 import com.atlassian.bitbucket.linky.Revision
 import com.atlassian.bitbucket.linky.UriScheme
 import com.atlassian.bitbucket.linky.discovery.RemoteUrl
-import com.intellij.openapi.components.service
 import com.intellij.openapi.diagnostic.Logger
 import org.zmlx.hg4idea.repo.HgRepository
 import java.net.URI
@@ -23,7 +22,7 @@ fun HgRepository.getRemoteUrls(): List<RemoteUrl> =
                 .filterNotNull()
 
 fun HgRepository.hasRevisionBeenPushed(revision: Revision) =
-        project.service<HgRevisionPushStatusReporter>().hasRevisionBeenPushed(this, revision)
+        project.getComponent(HgRevisionPushStatusReporter::class.java).hasRevisionBeenPushed(this, revision)
 
 private class HgRemoteUrlParser {
 
@@ -31,7 +30,7 @@ private class HgRemoteUrlParser {
         val urlToParse = url.toLowerCase()
         try {
             return parseRemoteCoordinates(URI(urlToParse))
-        } catch(e: URISyntaxException) {
+        } catch (e: URISyntaxException) {
             log.warn("Failed to parse URI '$url' -> '$urlToParse'")
             return null
         }

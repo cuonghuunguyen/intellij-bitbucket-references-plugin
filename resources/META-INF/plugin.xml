@@ -436,8 +436,13 @@
             </implementation-class>
         </component>
         <component>
-            <interface-class>com.atlassian.bitbucket.linky.repository.HgOutgoingRevisionsProvider</interface-class>
-            <implementation-class>com.atlassian.bitbucket.linky.repository.DefaultHgOutgoingRevisionsProvider
+            <interface-class>com.atlassian.bitbucket.linky.repository.GitRevisionPushStatusReporter</interface-class>
+            <implementation-class>com.atlassian.bitbucket.linky.repository.GitRevisionPushStatusReporter
+            </implementation-class>
+        </component>
+        <component>
+            <interface-class>com.atlassian.bitbucket.linky.repository.HgRevisionPushStatusReporter</interface-class>
+            <implementation-class>com.atlassian.bitbucket.linky.repository.HgRevisionPushStatusReporter
             </implementation-class>
         </component>
     </project-components>

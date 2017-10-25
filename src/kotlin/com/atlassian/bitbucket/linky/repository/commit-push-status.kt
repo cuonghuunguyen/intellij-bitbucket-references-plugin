@@ -1,6 +1,7 @@
 package com.atlassian.bitbucket.linky.repository
 
 import com.atlassian.bitbucket.linky.Revision
+import com.atlassian.bitbucket.linky.isGitAvailable
 import com.atlassian.bitbucket.linky.isHgAvailable
 import com.atlassian.bitbucket.linky.logger
 import com.intellij.dvcs.repo.Repository
@@ -11,6 +12,8 @@ import com.intellij.openapi.vfs.VirtualFile
 import git4idea.commands.Git
 import git4idea.commands.GitCommand
 import git4idea.commands.GitLineHandler
+import git4idea.repo.GitRepository
+import git4idea.repo.GitRepositoryChangeListener
 import org.zmlx.hg4idea.HgUpdater
 import org.zmlx.hg4idea.HgVcs
 import org.zmlx.hg4idea.execution.HgRemoteCommandExecutor
@@ -18,33 +21,37 @@ import java.util.concurrent.ConcurrentHashMap
 
 private val log = logger()
 
-class GitRevisionPushStatusReporter {
-    private val git = service<Git>()
+class GitRevisionPushStatusReporter(private val project: Project) : AbstractProjectComponent(project) {
 
-    fun hasRevisionBeenPushed(repository: Repository, revision: Revision): Boolean {
-        val lineHandler = GitLineHandler(repository.project, repository.root, GitCommand.BRANCH).apply {
-            addParameters("-r") // only list remote branches containing the revision
-            addParameters("--contains", revision)
+    private val outgoingRevisionsMap = ConcurrentHashMap<VirtualFile, Set<Revision>>()
+    private val git by lazy { service<Git>() }
+
+    override fun initComponent() {
+        if (isGitAvailable()) {
+            project.messageBus.connect()
+                    .subscribe(GitRepository.GIT_REPO_CHANGE, GitRepositoryChangeListener { gitRepository ->
+                        updateOutgoingRevisions(project, gitRepository.root)
+                    })
+        }
+    }
+
+    fun hasRevisionBeenPushed(repository: Repository, revision: Revision) =
+            outgoingRevisionsMap.getOrDefault(repository.root, setOf()).contains(revision).not()
+
+    private fun updateOutgoingRevisions(project: Project, root: VirtualFile) {
+        val lineHandler = GitLineHandler(project, root, GitCommand.LOG).apply {
+            addParameters("--branches", "--not", "--remotes", "--pretty=format:%H")
         }
 
-        val commandResult = git.runCommand(lineHandler)
+        val result = git.runCommand(lineHandler)
 
-        return commandResult.success() && // commit object exists locally
-                !commandResult.output.isEmpty() // at least one remote branch is listed in the output
+        if (result.success()) {
+            outgoingRevisionsMap.put(root, result.output.toSet())
+        }
     }
 }
 
-class HgRevisionPushStatusReporter(private val outgoingRevisionsProvider: HgOutgoingRevisionsProvider) {
-    fun hasRevisionBeenPushed(repository: Repository, revision: Revision) =
-            outgoingRevisionsProvider.listOutgoingRevisions(repository)?.contains(revision)?.let { !it }
-}
-
-interface HgOutgoingRevisionsProvider {
-    fun listOutgoingRevisions(repository: Repository): Set<Revision>?
-}
-
-class DefaultHgOutgoingRevisionsProvider(private val project: Project) :
-        AbstractProjectComponent(project), HgOutgoingRevisionsProvider {
+class HgRevisionPushStatusReporter(private val project: Project) : AbstractProjectComponent(project) {
 
     private val outgoingRevisionsMap = ConcurrentHashMap<VirtualFile, Set<Revision>>()
     private val revisionPrefix = "#-"
@@ -58,9 +65,9 @@ class DefaultHgOutgoingRevisionsProvider(private val project: Project) :
             } else {
             }
 
-    override fun listOutgoingRevisions(repository: Repository): Set<Revision> {
-        return outgoingRevisionsMap[repository.root] ?: setOf()
-    }
+    fun hasRevisionBeenPushed(repository: Repository, revision: Revision) =
+            outgoingRevisionsMap.getOrDefault(repository.root, setOf()).contains(revision).not()
+
 
     private fun updateOutgoingRevisions(project: Project, root: VirtualFile) {
         log.debug("Updating outgoing revisions for Mercurial repository at ${root.path}")

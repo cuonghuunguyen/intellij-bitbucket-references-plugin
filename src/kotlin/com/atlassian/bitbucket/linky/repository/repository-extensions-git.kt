@@ -4,7 +4,6 @@ import com.atlassian.bitbucket.linky.Revision
 import com.atlassian.bitbucket.linky.UriScheme
 import com.atlassian.bitbucket.linky.discovery.RemoteUrl
 import com.atlassian.bitbucket.linky.logger
-import com.intellij.openapi.components.service
 import git4idea.GitUtil
 import git4idea.repo.GitRemote
 import git4idea.repo.GitRepository
@@ -22,7 +21,7 @@ fun GitRepository.getRemoteUrls(): List<RemoteUrl> =
                 .filterNotNull()
 
 fun GitRepository.hasRevisionBeenPushed(revision: Revision) =
-        project.service<GitRevisionPushStatusReporter>().hasRevisionBeenPushed(this, revision)
+        project.getComponent(GitRevisionPushStatusReporter::class.java).hasRevisionBeenPushed(this, revision)
 
 private fun GitRepository.getMainRemote(): GitRemote? {
     val trackInfo = GitUtil.getTrackInfoForCurrentBranch(this)
@@ -46,7 +45,7 @@ private class GitRemoteUrlParser {
         }
         try {
             return parseRemoteCoordinates(java.net.URI(urlToParse))
-        } catch(e: java.net.URISyntaxException) {
+        } catch (e: java.net.URISyntaxException) {
             log.warn("Failed to parse URI '$url' -> '$urlToParse'")
             return null
         }
