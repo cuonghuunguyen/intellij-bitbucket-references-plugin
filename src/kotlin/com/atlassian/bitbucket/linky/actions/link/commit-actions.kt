@@ -1,6 +1,7 @@
 package com.atlassian.bitbucket.linky.actions.link
 
 import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
+import com.atlassian.bitbucket.linky.Revision
 import com.atlassian.bitbucket.linky.actions.*
 import com.atlassian.bitbucket.linky.gutter.DefaultGutterCommitDataProvider
 import com.atlassian.bitbucket.linky.gutter.GutterCommitData
@@ -26,15 +27,10 @@ abstract class CommitLinkAction(text: String, description: String, icon: Icon,
 
     override fun actionPerformed(event: AnActionEvent) {
         val ctx = event.linkyActionContext()
-        val (revision, repository) =
-                when (ctx) {
-                    is LinkyCommitActionContext -> Pair(ctx.revision, ctx.repository)
-                    is LinkyFileActionContext -> Pair(ctx.linkyFile.revision, ctx.linkyFile.repository)
-                    else -> return
-                }
+        val repository = ctx.getBitbucketRepository()?.repository ?: return
 
-        getCommitViewUrl(event)?.let { uri ->
-            val revisionNotPushed = !repository.hasRevisionBeenPushed(revision)
+        getCommitViewUrl(event)?.let { (revision, uri) ->
+            val revisionNotPushed = repository.hasRevisionBeenPushed(revision).not()
             if (revisionNotPushed) {
                 showRevisionNotPushedError(repository.project, repository)
             }
@@ -50,7 +46,7 @@ abstract class CommitLinkAction(text: String, description: String, icon: Icon,
 
     internal open fun canPerformActionIfVisible(event: AnActionEvent) = true
 
-    internal open fun getCommitViewUrl(event: AnActionEvent): URI? {
+    internal open fun getCommitViewUrl(event: AnActionEvent): Pair<Revision, URI>? {
         val ctx = event.linkyActionContext()
         val revision =
                 when (ctx) {
@@ -58,7 +54,7 @@ abstract class CommitLinkAction(text: String, description: String, icon: Icon,
                     is LinkyFileActionContext -> ctx.linkyFile.revision
                     else -> return null
                 }
-        return ctx.getLinky()?.getCommitViewUri(revision)
+        return ctx.getLinky()?.getCommitViewUri(revision)?.let { revision to it }
     }
 }
 
@@ -94,14 +90,14 @@ class CopyCommitLinkGutterActionProvider : AnnotationGutterActionProvider {
             }
 }
 
-private fun getGutterCommitViewUrl(gutterCommitData: GutterCommitData?): URI? {
+private fun getGutterCommitViewUrl(gutterCommitData: GutterCommitData?): Pair<Revision, URI>? {
     val (ctx, actualLineNumber, lineRevision) = gutterCommitData ?: return null
     val linky = ctx.getLinky() ?: return null
     if (actualLineNumber == null || lineRevision == null) {
         return null
     }
 
-    return linky.getCommitViewUri(lineRevision, ctx.linkyFile, actualLineNumber + 1)
+    return linky.getCommitViewUri(lineRevision, ctx.linkyFile, actualLineNumber + 1).let { lineRevision to it }
 }
 
 private fun canPerformActionIfVisible(gutterCommitData: GutterCommitData?): Boolean =
