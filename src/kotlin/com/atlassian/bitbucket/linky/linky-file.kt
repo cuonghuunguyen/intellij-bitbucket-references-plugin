@@ -20,10 +20,8 @@ class LinkyFile(val virtualFile: VirtualFile,
 }
 
 val VcsRevisionNumber.revisionHash: Revision?
-    get() = if (this is GitRevisionNumber) {
-        rev
-    } else if (this is HgRevisionNumber) {
-        changeset
-    } else {
-        null
+    get() = when {
+        isGitAvailable() && this is GitRevisionNumber -> rev
+        isHgAvailable() && this is HgRevisionNumber -> changeset
+        else -> null
     }
