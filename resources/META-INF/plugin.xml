@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>com.atlassian.bitbucket.references</id>
     <name>Bitbucket Linky</name>
-    <version>4.0</version>
+    <version>4.1</version>
     <vendor email="dpenkin@atlassian.com"
             url="https://bitbucket.org/atlassianlabs/intellij-bitbucket-references-plugin">Atlassian Labs
     </vendor>
@@ -116,6 +116,20 @@
     ]]></description>
 
     <change-notes><![CDATA[
+      <p>
+        <strong>4.1:</strong> released on 27.10.2017
+        <ul>
+          <li>
+            <strong>Fix:</strong> Crash on missing optional dependency
+          </li>
+          <li>
+            <strong>Fix:</strong> Speed up revision status check for Git repositories
+          </li>
+          <li>
+            <strong>Fix:</strong> Wrong revision status warning for commit actions
+          </li>
+        </ul>
+      </p>
       <p>
         <strong>4.0:</strong> released on 25.10.2017
         <ul>
