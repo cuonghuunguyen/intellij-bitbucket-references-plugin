@@ -201,7 +201,7 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
             return when (columnIndex) {
                 idColumn -> pullRequest.id
                 titleColumn -> pullRequest.title
-                authorColumn -> pullRequest.author.name
+                authorColumn -> pullRequest.author?.name ?: "Unknown"
                 stateColumn -> pullRequest.state.name.toLowerCase().capitalize()
                 createdDateColumn -> pullRequest.createdDate.displayValue()
                 else -> "".also { log.error("Unexpected column index '$columnIndex' in the pull requests table") }
