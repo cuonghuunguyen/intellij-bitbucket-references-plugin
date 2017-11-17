@@ -75,7 +75,7 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
     private val pullRequestProvider = {
         prTable.selectedRow
                 .takeIf { it > -1 }
-                ?.let { prTableModel.pullRequests[it] }
+                ?.let { prTableModel.pullRequests.getOrNull(it) }
     }
 
     private val prTablePanel = JPanel(BorderLayout()).apply { add(JBScrollPane(prTable), BorderLayout.CENTER) }
@@ -185,16 +185,15 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
 
         override fun getColumnCount(): Int = 5
 
-        override fun getColumnName(columnIndex: Int): String {
-            return when (columnIndex) {
-                idColumn -> ID_COLUMN
-                titleColumn -> TITLE_COLUMN
-                authorColumn -> AUTHOR_COLUMN
-                stateColumn -> STATE_COLUMN
-                createdDateColumn -> CREATED_COLUMN
-                else -> "".also { log.error("Unexpected column index '$columnIndex' in the pull requests table") }
-            }
-        }
+        override fun getColumnName(columnIndex: Int): String =
+                when (columnIndex) {
+                    idColumn -> ID_COLUMN
+                    titleColumn -> TITLE_COLUMN
+                    authorColumn -> AUTHOR_COLUMN
+                    stateColumn -> STATE_COLUMN
+                    createdDateColumn -> CREATED_COLUMN
+                    else -> "".also { log.error("Unexpected column index '$columnIndex' in the pull requests table") }
+                }
 
         override fun getValueAt(rowIndex: Int, columnIndex: Int): Any {
             val pullRequest = pullRequests[rowIndex]
