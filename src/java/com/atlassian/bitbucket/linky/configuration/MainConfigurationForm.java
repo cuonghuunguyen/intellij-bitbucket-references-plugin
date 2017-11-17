@@ -5,6 +5,7 @@ import com.atlassian.bitbucket.linky.Constants;
 import com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesService;
 import com.atlassian.bitbucket.linky.discovery.CloudBitbucketRepositoryDiscoverer;
 import com.atlassian.bitbucket.linky.discovery.ServerBitbucketRepositoryDiscoverer;
+import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons;
 import com.atlassian.bitbucket.linky.repository.ProjectRepositoriesTraverser;
 import com.atlassian.bitbucket.linky.repository.RepositoriesKt;
 import com.atlassian.bitbucket.linky.repository.RepositorySettings;
@@ -22,7 +23,6 @@ import com.intellij.ui.SimpleTextAttributes;
 import com.intellij.ui.treeStructure.SimpleTree;
 import com.intellij.util.ui.UIUtil;
 import com.intellij.util.ui.tree.TreeUtil;
-import icons.BitbucketLinkyIcons;
 import org.apache.commons.lang.StringUtils;
 import org.jetbrains.annotations.Nls;
 import org.jetbrains.annotations.NotNull;
@@ -340,20 +340,14 @@ public class MainConfigurationForm implements SearchableConfigurable, Configurab
                 DefaultMutableTreeNode parent = (DefaultMutableTreeNode) node.getParent();
                 if (unsupportedRepositoriesNode.equals(parent)) {
                     renderRepository((Repository) node.getUserObject());
-                    setIcon(BitbucketLinkyIcons.Settings.UnknownRepository);
+                    setIcon(BitbucketLinkyIcons.Settings.INSTANCE.getUnknownRepository());
                 } else if (linkableRepositoriesNode.equals(parent)) {
                     renderRepository((Repository) node.getUserObject());
-                    setIcon(BitbucketLinkyIcons.Settings.LinkableRepository);
+                    setIcon(BitbucketLinkyIcons.Settings.INSTANCE.getLinkableRepository());
                 } else if (linkedRepositoriesNode.equals(parent)) {
                     Repository repository = (Repository) node.getUserObject();
                     renderRepository(repository);
-                    if (RepositoriesKt.isGit(repository)) {
-                        setIcon(BitbucketLinkyIcons.Settings.BitbucketGit);
-                    } else if (RepositoriesKt.isHg(repository)) {
-                        setIcon(BitbucketLinkyIcons.Settings.BitbucketHg);
-                    } else {
-                        setIcon(BitbucketLinkyIcons.Settings.BitbucketUnknown);
-                    }
+                    setIcon(BitbucketLinkyIcons.INSTANCE.getBitbucket());
                 } else if (repositoryTreeRoot.equals(parent)) {
                     append((String) node.getUserObject(), SimpleTextAttributes.REGULAR_BOLD_ATTRIBUTES);
                 }

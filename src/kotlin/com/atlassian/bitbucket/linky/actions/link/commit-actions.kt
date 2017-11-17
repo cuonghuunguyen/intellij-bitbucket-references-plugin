@@ -6,6 +6,8 @@ import com.atlassian.bitbucket.linky.actions.*
 import com.atlassian.bitbucket.linky.gutter.DefaultGutterCommitDataProvider
 import com.atlassian.bitbucket.linky.gutter.GutterCommitData
 import com.atlassian.bitbucket.linky.gutter.GutterCommitDataProvider
+import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.CommitCopyUrl
+import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.CommitOpen
 import com.atlassian.bitbucket.linky.repository.hasRevisionBeenPushed
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
@@ -14,8 +16,6 @@ import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vcs.annotate.AnnotationGutterActionProvider
 import com.intellij.openapi.vcs.annotate.FileAnnotation
-import icons.BitbucketLinkyIcons.Actions.CopyBitbucketUrl
-import icons.BitbucketLinkyIcons.Actions.OpenInBitbucket
 import java.net.URI
 import javax.swing.Icon
 
@@ -59,12 +59,12 @@ abstract class CommitLinkAction(text: String, description: String, icon: Icon,
 }
 
 open class OpenCommitInBitbucketAction : CommitLinkAction(
-        "Open Commit in Bitbucket", "Open selected Commit in Bitbucket", OpenInBitbucket,
+        "Open Commit in Bitbucket", "Open selected Commit in Bitbucket", CommitOpen,
         { project, uri, warn -> openUriInBrowser(project, uri, warn) })
 
 
 open class CopyCommitLinkAction : CommitLinkAction(
-        "Copy Bitbucket Commit link", "Copy URL for Bitbucket Commit view of the selected commit", CopyBitbucketUrl,
+        "Copy Bitbucket Commit link", "Copy URL for Bitbucket Commit view of the selected commit", CommitCopyUrl,
         { project, uri, warn -> copyToClipboard(project, uri.toASCIIString(), warn) })
 
 class OpenCommitInBitbucketGutterActionProvider : AnnotationGutterActionProvider {

@@ -7,6 +7,8 @@ import com.atlassian.bitbucket.linky.actions.copyToClipboard
 import com.atlassian.bitbucket.linky.actions.openUriInBrowser
 import com.atlassian.bitbucket.linky.actions.showLogInFileManager
 import com.atlassian.bitbucket.linky.actions.triggerAction
+import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.PullRequestCopyUrl
+import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.PullRequestOpen
 import com.atlassian.bitbucket.linky.logger
 import com.intellij.ide.BrowserUtil
 import com.intellij.openapi.actionSystem.*
@@ -18,8 +20,6 @@ import com.intellij.ui.SimpleTextAttributes
 import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.content.ContentManager
 import com.intellij.ui.table.JBTable
-import icons.BitbucketLinkyIcons.Actions.CopyBitbucketUrl
-import icons.BitbucketLinkyIcons.Actions.OpenInBitbucket
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.html.HtmlRenderer
 import java.awt.BorderLayout
@@ -254,7 +254,7 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
 
     private class OpenSelectedPullRequestInBrowserAction(pullRequestProvider: () -> PullRequest?)
         : SelectedPullRequestAction("Show in Bitbucket", "Open selected Pull Request in Bitbucket",
-            OpenInBitbucket, pullRequestProvider,
+            PullRequestOpen, pullRequestProvider,
             { project, pr -> pr.links["html"]?.href?.let { openUriInBrowser(project, it) } }) {
         init {
             copyShortcutFrom(ActionManager.getInstance().getAction("Bitbucket.OpenFileInBitbucket"))
@@ -263,7 +263,7 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
 
     private class CopySelectedPullRequestUrlAction(pullRequestProvider: () -> PullRequest?)
         : SelectedPullRequestAction("Copy Bitbucket link", "Copy URL for the selected Pull Request",
-            CopyBitbucketUrl, pullRequestProvider,
+            PullRequestCopyUrl, pullRequestProvider,
             { project, pr -> pr.links["html"]?.href?.let { copyToClipboard(project, it.toASCIIString()) } }) {
         init {
             copyShortcutFrom(ActionManager.getInstance().getAction("Bitbucket.CopyFileUrlInBitbucket"))

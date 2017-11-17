@@ -1,5 +1,6 @@
 package com.atlassian.bitbucket.linky.actions
 
+import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons
 import com.atlassian.bitbucket.linky.logger
 import com.intellij.dvcs.push.ui.VcsPushDialog
 import com.intellij.dvcs.repo.Repository
@@ -8,7 +9,6 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.vcs.changes.ui.ChangesViewContentManager
 import com.intellij.openapi.wm.ToolWindowManager
 import com.intellij.vcs.log.impl.VcsLogContentProvider
-import icons.BitbucketLinkyIcons
 import javax.swing.event.HyperlinkEvent
 
 

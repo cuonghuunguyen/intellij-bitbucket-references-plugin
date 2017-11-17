@@ -16,6 +16,7 @@ import com.atlassian.bitbucket.linky.coroutines.selectFirstSuccessful
 import com.atlassian.bitbucket.linky.gutter.DefaultGutterCommitDataProvider
 import com.atlassian.bitbucket.linky.gutter.GutterCommitDataProvider
 import com.atlassian.bitbucket.linky.hosting.BitbucketCloud
+import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.PullRequestFind
 import com.atlassian.bitbucket.linky.logger
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
@@ -29,7 +30,6 @@ import com.intellij.openapi.wm.ToolWindowId
 import com.intellij.openapi.wm.ToolWindowManager
 import com.intellij.ui.content.Content
 import com.intellij.ui.content.ContentFactory
-import icons.BitbucketLinkyIcons.Actions.FindRelatedPullRequests
 import kotlinx.coroutines.experimental.async
 import kotlinx.coroutines.experimental.launch
 import kotlinx.coroutines.experimental.runBlocking
@@ -39,7 +39,7 @@ import java.io.IOException
 private val log = logger()
 
 open class FindCommitRelatedPullRequestsAction : DumbAwareAction(
-        "Find related Pull Requests", "Find Pull Requests that reviewed the selected commit", FindRelatedPullRequests) {
+        "Find related Pull Requests", "Find Pull Requests that reviewed the selected commit", PullRequestFind) {
 
     override fun update(event: AnActionEvent) {
         val repositoryRevision = getBitbucketRepositoryRevision(event)
