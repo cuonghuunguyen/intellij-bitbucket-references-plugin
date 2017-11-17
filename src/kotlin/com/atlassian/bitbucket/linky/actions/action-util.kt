@@ -2,10 +2,7 @@ package com.atlassian.bitbucket.linky.actions
 
 import com.intellij.ide.BrowserUtil
 import com.intellij.ide.DataManager
-import com.intellij.openapi.actionSystem.ActionManager
-import com.intellij.openapi.actionSystem.ActionPlaces
-import com.intellij.openapi.actionSystem.AnActionEvent
-import com.intellij.openapi.actionSystem.Presentation
+import com.intellij.openapi.actionSystem.*
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.ide.CopyPasteManager
 import com.intellij.openapi.progress.ProgressIndicator
@@ -52,6 +49,15 @@ fun showStatusBarPopupMessage(project: Project?, messageType: MessageType, messa
 
 fun showLogInFileManager() = triggerAction("ShowLog")
 
+fun triggerAction(action: AnAction) {
+    DataManager.getInstance().dataContextFromFocus
+            .doWhenDone(Consumer { ctx ->
+                val actionManager = ActionManager.getInstance()
+                val actionEvent = AnActionEvent(null, ctx, ActionPlaces.UNKNOWN, Presentation(), actionManager, 0)
+                action.actionPerformed(actionEvent)
+            })
+}
+
 private fun delayAction(delay: Duration, action: () -> Unit) {
     ProgressIndicatorUtils.scheduleWithWriteActionPriority(object : ReadTask() {
         override fun performInReadAction(indicator: ProgressIndicator): Continuation? {
@@ -66,10 +72,5 @@ private fun delayAction(delay: Duration, action: () -> Unit) {
 }
 
 private fun triggerAction(actionId: String) {
-    DataManager.getInstance().dataContextFromFocus
-            .doWhenDone(Consumer { ctx ->
-                val actionManager = ActionManager.getInstance()
-                val actionEvent = AnActionEvent(null, ctx, ActionPlaces.UNKNOWN, Presentation(), actionManager, 0)
-                actionManager.getAction(actionId)?.actionPerformed(actionEvent)
-            })
+    ActionManager.getInstance().getAction(actionId)?.let { triggerAction(it) }
 }

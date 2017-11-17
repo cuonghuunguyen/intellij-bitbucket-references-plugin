@@ -6,6 +6,7 @@ import com.atlassian.bitbucket.linky.Constants
 import com.atlassian.bitbucket.linky.actions.copyToClipboard
 import com.atlassian.bitbucket.linky.actions.openUriInBrowser
 import com.atlassian.bitbucket.linky.actions.showLogInFileManager
+import com.atlassian.bitbucket.linky.actions.triggerAction
 import com.atlassian.bitbucket.linky.logger
 import com.intellij.ide.BrowserUtil
 import com.intellij.openapi.actionSystem.*
@@ -22,6 +23,8 @@ import icons.BitbucketLinkyIcons.Actions.OpenInBitbucket
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.html.HtmlRenderer
 import java.awt.BorderLayout
+import java.awt.event.MouseAdapter
+import java.awt.event.MouseEvent
 import java.net.URI
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
@@ -69,6 +72,11 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
         getColumn(STATE_COLUMN).fixedWidthCentered(90)
         getColumn(AUTHOR_COLUMN).fixedWidthCentered(180)
     }
+    private val pullRequestProvider = {
+        prTable.selectedRow
+                .takeIf { it > -1 }
+                ?.let { prTableModel.pullRequests[it] }
+    }
 
     private val prTablePanel = JPanel(BorderLayout()).apply { add(JBScrollPane(prTable), BorderLayout.CENTER) }
 
@@ -82,21 +90,31 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
 
     private val mainPanel = JPanel(BorderLayout()).apply { add(tableDetailsSplitter, BorderLayout.CENTER) }
 
+    private val openSelectedPullRequestAction = OpenSelectedPullRequestInBrowserAction(pullRequestProvider)
+
     private var actionGroup: DefaultActionGroup? = null
 
     init {
         init()
         // Removing help action added by superclass
         actionGroup?.apply { remove(ActionManager.getInstance().getAction(IdeActions.ACTION_CONTEXT_HELP)) }
+
+        prTable.addMouseListener(object : MouseAdapter() {
+            override fun mouseClicked(e: MouseEvent) {
+                if (prTable.rowAtPoint(e.point) < 0) {
+                    prTable.clearSelection()
+                } else if (SwingUtilities.isLeftMouseButton(e) && e.clickCount == 2) {
+                    triggerAction(openSelectedPullRequestAction)
+                }
+            }
+        })
     }
 
     override fun addActionsTo(group: DefaultActionGroup?) {
         actionGroup = group
 
-        val pullRequestProvider =
-                { prTable.selectedRow.takeIf { it > -1 }?.let { prTableModel.pullRequests[it] } }
         actionGroup?.add(CopySelectedPullRequestUrlAction(pullRequestProvider))
-        actionGroup?.add(OpenSelectedPullRequestInBrowserAction(pullRequestProvider))
+        actionGroup?.add(openSelectedPullRequestAction)
     }
 
     override fun createCenterPanel() = mainPanel
