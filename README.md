@@ -39,4 +39,5 @@ Please see the included `license.txt` file for details
 Portions of this code are derived from [Crucible4IDEA](https://github.com/ktisha/Crucible4IDEA/)
 and are copyright (c) 2013-2015 Ekaterina Tuzova (ktisha)
 
-Huge thanks to [**Brent Plump**](https://bitbucket.org/silentj) and [**Piotr Wilczyński**](https://bitbucket.org/delwing)!
+Huge thanks to [**Brent Plump**](https://bitbucket.org/silentj), [**Zaki Salleh**](https://bitbucket.org/zsalleh) and
+[**Piotr Wilczyński**](https://bitbucket.org/delwing)!
