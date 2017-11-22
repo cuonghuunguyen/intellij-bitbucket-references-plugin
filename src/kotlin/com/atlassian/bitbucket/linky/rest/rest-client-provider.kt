@@ -4,8 +4,8 @@ import com.atlassian.bitbucket.cloud.rest.BitbucketCloudApi
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloudInstance
 import com.atlassian.bitbucket.cloud.rest.oauth.BitbucketCloudOAuthApi
 import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
-import com.atlassian.bitbucket.linky.hosting.BitbucketCloud
 import com.atlassian.bitbucket.linky.hosting.BitbucketServer
+import com.atlassian.bitbucket.linky.hosting.baseUri
 import com.atlassian.bitbucket.linky.rest.oauth.oAuthConsumer
 import com.atlassian.bitbucket.server.rest.BitbucketServerApi
 import com.intellij.ide.passwordSafe.PasswordSafe
@@ -14,10 +14,10 @@ import com.intellij.openapi.diagnostic.Logger
 private val log = Logger.getInstance(LOGGER_NAME)
 
 interface BitbucketRestClientProvider {
-    fun bitbucketCloudOAuthClient(cloud: BitbucketCloud): BitbucketCloudOAuthApi
+    fun bitbucketCloudOAuthClient(cloud: BitbucketCloudInstance): BitbucketCloudOAuthApi
 
-    fun bitbucketCloudRestClient(cloud: BitbucketCloud, authenticated: Boolean): BitbucketCloudApi
-    fun bitbucketCloudAuthenticatedUsername(cloud: BitbucketCloud): String
+    fun bitbucketCloudRestClient(cloud: BitbucketCloudInstance, authenticated: Boolean): BitbucketCloudApi
+    fun bitbucketCloudAuthenticatedUsername(cloud: BitbucketCloudInstance): String
 
     fun bitbucketServerRestClient(server: BitbucketServer, authenticated: Boolean): BitbucketServerApi
 }
@@ -25,12 +25,12 @@ interface BitbucketRestClientProvider {
 class DefaultBitbucketRestClientProvider(private val passwordSafe: PasswordSafe) : BitbucketRestClientProvider {
     // TODO cache REST clients
 
-    override fun bitbucketCloudOAuthClient(cloud: BitbucketCloud): BitbucketCloudOAuthApi {
+    override fun bitbucketCloudOAuthClient(cloud: BitbucketCloudInstance): BitbucketCloudOAuthApi {
         val oAuthClientCloud = convertCloud(cloud)
         return BitbucketCloudOAuthApi.create(oAuthClientCloud, oAuthClientCloud.oAuthConsumer)
     }
 
-    override fun bitbucketCloudRestClient(cloud: BitbucketCloud, authenticated: Boolean): BitbucketCloudApi {
+    override fun bitbucketCloudRestClient(cloud: BitbucketCloudInstance, authenticated: Boolean): BitbucketCloudApi {
         val restClientCloud = convertCloud(cloud)
         val debug = log.isDebugEnabled
         return if (!authenticated) {
@@ -48,7 +48,7 @@ class DefaultBitbucketRestClientProvider(private val passwordSafe: PasswordSafe)
         }
     }
 
-    override fun bitbucketCloudAuthenticatedUsername(cloud: BitbucketCloud): String =
+    override fun bitbucketCloudAuthenticatedUsername(cloud: BitbucketCloudInstance): String =
             passwordSafe.getPassword(usernameCredentialAttributes(cloud))
                     ?: throw NoCredentialsException("No authenticated username for Bitbucket Cloud ($cloud)")
 
@@ -60,7 +60,7 @@ class DefaultBitbucketRestClientProvider(private val passwordSafe: PasswordSafe)
         }
     }
 
-    private fun convertCloud(cloud: BitbucketCloud) = BitbucketCloudInstance.forUrl(cloud.baseUri)
+    private fun convertCloud(cloud: BitbucketCloudInstance) = BitbucketCloudInstance.forUrl(cloud.baseUri)
 }
 
 class NoCredentialsException(message: String) : RuntimeException(message)

@@ -1,8 +1,8 @@
 package com.atlassian.bitbucket.linky.actions.authenticated
 
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloudApi
+import com.atlassian.bitbucket.cloud.rest.BitbucketCloudInstance
 import com.atlassian.bitbucket.cloud.rest.oauth.OAuthNotConfiguredException
-import com.atlassian.bitbucket.linky.hosting.BitbucketCloud
 import com.atlassian.bitbucket.linky.logger
 import com.atlassian.bitbucket.linky.rest.BitbucketRestClientProvider
 import com.atlassian.bitbucket.linky.rest.NoCredentialsException
@@ -17,14 +17,14 @@ import java.util.concurrent.atomic.AtomicReference
 private val log = logger()
 
 interface CloudAuthenticator {
-    operator fun invoke(cloud: BitbucketCloud, actionDescription: String, action: (BitbucketCloudApi, String) -> Unit)
+    operator fun invoke(cloud: BitbucketCloudInstance, actionDescription: String, action: (BitbucketCloudApi, String) -> Unit)
 }
 
 class DefaultCloudAuthenticator(private val project: Project,
                                 private val restClientProvider: BitbucketRestClientProvider,
                                 private val cloudOAuthConfigurer: BitbucketCloudOAuthConfigurer) : CloudAuthenticator {
 
-    operator override fun invoke(cloud: BitbucketCloud, actionDescription: String, action: (BitbucketCloudApi, String) -> Unit) {
+    operator override fun invoke(cloud: BitbucketCloudInstance, actionDescription: String, action: (BitbucketCloudApi, String) -> Unit) {
         fun configureOAuth(message: String) {
             log.debug(message)
             configureOAuth(cloud, actionDescription)
@@ -41,7 +41,7 @@ class DefaultCloudAuthenticator(private val project: Project,
         }
     }
 
-    private fun configureOAuth(cloud: BitbucketCloud, actionDescription: String) {
+    private fun configureOAuth(cloud: BitbucketCloudInstance, actionDescription: String) {
         if (userWantsToConfigureOAuth(actionDescription)) {
             try {
                 cloudOAuthConfigurer.asyncConfigureOAuth(cloud)

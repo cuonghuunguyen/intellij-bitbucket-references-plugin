@@ -4,7 +4,7 @@ import com.atlassian.bitbucket.cloud.rest.BitbucketCloudInstance
 import com.atlassian.bitbucket.cloud.rest.oauth.AuthorizationCode
 import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
 import com.atlassian.bitbucket.linky.coroutines.Background
-import com.atlassian.bitbucket.linky.hosting.BitbucketCloud
+import com.atlassian.bitbucket.linky.hosting.baseUri
 import com.atlassian.bitbucket.linky.rest.BitbucketRestClientProvider
 import com.atlassian.bitbucket.linky.rest.accessTokenCredentialAttributes
 import com.atlassian.bitbucket.linky.rest.refreshTokenCredentialAttributes
@@ -38,14 +38,14 @@ private val log = Logger.getInstance(LOGGER_NAME)
 private const val SERVER_PORT = 23945
 
 interface BitbucketCloudOAuthConfigurer {
-    fun asyncConfigureOAuth(cloud: BitbucketCloud): Job
+    fun asyncConfigureOAuth(cloud: BitbucketCloudInstance): Job
 }
 
 class DefaultBitbucketCloudOAuthConfigurer(project: Project,
                                            private val passwordSafe: PasswordSafe) : BitbucketCloudOAuthConfigurer {
     private val restClientProvider = ServiceManager.getService(project, BitbucketRestClientProvider::class.java)
 
-    override fun asyncConfigureOAuth(cloud: BitbucketCloud) = launch(Background) {
+    override fun asyncConfigureOAuth(cloud: BitbucketCloudInstance) = launch(Background) {
         val oAuthConsumer = BitbucketCloudInstance.forUrl(cloud.baseUri).oAuthConsumer
         val stateToken = UUID.randomUUID().toString()
         val url = oAuthConsumer.authorizationUrl(stateToken)

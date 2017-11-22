@@ -1,11 +1,11 @@
 package com.atlassian.bitbucket.linky.discovery
 
+import com.atlassian.bitbucket.cloud.rest.BitbucketCloudInstance
 import com.atlassian.bitbucket.linky.BitbucketRepository
 import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
 import com.atlassian.bitbucket.linky.UriScheme
 import com.atlassian.bitbucket.linky.UriScheme.HTTP
 import com.atlassian.bitbucket.linky.UriScheme.HTTPS
-import com.atlassian.bitbucket.linky.hosting.BitbucketCloud
 import com.atlassian.bitbucket.linky.hosting.BitbucketCloudRegistry
 import com.atlassian.bitbucket.linky.hosting.BitbucketServer
 import com.atlassian.bitbucket.linky.hosting.BitbucketServerRegistry
@@ -78,13 +78,13 @@ interface BitbucketRepositoryDiscoverer {
     fun remoteUrlMatchesPattern(remoteUrl: RemoteUrl): Boolean
 }
 
-interface BitbucketRepositoryLinkingHelper {
-    fun registerManuallyConfigured(remoteUrl: RemoteUrl, uri: URI)
+interface BitbucketRepositoryLinkingHelper<T> {
+    fun registerManuallyConfigured(remoteUrl: RemoteUrl, linkTo: T)
     fun getRepositoryRelativeUrlPath(remoteUrl: RemoteUrl): String?
 }
 
 class CloudBitbucketRepositoryDiscoverer(private val cloudRegistry: BitbucketCloudRegistry,
-                                         private val cloudProbe: BitbucketCloudProbe) : BitbucketRepositoryDiscoverer, BitbucketRepositoryLinkingHelper {
+                                         private val cloudProbe: BitbucketCloudProbe) : BitbucketRepositoryDiscoverer, BitbucketRepositoryLinkingHelper<BitbucketCloudInstance> {
     private val pathPattern: Pattern = "/([^/]+)/([^/]+)".toPattern()
 
     override fun discover(repository: Repository, remoteUrl: RemoteUrl, active: Boolean): Observable<out BitbucketRepository> {
@@ -107,8 +107,8 @@ class CloudBitbucketRepositoryDiscoverer(private val cloudRegistry: BitbucketClo
 
     override fun remoteUrlMatchesPattern(remoteUrl: RemoteUrl): Boolean = pathMatcher(remoteUrl).matches()
 
-    override fun registerManuallyConfigured(remoteUrl: RemoteUrl, uri: URI) {
-        register(remoteUrl.scheme, remoteUrl.hostname, remoteUrl.port, uri)
+    override fun registerManuallyConfigured(remoteUrl: RemoteUrl, linkTo: BitbucketCloudInstance) {
+        register(remoteUrl.scheme, remoteUrl.hostname, remoteUrl.port, linkTo)
     }
 
     override fun getRepositoryRelativeUrlPath(remoteUrl: RemoteUrl): String? {
@@ -124,21 +124,22 @@ class CloudBitbucketRepositoryDiscoverer(private val cloudRegistry: BitbucketClo
         return pathPattern.matcher(remoteUrl.path)
     }
 
-    private fun discoverCloudHosting(scheme: UriScheme, host: String, port: Int, active: Boolean): Observable<BitbucketCloud> {
+    private fun discoverCloudHosting(scheme: UriScheme, host: String, port: Int, active: Boolean): Observable<BitbucketCloudInstance> {
         var maybeCloud = cloudRegistry.lookup(scheme, host, port)
         if (maybeCloud == null && active) {
-            maybeCloud = cloudProbe.probeBitbucketCloud(scheme, host, port)?.let { uri -> register(scheme, host, port, uri) }
+            maybeCloud = cloudProbe.probeBitbucketCloud(scheme, host, port)
+                    ?.also { instance -> cloudRegistry.add(scheme, host, port, instance) }
         }
 
         return if (maybeCloud == null) Observable.empty() else Observable.just(maybeCloud)
     }
 
-    private fun register(scheme: UriScheme, host: String, port: Int, uri: URI) =
-            cloudRegistry.getOrAdd(scheme, host, port, uri)
+    private fun register(scheme: UriScheme, host: String, port: Int, instance: BitbucketCloudInstance) =
+            cloudRegistry.add(scheme, host, port, instance)
 }
 
 class ServerBitbucketRepositoryDiscoverer(private val serverRegistry: BitbucketServerRegistry,
-                                          private val serverProbe: BitbucketServerProbe) : BitbucketRepositoryDiscoverer, BitbucketRepositoryLinkingHelper {
+                                          private val serverProbe: BitbucketServerProbe) : BitbucketRepositoryDiscoverer, BitbucketRepositoryLinkingHelper<URI> {
     private val appPathPattern = "(/.+)?"
     private val fullSlugPattern = "([^/]+)/([^/]+)"
     private val httpPathPattern = "$appPathPattern/scm/$fullSlugPattern".toPattern()
@@ -161,10 +162,10 @@ class ServerBitbucketRepositoryDiscoverer(private val serverRegistry: BitbucketS
 
     override fun remoteUrlMatchesPattern(remoteUrl: RemoteUrl): Boolean = pathMatcher(remoteUrl).matches()
 
-    override fun registerManuallyConfigured(remoteUrl: RemoteUrl, uri: URI) {
+    override fun registerManuallyConfigured(remoteUrl: RemoteUrl, linkTo: URI) {
         parseRemoteUrlPath(remoteUrl)?.let {
             val appPath = it.first
-            register(remoteUrl.scheme, remoteUrl.hostname, remoteUrl.port, appPath, uri)
+            register(remoteUrl.scheme, remoteUrl.hostname, remoteUrl.port, appPath, linkTo)
         }
     }
 
@@ -196,5 +197,5 @@ class ServerBitbucketRepositoryDiscoverer(private val serverRegistry: BitbucketS
     }
 
     private fun register(scheme: UriScheme, host: String, port: Int, path: String, uri: URI) =
-            serverRegistry.getOrAdd(scheme, host, port, path, uri)
+            serverRegistry.add(scheme, host, port, path, uri)
 }

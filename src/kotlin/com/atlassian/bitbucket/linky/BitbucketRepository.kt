@@ -1,8 +1,9 @@
 package com.atlassian.bitbucket.linky
 
+import com.atlassian.bitbucket.cloud.rest.BitbucketCloudInstance
 import com.atlassian.bitbucket.linky.discovery.RemoteUrl
-import com.atlassian.bitbucket.linky.hosting.BitbucketCloud
 import com.atlassian.bitbucket.linky.hosting.BitbucketServer
+import com.atlassian.bitbucket.linky.hosting.baseUri
 import com.atlassian.bitbucket.linky.repository.isGit
 import com.atlassian.bitbucket.linky.repository.isHg
 import com.intellij.dvcs.repo.Repository
@@ -17,7 +18,7 @@ sealed class BitbucketRepository(val repository: Repository,
 
     class Cloud(repository: Repository,
                 remoteUrl: RemoteUrl,
-                val hosting: BitbucketCloud,
+                val hosting: BitbucketCloudInstance,
                 val owner: String,
                 slug: String) : BitbucketRepository(repository, remoteUrl, slug) {
         override val baseUri: HttpUrl

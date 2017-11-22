@@ -71,8 +71,8 @@ class CachingLinkyActionContextProvider(val project: Project,
 
     private val cache: LoadingCache<DataContext, LinkyActionContext> = CacheBuilder.newBuilder()
             .expireAfterAccess(5, TimeUnit.SECONDS)
-            .build(CacheLoader.from { event ->
-                event?.let { gatherLinkyActionContext(it) } ?: EmptyLinkyActionContext
+            .build(CacheLoader.from { dataContext ->
+                dataContext?.let { gatherLinkyActionContext(it) } ?: EmptyLinkyActionContext
             })
 
     override fun getLinkyActionContext(event: AnActionEvent): LinkyActionContext = cache.get(event.dataContext)

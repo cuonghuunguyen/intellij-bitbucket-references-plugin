@@ -2,6 +2,7 @@ package com.atlassian.bitbucket.linky.actions.prlinks
 
 import com.atlassian.bitbucket.cloud.rest.AddOnMissingException
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloudApi
+import com.atlassian.bitbucket.cloud.rest.BitbucketCloudInstance
 import com.atlassian.bitbucket.cloud.rest.commit.PullRequestLinksAreIndexing
 import com.atlassian.bitbucket.cloud.rest.oauth.OAuthNotConfiguredException
 import com.atlassian.bitbucket.linky.BitbucketRepository
@@ -15,7 +16,7 @@ import com.atlassian.bitbucket.linky.coroutines.UI
 import com.atlassian.bitbucket.linky.coroutines.selectFirstSuccessful
 import com.atlassian.bitbucket.linky.gutter.DefaultGutterCommitDataProvider
 import com.atlassian.bitbucket.linky.gutter.GutterCommitDataProvider
-import com.atlassian.bitbucket.linky.hosting.BitbucketCloud
+import com.atlassian.bitbucket.linky.hosting.baseUri
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.PullRequestFind
 import com.atlassian.bitbucket.linky.logger
 import com.intellij.openapi.actionSystem.AnAction
@@ -136,7 +137,7 @@ open class FindCommitRelatedPullRequestsAction : DumbAwareAction(
         }
     }
 
-    private fun showError(cloud: BitbucketCloud,
+    private fun showError(cloud: BitbucketCloudInstance,
                           user: String,
                           prPanel: CommitPullRequestsPanel,
                           errors: List<Throwable>) {
@@ -165,7 +166,7 @@ open class FindCommitRelatedPullRequestsAction : DumbAwareAction(
 
     private inline fun <reified T> List<Any>.firstOfTypeOrNull(): T? = firstOrNull { it is T }?.let { it as T }
 
-    private fun BitbucketCloud.installAddOnViewUrl(username: String, addOnKey: String) =
+    private fun BitbucketCloudInstance.installAddOnViewUrl(username: String, addOnKey: String) =
             baseUri.resolve("/account/user/$username/addon-directory?addon=$addOnKey")
 }
 

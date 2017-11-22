@@ -1,15 +1,14 @@
 package com.atlassian.bitbucket;
 
+import com.atlassian.bitbucket.cloud.rest.BitbucketCloudInstance;
 import com.atlassian.bitbucket.linky.*;
 import com.atlassian.bitbucket.linky.blame.LineBlamer;
 import com.atlassian.bitbucket.linky.discovery.RemoteUrl;
-import com.atlassian.bitbucket.linky.hosting.BitbucketCloud;
 import com.atlassian.bitbucket.linky.repository.RepositorySettings;
 import com.google.common.collect.ImmutableList;
 import com.intellij.dvcs.repo.Repository;
 import com.intellij.mock.MockVirtualFile;
 import kotlin.Pair;
-import okhttp3.HttpUrl;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
@@ -20,7 +19,6 @@ import org.mockito.junit.MockitoRule;
 import java.net.URI;
 import java.util.Collections;
 import java.util.Optional;
-import java.util.UUID;
 
 import static org.hamcrest.Matchers.hasToString;
 import static org.hamcrest.Matchers.is;
@@ -48,7 +46,7 @@ public class CloudLinkyTest {
 
         RemoteUrl remoteUrl = new RemoteUrl(UriScheme.HTTP, "example.com", 80, "/");
 
-        BitbucketCloud hosting = new BitbucketCloud(UUID.randomUUID(), HttpUrl.parse("http://example.com:1234/path").uri());
+        BitbucketCloudInstance hosting = BitbucketCloudInstance.Companion.forUrl(URI.create("http://example.com:1234/path"));
         BitbucketRepository.Cloud cloud = new BitbucketRepository.Cloud(repository, remoteUrl, hosting, "someOwner", "someSlug");
         linky = new CloudLinky(cloud, settings);
 

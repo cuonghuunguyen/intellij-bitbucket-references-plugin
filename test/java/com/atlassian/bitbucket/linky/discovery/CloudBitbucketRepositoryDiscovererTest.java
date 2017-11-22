@@ -1,7 +1,7 @@
 package com.atlassian.bitbucket.linky.discovery;
 
+import com.atlassian.bitbucket.cloud.rest.BitbucketCloudInstance;
 import com.atlassian.bitbucket.linky.BitbucketRepository;
-import com.atlassian.bitbucket.linky.hosting.BitbucketCloud;
 import com.atlassian.bitbucket.linky.hosting.BitbucketCloudRegistry;
 import com.intellij.dvcs.repo.Repository;
 import org.junit.Before;
@@ -13,7 +13,6 @@ import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
 import java.net.URI;
-import java.util.UUID;
 import java.util.function.Function;
 
 import static com.atlassian.bitbucket.linky.UriScheme.HTTPS;
@@ -27,7 +26,7 @@ import static org.mockito.Mockito.*;
 
 public class CloudBitbucketRepositoryDiscovererTest {
     private static final URI TEST_URI = java.net.URI.create("http://example.com");
-    private static final BitbucketCloud TEST_CLOUD = new BitbucketCloud(UUID.randomUUID(), TEST_URI);
+    private static final BitbucketCloudInstance TEST_CLOUD = BitbucketCloudInstance.Companion.forUrl(TEST_URI);
 
     @Rule
     public MockitoRule rule = MockitoJUnit.rule();
@@ -43,8 +42,7 @@ public class CloudBitbucketRepositoryDiscovererTest {
 
     @Before
     public void setUp() throws Exception {
-        when(probe.probeBitbucketCloud(any(), anyString(), anyInt())).thenReturn(TEST_URI);
-        when(registry.getOrAdd(any(), anyString(), anyInt(), any())).thenReturn(TEST_CLOUD);
+        when(probe.probeBitbucketCloud(any(), anyString(), anyInt())).thenReturn(TEST_CLOUD);
     }
 
     @Test
@@ -78,7 +76,7 @@ public class CloudBitbucketRepositoryDiscovererTest {
 
         verify(registry).lookup(eq(remoteUrl.getScheme()), eq(remoteUrl.getHostname()), eq(remoteUrl.getPort()));
         verifyZeroInteractions(probe);
-        verify(registry, never()).getOrAdd(any(), anyString(), anyInt(), any());
+        verify(registry, never()).add(any(), anyString(), anyInt(), any());
     }
 
     @Test
@@ -107,7 +105,7 @@ public class CloudBitbucketRepositoryDiscovererTest {
 
         verify(registry).lookup(eq(remoteUrl.getScheme()), eq(remoteUrl.getHostname()), eq(remoteUrl.getPort()));
         verify(probe).probeBitbucketCloud(eq(remoteUrl.getScheme()), eq(remoteUrl.getHostname()), eq(remoteUrl.getPort()));
-        verify(registry, never()).getOrAdd(any(), anyString(), anyInt(), any());
+        verify(registry, never()).add(any(), anyString(), anyInt(), any());
     }
 
     @Test
@@ -118,7 +116,7 @@ public class CloudBitbucketRepositoryDiscovererTest {
 
         verify(registry).lookup(eq(remoteUrl.getScheme()), eq(remoteUrl.getHostname()), eq(remoteUrl.getPort()));
         verify(probe).probeBitbucketCloud(eq(remoteUrl.getScheme()), eq(remoteUrl.getHostname()), eq(remoteUrl.getPort()));
-        verify(registry).getOrAdd(eq(remoteUrl.getScheme()), eq(remoteUrl.getHostname()), eq(remoteUrl.getPort()), any());
+        verify(registry).add(eq(remoteUrl.getScheme()), eq(remoteUrl.getHostname()), eq(remoteUrl.getPort()), any());
     }
 
     @Test

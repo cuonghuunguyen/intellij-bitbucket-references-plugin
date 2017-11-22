@@ -45,7 +45,7 @@ public class ServerBitbucketRepositoryDiscovererTest {
     @Before
     public void setUp() throws Exception {
         when(probe.probeBitbucketServer(any(), anyString(), anyInt(), anyString())).thenReturn(TEST_URI);
-        when(registry.getOrAdd(any(), anyString(), anyInt(), anyString(), any())).thenReturn(TEST_SERVER);
+        when(registry.add(any(), anyString(), anyInt(), anyString(), any())).thenReturn(TEST_SERVER);
     }
 
     @Test
@@ -79,7 +79,7 @@ public class ServerBitbucketRepositoryDiscovererTest {
 
         verify(registry).lookup(eq(remoteUrl.getScheme()), eq(remoteUrl.getHostname()), eq(remoteUrl.getPort()), eq("/"));
         verifyZeroInteractions(probe);
-        verify(registry, never()).getOrAdd(any(), anyString(), anyInt(), anyString(), any());
+        verify(registry, never()).add(any(), anyString(), anyInt(), anyString(), any());
     }
 
     @Test
@@ -108,7 +108,7 @@ public class ServerBitbucketRepositoryDiscovererTest {
 
         verify(registry).lookup(eq(remoteUrl.getScheme()), eq(remoteUrl.getHostname()), eq(remoteUrl.getPort()), eq("/"));
         verify(probe).probeBitbucketServer(eq(remoteUrl.getScheme()), eq(remoteUrl.getHostname()), eq(remoteUrl.getPort()), eq("/"));
-        verify(registry, never()).getOrAdd(any(), anyString(), anyInt(), anyString(), any());
+        verify(registry, never()).add(any(), anyString(), anyInt(), anyString(), any());
     }
 
     @Test
@@ -119,7 +119,7 @@ public class ServerBitbucketRepositoryDiscovererTest {
 
         verify(registry).lookup(eq(remoteUrl.getScheme()), eq(remoteUrl.getHostname()), eq(remoteUrl.getPort()), eq("/"));
         verify(probe).probeBitbucketServer(eq(remoteUrl.getScheme()), eq(remoteUrl.getHostname()), eq(remoteUrl.getPort()), eq("/"));
-        verify(registry).getOrAdd(eq(remoteUrl.getScheme()), eq(remoteUrl.getHostname()), eq(remoteUrl.getPort()), eq("/"), any());
+        verify(registry).add(eq(remoteUrl.getScheme()), eq(remoteUrl.getHostname()), eq(remoteUrl.getPort()), eq("/"), any());
     }
 
     @Test
