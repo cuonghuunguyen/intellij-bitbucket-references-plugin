@@ -63,5 +63,6 @@ class DefaultBitbucketRestClientProvider(private val passwordSafe: PasswordSafe)
     private fun convertCloud(cloud: BitbucketCloudInstance) = BitbucketCloudInstance.forUrl(cloud.baseUri)
 }
 
-class NoCredentialsException(message: String) : RuntimeException(message)
-class NoOAuthConsumerException(message: String) : RuntimeException(message)
+open class BitbucketAuthenticationException(message: String) : RuntimeException(message)
+class NoCredentialsException(message: String) : BitbucketAuthenticationException(message)
+class NoOAuthConsumerException(message: String) : BitbucketAuthenticationException(message)

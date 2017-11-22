@@ -55,7 +55,7 @@ class DefaultBitbucketCloudRegistry : BitbucketCloudRegistry, PersistentStateCom
             val uuid = it.getUuid("uuid")
             val baseUri = it.getUri("baseUri")
             if (uuid == null || baseUri == null) null else uuid to BitbucketCloudInstance.forUrl(baseUri)
-        }.toMap()
+        }?.toMap() ?: emptyMap()
 
         lookupMap.clear()
         element.getChild("lookup").getChildren("record")
@@ -126,7 +126,7 @@ class DefaultBitbucketServerRegistry : BitbucketServerRegistry, PersistentStateC
             val uuid = it.getUuid("uuid")
             val baseUri = it.getUri("baseUri")
             if (uuid != null && baseUri != null) BitbucketServer(uuid, baseUri) else null
-        }.forEach { server ->
+        }?.forEach { server ->
             hostings[server.id] = server
         }
 
@@ -155,8 +155,9 @@ class DefaultBitbucketServerRegistry : BitbucketServerRegistry, PersistentStateC
 }
 
 private fun <T : Any> loadInstances(element: Element, createInstance: (Element) -> T?) =
-        element.getChild("instances").getChildren("instance")
-                .mapNotNull { createInstance.invoke(it) }
+        element.getChild("instances")
+                ?.getChildren("instance")
+                ?.mapNotNull { createInstance.invoke(it) }
 
 private fun Element.getString(attributeName: String): String? = this.getAttributeValue(attributeName)
 
