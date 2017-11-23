@@ -17,6 +17,8 @@ object BitbucketLinkyIcons {
         val PullRequestOpen = getIcon("/icons/pr-open.png")
         val PullRequestFind = getIcon("/icons/pr-find.png")
         val PullRequestCreate = getIcon("/icons/pr-create.png")
+
+        val SnippetCreate = getIcon("/icons/snippet-create.png")
     }
 
     object Settings {

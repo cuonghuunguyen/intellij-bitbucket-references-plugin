@@ -54,12 +54,10 @@ class DefaultBitbucketCloudProbe : BitbucketCloudProbe {
                     .testConnectivity()
                     .unauthenticated()
                     .await(3, TimeUnit.SECONDS)
-
-            // TODO detect whether it is Prod or Staging and return it instead
-            return maybeCloud
+            maybeCloud
         } catch (e: RuntimeException) {
             log.debug("Error while checking Bitbucket Cloud candidate url '${url.toString()}", e)
-            return null
+            null
         }
     }
 }
