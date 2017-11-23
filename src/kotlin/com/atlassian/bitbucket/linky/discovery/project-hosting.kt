@@ -80,7 +80,6 @@ interface BitbucketRepositoryDiscoverer {
 
 interface BitbucketRepositoryLinkingHelper<T> {
     fun registerManuallyConfigured(remoteUrl: RemoteUrl, linkTo: T)
-    fun getRepositoryRelativeUrlPath(remoteUrl: RemoteUrl): String?
 }
 
 class CloudBitbucketRepositoryDiscoverer(private val cloudRegistry: BitbucketCloudRegistry,
@@ -109,15 +108,6 @@ class CloudBitbucketRepositoryDiscoverer(private val cloudRegistry: BitbucketClo
 
     override fun registerManuallyConfigured(remoteUrl: RemoteUrl, linkTo: BitbucketCloudInstance) {
         register(remoteUrl.scheme, remoteUrl.hostname, remoteUrl.port, linkTo)
-    }
-
-    override fun getRepositoryRelativeUrlPath(remoteUrl: RemoteUrl): String? {
-        val matcher = pathMatcher(remoteUrl)
-        if (matcher.matches()) {
-            return "${matcher.group(1)}/${matcher.group(2)}"
-        } else {
-            return null
-        }
     }
 
     private fun pathMatcher(remoteUrl: RemoteUrl): Matcher {
@@ -168,12 +158,6 @@ class ServerBitbucketRepositoryDiscoverer(private val serverRegistry: BitbucketS
             register(remoteUrl.scheme, remoteUrl.hostname, remoteUrl.port, appPath, linkTo)
         }
     }
-
-    override fun getRepositoryRelativeUrlPath(remoteUrl: RemoteUrl): String? =
-            parseRemoteUrlPath(remoteUrl)?.let {
-                val (_, projectKey, slug) = it
-                "projects/$projectKey/repos/$slug"
-            }
 
     private fun pathMatcher(remoteUrl: RemoteUrl): Matcher {
         val pathPattern = if (remoteUrl.scheme in arrayOf(HTTP, HTTPS)) httpPathPattern else sshPathPattern
