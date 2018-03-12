@@ -99,11 +99,11 @@ class DefaultBitbucketRepositoriesService(private val project: Project,
     }
 
     private fun Repository.remoteUrlCandidates(): List<RemoteUrl> =
-            // if specific remote URL is defined in properties, use it
+    // if specific remote URL is defined in properties, use it
             repositorySettings.getProperty(this, SettingKey.ALWAYS_LINK_TO_SELECTED_REMOTE)
                     // fallback to remote URL selected based on the repository
                     ?.let { serializedRemote -> RemoteUrl.parse(serializedRemote) }
                     ?.let { listOf(it) }
-                    // same for the case when no specific remote URL is defined
+            // same for the case when no specific remote URL is defined
                     ?: getOrderedRemoteUrls()
 }

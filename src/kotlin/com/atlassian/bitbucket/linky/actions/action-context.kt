@@ -86,16 +86,16 @@ class CachingLinkyActionContextProvider(val project: Project,
 
         // Try to get specific Change list view context
         return gatherChangeListViewFileActionContext(context) ?:
-                // Try to get specific Diff view context
-                gatherDiffViewFileActionContext(context) ?:
-                // Try to get normal file action context
-                gatherFileActionContext(context) ?:
-                // Try to get commit context
-                gatherCommitActionContext(context) ?:
-                // Finally, try to get global repository context
-                gatherRepositoryActionContext() ?:
-                // No suitable context for Linky
-                EmptyLinkyActionContext
+        // Try to get specific Diff view context
+        gatherDiffViewFileActionContext(context) ?:
+        // Try to get normal file action context
+        gatherFileActionContext(context) ?:
+        // Try to get commit context
+        gatherCommitActionContext(context) ?:
+        // Finally, try to get global repository context
+        gatherRepositoryActionContext() ?:
+        // No suitable context for Linky
+        EmptyLinkyActionContext
     }
 
     private fun gatherFileActionContext(context: DataContext): LinkyFileActionContext? {
@@ -115,8 +115,8 @@ class CachingLinkyActionContextProvider(val project: Project,
         } else {
             filePath = VcsUtil.getFilePath(file.path)
             repository = repositoryForFile(filePath)
-            fileRevision = VcsDataKeys.VCS_FILE_REVISION.getData(context)?.revisionNumber?.revisionHash ?:
-                    repository?.let { it.currentRevision ?: it.currentBranchName }
+            fileRevision = VcsDataKeys.VCS_FILE_REVISION.getData(context)?.revisionNumber?.revisionHash
+                    ?: repository?.let { it.currentRevision ?: it.currentBranchName }
         }
 
         if (filePath == null || repository == null || fileRevision == null || !fileTrackedStatus(project, file)) {
@@ -193,8 +193,8 @@ class CachingLinkyActionContextProvider(val project: Project,
             vcsRepositoryManager.getRepositoryForRoot(vcsManager.getVcsRootFor(filePath))
 
     private fun gatherRepositoryActionContext(): LinkyRepositoryActionContext? =
-            // If there's only one recognized remote Bitbucket repository,
-            // it is considered as a context for Linky actions
+    // If there's only one recognized remote Bitbucket repository,
+    // it is considered as a context for Linky actions
             vcsRepositoryManager.repositories
                     .flatMap { repo -> bitbucketRepositoriesService.getBitbucketRepositories(repo).values }
                     .distinct()

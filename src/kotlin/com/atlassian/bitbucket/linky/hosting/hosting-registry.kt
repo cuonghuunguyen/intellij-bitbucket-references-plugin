@@ -64,8 +64,8 @@ class DefaultBitbucketCloudRegistry : BitbucketCloudRegistry, PersistentStateCom
                     val hostname = e.getString("hostname")
                     val port = e.getInt("port")
                     val instance =
-                            e.getUuid("uuid")?.let { oldInstances[it] } ?:
-                                    e.getString("instance")?.let { instances[it] }
+                            e.getUuid("uuid")?.let { oldInstances[it] }
+                                    ?: e.getString("instance")?.let { instances[it] }
 
                     if (uriScheme != null && hostname != null && port != null && instance != null) {
                         lookupMap.put(BitbucketCloudCoordinates(uriScheme, hostname, port), instance)

@@ -91,7 +91,7 @@ object OAuthCallbackListener {
                     val parameters = baseRequest.parameterMap
                     val stateToken = parameters["state"]?.firstOrNull()
                             ?: return response.replyWith(HttpServletResponse.SC_BAD_REQUEST, "bad_request.html")
-                            .also { log.info("Query parameter 'state' is required in OAuth callback request: ${baseRequest.describe()}") }
+                                    .also { log.info("Query parameter 'state' is required in OAuth callback request: ${baseRequest.describe()}") }
 
                     val error = parameters["error"]?.firstOrNull()
                     if (error != null) {
@@ -112,7 +112,7 @@ object OAuthCallbackListener {
                     } else {
                         val code = parameters["code"]?.firstOrNull()
                                 ?: return response.replyWith(HttpServletResponse.SC_BAD_REQUEST, "bad_request.html")
-                                .also { log.info("Query parameter 'code' is required in OAuth callback request: ${baseRequest.describe()}") }
+                                        .also { log.info("Query parameter 'code' is required in OAuth callback request: ${baseRequest.describe()}") }
 
                         if (authorizationGranted(stateToken, code)) {
                             response.replyWith(HttpServletResponse.SC_OK, "success.html")

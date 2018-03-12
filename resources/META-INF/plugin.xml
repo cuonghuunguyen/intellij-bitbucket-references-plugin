@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>com.atlassian.bitbucket.references</id>
     <name>Bitbucket Linky</name>
-    <version>4.2</version>
+    <version>5.0</version>
     <vendor email="dpenkin@atlassian.com"
             url="https://bitbucket.org/atlassianlabs/intellij-bitbucket-references-plugin">Atlassian Labs
     </vendor>
@@ -102,6 +102,24 @@
         </p>
 
         <p>
+            <strong>Create a Snippet</strong>
+            <br>
+            Creates a Snippet on Bitbucket Cloud with selected files and/or lines within file.
+            <br>
+            <strong>Shortcut:</strong> <strong><tt>Ctrl+Shift+X,S</tt></strong> on Windows / <strong><tt>Cmd+Shift+X,S</tt></strong> on Mac
+            <br>
+            <strong>Available for:</strong>
+            <ul>
+                <li>Files opened in the editor, including historical versions. If some lines are selected, only they will be saved into the Snippet.</li>
+                <li>Editor tabs.</li>
+                <li>Files in the Project tree tool window.</li>
+            </ul>
+            <br>
+            <strong>Note:</strong> Authentication with Bitbucket Cloud is required. Linky will suggest to configure OAuth when you
+            trigger this action for the first time. OAuth refresh and access tokens will be saved in your IDE's preferred password storage.
+        </p>
+
+        <p>
             <strong>Contributors</strong>
             <br>
             Huge thanks to <strong>Brent Plump</strong>, <strong>Zaki Salleh</strong> and <strong>Piotr Wilczyński</strong>!
@@ -109,6 +127,20 @@
     ]]></description>
 
     <change-notes><![CDATA[
+      <p>
+        <strong>5.0:</strong> released on 27.11.2017
+        <ul>
+          <li>
+            <strong>New:</strong> Create Bitbucket Snippet action
+          </li>
+          <li>
+            <strong>Change:</strong> The action that triggered OAuth dance is resumed after OAuth is configured
+          </li>
+          <li>
+            <strong>Change:</strong> Simplify link configuration settings
+          </li>
+        </ul>
+      </p>
       <p>
         <strong>4.2:</strong> released on 20.11.2017
         <ul>
@@ -506,10 +538,10 @@
             <add-to-group group-id="Vcs.Log.ContextMenu" anchor="last"/>
         </action>
         <action id="Bitbucket.CreateSnippet" class="com.atlassian.bitbucket.linky.actions.snippet.CreateSnippetAction">
-            <add-to-group group-id="EditorPopupMenu"/>
-            <add-to-group group-id="ProjectViewPopupMenu"/>
-            <add-to-group group-id="EditorTabPopupMenu"/>
-            <add-to-group group-id="ConsoleEditorPopupMenu"/>
+            <add-to-group group-id="EditorPopupMenu" anchor="before" relative-to-action="Github.Create.Gist"/>
+            <add-to-group group-id="ProjectViewPopupMenu" anchor="before" relative-to-action="Github.Create.Gist"/>
+            <add-to-group group-id="EditorTabPopupMenu" anchor="before" relative-to-action="Github.Create.Gist"/>
+            <add-to-group group-id="ConsoleEditorPopupMenu" anchor="before" relative-to-action="Github.Create.Gist"/>
             <keyboard-shortcut keymap="$default" first-keystroke="ctrl shift X" second-keystroke="S"/>
         </action>
     </actions>

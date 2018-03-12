@@ -16,14 +16,14 @@ import java.util.concurrent.atomic.AtomicReference
 private val log = logger()
 
 interface CloudAuthenticator {
-    operator suspend fun invoke(cloud: BitbucketCloudInstance, actionDescription: String, action: (BitbucketCloudApi, String) -> Unit)
+    suspend operator fun invoke(cloud: BitbucketCloudInstance, actionDescription: String, action: (BitbucketCloudApi, String) -> Unit)
 }
 
 class DefaultCloudAuthenticator(private val project: Project,
                                 private val restClientProvider: BitbucketRestClientProvider,
                                 private val cloudOAuthConfigurer: BitbucketCloudOAuthConfigurer) : CloudAuthenticator {
 
-    operator override suspend fun invoke(cloud: BitbucketCloudInstance, actionDescription: String, action: (BitbucketCloudApi, String) -> Unit) {
+    override suspend operator fun invoke(cloud: BitbucketCloudInstance, actionDescription: String, action: (BitbucketCloudApi, String) -> Unit) {
         fun invokeAction() {
             val restClient = restClientProvider.bitbucketCloudRestClient(cloud, true)
             val username = restClientProvider.bitbucketCloudAuthenticatedUsername(cloud)

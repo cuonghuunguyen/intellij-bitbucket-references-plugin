@@ -57,7 +57,8 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
                             context.apply {
                                 ReadAction.run<Exception> {
                                     when {
-                                        editor != null -> createSnippet.withFile(file?.name ?: "file", selectedTextSnippet(editor).byteInputStream())
+                                        editor != null -> createSnippet.withFile(file?.name
+                                                ?: "file", selectedTextSnippet(editor).byteInputStream())
                                         files.isNotEmpty() -> files
                                                 .flatMap { it.snippetHunks(project, "") }
                                                 .forEach { (name, inputStream) -> createSnippet.withFile(name, inputStream) }
