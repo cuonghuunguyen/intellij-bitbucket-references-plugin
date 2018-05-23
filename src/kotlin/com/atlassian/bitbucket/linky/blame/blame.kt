@@ -9,9 +9,9 @@ import com.intellij.dvcs.repo.Repository
 import com.intellij.openapi.components.service
 import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.vcs.VcsException
+import git4idea.commands.Git
 import git4idea.commands.GitCommand
-import git4idea.commands.GitSimpleHandler
+import git4idea.commands.GitLineHandler
 import git4idea.util.StringScanner
 import org.zmlx.hg4idea.execution.HgCommandExecutor
 
@@ -32,31 +32,30 @@ interface LineBlamer {
 
 class GitLineBlamer(private val project: Project) : LineBlamer {
 
+    private val git by lazy { service<Git>() }
+
     override fun blameLine(linkyFile: LinkyFile, lineNumber: Int): Pair<RelativePath, Int>? {
-        return createBlameCommand(linkyFile, lineNumber)
-                .runIgnoringErrors()
-                ?.let { parseReferenceFromBlameOutput(it) }
+        val blameCommand = createBlameCommand(linkyFile, lineNumber)
+        log.debug("Running command '$this'")
+        val result = git.runCommand(blameCommand)
+
+        return if (result.success()) {
+            parseReferenceFromBlameOutput(result.outputAsJoinedString)
+        } else {
+            log.error("Error running command '$this': ${result.errorOutputAsJoinedString}")
+            null
+        }
     }
 
-    private fun createBlameCommand(linkyFile: LinkyFile, lineNumber: Int): GitSimpleHandler {
-        val handler = GitSimpleHandler(project, linkyFile.repository.root, GitCommand.BLAME)
-        handler.isStdoutSuppressed = true
+    private fun createBlameCommand(linkyFile: LinkyFile, lineNumber: Int): GitLineHandler {
+        val handler = GitLineHandler(project, linkyFile.repository.root, GitCommand.BLAME)
+        handler.setStderrSuppressed(true)
         handler.charset = linkyFile.virtualFile.charset
         // git blame -p -L51,+1 -M -n -w revision_number -- path/to/the/virtualFile.txt
         handler.addParameters("--porcelain", "-L$lineNumber,+1", "-M", "-n", "-w", linkyFile.revision)
         handler.endOptions()
         handler.addParameters(linkyFile.relativePath)
         return handler
-    }
-
-    private fun GitSimpleHandler.runIgnoringErrors(): String? {
-        try {
-            log.debug("Running command '$this'")
-            return run()
-        } catch (e: VcsException) {
-            log.error("Failed to run command '$this'", e)
-            return null
-        }
     }
 
     private fun parseReferenceFromBlameOutput(output: String): Pair<RelativePath, Int>? {
