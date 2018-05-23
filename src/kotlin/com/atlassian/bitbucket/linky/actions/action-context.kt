@@ -88,10 +88,10 @@ class CachingLinkyActionContextProvider(val project: Project,
         return gatherChangeListViewFileActionContext(context) ?:
         // Try to get specific Diff view context
         gatherDiffViewFileActionContext(context) ?:
+        // Try to get commit context from VCS log tool window
+        gatherVcsLogActionContext(context) ?:
         // Try to get normal file action context
         gatherFileActionContext(context) ?:
-        // Try to get commit context
-        gatherCommitActionContext(context) ?:
         // Finally, try to get global repository context
         gatherRepositoryActionContext() ?:
         // No suitable context for Linky
@@ -176,7 +176,7 @@ class CachingLinkyActionContextProvider(val project: Project,
         return LinkyFileActionContext(LinkyFile(file, repository, fileRevision, relativePath, repository.blameLineReferenceProvider()))
     }
 
-    private fun gatherCommitActionContext(context: DataContext): LinkyCommitActionContext? {
+    private fun gatherVcsLogActionContext(context: DataContext): LinkyCommitActionContext? {
         // Try to get commit from the VCS log
         val vcsLog = VcsLogDataKeys.VCS_LOG.getData(context) ?: return null
         val selectedCommits = vcsLog.selectedCommits

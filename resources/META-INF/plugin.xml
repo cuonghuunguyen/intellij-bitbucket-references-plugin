@@ -505,6 +505,7 @@
             <add-to-group group-id="VersionControlsGroup" anchor="last"/>
             <add-to-group group-id="VcsHistoryActionsGroup" anchor="last"/>
             <add-to-group group-id="RepositoryChangesBrowserToolbar" anchor="last"/>
+            <add-to-group group-id="Vcs.RepositoryChangesBrowserToolbar" anchor="last"/>
             <add-to-group group-id="Diff.EditorPopupMenu"/>
             <add-to-group group-id="Diff.ViewerPopupMenu"/>
             <add-to-group group-id="Diff.EditorGutterPopupMenu"/>
@@ -515,6 +516,7 @@
             <add-to-group group-id="VersionControlsGroup" anchor="last"/>
             <add-to-group group-id="VcsHistoryActionsGroup" anchor="last"/>
             <add-to-group group-id="RepositoryChangesBrowserToolbar" anchor="last"/>
+            <add-to-group group-id="Vcs.RepositoryChangesBrowserToolbar" anchor="last"/>
             <add-to-group group-id="Diff.EditorPopupMenu"/>
             <add-to-group group-id="Diff.ViewerPopupMenu"/>
             <add-to-group group-id="Diff.EditorGutterPopupMenu"/>
