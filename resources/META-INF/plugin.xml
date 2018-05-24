@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>com.atlassian.bitbucket.references</id>
     <name>Bitbucket Linky</name>
-    <version>5.0</version>
+    <version>5.1</version>
     <vendor email="dpenkin@atlassian.com"
             url="https://bitbucket.org/atlassianlabs/intellij-bitbucket-references-plugin">Atlassian Labs
     </vendor>
@@ -127,6 +127,20 @@
     ]]></description>
 
     <change-notes><![CDATA[
+      <p>
+        <strong>5.1:</strong> released on 24.05.2018
+        <ul>
+          <li>
+            <strong>Fix:</strong> Wrong commit link created in VCS tool window in IJ 2018.x
+          </li>
+          <li>
+            <strong>Fix:</strong> Restore Linky actions in the VCS tool window changes browser
+          </li>
+          <li>
+            <strong>Fix:</strong> Wrong message when PR links of a repository are being indexed
+          </li>
+        </ul>
+      </p>
       <p>
         <strong>5.0:</strong> released on 27.11.2017
         <ul>
