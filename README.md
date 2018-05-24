@@ -32,6 +32,23 @@ To run IDEA with the plugin:
 
 * run `gradle runIdea` or use that gradle task to create a run/debug configuration in IDEA
 
+## Publishing the plugin
+
+In order to publish Linky you need to configure your credentials for [https://hub.jetbrains.com/](https://hub.jetbrains.com/):
+
+```bash
+gradle addCredentials --key linkyPublishUsername --value {username} -PcredentialsPassphrase={passphrase}
+gradle addCredentials --key linkyPublishPassword --value {password} -PcredentialsPassphrase={passphrase}
+```
+
+This will encrypt and save provided username and password in `$HOME/.gralde/gradle.{md5OfYourPassphrase}.encrypted.properties`.
+
+To publish the plugin:
+
+```bash
+gradle -PcredentialsPassphrase={passphrase} clean publishPlugin
+```
+
 ## License and Copyright
 
 Please see the included `license.txt` file for details
