@@ -138,7 +138,7 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
 
     fun showPullRequestsAreBeingIndexed() {
         prTable.emptyText.clear()
-                .appendText("Pull Requests are being indexed now, please try again in a few seconds")
+                .appendText("Pull Requests are being indexed now, please try again after a while")
         prTable.setPaintBusy(false)
     }
 
