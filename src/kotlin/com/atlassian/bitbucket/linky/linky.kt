@@ -8,6 +8,8 @@ import java.util.*
 
 typealias Revision = String
 
+fun Revision.short() = this.substring(0, Math.min(length, 8))
+
 interface BitbucketLinky {
     /**
      * @return base [URI] of the repository

@@ -3,10 +3,7 @@ package com.atlassian.bitbucket.linky.actions.prlinks
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloudAddOn
 import com.atlassian.bitbucket.cloud.rest.pullrequest.PullRequest
 import com.atlassian.bitbucket.linky.Constants
-import com.atlassian.bitbucket.linky.actions.copyToClipboard
-import com.atlassian.bitbucket.linky.actions.openUriInBrowser
-import com.atlassian.bitbucket.linky.actions.showLogInFileManager
-import com.atlassian.bitbucket.linky.actions.triggerAction
+import com.atlassian.bitbucket.linky.actions.*
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.PullRequestCopyUrl
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.PullRequestOpen
 import com.atlassian.bitbucket.linky.logger
@@ -236,7 +233,7 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
 
     private abstract class SelectedPullRequestAction(text: String, description: String, icon: Icon,
                                                      private val pullRequestProvider: () -> PullRequest?,
-                                                     private val action: (Project, PullRequest) -> Unit)
+                                                     private val action: (Project, Link) -> Unit)
         : DumbAwareAction(text, description, icon) {
 
         override fun update(event: AnActionEvent) {
@@ -247,14 +244,17 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
 
         override fun actionPerformed(event: AnActionEvent) {
             val project = CommonDataKeys.PROJECT.getData(event.dataContext) ?: return
-            pullRequestProvider()?.let { action(project, it) }
+            val pullRequest = pullRequestProvider() ?: return
+            val uri = pullRequest.links["html"]?.href ?: return
+
+            action(project, Link(uri, "Pull Request #${pullRequest.id}"))
         }
     }
 
     private class OpenSelectedPullRequestInBrowserAction(pullRequestProvider: () -> PullRequest?)
         : SelectedPullRequestAction("Show in Bitbucket", "Open selected Pull Request in Bitbucket",
             PullRequestOpen, pullRequestProvider,
-            { project, pr -> pr.links["html"]?.href?.let { openUriInBrowser(project, it) } }) {
+            { project, link -> openUriInBrowser(project, link) }) {
         init {
             copyShortcutFrom(ActionManager.getInstance().getAction("Bitbucket.OpenFileInBitbucket"))
         }
@@ -263,7 +263,7 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
     private class CopySelectedPullRequestUrlAction(pullRequestProvider: () -> PullRequest?)
         : SelectedPullRequestAction("Copy Bitbucket link", "Copy URL for the selected Pull Request",
             PullRequestCopyUrl, pullRequestProvider,
-            { project, pr -> pr.links["html"]?.href?.let { copyToClipboard(project, it.toASCIIString()) } }) {
+            { project, link -> copyToClipboard(project, link) }) {
         init {
             copyShortcutFrom(ActionManager.getInstance().getAction("Bitbucket.CopyFileUrlInBitbucket"))
         }

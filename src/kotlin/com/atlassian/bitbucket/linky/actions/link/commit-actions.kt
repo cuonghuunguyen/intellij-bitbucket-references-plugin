@@ -1,6 +1,5 @@
 package com.atlassian.bitbucket.linky.actions.link
 
-import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
 import com.atlassian.bitbucket.linky.Revision
 import com.atlassian.bitbucket.linky.actions.*
 import com.atlassian.bitbucket.linky.gutter.DefaultGutterCommitDataProvider
@@ -9,9 +8,9 @@ import com.atlassian.bitbucket.linky.gutter.GutterCommitDataProvider
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.CommitCopyUrl
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.CommitOpen
 import com.atlassian.bitbucket.linky.repository.hasRevisionBeenPushed
+import com.atlassian.bitbucket.linky.short
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
-import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vcs.annotate.AnnotationGutterActionProvider
@@ -19,10 +18,8 @@ import com.intellij.openapi.vcs.annotate.FileAnnotation
 import java.net.URI
 import javax.swing.Icon
 
-private val log = Logger.getInstance(LOGGER_NAME)
-
 abstract class CommitLinkAction(text: String, description: String, icon: Icon,
-                                private val commitLinkAction: (Project, URI, Boolean) -> Unit)
+                                private val commitLinkAction: (Project, Link, Boolean) -> Unit)
     : DumbAwareAction(text, description, icon) {
 
     override fun actionPerformed(event: AnActionEvent) {
@@ -34,7 +31,8 @@ abstract class CommitLinkAction(text: String, description: String, icon: Icon,
             if (revisionNotPushed) {
                 showRevisionNotPushedError(repository.project, repository)
             }
-            commitLinkAction.invoke(repository.project, uri, revisionNotPushed)
+            val link = Link(uri, revision.short())
+            commitLinkAction.invoke(repository.project, link, revisionNotPushed)
         }
     }
 
@@ -60,12 +58,12 @@ abstract class CommitLinkAction(text: String, description: String, icon: Icon,
 
 open class OpenCommitInBitbucketAction : CommitLinkAction(
         "Open Commit in Bitbucket", "Open selected Commit in Bitbucket", CommitOpen,
-        { project, uri, warn -> openUriInBrowser(project, uri, warn) })
+        { project, link, warn -> openUriInBrowser(project, link, warn) })
 
 
 open class CopyCommitLinkAction : CommitLinkAction(
         "Copy Bitbucket Commit link", "Copy URL for Bitbucket Commit view of the selected commit", CommitCopyUrl,
-        { project, uri, warn -> copyToClipboard(project, uri.toASCIIString(), warn) })
+        { project, link, warn -> copyToClipboard(project, link, warn) })
 
 class OpenCommitInBitbucketGutterActionProvider : AnnotationGutterActionProvider {
     override fun createAction(annotation: FileAnnotation): AnAction =

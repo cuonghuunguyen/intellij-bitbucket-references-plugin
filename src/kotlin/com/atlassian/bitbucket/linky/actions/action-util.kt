@@ -1,5 +1,6 @@
 package com.atlassian.bitbucket.linky.actions
 
+import com.atlassian.bitbucket.linky.clipboard.TransferableLink
 import com.intellij.ide.BrowserUtil
 import com.intellij.ide.DataManager
 import com.intellij.openapi.actionSystem.*
@@ -16,22 +17,23 @@ import com.intellij.openapi.wm.WindowManager
 import com.intellij.ui.awt.RelativePoint
 import com.intellij.util.Consumer
 import com.intellij.util.TimeoutUtil
-import java.awt.datatransfer.StringSelection
 import java.net.URI
 import java.time.Duration
 
-fun copyToClipboard(project: Project?, text: String, warn: Boolean = false) {
-    CopyPasteManager.getInstance().setContents(StringSelection(text))
+data class Link(val uri: URI, val text: String)
+
+fun copyToClipboard(project: Project?, link: Link, warn: Boolean = false) {
+    CopyPasteManager.getInstance().setContents(TransferableLink(link.uri, link.text))
     val messageType = if (warn) MessageType.WARNING else MessageType.INFO
-    showStatusBarPopupMessage(project, messageType, text + " has been copied")
+    showStatusBarPopupMessage(project, messageType, "Link to ${link.text} has been copied")
 }
 
-fun openUriInBrowser(project: Project?, uri: URI, warn: Boolean = false) {
+fun openUriInBrowser(project: Project?, link: Link, warn: Boolean = false) {
     val messageType = if (warn) MessageType.WARNING else MessageType.INFO
-    showStatusBarPopupMessage(project, messageType, uri.toString() + " is now being opened in browser")
+    showStatusBarPopupMessage(project, messageType, "${link.text} is now being opened in browser")
 
     val delay = if (warn) Duration.ofSeconds(2) else Duration.ZERO
-    delayAction(delay) { BrowserUtil.browse(uri) }
+    delayAction(delay) { BrowserUtil.browse(link.uri) }
 }
 
 fun showStatusBarPopupMessage(project: Project?, messageType: MessageType, message: String) {

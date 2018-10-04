@@ -2,6 +2,7 @@ package com.atlassian.bitbucket.linky.actions.snippet
 
 import com.atlassian.bitbucket.cloud.rest.snippet.Access.PRIVATE
 import com.atlassian.bitbucket.cloud.rest.snippet.Access.PUBLIC
+import com.atlassian.bitbucket.linky.actions.Link
 import com.atlassian.bitbucket.linky.actions.authenticated.CloudAuthenticator
 import com.atlassian.bitbucket.linky.actions.openUriInBrowser
 import com.atlassian.bitbucket.linky.hosting.BitbucketCloudRegistry
@@ -68,7 +69,9 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
                             }
                             runBlocking {
                                 val snippet = createSnippet.save().await()
-                                snippet.links["html"]?.let { openUriInBrowser(project, it.href) }
+                                snippet.links["html"]?.href?.let {
+                                    openUriInBrowser(project, Link(it, "Snippet"))
+                                }
                             }
                         }
                     }

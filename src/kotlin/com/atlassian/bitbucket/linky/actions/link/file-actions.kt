@@ -5,13 +5,13 @@ import com.atlassian.bitbucket.linky.actions.*
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.FileCopyUrl
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.FileOpen
 import com.atlassian.bitbucket.linky.repository.hasRevisionBeenPushed
+import com.atlassian.bitbucket.linky.short
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.CommonDataKeys
 import com.intellij.openapi.editor.Document
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
-import java.net.URI
 import javax.swing.Icon
 
 
@@ -31,7 +31,8 @@ abstract class AbstractFileSourceViewAction(text: String, description: String, i
                         if (revisionNotPushed) {
                             showRevisionNotPushedError(ctx.project, linkyFile.repository)
                         }
-                        actionPerformed(ctx.project, uri, revisionNotPushed)
+                        val link = Link(uri, "${linkyFile.name} at ${linkyFile.revision.short()}")
+                        actionPerformed(ctx.project, link, revisionNotPushed)
                     }
         }
     }
@@ -42,7 +43,7 @@ abstract class AbstractFileSourceViewAction(text: String, description: String, i
                 actionContext is LinkyFileActionContext && actionContext.getLinky() != null
     }
 
-    protected abstract fun actionPerformed(project: Project, fileSourceViewUri: URI, warn: Boolean = false)
+    protected abstract fun actionPerformed(project: Project, link: Link, warn: Boolean)
 
     private fun getLineSelections(editor: Editor): List<LinesSelection> =
             with(editor.selectionModel) {
@@ -74,16 +75,15 @@ abstract class AbstractFileSourceViewAction(text: String, description: String, i
 
 class CopyFileUrlInBitbucketAction : AbstractFileSourceViewAction(
         "Copy Bitbucket link", "Copy URL for Bitbucket Source view of the current file", FileCopyUrl) {
-    override fun actionPerformed(project: Project, fileSourceViewUri: URI, warn: Boolean) {
-        val toCopy = fileSourceViewUri.toASCIIString()
-        copyToClipboard(project, toCopy, warn)
+    override fun actionPerformed(project: Project, link: Link, warn: Boolean) {
+        copyToClipboard(project, link, warn)
     }
 }
 
 class OpenFileInBitbucketAction : AbstractFileSourceViewAction(
         "Open in Bitbucket", "Open Bitbucket Source view of the current file", FileOpen) {
-    override fun actionPerformed(project: Project, fileSourceViewUri: URI, warn: Boolean) {
-        openUriInBrowser(project, fileSourceViewUri, warn)
+    override fun actionPerformed(project: Project, link: Link, warn: Boolean) {
+        openUriInBrowser(project, link, warn)
     }
 }
 

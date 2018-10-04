@@ -12,7 +12,6 @@ import com.intellij.openapi.components.State
 import com.intellij.openapi.components.Storage
 import com.intellij.openapi.diagnostic.Logger
 import org.jdom.Element
-import java.lang.IllegalStateException
 import java.net.URI
 import java.util.*
 import java.util.function.Function
