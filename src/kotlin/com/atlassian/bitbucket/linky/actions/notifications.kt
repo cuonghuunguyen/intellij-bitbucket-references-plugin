@@ -16,7 +16,7 @@ private val log = logger()
 
 private val ACTIONS_NOTIFICATION_GROUP = NotificationGroup("Bitbucket Linky", NotificationDisplayType.STICKY_BALLOON, true)
 
-fun showRevisionNotPushedError(project: Project, repository: Repository) {
+fun showLinkToLocalRevisionError(project: Project, repository: Repository) {
     ACTIONS_NOTIFICATION_GROUP.createNotification(
             "Bitbucket Linky: link to a local commit",
             "<p>You created a link for a commit that exists only in your local repository and has not been pushed to the remote repository.</p>" +

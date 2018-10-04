@@ -19,6 +19,7 @@ import com.atlassian.bitbucket.linky.gutter.GutterCommitDataProvider
 import com.atlassian.bitbucket.linky.hosting.baseUri
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.PullRequestFind
 import com.atlassian.bitbucket.linky.logger
+import com.atlassian.bitbucket.linky.repository.hasRevisionBeenPushed
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.components.service
@@ -47,13 +48,21 @@ open class FindCommitRelatedPullRequestsAction : CoroutineScope, DumbAwareAction
 
     override fun update(event: AnActionEvent) {
         val repositoryRevision = getBitbucketRepositoryRevision(event)
-        event.presentation.isEnabledAndVisible =
-                repositoryRevision != null && canShowPullRequestsForCommit(repositoryRevision.first, repositoryRevision.second)
+        if (repositoryRevision == null) {
+            event.presentation.isEnabledAndVisible = false
+        } else {
+            val (bbRepo, revision ) = repositoryRevision
+            event.presentation.isEnabledAndVisible =
+                    bbRepo is BitbucketRepository.Cloud &&
+                    bbRepo.repository.hasRevisionBeenPushed(revision)
+        }
     }
 
     override fun actionPerformed(event: AnActionEvent) {
         val (bitbucketRepository, revision) = getBitbucketRepositoryRevision(event) ?: return
-        showPullRequestsForCommit(bitbucketRepository, revision)
+        if (bitbucketRepository is BitbucketRepository.Cloud) {
+            showPullRequestsForCommit(bitbucketRepository, revision)
+        }
     }
 
     internal open fun getBitbucketRepositoryRevision(event: AnActionEvent): Pair<BitbucketRepository, Revision>? {
@@ -66,16 +75,8 @@ open class FindCommitRelatedPullRequestsAction : CoroutineScope, DumbAwareAction
         }
     }
 
-    private fun canShowPullRequestsForCommit(bitbucketRepository: BitbucketRepository, revision: Revision) =
-            bitbucketRepository is BitbucketRepository.Cloud // TODO and revision.isPushed()
-
-    private fun showPullRequestsForCommit(bitbucketRepository: BitbucketRepository, revision: Revision) = launch(Background) {
-        if (canShowPullRequestsForCommit(bitbucketRepository, revision).not()) {
-            throw IllegalStateException("Can't show Pull Requests for $revision in this repository")
-        }
-
-        val project = bitbucketRepository.repository.project
-        val cloudRepository = bitbucketRepository as BitbucketRepository.Cloud
+    private fun showPullRequestsForCommit(cloudRepository: BitbucketRepository.Cloud, revision: Revision) = launch {
+        val project = cloudRepository.repository.project
         val cloud = cloudRepository.hosting
 
         val cloudAuthHelper = project.service<CloudAuthenticator>()
@@ -106,7 +107,7 @@ open class FindCommitRelatedPullRequestsAction : CoroutineScope, DumbAwareAction
     }
 
     private fun showRelatedPullRequestsToolWindow(project: Project, revision: Revision): CommitPullRequestsPanel {
-        val vcsToolWindow = ToolWindowManager.getInstance(project).getToolWindow(ToolWindowId.VCS);
+        val vcsToolWindow = ToolWindowManager.getInstance(project).getToolWindow(ToolWindowId.VCS)
         val (commitPullRequestsPanel, content) = vcsToolWindow.getOrCreatePullRequestsPanel(revision)
 
         launch(UI) {

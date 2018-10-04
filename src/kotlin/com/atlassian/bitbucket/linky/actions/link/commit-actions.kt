@@ -29,7 +29,7 @@ abstract class CommitLinkAction(text: String, description: String, icon: Icon,
         getCommitViewUrl(event)?.let { (revision, uri) ->
             val revisionNotPushed = repository.hasRevisionBeenPushed(revision).not()
             if (revisionNotPushed) {
-                showRevisionNotPushedError(repository.project, repository)
+                showLinkToLocalRevisionError(repository.project, repository)
             }
             val link = Link(uri, revision.short())
             commitLinkAction.invoke(repository.project, link, revisionNotPushed)

@@ -29,7 +29,7 @@ abstract class AbstractFileSourceViewAction(text: String, description: String, i
                     ?.let { uri ->
                         val revisionNotPushed = !linkyFile.repository.hasRevisionBeenPushed(linkyFile.revision)
                         if (revisionNotPushed) {
-                            showRevisionNotPushedError(ctx.project, linkyFile.repository)
+                            showLinkToLocalRevisionError(ctx.project, linkyFile.repository)
                         }
                         val link = Link(uri, "${linkyFile.name} at ${linkyFile.revision.short()}")
                         actionPerformed(ctx.project, link, revisionNotPushed)

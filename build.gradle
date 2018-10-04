@@ -84,8 +84,8 @@ repositories {
     mavenLocal()
 }
 
-task wrapper(type: Wrapper) {
-    gradleVersion = '3.1'
+wrapper {
+    gradleVersion = '4.10.2'
 }
 
 kotlin {
