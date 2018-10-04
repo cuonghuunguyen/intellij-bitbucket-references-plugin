@@ -15,11 +15,8 @@ import com.intellij.ide.passwordSafe.PasswordSafe
 import com.intellij.openapi.components.ServiceManager
 import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.project.Project
-import kotlinx.coroutines.experimental.CompletableDeferred
-import kotlinx.coroutines.experimental.Job
-import kotlinx.coroutines.experimental.launch
+import kotlinx.coroutines.experimental.*
 import kotlinx.coroutines.experimental.rx1.await
-import kotlinx.coroutines.experimental.withTimeout
 import org.eclipse.jetty.server.Request
 import org.eclipse.jetty.server.Server
 import org.eclipse.jetty.server.handler.AbstractHandler
@@ -32,6 +29,7 @@ import java.util.concurrent.locks.ReentrantLock
 import javax.servlet.http.HttpServletRequest
 import javax.servlet.http.HttpServletResponse
 import kotlin.concurrent.withLock
+import kotlin.coroutines.experimental.CoroutineContext
 
 private val log = Logger.getInstance(LOGGER_NAME)
 
@@ -42,10 +40,12 @@ interface BitbucketCloudOAuthConfigurer {
 }
 
 class DefaultBitbucketCloudOAuthConfigurer(project: Project,
-                                           private val passwordSafe: PasswordSafe) : BitbucketCloudOAuthConfigurer {
+                                           private val passwordSafe: PasswordSafe) : CoroutineScope, BitbucketCloudOAuthConfigurer {
     private val restClientProvider = ServiceManager.getService(project, BitbucketRestClientProvider::class.java)
 
-    override fun asyncConfigureOAuth(cloud: BitbucketCloudInstance) = launch(Background) {
+    override val coroutineContext: CoroutineContext get() = Background
+
+    override fun asyncConfigureOAuth(cloud: BitbucketCloudInstance) = launch {
         val oAuthConsumer = BitbucketCloudInstance.forUrl(cloud.baseUri).oAuthConsumer
         val stateToken = UUID.randomUUID().toString()
         val url = oAuthConsumer.authorizationUrl(stateToken)

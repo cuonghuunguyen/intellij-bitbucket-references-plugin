@@ -31,16 +31,19 @@ import com.intellij.openapi.wm.ToolWindowId
 import com.intellij.openapi.wm.ToolWindowManager
 import com.intellij.ui.content.Content
 import com.intellij.ui.content.ContentFactory
+import kotlinx.coroutines.experimental.CoroutineScope
 import kotlinx.coroutines.experimental.async
 import kotlinx.coroutines.experimental.launch
-import kotlinx.coroutines.experimental.runBlocking
 import kotlinx.coroutines.experimental.rx1.awaitSingle
 import java.io.IOException
+import kotlin.coroutines.experimental.CoroutineContext
 
 private val log = logger()
 
-open class FindCommitRelatedPullRequestsAction : DumbAwareAction(
+open class FindCommitRelatedPullRequestsAction : CoroutineScope, DumbAwareAction(
         "Find related Pull Requests", "Find Pull Requests that reviewed the selected commit", PullRequestFind) {
+
+    override val coroutineContext: CoroutineContext get() = Background
 
     override fun update(event: AnActionEvent) {
         val repositoryRevision = getBitbucketRepositoryRevision(event)
@@ -77,7 +80,7 @@ open class FindCommitRelatedPullRequestsAction : DumbAwareAction(
 
         val cloudAuthHelper = project.service<CloudAuthenticator>()
 
-        fun asyncGetRelatedPullRequests(restClient: BitbucketCloudApi, addOnUser: String) = async(Background) {
+        fun asyncGetRelatedPullRequests(restClient: BitbucketCloudApi, addOnUser: String) = async {
             restClient.repository(cloudRepository.owner, cloudRepository.slug)
                     .commit(revision)
                     .relatedPullRequests(addOnUser)
@@ -85,22 +88,18 @@ open class FindCommitRelatedPullRequestsAction : DumbAwareAction(
                     .awaitSingle()
         }
 
-        launch(Background) {
-            cloudAuthHelper(cloud, "list related pull requests") { restClient, user ->
-                val prPanel = showRelatedPullRequestsToolWindow(project, revision)
-                runBlocking {
-                    async(Background) {
-                        val deferredList = listOf(user, cloudRepository.owner)
-                                .distinct()
-                                .map { asyncGetRelatedPullRequests(restClient, it) }
+        cloudAuthHelper(cloud, "list related pull requests") { restClient, user ->
+            val prPanel = showRelatedPullRequestsToolWindow(project, revision)
+            launch(Background) {
+                val deferredList = listOf(user, cloudRepository.owner)
+                        .distinct()
+                        .map { asyncGetRelatedPullRequests(restClient, it) }
 
-                        val (prList, errors) = selectFirstSuccessful(deferredList)
-                        if (prList == null) {
-                            showError(cloud, user, prPanel, errors.mapNotNull { it.getCompletionExceptionOrNull() })
-                        } else {
-                            launch(UI) { prPanel.showPullRequests(prList.sortedBy { it.id }) }
-                        }
-                    }.await()
+                val (prList, errors) = selectFirstSuccessful(deferredList)
+                if (prList == null) {
+                    showError(cloud, user, prPanel, errors.mapNotNull { it.getCompletionExceptionOrNull() })
+                } else {
+                    launch(UI) { prPanel.showPullRequests(prList.sortedBy { it.id }) }
                 }
             }
         }
@@ -145,22 +144,28 @@ open class FindCommitRelatedPullRequestsAction : DumbAwareAction(
         val authenticationError = errors.firstOfTypeOrNull<OAuthNotConfiguredException>()
         val addOnMissingError = errors.firstOfTypeOrNull<AddOnMissingException>()
         val ioError = errors.firstOfTypeOrNull<IOException>()
-        if (prLinksIndexingError != null) {
-            launch(UI) { prPanel.showPullRequestsAreBeingIndexed() }
-        } else if (authenticationError != null) {
-            launch(UI) { prPanel.showAuthenticationRequiredError() }
-            throw authenticationError
-        } else if (addOnMissingError != null) {
-            val addOn = addOnMissingError.addOn
-            val installAddOnUrl = cloud.installAddOnViewUrl(user, addOn.key)
-            launch(UI) { prPanel.showAddOnMissingError(addOn, installAddOnUrl) }
-        } else if (ioError != null) {
-            log.warn("Failed to fetch related Pull Requests from $cloud", ioError)
-            launch(UI) { prPanel.showNetworkError() }
-        } else {
-            log.error("Failed to fetch related Pull Requests from $cloud")
-            errors.forEachIndexed { index, error -> log.warn("Attempt #$index to fetch Pull Requests failed", error) }
-            launch(UI) { prPanel.showGenericError() }
+        launch(UI) {
+            when {
+                prLinksIndexingError != null -> launch(UI) { prPanel.showPullRequestsAreBeingIndexed() }
+                authenticationError != null -> {
+                    prPanel.showAuthenticationRequiredError()
+                    throw authenticationError
+                }
+                addOnMissingError != null -> {
+                    val addOn = addOnMissingError.addOn
+                    val installAddOnUrl = cloud.installAddOnViewUrl(user, addOn.key)
+                    prPanel.showAddOnMissingError(addOn, installAddOnUrl)
+                }
+                ioError != null -> {
+                    log.warn("Failed to fetch related Pull Requests from $cloud", ioError)
+                    prPanel.showNetworkError()
+                }
+                else -> {
+                    log.error("Failed to fetch related Pull Requests from $cloud")
+                    errors.forEachIndexed { index, error -> log.warn("Attempt #$index to fetch Pull Requests failed", error) }
+                    prPanel.showGenericError()
+                }
+            }
         }
     }
 
