@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>com.atlassian.bitbucket.references</id>
     <name>Bitbucket Linky</name>
-    <version>5.1</version>
+    <version>5.2</version>
     <vendor email="dpenkin@atlassian.com"
             url="https://bitbucket.org/atlassianlabs/intellij-bitbucket-references-plugin">Atlassian Labs
     </vendor>
@@ -127,6 +127,14 @@
     ]]></description>
 
     <change-notes><![CDATA[
+      <p>
+        <strong>5.2:</strong> released on 09.10.2018
+        <ul>
+          <li>
+            <strong>Change:</strong> Generated links are copied to clipboard as rich text
+          </li>
+        </ul>
+      </p>
       <p>
         <strong>5.1:</strong> released on 24.05.2018
         <ul>
