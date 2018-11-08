@@ -25,12 +25,12 @@ data class Link(val uri: URI, val text: String)
 fun copyToClipboard(project: Project?, link: Link, warn: Boolean = false) {
     CopyPasteManager.getInstance().setContents(TransferableLink(link.uri, link.text))
     val messageType = if (warn) MessageType.WARNING else MessageType.INFO
-    showStatusBarPopupMessage(project, messageType, "Link to ${link.text} has been copied")
+    showStatusBarPopupMessage(project, messageType, "Link to <b>${link.text}</b> has been copied")
 }
 
 fun openUriInBrowser(project: Project?, link: Link, warn: Boolean = false) {
     val messageType = if (warn) MessageType.WARNING else MessageType.INFO
-    showStatusBarPopupMessage(project, messageType, "${link.text} is now being opened in browser")
+    showStatusBarPopupMessage(project, messageType, "<b>${link.text}</b> is now being opened in browser")
 
     val delay = if (warn) Duration.ofSeconds(2) else Duration.ZERO
     delayAction(delay) { BrowserUtil.browse(link.uri) }
