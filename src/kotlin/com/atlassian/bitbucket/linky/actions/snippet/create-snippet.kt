@@ -7,6 +7,7 @@ import com.atlassian.bitbucket.linky.actions.authenticated.CloudAuthenticator
 import com.atlassian.bitbucket.linky.actions.openUriInBrowser
 import com.atlassian.bitbucket.linky.hosting.BitbucketCloudRegistry
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.SnippetCreate
+import com.atlassian.bitbucket.linky.stats.UsageStatistics
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.CommonDataKeys
 import com.intellij.openapi.application.ReadAction
@@ -71,6 +72,7 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
                                 val snippet = createSnippet.save().await()
                                 snippet.links["html"]?.href?.let {
                                     openUriInBrowser(project, Link(it, "Snippet"))
+                                    service<UsageStatistics>().event("CreateSnippet", e.place)
                                 }
                             }
                         }

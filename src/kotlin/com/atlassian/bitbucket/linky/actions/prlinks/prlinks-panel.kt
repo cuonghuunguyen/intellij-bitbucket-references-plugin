@@ -7,8 +7,10 @@ import com.atlassian.bitbucket.linky.actions.*
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.PullRequestCopyUrl
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.PullRequestOpen
 import com.atlassian.bitbucket.linky.logger
+import com.atlassian.bitbucket.linky.stats.UsageStatistics
 import com.intellij.ide.BrowserUtil
 import com.intellij.openapi.actionSystem.*
+import com.intellij.openapi.components.service
 import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.PanelWithActionsAndCloseButton
@@ -232,8 +234,7 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
         """.trimIndent()
 
     private abstract class SelectedPullRequestAction(text: String, description: String, icon: Icon,
-                                                     private val pullRequestProvider: () -> PullRequest?,
-                                                     private val action: (Project, Link) -> Unit)
+                                                     private val pullRequestProvider: () -> PullRequest?)
         : DumbAwareAction(text, description, icon) {
 
         override fun update(event: AnActionEvent) {
@@ -247,25 +248,35 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
             val pullRequest = pullRequestProvider() ?: return
             val uri = pullRequest.links["html"]?.href ?: return
 
-            action(project, Link(uri, "Pull Request #${pullRequest.id}"))
+            actionPerformed(event, project, Link(uri, "Pull Request #${pullRequest.id}"))
+        }
+
+        protected abstract fun actionPerformed(event: AnActionEvent, project: Project, link: Link)
+    }
+
+    private class CopySelectedPullRequestUrlAction(pullRequestProvider: () -> PullRequest?)
+        : SelectedPullRequestAction("Copy Bitbucket link", "Copy URL for the selected Pull Request",
+            PullRequestCopyUrl, pullRequestProvider) {
+        init {
+            copyShortcutFrom(ActionManager.getInstance().getAction("Bitbucket.CopyFileUrlInBitbucket"))
+        }
+
+        override fun actionPerformed(event: AnActionEvent, project: Project, link: Link) {
+            copyToClipboard(project, link)
+            service<UsageStatistics>().event("LinkToPullRequest", event.place)
         }
     }
 
     private class OpenSelectedPullRequestInBrowserAction(pullRequestProvider: () -> PullRequest?)
         : SelectedPullRequestAction("Show in Bitbucket", "Open selected Pull Request in Bitbucket",
-            PullRequestOpen, pullRequestProvider,
-            { project, link -> openUriInBrowser(project, link) }) {
+            PullRequestOpen, pullRequestProvider) {
         init {
             copyShortcutFrom(ActionManager.getInstance().getAction("Bitbucket.OpenFileInBitbucket"))
         }
-    }
 
-    private class CopySelectedPullRequestUrlAction(pullRequestProvider: () -> PullRequest?)
-        : SelectedPullRequestAction("Copy Bitbucket link", "Copy URL for the selected Pull Request",
-            PullRequestCopyUrl, pullRequestProvider,
-            { project, link -> copyToClipboard(project, link) }) {
-        init {
-            copyShortcutFrom(ActionManager.getInstance().getAction("Bitbucket.CopyFileUrlInBitbucket"))
+        override fun actionPerformed(event: AnActionEvent, project: Project, link: Link) {
+            openUriInBrowser(project, link)
+            service<UsageStatistics>().event("OpenPullRequest", event.place)
         }
     }
 }

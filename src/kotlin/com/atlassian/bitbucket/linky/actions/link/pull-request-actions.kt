@@ -3,7 +3,9 @@ package com.atlassian.bitbucket.linky.actions.link
 import com.atlassian.bitbucket.linky.BitbucketLinky
 import com.atlassian.bitbucket.linky.actions.*
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.PullRequestCreate
+import com.atlassian.bitbucket.linky.stats.UsageStatistics
 import com.intellij.openapi.actionSystem.AnActionEvent
+import com.intellij.openapi.components.service
 import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
 
@@ -13,8 +15,8 @@ class BitbucketCreatePullRequestAction : DumbAwareAction(
     override fun actionPerformed(event: AnActionEvent) {
         val ctx = event.linkyActionContext()
         when (ctx) {
-            is LinkyFileActionContext -> navigateToBitbucket(ctx.getLinky(), ctx.project)
-            is LinkyRepositoryActionContext -> navigateToBitbucket(ctx.getLinky(), ctx.project)
+            is LinkyFileActionContext -> navigateToBitbucket(ctx.getLinky(), ctx.project, event.place)
+            is LinkyRepositoryActionContext -> navigateToBitbucket(ctx.getLinky(), ctx.project, event.place)
         }
     }
 
@@ -38,8 +40,9 @@ class BitbucketCreatePullRequestAction : DumbAwareAction(
         }
     }
 
-    private fun navigateToBitbucket(linky: BitbucketLinky?, project: Project) =
+    private fun navigateToBitbucket(linky: BitbucketLinky?, project: Project, eventPlace: String) =
             linky?.getPullRequestUri()?.ifPresent {
                 openUriInBrowser(project, Link(it, "Create Pull Request form"))
+                service<UsageStatistics>().event("CreatePullRequest", eventPlace)
             }
 }

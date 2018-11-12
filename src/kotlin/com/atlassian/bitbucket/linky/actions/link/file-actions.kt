@@ -6,8 +6,10 @@ import com.atlassian.bitbucket.linky.actions.*
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.FileCopyUrl
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.FileOpen
 import com.atlassian.bitbucket.linky.repository.hasRevisionBeenPushed
+import com.atlassian.bitbucket.linky.stats.UsageStatistics
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.CommonDataKeys
+import com.intellij.openapi.components.service
 import com.intellij.openapi.editor.Document
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.DumbAwareAction
@@ -34,7 +36,7 @@ abstract class AbstractFileSourceViewAction(text: String, description: String, i
                             showLinkToLocalRevisionError(ctx.project, linkyFile.repository)
                         }
                         val link = Link(uri, getLinkText(linkyFile, editor))
-                        actionPerformed(ctx.project, link, revisionNotPushed)
+                        actionPerformed(ctx.project, link, revisionNotPushed, getStats(event, editor, lineSelections))
                     }
         }
     }
@@ -45,7 +47,7 @@ abstract class AbstractFileSourceViewAction(text: String, description: String, i
                 actionContext is LinkyFileActionContext && actionContext.getLinky() != null
     }
 
-    protected abstract fun actionPerformed(project: Project, link: Link, warn: Boolean)
+    internal abstract fun actionPerformed(project: Project, link: Link, warn: Boolean, stats: FileActionStats)
 
     private fun getLineSelections(editor: Editor): List<LinesSelection> =
             with(editor.selectionModel) {
@@ -85,19 +87,38 @@ abstract class AbstractFileSourceViewAction(text: String, description: String, i
         }
         return linkyFile.name
     }
+
+    private fun getStats(event: AnActionEvent, editor: Editor?, linesSelections: List<LinesSelection>): FileActionStats {
+        val multipleLines = linesSelections.size > 1 ||
+                linesSelections.firstOrNull()?.let { it.lastLineNumber > it.firstLineNumber } ?: false
+        val multipleCarets = editor?.caretModel?.caretCount ?: 0 > 1
+        return FileActionStats(event.place, editor != null, multipleLines, multipleCarets)
+    }
+}
+
+internal data class FileActionStats(val place: String,
+                                    val editor: Boolean,
+                                    val multipleLines: Boolean,
+                                    val multipleCarets: Boolean) {
+    fun attributesMap() = mapOf(
+            "editor" to editor,
+            "multipleLines" to multipleLines,
+            "multipleCarets" to multipleCarets
+    )
 }
 
 class CopyFileUrlInBitbucketAction : AbstractFileSourceViewAction(
         "Copy Bitbucket link", "Copy URL for Bitbucket Source view of the current file", FileCopyUrl) {
-    override fun actionPerformed(project: Project, link: Link, warn: Boolean) {
+    override fun actionPerformed(project: Project, link: Link, warn: Boolean, stats: FileActionStats) {
         copyToClipboard(project, link, warn)
+        service<UsageStatistics>().event("CopyLinkToFile", stats.place, stats.attributesMap())
     }
 }
 
 class OpenFileInBitbucketAction : AbstractFileSourceViewAction(
         "Open in Bitbucket", "Open Bitbucket Source view of the current file", FileOpen) {
-    override fun actionPerformed(project: Project, link: Link, warn: Boolean) {
+    override fun actionPerformed(project: Project, link: Link, warn: Boolean, stats: FileActionStats) {
         openUriInBrowser(project, link, warn)
+        service<UsageStatistics>().event("OpenFile", stats.place, stats.attributesMap())
     }
 }
-

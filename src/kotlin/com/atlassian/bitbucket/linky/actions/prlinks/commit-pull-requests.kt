@@ -20,6 +20,7 @@ import com.atlassian.bitbucket.linky.hosting.baseUri
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.PullRequestFind
 import com.atlassian.bitbucket.linky.logger
 import com.atlassian.bitbucket.linky.repository.hasRevisionBeenPushed
+import com.atlassian.bitbucket.linky.stats.UsageStatistics
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.components.service
@@ -51,7 +52,7 @@ open class FindCommitRelatedPullRequestsAction : CoroutineScope, DumbAwareAction
         if (repositoryRevision == null) {
             event.presentation.isEnabledAndVisible = false
         } else {
-            val (bbRepo, revision ) = repositoryRevision
+            val (bbRepo, revision) = repositoryRevision
             event.presentation.isEnabledAndVisible =
                     bbRepo is BitbucketRepository.Cloud &&
                     bbRepo.repository.hasRevisionBeenPushed(revision)
@@ -62,6 +63,7 @@ open class FindCommitRelatedPullRequestsAction : CoroutineScope, DumbAwareAction
         val (bitbucketRepository, revision) = getBitbucketRepositoryRevision(event) ?: return
         if (bitbucketRepository is BitbucketRepository.Cloud) {
             showPullRequestsForCommit(bitbucketRepository, revision)
+            service<UsageStatistics>().event("FindRelatedPullRequests", event.place)
         }
     }
 

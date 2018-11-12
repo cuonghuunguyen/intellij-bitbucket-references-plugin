@@ -432,10 +432,6 @@
     <depends optional="true">Git4Idea</depends>
     <depends optional="true">hg4idea</depends>
 
-    <extensions defaultExtensionNs="com.intellij">
-        <!-- Add your extensions here -->
-    </extensions>
-
     <application-components>
         <!-- Add your application components here -->
     </application-components>
@@ -457,6 +453,9 @@
         <applicationService
                 serviceInterface="com.atlassian.bitbucket.linky.discovery.ServerBitbucketRepositoryDiscoverer"
                 serviceImplementation="com.atlassian.bitbucket.linky.discovery.ServerBitbucketRepositoryDiscoverer"/>
+
+        <applicationService serviceInterface="com.atlassian.bitbucket.linky.stats.UsageStatistics"
+                            serviceImplementation="com.atlassian.bitbucket.linky.stats.UsageStatisticsState"/>
 
         <projectService serviceInterface="com.atlassian.bitbucket.linky.actions.LinkyActionContextProvider"
                         serviceImplementation="com.atlassian.bitbucket.linky.actions.CachingLinkyActionContextProvider"/>
