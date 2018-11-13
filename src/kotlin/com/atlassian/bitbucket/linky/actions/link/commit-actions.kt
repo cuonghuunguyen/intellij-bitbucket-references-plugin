@@ -9,7 +9,7 @@ import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.CommitCop
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.CommitOpen
 import com.atlassian.bitbucket.linky.repository.hasRevisionBeenPushed
 import com.atlassian.bitbucket.linky.short
-import com.atlassian.bitbucket.linky.stats.UsageStatistics
+import com.atlassian.bitbucket.linky.stats.UsageLog
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.components.service
@@ -63,7 +63,7 @@ open class CopyCommitLinkAction : CommitLinkAction(
         "Copy Bitbucket Commit link", "Copy URL for Bitbucket Commit view of the selected commit", CommitCopyUrl) {
     override fun actionPerformed(event: AnActionEvent, project: Project, link: Link, warn: Boolean) {
         copyToClipboard(project, link, warn)
-        service<UsageStatistics>().event("CopyLinkToCommit", event.place)
+        service<UsageLog>().event("CopyLinkToCommit", event.place)
     }
 }
 
@@ -71,7 +71,7 @@ open class OpenCommitInBitbucketAction : CommitLinkAction(
         "Open Commit in Bitbucket", "Open selected Commit in Bitbucket", CommitOpen) {
     override fun actionPerformed(event: AnActionEvent, project: Project, link: Link, warn: Boolean) {
         openUriInBrowser(project, link, warn)
-        service<UsageStatistics>().event("OpenCommit", event.place)
+        service<UsageLog>().event("OpenCommit", event.place)
     }
 }
 

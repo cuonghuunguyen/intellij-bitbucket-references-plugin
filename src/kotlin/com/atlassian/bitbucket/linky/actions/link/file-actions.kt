@@ -6,7 +6,7 @@ import com.atlassian.bitbucket.linky.actions.*
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.FileCopyUrl
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.FileOpen
 import com.atlassian.bitbucket.linky.repository.hasRevisionBeenPushed
-import com.atlassian.bitbucket.linky.stats.UsageStatistics
+import com.atlassian.bitbucket.linky.stats.UsageLog
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.CommonDataKeys
 import com.intellij.openapi.components.service
@@ -111,7 +111,7 @@ class CopyFileUrlInBitbucketAction : AbstractFileSourceViewAction(
         "Copy Bitbucket link", "Copy URL for Bitbucket Source view of the current file", FileCopyUrl) {
     override fun actionPerformed(project: Project, link: Link, warn: Boolean, stats: FileActionStats) {
         copyToClipboard(project, link, warn)
-        service<UsageStatistics>().event("CopyLinkToFile", stats.place, stats.attributesMap())
+        service<UsageLog>().event("CopyLinkToFile", stats.place, stats.attributesMap())
     }
 }
 
@@ -119,6 +119,6 @@ class OpenFileInBitbucketAction : AbstractFileSourceViewAction(
         "Open in Bitbucket", "Open Bitbucket Source view of the current file", FileOpen) {
     override fun actionPerformed(project: Project, link: Link, warn: Boolean, stats: FileActionStats) {
         openUriInBrowser(project, link, warn)
-        service<UsageStatistics>().event("OpenFile", stats.place, stats.attributesMap())
+        service<UsageLog>().event("OpenFile", stats.place, stats.attributesMap())
     }
 }

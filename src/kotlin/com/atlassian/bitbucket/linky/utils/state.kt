@@ -5,7 +5,7 @@ import com.atlassian.bitbucket.linky.UriScheme
 import com.intellij.openapi.diagnostic.Logger
 import org.jdom.Element
 import java.net.URI
-import java.time.OffsetDateTime
+import java.time.Instant
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.util.*
@@ -50,10 +50,10 @@ fun Element.getUuid(attributeName: String) = this.getAttributeValue(attributeNam
     }
 }
 
-fun Element.getTimestamp(attributeName: String, formatter: DateTimeFormatter) =
+fun Element.getInstant(attributeName: String) =
         this.getAttributeValue(attributeName)?.let {
             try {
-                OffsetDateTime.parse(it, formatter)
+                Instant.from(DateTimeFormatter.ISO_INSTANT.parse(it))
             } catch (e: DateTimeParseException) {
                 log.warn("Malformed timestamp '$it' in the saved state")
                 return null

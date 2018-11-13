@@ -8,20 +8,16 @@ import com.atlassian.bitbucket.linky.actions.*
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.PullRequestCopyUrl
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.PullRequestOpen
 import com.atlassian.bitbucket.linky.logger
-import com.atlassian.bitbucket.linky.stats.UsageStatistics
+import com.atlassian.bitbucket.linky.stats.UsageLog
 import com.atlassian.bitbucket.util.resolve
 import com.intellij.ide.BrowserUtil
 import com.intellij.openapi.actionSystem.*
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.ui.MessageType
 import com.intellij.openapi.ui.PanelWithActionsAndCloseButton
-import com.intellij.openapi.ui.popup.Balloon
-import com.intellij.openapi.ui.popup.JBPopupFactory
 import com.intellij.ui.JBSplitter
 import com.intellij.ui.SimpleTextAttributes
-import com.intellij.ui.awt.RelativePoint
 import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.content.ContentManager
 import com.intellij.ui.table.JBTable
@@ -29,7 +25,6 @@ import io.ktor.http.toURI
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.html.HtmlRenderer
 import java.awt.BorderLayout
-import java.awt.event.ActionEvent
 import java.awt.event.MouseAdapter
 import java.awt.event.MouseEvent
 import java.time.Instant
@@ -272,7 +267,7 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
 
         override fun actionPerformed(event: AnActionEvent, project: Project, link: Link) {
             copyToClipboard(project, link)
-            service<UsageStatistics>().event("LinkToPullRequest", event.place)
+            service<UsageLog>().event("LinkToPullRequest", event.place)
         }
     }
 
@@ -285,7 +280,7 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
 
         override fun actionPerformed(event: AnActionEvent, project: Project, link: Link) {
             openUriInBrowser(project, link)
-            service<UsageStatistics>().event("OpenPullRequest", event.place)
+            service<UsageLog>().event("OpenPullRequest", event.place)
         }
     }
 }

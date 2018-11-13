@@ -3,6 +3,7 @@ package com.atlassian.bitbucket.linky.hosting
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloud
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloud.Production
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloud.Staging
+import com.atlassian.bitbucket.linky.SETTINGS_STORAGE_FILE
 import com.atlassian.bitbucket.linky.UriScheme
 import com.atlassian.bitbucket.linky.UriScheme.HTTP
 import com.atlassian.bitbucket.linky.utils.*
@@ -16,7 +17,7 @@ import java.util.function.Function
 
 @State(name = "BitbucketCloudRegistry", storages = [
     Storage("bitbucket-cloud-registry.xml", deprecated = true),
-    Storage("bitbucket-linky.xml")
+    Storage(SETTINGS_STORAGE_FILE)
 ])
 class DefaultBitbucketCloudRegistry : BitbucketCloudRegistry, PersistentStateComponent<Element> {
     private val lookupMap: MutableMap<BitbucketCloudCoordinates, BitbucketCloud> = mutableMapOf()
@@ -75,7 +76,7 @@ class DefaultBitbucketCloudRegistry : BitbucketCloudRegistry, PersistentStateCom
 
 @State(name = "BitbucketServerRegistry", storages = [
     Storage("bitbucket-server-registry.xml", deprecated = true),
-    Storage("bitbucket-linky.xml")
+    Storage(SETTINGS_STORAGE_FILE)
 ])
 class DefaultBitbucketServerRegistry : BitbucketServerRegistry, PersistentStateComponent<Element> {
     private val lookupMap: MutableMap<BitbucketServerCoordinates, BitbucketServer> = mutableMapOf()

@@ -433,6 +433,10 @@
     <depends optional="true">hg4idea</depends>
 
     <application-components>
+        <component>
+            <interface-class>com.atlassian.bitbucket.linky.stats.LinkyAnalyticsService</interface-class>
+            <implementation-class>com.atlassian.bitbucket.linky.stats.LinkyAnalyticsService</implementation-class>
+        </component>
         <!-- Add your application components here -->
     </application-components>
 
@@ -454,8 +458,14 @@
                 serviceInterface="com.atlassian.bitbucket.linky.discovery.ServerBitbucketRepositoryDiscoverer"
                 serviceImplementation="com.atlassian.bitbucket.linky.discovery.ServerBitbucketRepositoryDiscoverer"/>
 
-        <applicationService serviceInterface="com.atlassian.bitbucket.linky.stats.UsageStatistics"
-                            serviceImplementation="com.atlassian.bitbucket.linky.stats.UsageStatisticsState"/>
+        <applicationService serviceInterface="com.atlassian.bitbucket.linky.stats.LinkyInstanceState"
+                            serviceImplementation="com.atlassian.bitbucket.linky.stats.LinkyInstanceState"/>
+
+        <applicationService serviceInterface="com.atlassian.bitbucket.linky.stats.UsageLog"
+                            serviceImplementation="com.atlassian.bitbucket.linky.stats.UsageLogState"/>
+
+        <applicationService serviceInterface="com.atlassian.bitbucket.linky.stats.AmplitudeClient"
+                            serviceImplementation="com.atlassian.bitbucket.linky.stats.DefaultAmplitudeClient"/>
 
         <projectService serviceInterface="com.atlassian.bitbucket.linky.actions.LinkyActionContextProvider"
                         serviceImplementation="com.atlassian.bitbucket.linky.actions.CachingLinkyActionContextProvider"/>

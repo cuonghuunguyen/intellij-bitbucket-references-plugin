@@ -51,7 +51,7 @@ gradle -PcredentialsPassphrase={passphrase} clean publishPlugin
 
 ## License and Copyright
 
-Please see the included `license.txt` file for details
+Please see the included [license file](META-INF/license.txt) for details.
 
 Portions of this code are derived from [Crucible4IDEA](https://github.com/ktisha/Crucible4IDEA/)
 and are copyright (c) 2013-2015 Ekaterina Tuzova (ktisha)
