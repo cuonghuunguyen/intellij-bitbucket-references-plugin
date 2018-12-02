@@ -27,7 +27,7 @@ interface MutableUsageStatistics {
     fun removeEvents(eventsToRemove: List<UsageEvent>)
 }
 
-@State(name = "BitbucketLinkyStats", storages = [Storage("bitbucket-linky-stats.xml")])
+@State(name = "BitbucketLinkyStats", storages = [Storage("bitbucket-linky.xml")])
 class UsageStatisticsState : UsageStatistics, MutableUsageStatistics, PersistentStateComponent<Element> {
 
     private val events = ConcurrentLinkedQueue<UsageEvent>()

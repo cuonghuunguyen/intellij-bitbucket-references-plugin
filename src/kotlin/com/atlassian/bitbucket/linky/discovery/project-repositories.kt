@@ -1,33 +1,30 @@
 package com.atlassian.bitbucket.linky.discovery
 
 import com.atlassian.bitbucket.linky.BitbucketRepository
-import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
 import com.atlassian.bitbucket.linky.repository.RepositorySettings
 import com.atlassian.bitbucket.linky.repository.SettingKey
 import com.atlassian.bitbucket.linky.repository.getOrderedRemoteUrls
 import com.google.common.util.concurrent.ThreadFactoryBuilder
 import com.intellij.dvcs.repo.Repository
 import com.intellij.openapi.components.AbstractProjectComponent
-import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vcs.ProjectLevelVcsManager
 import com.intellij.openapi.vcs.VcsListener
-import rx.Completable
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import java.time.Duration
-import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
-private val log = Logger.getInstance(LOGGER_NAME)
-
 interface BitbucketRepositoriesService {
     fun getBitbucketRepositories(repository: Repository): Map<RemoteUrl, BitbucketRepository>
     fun getBitbucketRepository(repository: Repository): BitbucketRepository?
 
-    fun configurationChanged(awaitTimeout: Duration? = null)
+    fun configurationChanged(awaitTimeout: Duration = Duration.ZERO)
 }
 
 class DefaultBitbucketRepositoriesService(private val project: Project,
@@ -42,22 +39,16 @@ class DefaultBitbucketRepositoriesService(private val project: Project,
                     .setDaemon(true)
                     .build())
     private val discoveryFinished = AtomicInteger(0)
-    private val discoveryTask = Runnable {
-        discoveryService.discoverBitbucketRepositories()
-                .doOnCompleted { discoveryFinished.incrementAndGet() }
-                .subscribe(
-                        { (repository, remoteUrl, bitbucketRepository) ->
-                            repositories
-                                    .getOrPut(repository) { ConcurrentHashMap() }
-                                    .putIfAbsent(remoteUrl, bitbucketRepository)
-                        },
-                        { error ->
-                            if (error is NoSuchElementException) {
-                                log.info("No Bitbucket repositories discovered in the project", error)
-                            } else {
-                                log.error("Error while discovering Bitbucket repositories", error)
-                            }
-                        })
+    private val discoveryTask = {
+        runBlocking {
+            val bbRepos = discoveryService.discoverBitbucketRepositories()
+            discoveryFinished.incrementAndGet()
+            bbRepos.forEach { (repository, remoteUrl, bitbucketRepository) ->
+                repositories
+                        .getOrPut(repository) { ConcurrentHashMap() }
+                        .putIfAbsent(remoteUrl, bitbucketRepository)
+            }
+        }
     }
 
     private var discoveryTaskFuture: Future<Any>? = null
@@ -78,19 +69,22 @@ class DefaultBitbucketRepositoriesService(private val project: Project,
                         ?.let { bbRepos[it] }
             }
 
-    override fun configurationChanged(awaitTimeout: Duration?) {
+    override fun configurationChanged(awaitTimeout: Duration) {
         discoveryTaskFuture?.cancel(true)
         repositories.clear()
         val seenFinishedCount = discoveryFinished.get()
         discoveryExecutor.scheduleAtFixedRate(discoveryTask, 0, discoveryDelay.toMinutes(), TimeUnit.MINUTES)
-        if (awaitTimeout != null) {
-            Completable.fromAction {
-                while (true) {
-                    if (discoveryFinished.get() > seenFinishedCount) {
-                        break
+        if (awaitTimeout > Duration.ZERO) {
+            runBlocking {
+                withTimeout(awaitTimeout.toMillis()) {
+                    while (true) {
+                        if (discoveryFinished.get() > seenFinishedCount) {
+                            break
+                        }
+                        delay(100)
                     }
                 }
-            }.await(awaitTimeout.toMillis(), TimeUnit.MILLISECONDS)
+            }
         }
     }
 

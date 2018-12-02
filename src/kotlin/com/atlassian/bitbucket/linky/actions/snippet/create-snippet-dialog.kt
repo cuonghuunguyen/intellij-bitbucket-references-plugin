@@ -1,7 +1,6 @@
 package com.atlassian.bitbucket.linky.actions.snippet
 
-import com.atlassian.bitbucket.cloud.rest.Production
-import com.atlassian.bitbucket.cloud.rest.Staging
+import com.atlassian.bitbucket.cloud.rest.BitbucketCloud
 import com.atlassian.bitbucket.cloud.rest.snippet.Scm
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.DialogWrapper
@@ -82,7 +81,10 @@ class CreateSnippetDialog(project: Project, allowBbInstanceSelection: Boolean = 
 
     fun getSnippetTitle(): String? = titleTextField.text
 
-    fun getBitbucketInstance() = if (productionRadioButton.isSelected) Production else Staging
+    fun getBitbucketInstance() = when {
+        productionRadioButton.isSelected -> BitbucketCloud.Production
+        else -> BitbucketCloud.Staging
+    }
 
     fun isPrivate() = privateCheckbox.isSelected
 

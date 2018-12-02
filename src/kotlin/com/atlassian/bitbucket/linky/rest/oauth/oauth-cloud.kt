@@ -1,22 +1,18 @@
 package com.atlassian.bitbucket.linky.rest.oauth
 
-import com.atlassian.bitbucket.cloud.rest.BitbucketCloudInstance
+import com.atlassian.bitbucket.cloud.rest.BitbucketCloud
 import com.atlassian.bitbucket.cloud.rest.oauth.AuthorizationCode
 import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
 import com.atlassian.bitbucket.linky.coroutines.Background
-import com.atlassian.bitbucket.linky.hosting.baseUri
 import com.atlassian.bitbucket.linky.rest.BitbucketRestClientProvider
-import com.atlassian.bitbucket.linky.rest.accessTokenCredentialAttributes
-import com.atlassian.bitbucket.linky.rest.refreshTokenCredentialAttributes
-import com.atlassian.bitbucket.linky.rest.usernameCredentialAttributes
 import com.google.common.util.concurrent.ThreadFactoryBuilder
 import com.intellij.ide.BrowserUtil
 import com.intellij.ide.passwordSafe.PasswordSafe
 import com.intellij.openapi.components.ServiceManager
 import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.project.Project
-import kotlinx.coroutines.experimental.*
-import kotlinx.coroutines.experimental.rx1.await
+import io.ktor.http.toURI
+import kotlinx.coroutines.*
 import org.eclipse.jetty.server.Request
 import org.eclipse.jetty.server.Server
 import org.eclipse.jetty.server.handler.AbstractHandler
@@ -29,14 +25,15 @@ import java.util.concurrent.locks.ReentrantLock
 import javax.servlet.http.HttpServletRequest
 import javax.servlet.http.HttpServletResponse
 import kotlin.concurrent.withLock
-import kotlin.coroutines.experimental.CoroutineContext
+import kotlin.coroutines.CoroutineContext
 
 private val log = Logger.getInstance(LOGGER_NAME)
 
 private const val SERVER_PORT = 23945
+private val AUTHORIZATION_TIMEOUT = Duration.ofMinutes(20)
 
 interface BitbucketCloudOAuthConfigurer {
-    fun asyncConfigureOAuth(cloud: BitbucketCloudInstance): Job
+    fun asyncConfigureOAuth(cloud: BitbucketCloud): Job
 }
 
 class DefaultBitbucketCloudOAuthConfigurer(project: Project,
@@ -45,28 +42,17 @@ class DefaultBitbucketCloudOAuthConfigurer(project: Project,
 
     override val coroutineContext: CoroutineContext get() = Background
 
-    override fun asyncConfigureOAuth(cloud: BitbucketCloudInstance) = launch {
-        val oAuthConsumer = BitbucketCloudInstance.forUrl(cloud.baseUri).oAuthConsumer
+    override fun asyncConfigureOAuth(cloud: BitbucketCloud) = launch {
         val stateToken = UUID.randomUUID().toString()
-        val url = oAuthConsumer.authorizationUrl(stateToken)
+        val url = cloud.oAuthAuthorizationUrl(stateToken)
 
-        val authorizationCode = withTimeout(20, TimeUnit.MINUTES) {
+        val authorizationCode = withTimeout(AUTHORIZATION_TIMEOUT.toMillis()) {
             val deferred = OAuthCallbackListener.authorizationCode(stateToken)
-            BrowserUtil.browse(url)
+            BrowserUtil.browse(url.toURI())
             deferred.await()
         }
 
-        val tokens = restClientProvider.bitbucketCloudOAuthClient(cloud)
-                .requestOAuthTokens(authorizationCode)
-                .await()
-        passwordSafe.setPassword(accessTokenCredentialAttributes(cloud), tokens.accessToken)
-        passwordSafe.setPassword(refreshTokenCredentialAttributes(cloud), tokens.refreshToken)
-
-        val self = restClientProvider.bitbucketCloudRestClient(cloud, true)
-                .users()
-                .self()
-                .await()
-        passwordSafe.setPassword(usernameCredentialAttributes(cloud), self.username)
+        restClientProvider.bitbucketCloudOAuthClient(cloud).requestOAuthTokens(authorizationCode)
     }
 }
 

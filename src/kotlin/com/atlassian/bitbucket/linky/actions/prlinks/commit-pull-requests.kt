@@ -1,10 +1,11 @@
 package com.atlassian.bitbucket.linky.actions.prlinks
 
 import com.atlassian.bitbucket.cloud.rest.AddOnMissingException
+import com.atlassian.bitbucket.cloud.rest.BitbucketCloud
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloudApi
-import com.atlassian.bitbucket.cloud.rest.BitbucketCloudInstance
 import com.atlassian.bitbucket.cloud.rest.commit.PullRequestLinksAreIndexing
 import com.atlassian.bitbucket.cloud.rest.oauth.OAuthNotConfiguredException
+import com.atlassian.bitbucket.cloud.rest.user.User
 import com.atlassian.bitbucket.linky.BitbucketRepository
 import com.atlassian.bitbucket.linky.Revision
 import com.atlassian.bitbucket.linky.actions.LinkyCommitActionContext
@@ -33,12 +34,12 @@ import com.intellij.openapi.wm.ToolWindowId
 import com.intellij.openapi.wm.ToolWindowManager
 import com.intellij.ui.content.Content
 import com.intellij.ui.content.ContentFactory
-import kotlinx.coroutines.experimental.CoroutineScope
-import kotlinx.coroutines.experimental.async
-import kotlinx.coroutines.experimental.launch
-import kotlinx.coroutines.experimental.rx1.awaitSingle
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 import java.io.IOException
-import kotlin.coroutines.experimental.CoroutineContext
+import kotlin.coroutines.CoroutineContext
 
 private val log = logger()
 
@@ -77,6 +78,7 @@ open class FindCommitRelatedPullRequestsAction : CoroutineScope, DumbAwareAction
         }
     }
 
+    @UseExperimental(ExperimentalCoroutinesApi::class)
     private fun showPullRequestsForCommit(cloudRepository: BitbucketRepository.Cloud, revision: Revision) = launch {
         val project = cloudRepository.repository.project
         val cloud = cloudRepository.hosting
@@ -86,15 +88,14 @@ open class FindCommitRelatedPullRequestsAction : CoroutineScope, DumbAwareAction
         fun asyncGetRelatedPullRequests(restClient: BitbucketCloudApi, addOnUser: String) = async {
             restClient.repository(cloudRepository.owner, cloudRepository.slug)
                     .commit(revision)
-                    .relatedPullRequests(addOnUser)
-                    .toList()
-                    .awaitSingle()
+                    .getRelatedPullRequests(addOnUser)
         }
 
-        cloudAuthHelper(cloud, "list related pull requests") { restClient, user ->
+        cloudAuthHelper(cloud, "list related pull requests") { restClient ->
             val prPanel = showRelatedPullRequestsToolWindow(project, revision)
             launch(Background) {
-                val deferredList = listOf(user, cloudRepository.owner)
+                val user = restClient.users().self()
+                val deferredList = listOf(user.username, cloudRepository.owner)
                         .distinct()
                         .map { asyncGetRelatedPullRequests(restClient, it) }
 
@@ -139,8 +140,8 @@ open class FindCommitRelatedPullRequestsAction : CoroutineScope, DumbAwareAction
         }
     }
 
-    private fun showError(cloud: BitbucketCloudInstance,
-                          user: String,
+    private fun showError(cloud: BitbucketCloud,
+                          user: User,
                           prPanel: CommitPullRequestsPanel,
                           errors: List<Throwable>) {
         val prLinksIndexingError = errors.firstOfTypeOrNull<PullRequestLinksAreIndexing>()
@@ -156,7 +157,7 @@ open class FindCommitRelatedPullRequestsAction : CoroutineScope, DumbAwareAction
                 }
                 addOnMissingError != null -> {
                     val addOn = addOnMissingError.addOn
-                    val installAddOnUrl = cloud.installAddOnViewUrl(user, addOn.key)
+                    val installAddOnUrl = cloud.installAddOnViewUrl(user.username, addOn.key)
                     prPanel.showAddOnMissingError(addOn, installAddOnUrl)
                 }
                 ioError != null -> {
@@ -174,7 +175,7 @@ open class FindCommitRelatedPullRequestsAction : CoroutineScope, DumbAwareAction
 
     private inline fun <reified T> List<Any>.firstOfTypeOrNull(): T? = firstOrNull { it is T }?.let { it as T }
 
-    private fun BitbucketCloudInstance.installAddOnViewUrl(username: String, addOnKey: String) =
+    private fun BitbucketCloud.installAddOnViewUrl(username: String, addOnKey: String) =
             baseUri.resolve("/account/user/$username/addon-directory?addon=$addOnKey")
 }
 

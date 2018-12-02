@@ -1,19 +1,19 @@
 package com.atlassian.bitbucket.linky.discovery
 
-import com.atlassian.bitbucket.cloud.rest.BitbucketCloudInstance
+import com.atlassian.bitbucket.cloud.rest.BitbucketCloud
 import com.atlassian.bitbucket.linky.BitbucketRepository
 import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
 import com.atlassian.bitbucket.linky.UriScheme
 import com.atlassian.bitbucket.linky.UriScheme.HTTP
 import com.atlassian.bitbucket.linky.UriScheme.HTTPS
 import com.atlassian.bitbucket.linky.hosting.BitbucketCloudRegistry
-import com.atlassian.bitbucket.linky.hosting.BitbucketServer
 import com.atlassian.bitbucket.linky.hosting.BitbucketServerRegistry
 import com.atlassian.bitbucket.linky.repository.ProjectRepositoriesTraverser
 import com.atlassian.bitbucket.linky.repository.getRemoteUrls
+import com.atlassian.bitbucket.server.rest.BitbucketServer
 import com.intellij.dvcs.repo.Repository
 import com.intellij.openapi.diagnostic.Logger
-import rx.Observable
+import kotlinx.coroutines.coroutineScope
 import java.net.URI
 import java.util.regex.Matcher
 import java.util.regex.Pattern
@@ -21,7 +21,7 @@ import java.util.regex.Pattern
 private val log = Logger.getInstance(LOGGER_NAME)
 
 interface BitbucketRepositoriesDiscoveryService {
-    fun discoverBitbucketRepositories(): Observable<RepositoryHostedOnBitbucket>
+    suspend fun discoverBitbucketRepositories(): List<RepositoryHostedOnBitbucket>
 }
 
 data class RepositoryHostedOnBitbucket(val repository: Repository,
@@ -53,28 +53,35 @@ class DefaultBitbucketRepositoriesDiscoveryService(private val projectRepositori
                                                    private val cloudDiscoverer: CloudBitbucketRepositoryDiscoverer,
                                                    private val serverDiscoverer: ServerBitbucketRepositoryDiscoverer) : BitbucketRepositoriesDiscoveryService {
 
-    override fun discoverBitbucketRepositories(): Observable<RepositoryHostedOnBitbucket> {
-        return Observable
-                .from(projectRepositoriesTraverser.traverseRepositories())
-                .flatMap { repository ->
-                    val remoteUrls = repository.getRemoteUrls()
-                    Observable.from(remoteUrls)
-                            .flatMap { remoteUrl ->
-                                Observable.concat(
-                                        cloudDiscoverer.discover(repository, remoteUrl),
-                                        serverDiscoverer.discover(repository, remoteUrl),
-                                        cloudDiscoverer.discover(repository, remoteUrl, active = true),
-                                        serverDiscoverer.discover(repository, remoteUrl, active = true))
-                                        .first()
-                                        .map { RepositoryHostedOnBitbucket(repository, remoteUrl, it) }
-                                        .onErrorResumeNext(Observable.empty())
+    override suspend fun discoverBitbucketRepositories(): List<RepositoryHostedOnBitbucket> = coroutineScope {
+        projectRepositoriesTraverser.traverseRepositories()
+                .flatMap { repo ->
+                    repo.getRemoteUrls()
+                            .mapNotNull { url ->
+                                try {
+                                    val bbRepo =
+                                            cloudDiscoverer.discover(repo, url)
+                                                    ?: serverDiscoverer.discover(repo, url)
+                                                    ?: cloudDiscoverer.discover(repo, url, active = true)
+                                                    ?: serverDiscoverer.discover(repo, url, active = true)
+
+                                    if (bbRepo != null) {
+                                        return@mapNotNull RepositoryHostedOnBitbucket(repo, url, bbRepo)
+                                    }
+                                } catch (e: RuntimeException) {
+                                    log.debug("Error when discovering Bitbucket for remote URL '$url'")
+                                }
+                                null
                             }
                 }
     }
 }
 
 interface BitbucketRepositoryDiscoverer {
-    fun discover(repository: Repository, remoteUrl: RemoteUrl, active: Boolean = false): Observable<out BitbucketRepository>
+    suspend fun discover(repository: Repository,
+                         remoteUrl: RemoteUrl,
+                         active: Boolean = false): BitbucketRepository?
+
     fun remoteUrlMatchesPattern(remoteUrl: RemoteUrl): Boolean
 }
 
@@ -83,79 +90,81 @@ interface BitbucketRepositoryLinkingHelper<T> {
 }
 
 class CloudBitbucketRepositoryDiscoverer(private val cloudRegistry: BitbucketCloudRegistry,
-                                         private val cloudProbe: BitbucketCloudProbe) : BitbucketRepositoryDiscoverer, BitbucketRepositoryLinkingHelper<BitbucketCloudInstance> {
+                                         private val cloudProbe: BitbucketCloudProbe)
+    : BitbucketRepositoryDiscoverer, BitbucketRepositoryLinkingHelper<BitbucketCloud> {
+
     private val pathPattern: Pattern = "/([^/]+)/([^/]+)".toPattern()
 
-    override fun discover(repository: Repository, remoteUrl: RemoteUrl, active: Boolean): Observable<out BitbucketRepository> {
-        return Observable.defer {
-            val matcher = pathMatcher(remoteUrl)
-            if (matcher.matches()) {
-                val (scheme, host, port, path) = remoteUrl
-                log.debug("Remote URL path '$path' matches Bitbucket Cloud repository path pattern")
-                discoverCloudHosting(scheme, host, port, active)
-                        .map { hosting ->
-                            val owner = matcher.group(1)
-                            val slug = matcher.group(2)
-                            BitbucketRepository.Cloud(repository, remoteUrl, hosting, owner, slug)
-                        }
-            } else {
-                Observable.empty()
+    override suspend fun discover(repository: Repository,
+                                  remoteUrl: RemoteUrl,
+                                  active: Boolean): BitbucketRepository? {
+        val matcher = pathMatcher(remoteUrl)
+        if (matcher.matches()) {
+            val (scheme, host, port, path) = remoteUrl
+            log.debug("Remote URL path '$path' matches Bitbucket Cloud repository path pattern")
+            val cloud = discoverCloudHosting(scheme, host, port, active)
+            if (cloud != null) {
+                val owner = matcher.group(1)
+                val slug = matcher.group(2)
+                return BitbucketRepository.Cloud(repository, remoteUrl, cloud, owner, slug)
             }
         }
+        return null
     }
 
     override fun remoteUrlMatchesPattern(remoteUrl: RemoteUrl): Boolean = pathMatcher(remoteUrl).matches()
 
-    override fun registerManuallyConfigured(remoteUrl: RemoteUrl, linkTo: BitbucketCloudInstance) {
-        register(remoteUrl.scheme, remoteUrl.hostname, remoteUrl.port, linkTo)
+    override fun registerManuallyConfigured(remoteUrl: RemoteUrl, linkTo: BitbucketCloud) {
+        cloudRegistry.add(remoteUrl.scheme, remoteUrl.hostname, remoteUrl.port, linkTo)
     }
 
     private fun pathMatcher(remoteUrl: RemoteUrl): Matcher {
         return pathPattern.matcher(remoteUrl.path)
     }
 
-    private fun discoverCloudHosting(scheme: UriScheme, host: String, port: Int, active: Boolean): Observable<BitbucketCloudInstance> {
-        var maybeCloud = cloudRegistry.lookup(scheme, host, port)
-        if (maybeCloud == null && active) {
-            maybeCloud = cloudProbe.probeBitbucketCloud(scheme, host, port)
-                    ?.also { instance -> cloudRegistry.add(scheme, host, port, instance) }
+    private fun discoverCloudHosting(scheme: UriScheme, host: String, port: Int, active: Boolean): BitbucketCloud? {
+        var cloud = cloudRegistry.lookup(scheme, host, port)
+        if (cloud == null && active) {
+            cloud = cloudProbe.probeBitbucketCloud(scheme, host, port)
+            if (cloud != null) {
+                cloudRegistry.add(scheme, host, port, cloud)
+            }
         }
 
-        return if (maybeCloud == null) Observable.empty() else Observable.just(maybeCloud)
+        return cloud
     }
-
-    private fun register(scheme: UriScheme, host: String, port: Int, instance: BitbucketCloudInstance) =
-            cloudRegistry.add(scheme, host, port, instance)
 }
 
 class ServerBitbucketRepositoryDiscoverer(private val serverRegistry: BitbucketServerRegistry,
-                                          private val serverProbe: BitbucketServerProbe) : BitbucketRepositoryDiscoverer, BitbucketRepositoryLinkingHelper<URI> {
+                                          private val serverProbe: BitbucketServerProbe)
+    : BitbucketRepositoryDiscoverer, BitbucketRepositoryLinkingHelper<BitbucketServer> {
+
     private val appPathPattern = "(/.+)?"
     private val fullSlugPattern = "([^/]+)/([^/]+)"
     private val httpPathPattern = "$appPathPattern/scm/$fullSlugPattern".toPattern()
     private val sshPathPattern = "$appPathPattern/$fullSlugPattern".toPattern()
 
-    override fun discover(repository: Repository, remoteUrl: RemoteUrl, active: Boolean): Observable<out BitbucketRepository> {
-        return Observable.defer {
-            val (scheme, host, port, path) = remoteUrl
-            val triple = parseRemoteUrlPath(remoteUrl)
-            if (triple != null) {
-                val (appPath, projectKey, slug) = triple
-                log.debug("Remote URL path '$path' matches Bitbucket Server repository path pattern")
-                discoverServerHosting(scheme, host, port, appPath, active)
-                        .map { hosting -> BitbucketRepository.Server(repository, remoteUrl, hosting, projectKey, slug) }
-            } else {
-                Observable.empty()
+    override suspend fun discover(repository: Repository, remoteUrl: RemoteUrl, active: Boolean): BitbucketRepository? =
+            coroutineScope {
+                val (scheme, host, port, path) = remoteUrl
+                val triple = parseRemoteUrlPath(remoteUrl)
+                if (triple != null) {
+                    val (appPath, projectKey, slug) = triple
+                    log.debug("Remote URL path '$path' matches Bitbucket Server repository path pattern")
+                    val server = discoverServerHosting(scheme, host, port, appPath, active)
+                    if (server != null) {
+                        return@coroutineScope BitbucketRepository.Server(repository, remoteUrl, server, projectKey, slug)
+                    }
+                }
+                null
             }
-        }
-    }
 
     override fun remoteUrlMatchesPattern(remoteUrl: RemoteUrl): Boolean = pathMatcher(remoteUrl).matches()
 
-    override fun registerManuallyConfigured(remoteUrl: RemoteUrl, linkTo: URI) {
+    override fun registerManuallyConfigured(remoteUrl: RemoteUrl, linkTo: BitbucketServer) {
         parseRemoteUrlPath(remoteUrl)?.let {
             val appPath = it.first
-            register(remoteUrl.scheme, remoteUrl.hostname, remoteUrl.port, appPath, linkTo)
+            serverRegistry.add(remoteUrl.scheme, remoteUrl.hostname, remoteUrl.port, appPath, linkTo)
         }
     }
 
@@ -171,15 +180,16 @@ class ServerBitbucketRepositoryDiscoverer(private val serverRegistry: BitbucketS
         } else null
     }
 
-    private fun discoverServerHosting(scheme: UriScheme, host: String, port: Int, path: String, active: Boolean): Observable<BitbucketServer> {
-        var maybeServer = serverRegistry.lookup(scheme, host, port, path)
-        if (maybeServer == null && active) {
-            maybeServer = serverProbe.probeBitbucketServer(scheme, host, port, path)?.let { uri -> register(scheme, host, port, path, uri) }
-        }
+    private suspend fun discoverServerHosting(scheme: UriScheme, host: String, port: Int, path: String, active: Boolean): BitbucketServer? =
+            coroutineScope {
+                var server = serverRegistry.lookup(scheme, host, port, path)
+                if (server == null && active) {
+                    server = serverProbe.probeBitbucketServer(scheme, host, port, path)
+                    if (server != null) {
+                        serverRegistry.add(scheme, host, port, path, server)
+                    }
+                }
 
-        return if (maybeServer == null) Observable.empty() else Observable.just(maybeServer)
-    }
-
-    private fun register(scheme: UriScheme, host: String, port: Int, path: String, uri: URI) =
-            serverRegistry.add(scheme, host, port, path, uri)
+                server
+            }
 }

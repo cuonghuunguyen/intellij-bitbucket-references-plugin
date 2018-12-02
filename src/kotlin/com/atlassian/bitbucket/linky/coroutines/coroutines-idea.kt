@@ -7,9 +7,9 @@ import com.intellij.openapi.application.ModalityState
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Disposer
-import kotlinx.coroutines.experimental.*
-import kotlin.coroutines.experimental.AbstractCoroutineContextElement
-import kotlin.coroutines.experimental.CoroutineContext
+import kotlinx.coroutines.*
+import kotlin.coroutines.AbstractCoroutineContextElement
+import kotlin.coroutines.CoroutineContext
 
 private val log = logger()
 
@@ -18,6 +18,7 @@ private val log = logger()
  *
  * See https://github.com/JetBrains/kotlin/blob/master/idea/idea-core/src/org/jetbrains/kotlin/idea/core/util/CoroutineUtils.kt
  */
+@UseExperimental(ExperimentalCoroutinesApi::class)
 private object EDT : CoroutineDispatcher() {
     override fun isDispatchNeeded(context: CoroutineContext): Boolean {
         return !ApplicationManager.getApplication().isDispatchThread
@@ -49,6 +50,7 @@ private class ProjectJob(project: Project) {
     }
 }
 
+// TODO this guy doesn't catch all errors right now
 private val loggingExceptionHandler = CoroutineExceptionHandler { _, throwable ->
     log.error("Uncaught coroutine exception", throwable)
 }

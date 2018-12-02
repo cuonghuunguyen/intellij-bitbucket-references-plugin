@@ -1,29 +1,28 @@
 package com.atlassian.bitbucket.linky.configuration;
 
-import com.atlassian.bitbucket.cloud.rest.BitbucketCloudInstance;
-import com.atlassian.bitbucket.cloud.rest.Production;
-import com.atlassian.bitbucket.cloud.rest.Staging;
+import com.atlassian.bitbucket.cloud.rest.BitbucketCloud;
 import com.atlassian.bitbucket.linky.discovery.CloudBitbucketRepositoryDiscoverer;
 import com.atlassian.bitbucket.linky.discovery.RemoteUrl;
 import com.atlassian.bitbucket.linky.discovery.ServerBitbucketRepositoryDiscoverer;
 import com.atlassian.bitbucket.linky.repository.RepositoriesKt;
+import com.atlassian.bitbucket.server.rest.BitbucketServer;
 import com.intellij.dvcs.repo.Repository;
 import com.intellij.openapi.components.ServiceManager;
 import com.intellij.openapi.options.Configurable;
-import com.intellij.openapi.options.ConfigurationException;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.ComboBox;
 import com.intellij.openapi.vfs.VfsUtil;
 import com.intellij.ui.CollectionComboBoxModel;
 import com.intellij.ui.ListCellRendererWrapper;
 import com.intellij.ui.components.JBTextField;
-import okhttp3.HttpUrl;
 import org.apache.commons.lang.StringUtils;
 import org.jetbrains.annotations.Nls;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import javax.swing.*;
+import java.net.URI;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -79,7 +78,7 @@ public class LinkConfigurationForm implements Configurable {
     @Override
     public boolean isModified() {
         return getRepositoryUrl()
-                .map(url -> getBitbucketCloudInstance(url).isPresent() || getBitbucketServerBaseUrl(url).isPresent())
+                .map(url -> getBitbucketCloud(url).isPresent() || getBitbucketServer(url).isPresent())
                 .orElse(false);
     }
 
@@ -92,46 +91,47 @@ public class LinkConfigurationForm implements Configurable {
     }
 
     @Override
-    public void apply() throws ConfigurationException {
+    public void apply() {
         Optional.ofNullable((RemoteUrl) remoteComboBox.getSelectedItem())
                 .ifPresent(remoteUrl ->
                         getRepositoryUrl()
                                 .ifPresent(url -> {
-                                    Optional<BitbucketCloudInstance> maybeCloud = getBitbucketCloudInstance(url);
+                                    Optional<BitbucketCloud> maybeCloud = getBitbucketCloud(url);
                                     if (maybeCloud.isPresent()) {
                                         maybeCloud.ifPresent(cloud ->
                                                 cloudDiscoverer.registerManuallyConfigured(remoteUrl, cloud));
                                     } else {
-                                        Optional<HttpUrl> maybeServerUrl = getBitbucketServerBaseUrl(url);
-                                        maybeServerUrl.ifPresent(serverUrl ->
-                                                serverDiscoverer.registerManuallyConfigured(remoteUrl, serverUrl.uri()));
+                                        Optional<BitbucketServer> maybeServer = getBitbucketServer(url);
+                                        maybeServer.ifPresent(server ->
+                                                serverDiscoverer.registerManuallyConfigured(remoteUrl, server));
                                     }
                                 }));
     }
 
-    private Optional<HttpUrl> getRepositoryUrl() {
-        return Optional.ofNullable(HttpUrl.parse(repoUrlTextField.getText()));
-    }
-
-    private Optional<BitbucketCloudInstance> getBitbucketCloudInstance(HttpUrl repoUrl) {
-        BitbucketCloudInstance cloud = BitbucketCloudInstance.Companion.forUrl(repoUrl);
-        if (cloud instanceof Production || cloud instanceof Staging) {
-            return Optional.of(cloud);
-        } else {
+    private Optional<URI> getRepositoryUrl() {
+        try {
+            return Optional.of(URI.create(repoUrlTextField.getText()));
+        } catch (IllegalArgumentException ignored) {
             return Optional.empty();
         }
     }
 
-    private Optional<HttpUrl> getBitbucketServerBaseUrl(HttpUrl repoUrl) {
-        List<String> pathSegments = repoUrl.pathSegments();
+    private Optional<BitbucketCloud> getBitbucketCloud(URI repoUrl) {
+        try {
+            return Optional.of(BitbucketCloud.Companion.forUrl(repoUrl));
+        } catch (IllegalArgumentException ignored) {
+            return Optional.empty();
+        }
+    }
+
+    private Optional<BitbucketServer> getBitbucketServer(URI repoUrl) {
+        List<String> pathSegments = Arrays.asList(repoUrl.getPath().split("/"));
         // BBS URL path should be .../projects/KEY/repos/SLUG/...
         int projectsIndex = pathSegments.lastIndexOf("projects");
         int reposIndex = pathSegments.lastIndexOf("repos");
         if (reposIndex == projectsIndex + 2) {
-            HttpUrl.Builder urlBuilder = repoUrl.newBuilder("/");
-            pathSegments.subList(0, projectsIndex)
-                    .forEach(urlBuilder::addPathSegment);
-            return Optional.of(urlBuilder.build());
+            URI baseUrl = repoUrl.resolve("/" + String.join("/", pathSegments.subList(0, projectsIndex)));
+            return Optional.of(new BitbucketServer(baseUrl));
         } else {
             return Optional.empty();
         }

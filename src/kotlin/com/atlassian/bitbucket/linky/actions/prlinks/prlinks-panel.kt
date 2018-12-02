@@ -19,13 +19,15 @@ import com.intellij.ui.SimpleTextAttributes
 import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.content.ContentManager
 import com.intellij.ui.table.JBTable
+import io.ktor.http.toURI
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.html.HtmlRenderer
 import java.awt.BorderLayout
 import java.awt.event.MouseAdapter
 import java.awt.event.MouseEvent
 import java.net.URI
-import java.time.OffsetDateTime
+import java.time.Instant
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import javax.swing.*
 import javax.swing.table.AbstractTableModel
@@ -56,7 +58,7 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
         showVerticalLines = false
         showHorizontalLines = false
         setSelectionMode(ListSelectionModel.SINGLE_SELECTION)
-        selectionModel.addListSelectionListener { _ ->
+        selectionModel.addListSelectionListener {
             if (selectedRow > -1) {
                 val pr = prTableModel.pullRequests[selectedRow]
                 prDetailsPane.text = "<html><head>${prDetailsStyle()}</head><body>${pr.html()}</body></html>"
@@ -143,7 +145,7 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
 
     fun showAddOnMissingError(addOn: BitbucketCloudAddOn, installUrl: URI) {
         prTable.emptyText.clear()
-                .appendText(addOn.name, SimpleTextAttributes.LINK_ATTRIBUTES) { BrowserUtil.browse(addOn.url) }
+                .appendText(addOn.name, SimpleTextAttributes.LINK_ATTRIBUTES) { BrowserUtil.browse(addOn.url.toURI()) }
                 .appendText(" add-on for Bitbucket Cloud is required to find related Pull Requests, click ")
                 .appendText("here", SimpleTextAttributes.LINK_ATTRIBUTES) { BrowserUtil.browse(installUrl) }
                 .appendText(" to install it now")
@@ -206,7 +208,7 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
             }
         }
 
-        private fun OffsetDateTime.displayValue() = toLocalDateTime().format(dateFormatter)
+        private fun Instant.displayValue() = atZone(ZoneOffset.systemDefault()).format(dateFormatter)
     }
 
     private fun TableColumn.fixedWidthCentered(width: Int) {

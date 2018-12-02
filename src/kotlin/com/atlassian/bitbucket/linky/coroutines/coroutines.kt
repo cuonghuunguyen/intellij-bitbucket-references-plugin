@@ -1,7 +1,7 @@
 package com.atlassian.bitbucket.linky.coroutines
 
-import kotlinx.coroutines.experimental.Deferred
-import kotlinx.coroutines.experimental.selects.select
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.selects.select
 
 /**
  * Waits for the result of multiple suspending functions simultaneously. The caller is suspended until
@@ -50,7 +50,7 @@ private suspend fun <R, D : Deferred<R>> selectFirstSuccessful(deferredList: Lis
                     }
                 }
             } catch (e: Exception) {
-                val completedExceptionally = deferredList.filter { it.isCompletedExceptionally }
+                val completedExceptionally = deferredList.filter { it.isCompleted && it.isCancelled }
                 val notCompletedExceptionally = deferredList - completedExceptionally
                 selectFirstSuccessful(notCompletedExceptionally, completedExceptionally + failedDeferredList)
             }

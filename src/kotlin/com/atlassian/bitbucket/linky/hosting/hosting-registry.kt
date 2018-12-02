@@ -1,33 +1,28 @@
 package com.atlassian.bitbucket.linky.hosting
 
-import com.atlassian.bitbucket.cloud.rest.BitbucketCloudInstance
-import com.atlassian.bitbucket.cloud.rest.CustomInstance
-import com.atlassian.bitbucket.cloud.rest.Production
-import com.atlassian.bitbucket.cloud.rest.Staging
-import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
+import com.atlassian.bitbucket.cloud.rest.BitbucketCloud
+import com.atlassian.bitbucket.cloud.rest.BitbucketCloud.Production
+import com.atlassian.bitbucket.cloud.rest.BitbucketCloud.Staging
 import com.atlassian.bitbucket.linky.UriScheme
 import com.atlassian.bitbucket.linky.UriScheme.HTTP
 import com.atlassian.bitbucket.linky.utils.*
+import com.atlassian.bitbucket.server.rest.BitbucketServer
 import com.intellij.openapi.components.PersistentStateComponent
 import com.intellij.openapi.components.State
 import com.intellij.openapi.components.Storage
-import com.intellij.openapi.diagnostic.Logger
 import org.jdom.Element
-import java.net.URI
 import java.util.*
 import java.util.function.Function
 
-private val log = Logger.getInstance(LOGGER_NAME)
-
-@State(name = "BitbucketCloudRegistry", storages = arrayOf(Storage("bitbucket-cloud-registry.xml")))
+@State(name = "BitbucketCloudRegistry", storages = [
+    Storage("bitbucket-cloud-registry.xml", deprecated = true),
+    Storage("bitbucket-linky.xml")
+])
 class DefaultBitbucketCloudRegistry : BitbucketCloudRegistry, PersistentStateComponent<Element> {
-    private val lookupMap: MutableMap<BitbucketCloudCoordinates, BitbucketCloudInstance> = mutableMapOf()
-    private val instances = listOf(Production, Staging).associateBy { it.name }
+    private val lookupMap: MutableMap<BitbucketCloudCoordinates, BitbucketCloud> = mutableMapOf()
 
-    override fun add(scheme: UriScheme, hostname: String, port: Int, cloud: BitbucketCloudInstance) {
-        if (cloud !is CustomInstance) {
-            lookupMap.putIfAbsent(BitbucketCloudCoordinates(scheme, hostname, port), cloud)
-        }
+    override fun add(scheme: UriScheme, hostname: String, port: Int, cloud: BitbucketCloud) {
+        lookupMap.putIfAbsent(BitbucketCloudCoordinates(scheme, hostname, port), cloud)
     }
 
     override fun lookup(scheme: UriScheme, hostname: String, port: Int) =
@@ -42,6 +37,7 @@ class DefaultBitbucketCloudRegistry : BitbucketCloudRegistry, PersistentStateCom
                         addContent(Element("record").apply {
                             setAttribute("scheme", e.key.scheme.toString())
                             setAttribute("hostname", e.key.hostname)
+                            // TODO do not save -1
                             setAttribute("port", e.key.port.toString())
                             setAttribute("instance", e.value.name)
                         })
@@ -50,25 +46,20 @@ class DefaultBitbucketCloudRegistry : BitbucketCloudRegistry, PersistentStateCom
             }
 
     override fun loadState(element: Element) {
-        // Load a map of old UUID to Cloud instances
-        val oldInstances = loadInstances(element) {
-            val uuid = it.getUuid("uuid")
-            val baseUri = it.getUri("baseUri")
-            if (uuid == null || baseUri == null) null else uuid to BitbucketCloudInstance.forUrl(baseUri)
-        }?.toMap() ?: emptyMap()
-
         lookupMap.clear()
         element.getChild("lookup").getChildren("record")
                 .forEach { e ->
                     val uriScheme = e.getUriScheme("scheme")
                     val hostname = e.getString("hostname")
                     val port = e.getInt("port")
-                    val instance =
-                            e.getUuid("uuid")?.let { oldInstances[it] }
-                                    ?: e.getString("instance")?.let { instances[it] }
+                    val instance = when (e.getString("instance")) {
+                        Production.name -> Production
+                        Staging.name -> Staging
+                        else -> null
+                    }
 
                     if (uriScheme != null && hostname != null && port != null && instance != null) {
-                        lookupMap.put(BitbucketCloudCoordinates(uriScheme, hostname, port), instance)
+                        lookupMap[BitbucketCloudCoordinates(uriScheme, hostname, port)] = instance
                     }
                 }
     }
@@ -82,53 +73,53 @@ class DefaultBitbucketCloudRegistry : BitbucketCloudRegistry, PersistentStateCom
     }
 }
 
-@State(name = "BitbucketServerRegistry", storages = arrayOf(Storage("bitbucket-server-registry.xml")))
+@State(name = "BitbucketServerRegistry", storages = [
+    Storage("bitbucket-server-registry.xml", deprecated = true),
+    Storage("bitbucket-linky.xml")
+])
 class DefaultBitbucketServerRegistry : BitbucketServerRegistry, PersistentStateComponent<Element> {
-    private val hostings: MutableMap<UUID, BitbucketServer> = mutableMapOf()
-    private val lookupMap: MutableMap<BitbucketServerCoordinates, UUID> = mutableMapOf()
+    private val lookupMap: MutableMap<BitbucketServerCoordinates, BitbucketServer> = mutableMapOf()
 
-    override fun add(scheme: UriScheme, hostname: String, port: Int, path: String, uri: URI): BitbucketServer {
-        return lookupMap.computeIfAbsent(BitbucketServerCoordinates(scheme, hostname, port, path)) {
-            UUID.randomUUID().also { uuid -> hostings[uuid] = BitbucketServer(uuid, uri) }
-        }.let { hostings.getOrElse(it, { throw IllegalStateException("Unknown Server with UUID '$it'") }) }
+    override fun add(scheme: UriScheme, hostname: String, port: Int, path: String, server: BitbucketServer) {
+        lookupMap.putIfAbsent(BitbucketServerCoordinates(scheme, hostname, port, path), server)
     }
 
     override fun lookup(scheme: UriScheme, hostname: String, port: Int, path: String) =
             lookupMap[BitbucketServerCoordinates(scheme, hostname, port, path)]
-                    ?.let { hostings[it] }
 
     override fun getState() =
             Element("BitbucketServerRegistry").apply {
                 addContent(Element("instances").apply {
-                    hostings.toSortedMap().forEach { e ->
-                        addContent(Element("instance").apply {
-                            setAttribute("uuid", e.key.toString())
-                            setAttribute("baseUri", e.value.baseUri.toString())
-                        })
-                    }
+                    lookupMap.values
+                            .sortedBy { it.baseUrl.toString() }
+                            .forEach { server ->
+                                addContent(Element("instance").apply {
+                                    setAttribute("baseUri", server.baseUrl.toString())
+                                })
+                            }
                 })
                 addContent(Element("lookup").apply {
-                    lookupMap.toSortedMap().forEach { e ->
-                        addContent(Element("record").apply {
-                            setAttribute("scheme", e.key.scheme.toString())
-                            setAttribute("hostname", e.key.hostname)
-                            setAttribute("port", e.key.port.toString())
-                            setAttribute("path", e.key.path)
-                            setAttribute("uuid", e.value.toString())
-                        })
-                    }
+                    lookupMap.toSortedMap()
+                            .forEach { e ->
+                                addContent(Element("record").apply {
+                                    setAttribute("scheme", e.key.scheme.toString())
+                                    setAttribute("hostname", e.key.hostname)
+                                    setAttribute("port", e.key.port.toString())
+                                    setAttribute("path", e.key.path)
+                                    setAttribute("uuid", e.value.uuid.toString())
+                                })
+                            }
                 })
             }
 
     override fun loadState(element: Element) {
-        hostings.clear()
-        loadInstances(element) {
-            val uuid = it.getUuid("uuid")
-            val baseUri = it.getUri("baseUri")
-            if (uuid != null && baseUri != null) BitbucketServer(uuid, baseUri) else null
-        }?.forEach { server ->
-            hostings[server.id] = server
-        }
+        // Legacy format contains random UUID for each server
+        val instances = loadInstances(element) {
+            val baseUri = it.getUri("baseUri") ?: return@loadInstances null
+            val server = BitbucketServer(baseUri)
+            val uuid = it.getUuid("uuid") ?: server.uuid
+            uuid to server
+        }.toMap()
 
         lookupMap.clear()
         element.getChild("lookup").getChildren("record")
@@ -138,8 +129,9 @@ class DefaultBitbucketServerRegistry : BitbucketServerRegistry, PersistentStateC
                     val port = it.getInt("port")
                     val path = it.getString("path")
                     val uuid = it.getUuid("uuid")
-                    if (uriScheme != null && hostname != null && port != null && path != null && uuid != null) {
-                        lookupMap.put(BitbucketServerCoordinates(uriScheme, hostname, port, path), uuid)
+                    val server = instances[uuid]
+                    if (uriScheme != null && hostname != null && port != null && path != null && server != null) {
+                        lookupMap.put(BitbucketServerCoordinates(uriScheme, hostname, port, path), server)
                     }
                 }
     }
@@ -157,4 +149,5 @@ class DefaultBitbucketServerRegistry : BitbucketServerRegistry, PersistentStateC
 private fun <T : Any> loadInstances(element: Element, createInstance: (Element) -> T?) =
         element.getChild("instances")
                 ?.getChildren("instance")
-                ?.mapNotNull { createInstance.invoke(it) }
+                ?.mapNotNull { createInstance(it) }
+                ?: listOf()

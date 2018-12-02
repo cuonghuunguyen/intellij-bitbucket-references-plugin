@@ -1,62 +1,35 @@
 package com.atlassian.bitbucket.linky.discovery
 
-import com.atlassian.bitbucket.cloud.rest.BitbucketCloudApi
-import com.atlassian.bitbucket.cloud.rest.BitbucketCloudInstance
+import com.atlassian.bitbucket.cloud.rest.BitbucketCloud
 import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
 import com.atlassian.bitbucket.linky.UriScheme
-import com.atlassian.bitbucket.linky.UriScheme.*
 import com.intellij.openapi.diagnostic.Logger
-import okhttp3.HttpUrl
-import java.util.concurrent.TimeUnit
+import io.ktor.http.URLBuilder
 
 private val log = Logger.getInstance(LOGGER_NAME)
 
 interface BitbucketCloudProbe {
     fun probeBitbucketCloud(detectedScheme: UriScheme,
                             detectedHost: String,
-                            detectedPort: Int): BitbucketCloudInstance?
+                            detectedPort: Int): BitbucketCloud?
 }
 
 class DefaultBitbucketCloudProbe : BitbucketCloudProbe {
     override fun probeBitbucketCloud(detectedScheme: UriScheme,
                                      detectedHost: String,
-                                     detectedPort: Int): BitbucketCloudInstance? {
-        val candidates = candidates(detectedScheme, detectedHost, detectedPort)
-        return candidates
-                .mapNotNull { bitbucketCloud(it) }
-                .firstOrNull()
-    }
+                                     detectedPort: Int): BitbucketCloud? {
+        val url = URLBuilder().apply {
+            this.protocol = detectedScheme.toUrlProtocol()
+            this.host = detectedHost
+            if (port > 0) {
+                this.port = detectedPort
+            }
+        }.build()
 
-    private fun candidates(detectedScheme: UriScheme,
-                           detectedHost: String,
-                           detectedPort: Int): List<HttpUrl> =
-            listOf(HTTPS, HTTP)
-                    .filter { if (detectedScheme in arrayOf(SSH, GIT)) true else it == detectedScheme }
-                    .flatMap { scheme ->
-                        listOf(-1, detectedPort)
-                                .distinct()
-                                .map { port ->
-                                    val urlBuilder = HttpUrl.Builder()
-                                            .scheme(scheme.toString())
-                                            .host(detectedHost)
-                                    if (port > 0) {
-                                        urlBuilder.port(port)
-                                    }
-                                    urlBuilder.build()
-                                }
-                    }
-
-    private fun bitbucketCloud(url: HttpUrl): BitbucketCloudInstance? {
         return try {
-            log.debug("Probing for Bitbucket Cloud at '$url")
-            val maybeCloud = BitbucketCloudInstance.forUrl(url)
-            BitbucketCloudApi.guest(maybeCloud, debug = log.isDebugEnabled)
-                    .testConnectivity()
-                    .unauthenticated()
-                    .await(3, TimeUnit.SECONDS)
-            maybeCloud
-        } catch (e: RuntimeException) {
-            log.debug("Error while checking Bitbucket Cloud candidate url '${url.toString()}", e)
+            BitbucketCloud.forUrl(url)
+        } catch (e: IllegalArgumentException) {
+            log.debug("Candidate URL doesn't look like Bitbucket Cloud '$url'", e)
             null
         }
     }

@@ -2,63 +2,91 @@ package com.atlassian.bitbucket.linky.discovery
 
 import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
 import com.atlassian.bitbucket.linky.UriScheme
-import com.atlassian.bitbucket.linky.UriScheme.*
+import com.atlassian.bitbucket.linky.UriScheme.GIT
+import com.atlassian.bitbucket.linky.UriScheme.SSH
+import com.atlassian.bitbucket.server.rest.BitbucketServer
 import com.atlassian.bitbucket.server.rest.BitbucketServerApi
+import com.atlassian.bitbucket.server.rest.BitbucketServerRestClientException
 import com.intellij.openapi.diagnostic.Logger
-import okhttp3.HttpUrl
-import java.net.URI
-import java.util.concurrent.TimeUnit
+import io.ktor.client.HttpClient
+import io.ktor.http.URLBuilder
+import io.ktor.http.URLProtocol
+import io.ktor.http.Url
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withTimeout
+import java.time.Duration
 
 private val log = Logger.getInstance(LOGGER_NAME)
+private val probeTimeout = Duration.ofSeconds(10)
 
 interface BitbucketServerProbe {
-    fun probeBitbucketServer(detectedScheme: UriScheme,
-                             detectedHost: String,
-                             detectedPort: Int,
-                             detectedApplicationPath: String): URI?
+    suspend fun probeBitbucketServer(detectedScheme: UriScheme,
+                                     detectedHost: String,
+                                     detectedPort: Int,
+                                     detectedApplicationPath: String): BitbucketServer?
 }
 
 class DefaultBitbucketServerProbe : BitbucketServerProbe {
-    override fun probeBitbucketServer(detectedScheme: UriScheme,
-                                      detectedHost: String,
-                                      detectedPort: Int,
-                                      detectedApplicationPath: String): URI? {
+    override suspend fun probeBitbucketServer(detectedScheme: UriScheme,
+                                              detectedHost: String,
+                                              detectedPort: Int,
+                                              detectedApplicationPath: String): BitbucketServer? {
         val appPath = if (detectedApplicationPath.isEmpty()) "/" else detectedApplicationPath
-        return candidates(detectedScheme, detectedHost, detectedPort, appPath)
-                .find { isBitbucketServerUrl(it) }?.uri()
+        for (it in candidates(detectedScheme, detectedHost, detectedPort, appPath)) {
+            val server = probe(it)
+            if (server != null) {
+                return server
+            }
+        }
+        return null
     }
 
     private fun candidates(detectedScheme: UriScheme,
                            detectedHost: String,
                            detectedPort: Int,
-                           detectedPath: String): List<HttpUrl> =
-            listOf(HTTPS, HTTP)
-                    .filter { if (detectedScheme in arrayOf(SSH, GIT)) true else it == detectedScheme }
-                    .flatMap { scheme ->
-                        listOf(-1, detectedPort)
-                                .distinct()
-                                .map { port ->
-                                    val urlBuilder = HttpUrl.Builder()
-                                            .scheme(scheme.toString())
-                                            .host(detectedHost)
-                                            .encodedPath(detectedPath)
-                                    if (port > 0) {
-                                        urlBuilder.port(port)
-                                    }
-                                    urlBuilder.build()
-                                }
-                    }
+                           detectedPath: String): List<Url> {
+        val candidateProtocols = when (detectedScheme) {
+            SSH, GIT -> listOf(URLProtocol.HTTPS, URLProtocol.HTTP)
+            else -> listOf(detectedScheme.toUrlProtocol())
+        }
 
-    private fun isBitbucketServerUrl(url: HttpUrl): Boolean {
-        return try {
-            log.debug("Probing for Bitbucket Server at '$url")
-            BitbucketServerApi.guest(url.toString())
-                    .withLogResponses(log.isDebugEnabled)
-                    .testConnectivity()
-                    .await(3, TimeUnit.SECONDS)
-        } catch (e: RuntimeException) {
-            log.debug("Error while checking Bitbucket Server candidate url '${url.toString()}", e)
-            false
+        return candidateProtocols.flatMap { protocol ->
+            listOf(-1, detectedPort)
+                    .distinct()
+                    .map { port ->
+                        URLBuilder().apply {
+                            this.protocol = protocol
+                            this.host = detectedHost
+                            if (port > 0) {
+                                this.port = port
+                            }
+                            this.encodedPath = detectedPath
+                        }.build()
+                    }
+        }
+    }
+
+    private suspend fun probe(url: Url): BitbucketServer? = coroutineScope {
+        log.debug("Probing for Bitbucket Server at '$url")
+        try {
+            val server = BitbucketServer(url)
+            val api = BitbucketServerApi {
+                instance = server
+                httpClient = HttpClient() // TODO
+            }
+
+            try {
+                withTimeout(probeTimeout.toMillis()) {
+                    api.testConnectivity().unauthenticatedResource()
+                }
+                server
+            } catch (e: BitbucketServerRestClientException) {
+                log.debug("Didn't find Bitbucket Server at candidate url '$url'", e)
+                null
+            }
+        }catch (e: Throwable) {
+            log.error(e)
+            null
         }
     }
 }

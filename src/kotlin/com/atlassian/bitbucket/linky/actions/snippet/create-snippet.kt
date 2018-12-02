@@ -21,8 +21,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.TextRange
 import com.intellij.openapi.vcs.changes.ChangeListManager
 import com.intellij.openapi.vfs.VirtualFile
-import kotlinx.coroutines.experimental.runBlocking
-import kotlinx.coroutines.experimental.rx1.await
+import kotlinx.coroutines.runBlocking
 import java.io.InputStream
 
 
@@ -49,7 +48,7 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
                 override fun run(indicator: ProgressIndicator) {
                     val cloudAuthHelper = project.service<CloudAuthenticator>()
                     runBlocking {
-                        cloudAuthHelper(cloud, "create snippet") { restClient, _ ->
+                        cloudAuthHelper(cloud, "create snippet") { restClient ->
                             val createSnippet = restClient.snippets()
                                     .create()
                                     .withAccess(if (isPrivate) PRIVATE else PUBLIC)
@@ -69,7 +68,7 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
                                 }
                             }
                             runBlocking {
-                                val snippet = createSnippet.save().await()
+                                val snippet = createSnippet.save()
                                 snippet.links["html"]?.href?.let {
                                     openUriInBrowser(project, Link(it, "Snippet"))
                                     service<UsageStatistics>().event("CreateSnippet", e.place)

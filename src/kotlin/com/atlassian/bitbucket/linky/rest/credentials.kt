@@ -1,17 +1,20 @@
 package com.atlassian.bitbucket.linky.rest
 
-import com.atlassian.bitbucket.cloud.rest.BitbucketCloudInstance
+import com.atlassian.bitbucket.cloud.rest.BitbucketCloud
 import com.atlassian.bitbucket.linky.hosting.baseUri
+import com.atlassian.bitbucket.linky.hosting.name
 import com.intellij.credentialStore.CredentialAttributes
 
-// To be removed after migration to the newer IntelliJ Community, see com.intellij.credentialStore.CredentialAttributes
-const val SERVICE_NAME_PREFIX = "IntelliJ Platform"
+private const val SERVICE_NAME_PREFIX = "IntelliJ Platform"
 
-fun generateServiceName(subsystem: String, key: String) = "$SERVICE_NAME_PREFIX $subsystem — $key"
+internal fun credentialsAttributes(cloud: BitbucketCloud): CredentialAttributes {
+    val name = cloud.name
+    return CredentialAttributes(generateServiceName("Linky", "Bitbucket Cloud $name"), name, null, false)
+}
 
-fun accessTokenCredentialAttributes(cloud: BitbucketCloudInstance) = credentialAttributes(cloud, "access token")
-fun refreshTokenCredentialAttributes(cloud: BitbucketCloudInstance) = credentialAttributes(cloud, "refresh token")
-fun usernameCredentialAttributes(cloud: BitbucketCloudInstance) = credentialAttributes(cloud, "username")
+// Legacy place where token used to live
+internal fun refreshTokenCredentialAttributes(cloud: BitbucketCloud) =
+        CredentialAttributes(generateServiceName("Linky", "refresh token - ${cloud.baseUri}"), null, null, false)
 
-private fun credentialAttributes(cloud: BitbucketCloudInstance, type: String): CredentialAttributes =
-        CredentialAttributes(generateServiceName("Linky", "$type - ${cloud.baseUri}"), null, null, false)
+private fun generateServiceName(subsystem: String, key: String): String = "$SERVICE_NAME_PREFIX $subsystem — $key"
+

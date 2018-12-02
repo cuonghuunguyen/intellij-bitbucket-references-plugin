@@ -25,9 +25,11 @@ import javax.swing.event.DocumentEvent;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.util.*;
 import java.util.List;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
+
+import static io.ktor.http.URLUtilsJvmKt.toURI;
 
 public class LinkedRepositoryConfigurationForm implements Configurable {
     private final TwoStepRepositorySettings settings;
@@ -45,9 +47,9 @@ public class LinkedRepositoryConfigurationForm implements Configurable {
 
     private AtomicBoolean updatingState = new AtomicBoolean(false);
 
-    public LinkedRepositoryConfigurationForm(RepositorySettings settings,
-                                             Repository repository,
-                                             BitbucketRepositoriesService bitbucketRepositoriesService) {
+    LinkedRepositoryConfigurationForm(RepositorySettings settings,
+                                      Repository repository,
+                                      BitbucketRepositoriesService bitbucketRepositoriesService) {
         this.settings = new TwoStepRepositorySettings(settings);
         this.repository = repository;
         this.bitbucketRepositoriesService = bitbucketRepositoriesService;
@@ -121,7 +123,7 @@ public class LinkedRepositoryConfigurationForm implements Configurable {
         urlLabel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                BrowserUtil.browse(currentBitbucketRepository.getBaseUri().uri());
+                BrowserUtil.browse(toURI(currentBitbucketRepository.getBaseUri()));
             }
         });
 

@@ -1,7 +1,7 @@
 package com.atlassian.bitbucket.linky.actions.authenticated
 
+import com.atlassian.bitbucket.cloud.rest.BitbucketCloud
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloudApi
-import com.atlassian.bitbucket.cloud.rest.BitbucketCloudInstance
 import com.atlassian.bitbucket.linky.logger
 import com.atlassian.bitbucket.linky.rest.BitbucketAuthenticationException
 import com.atlassian.bitbucket.linky.rest.BitbucketRestClientProvider
@@ -16,18 +16,21 @@ import java.util.concurrent.atomic.AtomicReference
 private val log = logger()
 
 interface CloudAuthenticator {
-    suspend operator fun invoke(cloud: BitbucketCloudInstance, actionDescription: String, action: (BitbucketCloudApi, String) -> Unit)
+    suspend operator fun invoke(cloud: BitbucketCloud,
+                                actionDescription: String,
+                                action: (BitbucketCloudApi) -> Unit)
 }
 
 class DefaultCloudAuthenticator(private val project: Project,
                                 private val restClientProvider: BitbucketRestClientProvider,
                                 private val cloudOAuthConfigurer: BitbucketCloudOAuthConfigurer) : CloudAuthenticator {
 
-    override suspend operator fun invoke(cloud: BitbucketCloudInstance, actionDescription: String, action: (BitbucketCloudApi, String) -> Unit) {
+    override suspend operator fun invoke(cloud: BitbucketCloud,
+                                         actionDescription: String,
+                                         action: (BitbucketCloudApi) -> Unit) {
         fun invokeAction() {
             val restClient = restClientProvider.bitbucketCloudRestClient(cloud, true)
-            val username = restClientProvider.bitbucketCloudAuthenticatedUsername(cloud)
-            action(restClient, username)
+            action(restClient)
         }
 
         try {
@@ -41,7 +44,7 @@ class DefaultCloudAuthenticator(private val project: Project,
         }
     }
 
-    private suspend fun configureOAuth(cloud: BitbucketCloudInstance, actionDescription: String): Boolean {
+    private suspend fun configureOAuth(cloud: BitbucketCloud, actionDescription: String): Boolean {
         if (userWantsToConfigureOAuth(actionDescription)) {
             try {
                 cloudOAuthConfigurer.asyncConfigureOAuth(cloud).join()

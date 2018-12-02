@@ -14,6 +14,7 @@ import org.apache.commons.lang.StringUtils
 import org.zmlx.hg4idea.repo.HgRepository
 import org.zmlx.hg4idea.util.HgUtil
 
+// TODO get rid of this, just return all repositories
 interface RepositoriesTraverser {
     fun traverseRepositories(): Collection<Repository>
     fun <T> traverseRepositories(onAnyRepository: (Repository) -> T): Collection<T>

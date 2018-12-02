@@ -17,6 +17,7 @@ class BitbucketCreatePullRequestAction : DumbAwareAction(
         when (ctx) {
             is LinkyFileActionContext -> navigateToBitbucket(ctx.getLinky(), ctx.project, event.place)
             is LinkyRepositoryActionContext -> navigateToBitbucket(ctx.getLinky(), ctx.project, event.place)
+            else -> return
         }
     }
 
