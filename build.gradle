@@ -32,7 +32,7 @@ dependencies {
     compile "org.bitbucket.dpenkin:bitbucket-server-rest-client:$bitbucket_server_rest_client_version", excludeSlf4jApi
     compile "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
     compile "org.jetbrains.kotlin:kotlin-reflect:$kotlin_version"
-    runtime "io.ktor:ktor-client-apache:$ktor_version"
+    compile "io.ktor:ktor-client-apache:$ktor_version"
 
     testImplementation "io.mockk:mockk:1.8.13.kotlin13"
     testImplementation "com.willowtreeapps.assertk:assertk-jvm:0.12"

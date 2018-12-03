@@ -7,10 +7,7 @@ import com.atlassian.bitbucket.linky.coroutines.Background
 import com.atlassian.bitbucket.linky.rest.BitbucketRestClientProvider
 import com.google.common.util.concurrent.ThreadFactoryBuilder
 import com.intellij.ide.BrowserUtil
-import com.intellij.ide.passwordSafe.PasswordSafe
-import com.intellij.openapi.components.ServiceManager
 import com.intellij.openapi.diagnostic.Logger
-import com.intellij.openapi.project.Project
 import io.ktor.http.toURI
 import kotlinx.coroutines.*
 import org.eclipse.jetty.server.Request
@@ -36,9 +33,8 @@ interface BitbucketCloudOAuthConfigurer {
     fun asyncConfigureOAuth(cloud: BitbucketCloud): Job
 }
 
-class DefaultBitbucketCloudOAuthConfigurer(project: Project,
-                                           private val passwordSafe: PasswordSafe) : CoroutineScope, BitbucketCloudOAuthConfigurer {
-    private val restClientProvider = ServiceManager.getService(project, BitbucketRestClientProvider::class.java)
+class DefaultBitbucketCloudOAuthConfigurer(private val restClientProvider: BitbucketRestClientProvider)
+    : CoroutineScope, BitbucketCloudOAuthConfigurer {
 
     override val coroutineContext: CoroutineContext get() = Background
 

@@ -4,14 +4,14 @@ import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
 import com.atlassian.bitbucket.linky.UriScheme
 import com.atlassian.bitbucket.linky.UriScheme.GIT
 import com.atlassian.bitbucket.linky.UriScheme.SSH
+import com.atlassian.bitbucket.linky.rest.BitbucketRestClientProvider
 import com.atlassian.bitbucket.server.rest.BitbucketServer
-import com.atlassian.bitbucket.server.rest.BitbucketServerApi
 import com.atlassian.bitbucket.server.rest.BitbucketServerRestClientException
 import com.intellij.openapi.diagnostic.Logger
-import io.ktor.client.HttpClient
 import io.ktor.http.URLBuilder
 import io.ktor.http.URLProtocol
 import io.ktor.http.Url
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withTimeout
 import java.time.Duration
@@ -26,7 +26,8 @@ interface BitbucketServerProbe {
                                      detectedApplicationPath: String): BitbucketServer?
 }
 
-class DefaultBitbucketServerProbe : BitbucketServerProbe {
+class DefaultBitbucketServerProbe(private val restClientProvider: BitbucketRestClientProvider) : BitbucketServerProbe {
+
     override suspend fun probeBitbucketServer(detectedScheme: UriScheme,
                                               detectedHost: String,
                                               detectedPort: Int,
@@ -70,21 +71,19 @@ class DefaultBitbucketServerProbe : BitbucketServerProbe {
         log.debug("Probing for Bitbucket Server at '$url")
         try {
             val server = BitbucketServer(url)
-            val api = BitbucketServerApi {
-                instance = server
-                httpClient = HttpClient() // TODO
-            }
+            val api = restClientProvider.bitbucketServerRestClient(server, false)
 
-            try {
-                withTimeout(probeTimeout.toMillis()) {
-                    api.testConnectivity().unauthenticatedResource()
-                }
+            withTimeout(probeTimeout.toMillis()) {
+                api.testConnectivity().unauthenticatedResource()
                 server
-            } catch (e: BitbucketServerRestClientException) {
-                log.debug("Didn't find Bitbucket Server at candidate url '$url'", e)
-                null
             }
-        }catch (e: Throwable) {
+        } catch (e: BitbucketServerRestClientException) {
+            log.debug("Didn't find Bitbucket Server at candidate url '$url'", e)
+            null
+        } catch (e: TimeoutCancellationException) {
+            log.debug("Timeout [${probeTimeout.seconds}s] exceeded while trying Bitbucket Server candidate url '$url'")
+            null
+        } catch (e: Throwable) {
             log.error(e)
             null
         }
