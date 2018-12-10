@@ -1,11 +1,14 @@
 package com.atlassian.bitbucket.linky.actions.prlinks
 
-import com.atlassian.bitbucket.cloud.rest.AddOnMissingException
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloud
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloudApi
-import com.atlassian.bitbucket.cloud.rest.commit.PullRequestLinksAreIndexing
+import com.atlassian.bitbucket.cloud.rest.BitbucketCloudRestClientException
+import com.atlassian.bitbucket.cloud.rest.CommitHash
+import com.atlassian.bitbucket.cloud.rest.commit.PullRequestLinksIndexingException
+import com.atlassian.bitbucket.cloud.rest.commit.PullRequestLinksNotEnabledException
 import com.atlassian.bitbucket.cloud.rest.oauth.OAuthNotConfiguredException
-import com.atlassian.bitbucket.cloud.rest.user.User
+import com.atlassian.bitbucket.cloud.rest.pagination.CloudPage
+import com.atlassian.bitbucket.cloud.rest.pullrequest.PullRequest
 import com.atlassian.bitbucket.linky.BitbucketRepository
 import com.atlassian.bitbucket.linky.Revision
 import com.atlassian.bitbucket.linky.actions.LinkyCommitActionContext
@@ -14,7 +17,6 @@ import com.atlassian.bitbucket.linky.actions.authenticated.CloudAuthenticator
 import com.atlassian.bitbucket.linky.actions.linkyActionContext
 import com.atlassian.bitbucket.linky.coroutines.Background
 import com.atlassian.bitbucket.linky.coroutines.UI
-import com.atlassian.bitbucket.linky.coroutines.selectFirstSuccessful
 import com.atlassian.bitbucket.linky.gutter.DefaultGutterCommitDataProvider
 import com.atlassian.bitbucket.linky.gutter.GutterCommitDataProvider
 import com.atlassian.bitbucket.linky.hosting.baseUri
@@ -36,7 +38,7 @@ import com.intellij.ui.content.Content
 import com.intellij.ui.content.ContentFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import java.io.IOException
 import kotlin.coroutines.CoroutineContext
@@ -79,35 +81,43 @@ open class FindCommitRelatedPullRequestsAction : CoroutineScope, DumbAwareAction
     }
 
     @UseExperimental(ExperimentalCoroutinesApi::class)
-    private fun showPullRequestsForCommit(cloudRepository: BitbucketRepository.Cloud, revision: Revision) = launch {
-        val project = cloudRepository.repository.project
-        val cloud = cloudRepository.hosting
+    private fun showPullRequestsForCommit(cloudRepository: BitbucketRepository.Cloud, revision: Revision) = launch(UI) {
+        with(cloudRepository) {
+            val project = repository.project
+            val cloud = hosting
 
-        val cloudAuthHelper = project.service<CloudAuthenticator>()
-
-        fun asyncGetRelatedPullRequests(restClient: BitbucketCloudApi, addOnUser: String) = async {
-            restClient.repository(cloudRepository.owner, cloudRepository.slug)
-                    .commit(revision)
-                    .getRelatedPullRequests(addOnUser)
-        }
-
-        cloudAuthHelper(cloud, "list related pull requests") { restClient ->
-            val prPanel = showRelatedPullRequestsToolWindow(project, revision)
-            launch(Background) {
-                val user = restClient.users().self()
-                val deferredList = listOf(user.username, cloudRepository.owner)
-                        .distinct()
-                        .map { asyncGetRelatedPullRequests(restClient, it) }
-
-                val (prList, errors) = selectFirstSuccessful(deferredList)
-                if (prList == null) {
-                    showError(cloud, user, prPanel, errors.mapNotNull { it.getCompletionExceptionOrNull() })
-                } else {
-                    launch(UI) { prPanel.showPullRequests(prList.sortedBy { it.id }) }
+            val cloudAuthHelper = project.service<CloudAuthenticator>()
+            cloudAuthHelper(cloud, "list related pull requests") { restClient ->
+                val prPanel = showRelatedPullRequestsToolWindow(project, revision)
+                launch(Background) {
+                    try {
+                        val prList = fetchAllRelatedPullRequests(restClient, owner, slug, revision)
+                        launch(UI) { prPanel.showPullRequests(prList.sortedBy { it.id }) }
+                    } catch (e: BitbucketCloudRestClientException) {
+                        showError(cloudRepository, prPanel, revision, e)
+                    }
                 }
             }
         }
     }
+
+    private suspend fun fetchAllRelatedPullRequests(client: BitbucketCloudApi,
+                                                    owner: String,
+                                                    slug: String,
+                                                    commit: CommitHash): List<PullRequest> = coroutineScope {
+        fetchAll(
+                client,
+                client.repository(owner, slug).commit(commit).pagePullRequests(),
+                mutableListOf())
+    }
+
+    private tailrec suspend fun fetchAll(client: BitbucketCloudApi,
+                                         page: CloudPage<PullRequest>?,
+                                         pullRequests: MutableList<PullRequest>): MutableList<PullRequest> =
+            when (page) {
+                null -> pullRequests
+                else -> fetchAll(client, client.nextPage(page), pullRequests.apply { addAll(page.items) })
+            }
 
     private fun showRelatedPullRequestsToolWindow(project: Project, revision: Revision): CommitPullRequestsPanel {
         val vcsToolWindow = ToolWindowManager.getInstance(project).getToolWindow(ToolWindowId.VCS)
@@ -140,40 +150,30 @@ open class FindCommitRelatedPullRequestsAction : CoroutineScope, DumbAwareAction
         }
     }
 
-    private fun showError(cloud: BitbucketCloud,
-                          user: User,
-                          prPanel: CommitPullRequestsPanel,
-                          errors: List<Throwable>) {
-        val prLinksIndexingError = errors.firstOfTypeOrNull<PullRequestLinksAreIndexing>()
-        val authenticationError = errors.firstOfTypeOrNull<OAuthNotConfiguredException>()
-        val addOnMissingError = errors.firstOfTypeOrNull<AddOnMissingException>()
-        val ioError = errors.firstOfTypeOrNull<IOException>()
+    private fun <E : BitbucketCloudRestClientException> showError(repository: BitbucketRepository.Cloud,
+                                                                  prPanel: CommitPullRequestsPanel,
+                                                                  revision: Revision,
+                                                                  error: E) {
+        // TODO timeout
         launch(UI) {
-            when {
-                prLinksIndexingError != null -> launch(UI) { prPanel.showPullRequestsAreBeingIndexed() }
-                authenticationError != null -> {
+            when (error) {
+                is PullRequestLinksIndexingException -> prPanel.showPullRequestsAreBeingIndexed()
+                is PullRequestLinksNotEnabledException -> prPanel.showPullRequestsNeedToBeIndexed(repository, revision)
+                is OAuthNotConfiguredException -> {
                     prPanel.showAuthenticationRequiredError()
-                    throw authenticationError
+                    throw error
                 }
-                addOnMissingError != null -> {
-                    val addOn = addOnMissingError.addOn
-                    val installAddOnUrl = cloud.installAddOnViewUrl(user.username, addOn.key)
-                    prPanel.showAddOnMissingError(addOn, installAddOnUrl)
-                }
-                ioError != null -> {
-                    log.warn("Failed to fetch related Pull Requests from $cloud", ioError)
+                is IOException -> {
+                    log.warn("Failed to fetch related Pull Requests for $repository", error)
                     prPanel.showNetworkError()
                 }
                 else -> {
-                    log.error("Failed to fetch related Pull Requests from $cloud")
-                    errors.forEachIndexed { index, error -> log.warn("Attempt #$index to fetch Pull Requests failed", error) }
+                    log.error("Failed to fetch related Pull Requests for $repository", error)
                     prPanel.showGenericError()
                 }
             }
         }
     }
-
-    private inline fun <reified T> List<Any>.firstOfTypeOrNull(): T? = firstOrNull { it is T }?.let { it as T }
 
     private fun BitbucketCloud.installAddOnViewUrl(username: String, addOnKey: String) =
             baseUri.resolve("/account/user/$username/addon-directory?addon=$addOnKey")

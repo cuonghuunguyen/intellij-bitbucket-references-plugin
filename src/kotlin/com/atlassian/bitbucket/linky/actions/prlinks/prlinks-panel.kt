@@ -1,21 +1,27 @@
 package com.atlassian.bitbucket.linky.actions.prlinks
 
-import com.atlassian.bitbucket.cloud.rest.BitbucketCloudAddOn
 import com.atlassian.bitbucket.cloud.rest.pullrequest.PullRequest
+import com.atlassian.bitbucket.linky.BitbucketRepository
 import com.atlassian.bitbucket.linky.Constants
+import com.atlassian.bitbucket.linky.Revision
 import com.atlassian.bitbucket.linky.actions.*
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.PullRequestCopyUrl
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.PullRequestOpen
 import com.atlassian.bitbucket.linky.logger
 import com.atlassian.bitbucket.linky.stats.UsageStatistics
+import com.atlassian.bitbucket.util.resolve
 import com.intellij.ide.BrowserUtil
 import com.intellij.openapi.actionSystem.*
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.ui.MessageType
 import com.intellij.openapi.ui.PanelWithActionsAndCloseButton
+import com.intellij.openapi.ui.popup.Balloon
+import com.intellij.openapi.ui.popup.JBPopupFactory
 import com.intellij.ui.JBSplitter
 import com.intellij.ui.SimpleTextAttributes
+import com.intellij.ui.awt.RelativePoint
 import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.content.ContentManager
 import com.intellij.ui.table.JBTable
@@ -23,9 +29,9 @@ import io.ktor.http.toURI
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.html.HtmlRenderer
 import java.awt.BorderLayout
+import java.awt.event.ActionEvent
 import java.awt.event.MouseAdapter
 import java.awt.event.MouseEvent
-import java.net.URI
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
@@ -143,12 +149,13 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
         prTable.setPaintBusy(false)
     }
 
-    fun showAddOnMissingError(addOn: BitbucketCloudAddOn, installUrl: URI) {
+    fun showPullRequestsNeedToBeIndexed(repository: BitbucketRepository.Cloud, commit: Revision) {
         prTable.emptyText.clear()
-                .appendText(addOn.name, SimpleTextAttributes.LINK_ATTRIBUTES) { BrowserUtil.browse(addOn.url.toURI()) }
-                .appendText(" add-on for Bitbucket Cloud is required to find related Pull Requests, click ")
-                .appendText("here", SimpleTextAttributes.LINK_ATTRIBUTES) { BrowserUtil.browse(installUrl) }
-                .appendText(" to install it now")
+                .appendText("Enable lookup by clicking on \"Pull Requests\" link on ")
+                .appendText("Bitbucket commit view", SimpleTextAttributes.LINK_ATTRIBUTES) {
+                    BrowserUtil.browse(repository.commit(commit).toURI())
+                }
+                .appendText(". You need to do this only once for ${repository.owner} account.")
         prTable.setPaintBusy(false)
     }
 
@@ -282,3 +289,5 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
         }
     }
 }
+
+private fun BitbucketRepository.Cloud.commit(commit: Revision) = baseUri.resolve("commits/$commit")
