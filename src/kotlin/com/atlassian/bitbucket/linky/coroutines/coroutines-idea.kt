@@ -57,3 +57,4 @@ private val loggingExceptionHandler = CoroutineExceptionHandler { _, throwable -
 
 val UI = EDT + loggingExceptionHandler
 val Background = Dispatchers.Default + loggingExceptionHandler
+val IO = Dispatchers.IO + loggingExceptionHandler

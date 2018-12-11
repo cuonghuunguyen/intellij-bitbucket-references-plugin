@@ -2,6 +2,7 @@ package com.atlassian.bitbucket.linky.stats
 
 import com.atlassian.bitbucket.linky.Constants
 import com.atlassian.bitbucket.linky.SETTINGS_STORAGE_FILE
+import com.atlassian.bitbucket.linky.coroutines.IO
 import com.atlassian.bitbucket.linky.utils.getString
 import com.intellij.concurrency.JobScheduler
 import com.intellij.openapi.application.ApplicationInfo
@@ -9,12 +10,15 @@ import com.intellij.openapi.application.ApplicationNamesInfo
 import com.intellij.openapi.components.*
 import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.util.SystemInfo
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import org.jdom.Element
 import java.time.Duration
 import java.time.Instant
 import java.util.*
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
+import kotlin.coroutines.CoroutineContext
 
 private val log = Logger.getInstance(Constants.LOGGER_NAME)
 
@@ -22,7 +26,9 @@ private val log = Logger.getInstance(Constants.LOGGER_NAME)
 private val REPORT_ANALYTICS_INITIAL_DELAY = Duration.ofSeconds(5)
 private val REPORT_ANALYTICS_DELAY = Duration.ofSeconds(5)
 
-class LinkyAnalyticsService(private val amplitudeClient: AmplitudeClient) : ApplicationComponent {
+class LinkyAnalyticsService(private val amplitudeClient: AmplitudeClient) : ApplicationComponent, CoroutineScope {
+
+    override val coroutineContext: CoroutineContext get() = IO
 
     private val linkyVersion: String = javaClass.classLoader
             .getResourceAsStream("/META-INF/plugin.xml")
@@ -50,11 +56,11 @@ class LinkyAnalyticsService(private val amplitudeClient: AmplitudeClient) : Appl
     }
 
     private fun attemptToSendAnalytics() {
-        sendAnalytics { reportInstalled() }
-        sendAnalytics { reportEvents() }
+        launch { sendAnalytics { reportInstalled() } }
+        launch { sendAnalytics { reportEvents() } }
     }
 
-    private fun sendAnalytics(send: () -> Unit) {
+    private suspend fun sendAnalytics(send: suspend () -> Unit) {
         try {
             send()
         } catch (e: AmplitudeException) {
@@ -64,7 +70,7 @@ class LinkyAnalyticsService(private val amplitudeClient: AmplitudeClient) : Appl
         }
     }
 
-    private fun reportInstalled() {
+    private suspend fun reportInstalled() {
         val instance = service<LinkyInstanceState>()
         if (linkyVersion != instance.versionReported) {
             val installedEvent = createEvent("InstalledVersion", eventProperties = mapOf("version" to linkyVersion))
@@ -73,7 +79,7 @@ class LinkyAnalyticsService(private val amplitudeClient: AmplitudeClient) : Appl
         }
     }
 
-    private fun reportEvents() {
+    private suspend fun reportEvents() {
         val statsService = service<UsageLog>() as MutableUsageLog
         // TODO check consent
         val events = statsService.getEvents()

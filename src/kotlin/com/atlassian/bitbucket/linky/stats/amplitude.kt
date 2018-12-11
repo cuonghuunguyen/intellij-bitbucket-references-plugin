@@ -6,8 +6,6 @@ import com.google.gson.JsonPrimitive
 import com.google.gson.JsonSerializer
 import com.intellij.util.net.IdeHttpClientHelpers
 import com.intellij.util.net.ssl.CertificateManager
-import kotlinx.coroutines.experimental.IO
-import kotlinx.coroutines.experimental.async
 import org.apache.http.StatusLine
 import org.apache.http.client.config.RequestConfig
 import org.apache.http.client.entity.UrlEncodedFormEntity
@@ -78,7 +76,7 @@ class DefaultAmplitudeClient : AmplitudeClient {
     }
 }
 
-
+// TODO use Ktor client maybe?
 private fun createClient(): CloseableHttpClient =
         HttpClients.custom()
                 .setDefaultRequestConfig(createRequestConfig())
