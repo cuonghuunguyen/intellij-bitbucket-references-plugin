@@ -1,10 +1,15 @@
 package com.atlassian.bitbucket.linky.actions
 
+import com.atlassian.bitbucket.linky.BitbucketRepository
 import com.atlassian.bitbucket.linky.clipboard.TransferableLink
+import com.atlassian.bitbucket.linky.stats.UsageLog
+import com.atlassian.bitbucket.linky.stats.cloudEventAttributes
+import com.atlassian.bitbucket.linky.stats.serverEventAttributes
 import com.intellij.ide.BrowserUtil
 import com.intellij.ide.DataManager
 import com.intellij.openapi.actionSystem.*
 import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.components.service
 import com.intellij.openapi.ide.CopyPasteManager
 import com.intellij.openapi.progress.ProgressIndicator
 import com.intellij.openapi.progress.util.ProgressIndicatorUtils
@@ -26,6 +31,14 @@ fun copyToClipboard(project: Project?, link: Link, warn: Boolean = false) {
     CopyPasteManager.getInstance().setContents(TransferableLink(link.uri, link.text))
     val messageType = if (warn) MessageType.WARNING else MessageType.INFO
     showStatusBarPopupMessage(project, messageType, "Link to <b>${link.text}</b> has been copied")
+}
+
+fun logActionUsage(name: String, place: String, repository: BitbucketRepository, attributes: Map<String, Any> = emptyMap()) {
+    val bitbucket = when (repository) {
+        is BitbucketRepository.Cloud -> cloudEventAttributes
+        is BitbucketRepository.Server -> serverEventAttributes
+    }
+    service<UsageLog>().event(name, place, attributes + bitbucket)
 }
 
 fun openUriInBrowser(project: Project?, link: Link, warn: Boolean = false) {

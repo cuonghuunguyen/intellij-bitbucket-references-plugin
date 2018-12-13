@@ -3,9 +3,7 @@ package com.atlassian.bitbucket.linky.actions.link
 import com.atlassian.bitbucket.linky.BitbucketLinky
 import com.atlassian.bitbucket.linky.actions.*
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.PullRequestCreate
-import com.atlassian.bitbucket.linky.stats.UsageLog
 import com.intellij.openapi.actionSystem.AnActionEvent
-import com.intellij.openapi.components.service
 import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
 
@@ -44,6 +42,6 @@ class BitbucketCreatePullRequestAction : DumbAwareAction(
     private fun navigateToBitbucket(linky: BitbucketLinky?, project: Project, eventPlace: String) =
             linky?.getPullRequestUri()?.ifPresent {
                 openUriInBrowser(project, Link(it, "Create Pull Request form"))
-                service<UsageLog>().event("CreatePullRequest", eventPlace)
+                logActionUsage("CreatePullRequest", eventPlace, linky.getRepository())
             }
 }

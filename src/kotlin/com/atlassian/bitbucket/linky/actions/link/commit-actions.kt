@@ -1,5 +1,6 @@
 package com.atlassian.bitbucket.linky.actions.link
 
+import com.atlassian.bitbucket.linky.BitbucketRepository
 import com.atlassian.bitbucket.linky.Revision
 import com.atlassian.bitbucket.linky.actions.*
 import com.atlassian.bitbucket.linky.gutter.DefaultGutterCommitDataProvider
@@ -9,10 +10,8 @@ import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.CommitCop
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.CommitOpen
 import com.atlassian.bitbucket.linky.repository.hasRevisionBeenPushed
 import com.atlassian.bitbucket.linky.short
-import com.atlassian.bitbucket.linky.stats.UsageLog
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
-import com.intellij.openapi.components.service
 import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vcs.annotate.AnnotationGutterActionProvider
@@ -25,7 +24,8 @@ abstract class CommitLinkAction(text: String, description: String, icon: Icon)
 
     override fun actionPerformed(event: AnActionEvent) {
         val ctx = event.linkyActionContext()
-        val repository = ctx.getBitbucketRepository()?.repository ?: return
+        val bbRepo = ctx.getBitbucketRepository() ?: return
+        val repository = bbRepo.repository
 
         getCommitViewUrl(event)?.let { (revision, uri) ->
             val revisionNotPushed = repository.hasRevisionBeenPushed(revision).not()
@@ -33,7 +33,7 @@ abstract class CommitLinkAction(text: String, description: String, icon: Icon)
                 showLinkToLocalRevisionError(repository.project, repository)
             }
             val link = Link(uri, revision.short())
-            actionPerformed(event, repository.project, link, revisionNotPushed)
+            actionPerformed(repository.project, link, revisionNotPushed, event.place, bbRepo)
         }
     }
 
@@ -43,7 +43,11 @@ abstract class CommitLinkAction(text: String, description: String, icon: Icon)
         event.presentation.isEnabled = event.presentation.isVisible && canPerformActionIfVisible(event)
     }
 
-    protected abstract fun actionPerformed(event: AnActionEvent, project: Project, link: Link, warn: Boolean)
+    protected abstract fun actionPerformed(project: Project,
+                                           link: Link,
+                                           warn: Boolean,
+                                           place: String,
+                                           repository: BitbucketRepository)
 
     internal open fun canPerformActionIfVisible(event: AnActionEvent) = true
 
@@ -61,17 +65,25 @@ abstract class CommitLinkAction(text: String, description: String, icon: Icon)
 
 open class CopyCommitLinkAction : CommitLinkAction(
         "Copy Bitbucket Commit link", "Copy URL for Bitbucket Commit view of the selected commit", CommitCopyUrl) {
-    override fun actionPerformed(event: AnActionEvent, project: Project, link: Link, warn: Boolean) {
+    override fun actionPerformed(project: Project,
+                                 link: Link,
+                                 warn: Boolean,
+                                 place: String,
+                                 repository: BitbucketRepository) {
         copyToClipboard(project, link, warn)
-        service<UsageLog>().event("CopyLinkToCommit", event.place)
+        logActionUsage("CopyLinkToCommit", place, repository)
     }
 }
 
 open class OpenCommitInBitbucketAction : CommitLinkAction(
         "Open Commit in Bitbucket", "Open selected Commit in Bitbucket", CommitOpen) {
-    override fun actionPerformed(event: AnActionEvent, project: Project, link: Link, warn: Boolean) {
+    override fun actionPerformed(project: Project,
+                                 link: Link,
+                                 warn: Boolean,
+                                 place: String,
+                                 repository: BitbucketRepository) {
         openUriInBrowser(project, link, warn)
-        service<UsageLog>().event("OpenCommit", event.place)
+        logActionUsage("OpenCommit", place, repository)
     }
 }
 

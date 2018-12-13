@@ -79,3 +79,6 @@ class UsageLogState : UsageLog, MutableUsageLog, PersistentStateComponent<Elemen
                 }
     }
 }
+
+val cloudEventAttributes = mapOf("bitbucket" to "cloud")
+val serverEventAttributes = mapOf("bitbucket" to "server")

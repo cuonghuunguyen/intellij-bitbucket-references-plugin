@@ -1,15 +1,14 @@
 package com.atlassian.bitbucket.linky.actions.link
 
+import com.atlassian.bitbucket.linky.BitbucketRepository
 import com.atlassian.bitbucket.linky.LinesSelection
 import com.atlassian.bitbucket.linky.LinkyFile
 import com.atlassian.bitbucket.linky.actions.*
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.FileCopyUrl
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.FileOpen
 import com.atlassian.bitbucket.linky.repository.hasRevisionBeenPushed
-import com.atlassian.bitbucket.linky.stats.UsageLog
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.CommonDataKeys
-import com.intellij.openapi.components.service
 import com.intellij.openapi.editor.Document
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.DumbAwareAction
@@ -28,16 +27,16 @@ abstract class AbstractFileSourceViewAction(text: String, description: String, i
             val editor = CommonDataKeys.EDITOR.getData(event.dataContext)
             val lineSelections = editor?.let { getLineSelections(it) } ?: listOf()
             val linkyFile = ctx.linkyFile
-            ctx.getLinky()
-                    ?.getSourceViewUri(linkyFile, lineSelections)
-                    ?.let { uri ->
-                        val revisionNotPushed = !linkyFile.repository.hasRevisionBeenPushed(linkyFile.revision)
-                        if (revisionNotPushed) {
-                            showLinkToLocalRevisionError(ctx.project, linkyFile.repository)
-                        }
-                        val link = Link(uri, getLinkText(linkyFile, editor))
-                        actionPerformed(ctx.project, link, revisionNotPushed, getStats(event, editor, lineSelections))
-                    }
+            val linky = ctx.getLinky() ?: return
+
+            val url = linky.getSourceViewUri(linkyFile, lineSelections)
+            val revisionNotPushed = !linkyFile.repository.hasRevisionBeenPushed(linkyFile.revision)
+            if (revisionNotPushed) {
+                showLinkToLocalRevisionError(ctx.project, linkyFile.repository)
+            }
+            val link = Link(url, getLinkText(linkyFile, editor))
+            val actionStats = actionStats(event.place, linky.getRepository(), editor, lineSelections)
+            actionPerformed(ctx.project, link, revisionNotPushed, actionStats)
         }
     }
 
@@ -52,8 +51,7 @@ abstract class AbstractFileSourceViewAction(text: String, description: String, i
     private fun getLineSelections(editor: Editor): List<LinesSelection> =
             with(editor.selectionModel) {
                 blockSelectionStarts.zip(blockSelectionEnds)
-                        .map { (start, end) -> getLineSelection(editor.document, start, end) }
-                        .filterNotNull()
+                        .mapNotNull { (start, end) -> getLineSelection(editor.document, start, end) }
             }
 
     private fun getLineSelection(document: Document,
@@ -88,15 +86,19 @@ abstract class AbstractFileSourceViewAction(text: String, description: String, i
         return linkyFile.name
     }
 
-    private fun getStats(event: AnActionEvent, editor: Editor?, linesSelections: List<LinesSelection>): FileActionStats {
+    private fun actionStats(place: String,
+                            repository: BitbucketRepository,
+                            editor: Editor?,
+                            linesSelections: List<LinesSelection>): FileActionStats {
         val multipleLines = linesSelections.size > 1 ||
                 linesSelections.firstOrNull()?.let { it.lastLineNumber > it.firstLineNumber } ?: false
         val multipleCarets = editor?.caretModel?.caretCount ?: 0 > 1
-        return FileActionStats(event.place, editor != null, multipleLines, multipleCarets)
+        return FileActionStats(place, repository, editor != null, multipleLines, multipleCarets)
     }
 }
 
 internal data class FileActionStats(val place: String,
+                                    val repository: BitbucketRepository,
                                     val editor: Boolean,
                                     val multipleLines: Boolean,
                                     val multipleCarets: Boolean) {
@@ -111,7 +113,7 @@ class CopyFileUrlInBitbucketAction : AbstractFileSourceViewAction(
         "Copy Bitbucket link", "Copy URL for Bitbucket Source view of the current file", FileCopyUrl) {
     override fun actionPerformed(project: Project, link: Link, warn: Boolean, stats: FileActionStats) {
         copyToClipboard(project, link, warn)
-        service<UsageLog>().event("CopyLinkToFile", stats.place, stats.attributesMap())
+        logActionUsage("CopyLinkToFile", stats.place, stats.repository, stats.attributesMap())
     }
 }
 
@@ -119,6 +121,6 @@ class OpenFileInBitbucketAction : AbstractFileSourceViewAction(
         "Open in Bitbucket", "Open Bitbucket Source view of the current file", FileOpen) {
     override fun actionPerformed(project: Project, link: Link, warn: Boolean, stats: FileActionStats) {
         openUriInBrowser(project, link, warn)
-        service<UsageLog>().event("OpenFile", stats.place, stats.attributesMap())
+        logActionUsage("OpenFile", stats.place, stats.repository, stats.attributesMap())
     }
 }

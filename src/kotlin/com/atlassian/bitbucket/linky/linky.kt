@@ -15,6 +15,12 @@ typealias Revision = String
 fun Revision.short() = this.substring(0, Math.min(length, 8))
 
 interface BitbucketLinky {
+
+    /**
+     * @return repository this Linky generates links for
+     */
+    fun getRepository(): BitbucketRepository
+
     /**
      * @return base [URI] of the repository
      */
@@ -54,6 +60,8 @@ interface BitbucketLinky {
 class CloudLinky(private val cloud: BitbucketRepository.Cloud,
                  private val settings: RepositorySettings) : BitbucketLinky {
     private val sourceViewRelativePath = "src"
+
+    override fun getRepository(): BitbucketRepository = cloud
 
     override fun getBaseUri(): URI = cloud.baseUri.toURI()
 
@@ -99,6 +107,8 @@ class CloudLinky(private val cloud: BitbucketRepository.Cloud,
 class ServerLinky(private val server: BitbucketRepository.Server,
                   private val settings: RepositorySettings) : BitbucketLinky {
     private val sourceViewRelativePath = "browse"
+
+    override fun getRepository(): BitbucketRepository = server
 
     override fun getBaseUri(): URI = server.baseUri.toURI()
 

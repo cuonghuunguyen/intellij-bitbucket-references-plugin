@@ -9,6 +9,7 @@ import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.PullReque
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.PullRequestOpen
 import com.atlassian.bitbucket.linky.logger
 import com.atlassian.bitbucket.linky.stats.UsageLog
+import com.atlassian.bitbucket.linky.stats.cloudEventAttributes
 import com.atlassian.bitbucket.util.resolve
 import com.intellij.ide.BrowserUtil
 import com.intellij.openapi.actionSystem.*
@@ -267,7 +268,7 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
 
         override fun actionPerformed(event: AnActionEvent, project: Project, link: Link) {
             copyToClipboard(project, link)
-            service<UsageLog>().event("LinkToPullRequest", event.place)
+            service<UsageLog>().event("LinkToPullRequest", event.place, cloudEventAttributes)
         }
     }
 
@@ -280,7 +281,7 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
 
         override fun actionPerformed(event: AnActionEvent, project: Project, link: Link) {
             openUriInBrowser(project, link)
-            service<UsageLog>().event("OpenPullRequest", event.place)
+            service<UsageLog>().event("OpenPullRequest", event.place, cloudEventAttributes)
         }
     }
 }
