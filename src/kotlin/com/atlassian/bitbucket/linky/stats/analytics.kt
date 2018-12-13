@@ -2,7 +2,7 @@ package com.atlassian.bitbucket.linky.stats
 
 import com.atlassian.bitbucket.linky.Constants
 import com.atlassian.bitbucket.linky.SETTINGS_STORAGE_FILE
-import com.atlassian.bitbucket.linky.coroutines.IO
+import com.atlassian.bitbucket.linky.coroutines.Background
 import com.atlassian.bitbucket.linky.utils.getString
 import com.intellij.concurrency.JobScheduler
 import com.intellij.openapi.application.ApplicationInfo
@@ -28,7 +28,7 @@ private val REPORT_ANALYTICS_DELAY = Duration.ofSeconds(5)
 
 class LinkyAnalyticsService(private val amplitudeClient: AmplitudeClient) : ApplicationComponent, CoroutineScope {
 
-    override val coroutineContext: CoroutineContext get() = IO
+    override val coroutineContext: CoroutineContext get() = Background
 
     private val linkyVersion: String = javaClass.classLoader
             .getResourceAsStream("/META-INF/plugin.xml")
@@ -55,9 +55,9 @@ class LinkyAnalyticsService(private val amplitudeClient: AmplitudeClient) : Appl
     override fun disposeComponent() {
     }
 
-    private fun attemptToSendAnalytics() {
-        launch { sendAnalytics { reportInstalled() } }
-        launch { sendAnalytics { reportEvents() } }
+    private fun attemptToSendAnalytics() = launch {
+        sendAnalytics { reportInstalled() }
+        sendAnalytics { reportEvents() }
     }
 
     private suspend fun sendAnalytics(send: suspend () -> Unit) {

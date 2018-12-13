@@ -13,6 +13,8 @@ import org.apache.http.client.config.AuthSchemes
 import org.apache.http.impl.client.BasicCredentialsProvider
 
 fun createHttpClient(baseUrl: Url): HttpClient =
+        // TODO request logging expected in 1.0.1 https://github.com/ktorio/ktor/issues/722#issuecomment-440162770
+        // TODO feature to show warning on 407: HttpStatusCode.ProxyAuthenticationRequired
         HttpClient(Apache) {
             followRedirects = true
 

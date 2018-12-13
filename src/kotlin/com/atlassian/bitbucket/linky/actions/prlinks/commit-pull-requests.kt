@@ -1,6 +1,5 @@
 package com.atlassian.bitbucket.linky.actions.prlinks
 
-import com.atlassian.bitbucket.cloud.rest.BitbucketCloud
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloudApi
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloudRestClientException
 import com.atlassian.bitbucket.cloud.rest.CommitHash
@@ -19,7 +18,6 @@ import com.atlassian.bitbucket.linky.coroutines.Background
 import com.atlassian.bitbucket.linky.coroutines.UI
 import com.atlassian.bitbucket.linky.gutter.DefaultGutterCommitDataProvider
 import com.atlassian.bitbucket.linky.gutter.GutterCommitDataProvider
-import com.atlassian.bitbucket.linky.hosting.baseUri
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.PullRequestFind
 import com.atlassian.bitbucket.linky.logger
 import com.atlassian.bitbucket.linky.repository.hasRevisionBeenPushed
@@ -174,9 +172,6 @@ open class FindCommitRelatedPullRequestsAction : CoroutineScope, DumbAwareAction
             }
         }
     }
-
-    private fun BitbucketCloud.installAddOnViewUrl(username: String, addOnKey: String) =
-            baseUri.resolve("/account/user/$username/addon-directory?addon=$addOnKey")
 }
 
 class FindCommitRelatedPullRequestsGutterActionProvider : AnnotationGutterActionProvider {
