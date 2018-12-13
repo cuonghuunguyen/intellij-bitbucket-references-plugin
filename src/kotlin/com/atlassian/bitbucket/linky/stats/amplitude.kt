@@ -16,7 +16,6 @@ import org.jetbrains.io.mandatory.NullCheckingFactory
 import java.io.IOException
 import java.time.Instant
 
-// TODO include linky version
 data class AmplitudeEvent(val deviceId: String,
                           val eventType: String,
                           val time: Instant,

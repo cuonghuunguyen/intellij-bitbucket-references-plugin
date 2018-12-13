@@ -73,7 +73,7 @@ class LinkyAnalyticsService(private val amplitudeClient: AmplitudeClient) : Appl
     private suspend fun reportInstalled() {
         val instance = service<LinkyInstanceState>()
         if (linkyVersion != instance.versionReported) {
-            val installedEvent = createEvent("InstalledVersion", eventProperties = mapOf("version" to linkyVersion))
+            val installedEvent = createEvent("InstalledVersion")
             amplitudeClient.sendEvents(listOf(installedEvent))
             instance.versionReported = linkyVersion
         }
@@ -98,18 +98,19 @@ class LinkyAnalyticsService(private val amplitudeClient: AmplitudeClient) : Appl
                             timestamp: Instant = Instant.now(),
                             eventProperties: Map<String, String> = mapOf(),
                             userProperties: Map<String, String> = mapOf()): AmplitudeEvent {
-        val appInfo = service<ApplicationInfo>()
-        return AmplitudeEvent(
-                deviceId = service<LinkyInstanceState>().instanceIdentifier,
-                eventType = eventType,
-                time = timestamp,
-                platform = ApplicationNamesInfo.getInstance().fullProductName,
-                appVersion = "${appInfo.fullVersion} ${appInfo.build.asString()}",
-                osName = SystemInfo.OS_NAME,
-                osVersion = SystemInfo.OS_VERSION,
-                eventProperties = eventProperties,
-                userProperties = userProperties
-        )
+        return with(service<ApplicationInfo>()) {
+            AmplitudeEvent(
+                    deviceId = service<LinkyInstanceState>().instanceIdentifier,
+                    eventType = eventType,
+                    time = timestamp,
+                    platform = ApplicationNamesInfo.getInstance().fullProductName,
+                    appVersion = linkyVersion,
+                    osName = SystemInfo.OS_NAME,
+                    osVersion = SystemInfo.OS_VERSION,
+                    eventProperties = eventProperties + Pair("platform_version", "$fullVersion ${build.asString()}"),
+                    userProperties = userProperties
+            )
+        }
     }
 }
 
