@@ -17,8 +17,7 @@ plugins {
 
 
 dependencies {
-    def bitbucket_cloud_rest_client_version = 'DEV'
-    def bitbucket_server_rest_client_version = 'DEV'
+    def bitbucket_rest_client_version = '3.0.0-b2'
     def commonmark_version = '0.10.0'
     def jetty_version = '9.4.7.v20170914'
     def junit_jupiter_version = '5.3.0'
@@ -28,8 +27,8 @@ dependencies {
 
     compile "com.atlassian.commonmark:commonmark:$commonmark_version"
     compile "org.eclipse.jetty:jetty-server:$jetty_version"
-    compile "org.bitbucket.dpenkin:bitbucket-cloud-rest-client:$bitbucket_cloud_rest_client_version", excludeSlf4jApi
-    compile "org.bitbucket.dpenkin:bitbucket-server-rest-client:$bitbucket_server_rest_client_version", excludeSlf4jApi
+    compile "org.bitbucket.dpenkin:bitbucket-cloud-rest-client:$bitbucket_rest_client_version", excludeSlf4jApi
+    compile "org.bitbucket.dpenkin:bitbucket-server-rest-client:$bitbucket_rest_client_version", excludeSlf4jApi
     compile "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
     compile "org.jetbrains.kotlin:kotlin-reflect:$kotlin_version"
     compile "io.ktor:ktor-client-apache:$ktor_version"

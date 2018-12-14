@@ -87,7 +87,6 @@ class DefaultBitbucketRestClientProvider(private val passwordSafe: PasswordSafe)
     }
 
     private fun saveOAuthTokens(cloud: BitbucketCloud, tokens: RefreshAndAccessTokens) {
-        // TODO Production and Staging override each other
         with(tokens) {
             val accessTokenWithExpiry =
                     "${accessToken.value}$ACCESS_TOKEN_EXPIRY_DELIMITER${accessToken.expiresAt.toEpochMilli()}"

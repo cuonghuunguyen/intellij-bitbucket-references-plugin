@@ -22,9 +22,11 @@ import kotlin.coroutines.CoroutineContext
 
 private val log = Logger.getInstance(Constants.LOGGER_NAME)
 
-// TODO set production delays
-private val REPORT_ANALYTICS_INITIAL_DELAY = Duration.ofSeconds(5)
-private val REPORT_ANALYTICS_DELAY = Duration.ofSeconds(5)
+// Slightly delay analytics after busy IDE startup time
+private val REPORT_ANALYTICS_INITIAL_DELAY = Duration.ofMinutes(1)
+// Stats are saved locally together with all configuration options,
+// so there's no need to report them frequently
+private val REPORT_ANALYTICS_DELAY = Duration.ofHours(1)
 
 class LinkyAnalyticsService(private val amplitudeClient: AmplitudeClient) : ApplicationComponent, CoroutineScope {
 

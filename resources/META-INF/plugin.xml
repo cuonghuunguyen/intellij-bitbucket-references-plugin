@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>com.atlassian.bitbucket.references</id>
     <name>Bitbucket Linky</name>
-    <version>5.2</version>
+    <version>6.0</version>
     <vendor email="dpenkin@atlassian.com"
             url="https://bitbucket.org/atlassianlabs/intellij-bitbucket-references-plugin">Atlassian Labs
     </vendor>
@@ -26,10 +26,12 @@
             enable only one for the VCS you are using.
         </p>
 
+        <br>
         <p>
             <strong>Please note that Linky is not officially supported by Atlassian.</strong>
         </p>
 
+        <br>
         <p>
             Linky provides the following actions in your project:
         </p>
@@ -119,6 +121,17 @@
             trigger this action for the first time. OAuth refresh and access tokens will be saved in your IDE's preferred password storage.
         </p>
 
+        <br>
+        <p>
+            <strong>Usage stats</strong>
+            <br>
+            Bitbucket Linky collects information about your usage of the features it provides and reports this information
+            back to the author of the plugin via Amplitude. This information is used to get insights on how Linky is used
+            so that it can be improved to provide better value in the future. This information is anonymous and doesn't
+            contain any personal data.
+        </p>
+
+        <br>
         <p>
             <strong>Contributors</strong>
             <br>
@@ -127,6 +140,18 @@
     ]]></description>
 
     <change-notes><![CDATA[
+      <p>
+        <strong>6.0:</strong> released on 14.12.2018
+        <ul>
+          <li>
+            <strong>Change:</strong> Improve generated links rich text to use selected text when it's useful
+            <strong>Change:</strong> Integrate with the new related PR lookup service
+            <strong>Fix:</strong> Respect IDE proxy settings when making requests
+            <strong>Fix:</strong> Show SSL certificate review dialog when got one which is signed by an unknown Certificate Authority
+            <strong>New:</strong> Report anonymous usage statistics (version install & upgrade, actions triggered)
+          </li>
+        </ul>
+      </p>
       <p>
         <strong>5.2:</strong> released on 09.10.2018
         <ul>
