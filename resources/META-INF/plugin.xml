@@ -471,6 +471,9 @@
         <applicationService serviceInterface="com.atlassian.bitbucket.linky.hosting.BitbucketServerRegistry"
                             serviceImplementation="com.atlassian.bitbucket.linky.hosting.DefaultBitbucketServerRegistry"/>
 
+        <applicationService serviceInterface="com.atlassian.bitbucket.linky.rest.BitbucketRestClientProvider"
+                            serviceImplementation="com.atlassian.bitbucket.linky.rest.DefaultBitbucketRestClientProvider"/>
+
         <applicationService serviceInterface="com.atlassian.bitbucket.linky.discovery.BitbucketCloudProbe"
                             serviceImplementation="com.atlassian.bitbucket.linky.discovery.DefaultBitbucketCloudProbe"/>
         <applicationService serviceInterface="com.atlassian.bitbucket.linky.discovery.BitbucketServerProbe"
@@ -517,8 +520,6 @@
         <projectService serviceInterface="com.atlassian.bitbucket.linky.repository.RepositorySettings"
                         serviceImplementation="com.atlassian.bitbucket.linky.repository.DefaultRepositorySettings"/>
 
-        <projectService serviceInterface="com.atlassian.bitbucket.linky.rest.BitbucketRestClientProvider"
-                        serviceImplementation="com.atlassian.bitbucket.linky.rest.DefaultBitbucketRestClientProvider"/>
         <projectService serviceInterface="com.atlassian.bitbucket.linky.rest.oauth.BitbucketCloudOAuthConfigurer"
                         serviceImplementation="com.atlassian.bitbucket.linky.rest.oauth.DefaultBitbucketCloudOAuthConfigurer"/>
 

@@ -7,7 +7,6 @@ import com.atlassian.bitbucket.linky.UriScheme.SSH
 import com.atlassian.bitbucket.linky.rest.BitbucketRestClientProvider
 import com.atlassian.bitbucket.server.rest.BitbucketServer
 import com.atlassian.bitbucket.server.rest.BitbucketServerRestClientException
-import com.intellij.openapi.components.service
 import com.intellij.openapi.diagnostic.Logger
 import io.ktor.http.URLBuilder
 import io.ktor.http.URLProtocol
@@ -27,7 +26,7 @@ interface BitbucketServerProbe {
                                      detectedApplicationPath: String): BitbucketServer?
 }
 
-class DefaultBitbucketServerProbe : BitbucketServerProbe {
+class DefaultBitbucketServerProbe(private val restClientProvider: BitbucketRestClientProvider) : BitbucketServerProbe {
 
     override suspend fun probeBitbucketServer(detectedScheme: UriScheme,
                                               detectedHost: String,
@@ -71,7 +70,6 @@ class DefaultBitbucketServerProbe : BitbucketServerProbe {
     private suspend fun probe(url: Url): BitbucketServer? = coroutineScope {
         log.debug("Probing for Bitbucket Server at '$url")
         try {
-            val restClientProvider = service<BitbucketRestClientProvider>()
             val server = BitbucketServer(url)
             val api = restClientProvider.bitbucketServerRestClient(server, false)
 
