@@ -83,7 +83,6 @@ class LinkyAnalyticsService(private val amplitudeClient: AmplitudeClient) : Appl
 
     private suspend fun reportEvents() {
         val statsService = service<UsageLog>() as MutableUsageLog
-        // TODO check consent
         val events = statsService.getEvents()
         // Amplitude allows no more than 10 events per second for a given user
         events.chunked(10)
