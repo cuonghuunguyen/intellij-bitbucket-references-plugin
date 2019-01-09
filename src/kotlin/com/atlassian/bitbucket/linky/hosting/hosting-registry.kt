@@ -12,7 +12,6 @@ import com.intellij.openapi.components.PersistentStateComponent
 import com.intellij.openapi.components.State
 import com.intellij.openapi.components.Storage
 import org.jdom.Element
-import java.util.*
 import java.util.function.Function
 
 @State(name = "BitbucketCloudRegistry", storages = [
@@ -92,22 +91,23 @@ class DefaultBitbucketServerRegistry : BitbucketServerRegistry, PersistentStateC
             Element("BitbucketServerRegistry").apply {
                 addContent(Element("instances").apply {
                     lookupMap.values
-                            .sortedBy { it.baseUrl.toString() }
+                            .sortedBy { it.uuid }
                             .forEach { server ->
                                 addContent(Element("instance").apply {
+                                    setAttribute("uuid", server.uuid.toString())
                                     setAttribute("baseUri", server.baseUrl.toString())
                                 })
                             }
                 })
                 addContent(Element("lookup").apply {
                     lookupMap.toSortedMap()
-                            .forEach { e ->
+                            .forEach { (coordinates, bitbucket) ->
                                 addContent(Element("record").apply {
-                                    setAttribute("scheme", e.key.scheme.toString())
-                                    setAttribute("hostname", e.key.hostname)
-                                    setAttribute("port", e.key.port.toString())
-                                    setAttribute("path", e.key.path)
-                                    setAttribute("uuid", e.value.uuid.toString())
+                                    setAttribute("scheme", coordinates.scheme.toString())
+                                    setAttribute("hostname", coordinates.hostname)
+                                    setAttribute("port", coordinates.port.toString())
+                                    setAttribute("path", coordinates.path)
+                                    setAttribute("uuid", bitbucket.uuid.toString())
                                 })
                             }
                 })
