@@ -48,7 +48,9 @@ class DefaultBitbucketCloudOAuthConfigurer(private val restClientProvider: Bitbu
             deferred.await()
         }
 
-        restClientProvider.bitbucketCloudOAuthClient(cloud).requestOAuthTokens(authorizationCode)
+        restClientProvider.bitbucketCloudOAuthClient(cloud).use {
+            it.requestOAuthTokens(authorizationCode)
+        }
     }
 }
 

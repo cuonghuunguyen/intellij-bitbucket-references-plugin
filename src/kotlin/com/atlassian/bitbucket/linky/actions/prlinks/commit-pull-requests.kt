@@ -90,7 +90,9 @@ open class FindCommitRelatedPullRequestsAction : CoroutineScope, DumbAwareAction
                 val prPanel = showRelatedPullRequestsToolWindow(project, revision)
                 launch(Background) {
                     try {
-                        val prList = fetchAllRelatedPullRequests(restClient, owner, slug, revision)
+                        val prList = restClient.use {
+                            fetchAllRelatedPullRequests(restClient, owner, slug, revision)
+                        }
                         launch(UI) { prPanel.showPullRequests(prList.sortedBy { it.id }) }
                     } catch (e: BitbucketCloudRestClientException) {
                         showError(cloudRepository, prPanel, revision, e)

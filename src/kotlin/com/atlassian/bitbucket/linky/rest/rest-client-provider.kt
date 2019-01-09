@@ -31,7 +31,7 @@ class DefaultBitbucketRestClientProvider(private val passwordSafe: PasswordSafe)
             BitbucketCloudOAuthApi {
                 instance = cloud
                 consumer = cloud.oAuthConsumer
-                httpClient = createHttpClient(cloud.baseUrl)
+                httpClient { createHttpClient(cloud.baseUrl) }
                 onOAuthTokensUpdate = { saveOAuthTokens(cloud, it) }
             }
 
@@ -47,7 +47,7 @@ class DefaultBitbucketRestClientProvider(private val passwordSafe: PasswordSafe)
         return BitbucketCloudApi {
             instance = cloud
             authentication = auth
-            httpClient = createHttpClient(cloud.apiBaseUrl)
+            httpClient { createHttpClient(cloud.apiBaseUrl) }
         }
     }
 
@@ -61,7 +61,7 @@ class DefaultBitbucketRestClientProvider(private val passwordSafe: PasswordSafe)
         return BitbucketServerApi {
             instance = server
             authentication = auth
-            httpClient = createHttpClient(server.apiBaseUrl)
+            httpClient { createHttpClient(server.apiBaseUrl) }
         }
     }
 

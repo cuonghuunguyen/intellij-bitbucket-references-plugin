@@ -50,10 +50,12 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
                     val cloudAuthHelper = project.service<CloudAuthenticator>()
                     runBlocking {
                         cloudAuthHelper(cloud, "create snippet") { restClient ->
-                            val createSnippet = restClient.snippets()
-                                    .create()
-                                    .withAccess(if (isPrivate) PRIVATE else PUBLIC)
-                                    .withScm(scm)
+                            val createSnippet = restClient.use {
+                                it.snippets()
+                                        .create()
+                                        .withAccess(if (isPrivate) PRIVATE else PUBLIC)
+                                        .withScm(scm)
+                            }
                             title?.let { createSnippet.withTitle(it) }
 
                             context.apply {

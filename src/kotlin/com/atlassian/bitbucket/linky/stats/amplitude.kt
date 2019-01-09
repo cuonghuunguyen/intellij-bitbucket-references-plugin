@@ -48,18 +48,18 @@ class DefaultAmplitudeClient : AmplitudeClient {
             append("event", events.joinToString(separator = ",", prefix = "[", postfix = "]", transform = { gson.toJson(it) }))
         }
 
-        val client = createHttpClient(AMPLITUDE_API_URL)
-
-        try {
-            val response = withContext(IO) {
-                client.submitForm<HttpResponse>(AMPLITUDE_API_URL, formData)
+        createHttpClient(AMPLITUDE_API_URL).use { client ->
+            try {
+                val response = withContext(IO) {
+                    client.submitForm<HttpResponse>(AMPLITUDE_API_URL, formData)
+                }
+                val status = response.status
+                if (!status.isSuccess()) {
+                    throw AmplitudeException("Got ${status.value} error response from Amplitude: ${status.description}")
+                }
+            } catch (e: IOException) {
+                throw AmplitudeException("Failed to request Amplitude", e)
             }
-            val status = response.status
-            if (!status.isSuccess()) {
-                throw AmplitudeException("Got ${status.value} error response from Amplitude: ${status.description}")
-            }
-        } catch (e: IOException) {
-            throw AmplitudeException("Failed to request Amplitude", e)
         }
     }
 }

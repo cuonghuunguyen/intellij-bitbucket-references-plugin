@@ -12,12 +12,15 @@ import io.ktor.http.URLBuilder
 import io.ktor.http.URLProtocol
 import io.ktor.http.Url
 import kotlinx.coroutines.TimeoutCancellationException
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withTimeout
+import org.apache.http.ProtocolException
 import java.time.Duration
+import java.time.Instant
+import javax.net.ssl.SSLException
 
 private val log = Logger.getInstance(LOGGER_NAME)
 private val probeTimeout = Duration.ofSeconds(10)
+private val probeRetryTimeout = Duration.ofHours(1)
 
 interface BitbucketServerProbe {
     suspend fun probeBitbucketServer(detectedScheme: UriScheme,
@@ -27,6 +30,11 @@ interface BitbucketServerProbe {
 }
 
 class DefaultBitbucketServerProbe(private val restClientProvider: BitbucketRestClientProvider) : BitbucketServerProbe {
+
+    // URLs to never retry probing. It is not persisted because
+    // we can't be sure things don't change in the outer world.
+    private val blackList = mutableSetOf<Url>()
+    private val probeTimestamps = mutableMapOf<Url, Instant>()
 
     override suspend fun probeBitbucketServer(detectedScheme: UriScheme,
                                               detectedHost: String,
@@ -67,25 +75,34 @@ class DefaultBitbucketServerProbe(private val restClientProvider: BitbucketRestC
         }
     }
 
-    private suspend fun probe(url: Url): BitbucketServer? = coroutineScope {
-        log.debug("Probing for Bitbucket Server at '$url")
-        try {
-            val server = BitbucketServer(url)
-            val api = restClientProvider.bitbucketServerRestClient(server, false)
-
-            withTimeout(probeTimeout.toMillis()) {
-                api.testConnectivity().unauthenticatedResource()
-                server
+    private suspend fun probe(url: Url): BitbucketServer? = when {
+        blackList.contains(url) -> null
+        probeTimestamps.getOrDefault(url, Instant.ofEpochMilli(0))
+                .isAfter(Instant.now().minus(probeRetryTimeout)) -> null
+        else -> {
+            log.debug("Probing for Bitbucket Server at '$url")
+            try {
+                val server = BitbucketServer(url)
+                probeTimestamps[url] = Instant.now()
+                withTimeout(probeTimeout.toMillis()) {
+                    restClientProvider.bitbucketServerRestClient(server, false).use {
+                        it.testConnectivity().unauthenticatedResource()
+                        server
+                    }
+                }
+            } catch (e: BitbucketServerRestClientException) {
+                if (e.cause is SSLException || e.cause is ProtocolException) {
+                    blackList.add(url)
+                }
+                log.debug("Didn't find Bitbucket Server at candidate url '$url'", e)
+                null
+            } catch (e: TimeoutCancellationException) {
+                log.debug("Timeout [${probeTimeout.seconds}s] exceeded while trying Bitbucket Server candidate url '$url'")
+                null
+            } catch (e: Throwable) {
+                log.error(e)
+                null
             }
-        } catch (e: BitbucketServerRestClientException) {
-            log.debug("Didn't find Bitbucket Server at candidate url '$url'", e)
-            null
-        } catch (e: TimeoutCancellationException) {
-            log.debug("Timeout [${probeTimeout.seconds}s] exceeded while trying Bitbucket Server candidate url '$url'")
-            null
-        } catch (e: Throwable) {
-            log.error(e)
-            null
         }
     }
 }
