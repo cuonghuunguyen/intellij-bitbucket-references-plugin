@@ -1,9 +1,14 @@
 package com.atlassian.bitbucket.linky.utils
 
+import com.atlassian.bitbucket.linky.Constants
+import com.google.common.util.concurrent.ThreadFactoryBuilder
+import com.intellij.openapi.diagnostic.Logger
 import com.intellij.util.net.HttpConfigurable
 import com.intellij.util.net.ssl.CertificateManager
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.apache.Apache
+import io.ktor.client.features.logging.LogLevel
+import io.ktor.client.features.logging.Logging
 import io.ktor.http.Url
 import org.apache.http.HttpHost
 import org.apache.http.auth.AuthScope
@@ -12,15 +17,32 @@ import org.apache.http.auth.UsernamePasswordCredentials
 import org.apache.http.client.config.AuthSchemes
 import org.apache.http.impl.client.BasicCredentialsProvider
 
+typealias KtorLogger = io.ktor.client.features.logging.Logger
+
+private val log = Logger.getInstance(Constants.LOGGER_NAME)
+
 fun createHttpClient(baseUrl: Url): HttpClient =
-// TODO request logging expected in 1.0.1 https://github.com/ktorio/ktor/issues/722#issuecomment-440162770
 // TODO feature to show warning on 407: HttpStatusCode.ProxyAuthenticationRequired
         HttpClient(Apache) {
             followRedirects = true
 
+            install(Logging) {
+                level = if (log.isDebugEnabled) LogLevel.BODY else LogLevel.INFO
+                logger = object : KtorLogger {
+                    override fun log(message: String) {
+                        log.info(message)
+                    }
+                }
+            }
+
             engine {
                 sslContext = CertificateManager.getInstance().sslContext
                 customizeClient {
+                    setThreadFactory(ThreadFactoryBuilder()
+                            .setNameFormat("bitbucket-linky-http-client-%d")
+                            .setDaemon(true)
+                            .build())
+
                     // Setup algorithm copied from com.intellij.util.net.IdeHttpClientHelpers.ApacheHttpClient4
                     val httpConfig = HttpConfigurable.getInstance()
                     if (httpConfig.USE_HTTP_PROXY && httpConfig.isHttpProxyEnabledForUrl(baseUrl.toString())) {
