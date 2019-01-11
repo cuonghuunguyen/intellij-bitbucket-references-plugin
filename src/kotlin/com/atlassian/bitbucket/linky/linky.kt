@@ -71,7 +71,6 @@ class CloudLinky(private val cloud: BitbucketRepository.Cloud,
     override fun getCommitViewUri(commitReference: Revision, linkyFile: LinkyFile, lineNumber: Int): URI =
             URLBuilder().apply {
                 takeFrom(cloud.baseUri.resolve("commits/$commitReference"))
-                takeFrom(URI.create(""))
                 val blame = linkyFile.blameLine(lineNumber)
                 if (blame != null) {
                     val (file, line) = blame

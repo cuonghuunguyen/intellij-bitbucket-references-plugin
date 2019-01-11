@@ -12,6 +12,7 @@ import com.intellij.openapi.project.Project
 import git4idea.commands.Git
 import git4idea.commands.GitCommand
 import git4idea.commands.GitLineHandler
+import git4idea.config.GitVcsApplicationSettings
 import git4idea.util.StringScanner
 import org.zmlx.hg4idea.execution.HgCommandExecutor
 
@@ -51,8 +52,9 @@ class GitLineBlamer(private val project: Project) : LineBlamer {
         val handler = GitLineHandler(project, linkyFile.repository.root, GitCommand.BLAME)
         handler.setStderrSuppressed(true)
         handler.charset = linkyFile.virtualFile.charset
-        // git blame -p -L51,+1 -M -n -w revision_number -- path/to/the/virtualFile.txt
-        handler.addParameters("--porcelain", "-L$lineNumber,+1", "-M", "-n", "-w", linkyFile.revision)
+        // TODO 2018.3 GitVcsApplicationSettings.getInstance().getAnnotateDetectMovementsOption() == INNER -> -M, == OUTER => -C, otherwise nothing
+        // git blame -p -L51,+1 -n -w revision_number -- path/to/the/virtualFile.txt
+        handler.addParameters("--porcelain", "-L$lineNumber,+1", "-n", "-w", linkyFile.revision)
         handler.endOptions()
         handler.addParameters(linkyFile.relativePath)
         return handler
