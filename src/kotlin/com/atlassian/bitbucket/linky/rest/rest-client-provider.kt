@@ -87,12 +87,11 @@ class DefaultBitbucketRestClientProvider(private val passwordSafe: PasswordSafe)
     }
 
     private fun saveOAuthTokens(cloud: BitbucketCloud, tokens: RefreshAndAccessTokens) {
-        with(tokens) {
-            val accessTokenWithExpiry =
-                    "${accessToken.value}$ACCESS_TOKEN_EXPIRY_DELIMITER${accessToken.expiresAt.toEpochMilli()}"
-            passwordSafe.set(credentialsAttributes(cloud),
-                    Credentials(cloud.name, "$refreshToken$TOKENS_DELIMITER$accessTokenWithExpiry"))
-        }
+        val (refreshToken, accessToken) = tokens
+        val accessTokenWithExpiry =
+                "${accessToken.value}$ACCESS_TOKEN_EXPIRY_DELIMITER${accessToken.expiresAt.toEpochMilli()}"
+        passwordSafe.set(credentialsAttributes(cloud),
+                Credentials(cloud.name, "$refreshToken$TOKENS_DELIMITER$accessTokenWithExpiry"))
     }
 }
 

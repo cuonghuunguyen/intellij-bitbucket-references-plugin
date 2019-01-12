@@ -49,23 +49,23 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
                 override fun run(indicator: ProgressIndicator) {
                     val cloudAuthHelper = project.service<CloudAuthenticator>()
                     runBlocking {
-                        cloudAuthHelper(cloud, "create snippet") { restClient ->
-                            val createSnippet = restClient.use {
-                                it.snippets()
-                                        .create()
-                                        .withAccess(if (isPrivate) PRIVATE else PUBLIC)
-                                        .withScm(scm)
-                            }
+                        cloudAuthHelper(cloud, "create snippet") {
+                            val createSnippet = it.snippets()
+                                    .create()
+                                    .withAccess(if (isPrivate) PRIVATE else PUBLIC)
+                                    .withScm(scm)
                             title?.let { createSnippet.withTitle(it) }
 
-                            context.apply {
+                            with(context) {
                                 ReadAction.run<Exception> {
                                     when {
                                         editor != null -> createSnippet.withFile(file?.name
                                                 ?: "file", selectedTextSnippet(editor).byteInputStream())
                                         files.isNotEmpty() -> files
-                                                .flatMap { it.snippetHunks(project, "") }
-                                                .forEach { (name, inputStream) -> createSnippet.withFile(name, inputStream) }
+                                                .flatMap { f -> f.snippetHunks(project, "") }
+                                                .forEach { (name, inputStream) ->
+                                                    createSnippet.withFile(name, inputStream)
+                                                }
                                         file != null -> createSnippet.withFile(file.name, file.inputStream)
                                     }
                                 }

@@ -18,7 +18,7 @@ private val log = logger()
 interface CloudAuthenticator {
     suspend operator fun invoke(cloud: BitbucketCloud,
                                 actionDescription: String,
-                                action: (BitbucketCloudApi) -> Unit)
+                                action: suspend (BitbucketCloudApi) -> Unit)
 }
 
 class DefaultCloudAuthenticator(private val project: Project,
@@ -27,10 +27,12 @@ class DefaultCloudAuthenticator(private val project: Project,
 
     override suspend operator fun invoke(cloud: BitbucketCloud,
                                          actionDescription: String,
-                                         action: (BitbucketCloudApi) -> Unit) {
-        fun invokeAction() {
-            val restClient = restClientProvider.bitbucketCloudRestClient(cloud, true)
-            action(restClient)
+                                         action: suspend (BitbucketCloudApi) -> Unit) {
+        suspend fun invokeAction() {
+            restClientProvider.bitbucketCloudRestClient(cloud, true)
+                    .use { restClient ->
+                        action(restClient)
+                    }
         }
 
         try {
