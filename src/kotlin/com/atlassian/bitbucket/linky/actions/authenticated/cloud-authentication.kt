@@ -2,11 +2,13 @@ package com.atlassian.bitbucket.linky.actions.authenticated
 
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloud
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloudApi
+import com.atlassian.bitbucket.cloud.rest.oauth.OAuthNotConfiguredException
 import com.atlassian.bitbucket.linky.logger
 import com.atlassian.bitbucket.linky.rest.BitbucketAuthenticationException
 import com.atlassian.bitbucket.linky.rest.BitbucketRestClientProvider
 import com.atlassian.bitbucket.linky.rest.oauth.BitbucketCloudOAuthConfigurer
 import com.atlassian.bitbucket.linky.rest.oauth.OAuthCallbackException
+import com.google.common.base.Throwables
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.MessageDialogBuilder
@@ -35,13 +37,27 @@ class DefaultCloudAuthenticator(private val project: Project,
                     }
         }
 
-        try {
-            invokeAction()
-        } catch (e: BitbucketAuthenticationException) {
+        suspend fun handleOAuthConfigurationError(e: Exception) {
             log.debug(e.message)
             // This time we allow potential authentication error to bubble up
             if (configureOAuth(cloud, actionDescription)) {
                 invokeAction()
+            }
+        }
+
+        try {
+            invokeAction()
+        } catch (e: BitbucketAuthenticationException) {
+            handleOAuthConfigurationError(e)
+        } catch (e: OAuthNotConfiguredException) {
+            handleOAuthConfigurationError(e)
+        } catch (e: Exception) {
+            // TODO https://github.com/Kotlin/kotlinx.coroutines/issues/933
+            val rootCause = Throwables.getRootCause(e)
+            if (rootCause is OAuthNotConfiguredException) {
+                handleOAuthConfigurationError(rootCause)
+            } else {
+                throw e
             }
         }
     }
