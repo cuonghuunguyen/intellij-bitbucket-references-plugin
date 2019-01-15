@@ -12,6 +12,8 @@ It adds following IDE actions for projects hosted on Bitbucket:
 * copy Bitbucket link to the selected commit
 * open selected commit in Bitbucket in your Browser
 * open _Create pull request_ form in Bitbucket for current branch (`Ctrl+Shift+X,P` on Windows / `Cmd+Shift+X,P` on Mac)
+* create Snippet in Bitbucket Cloud (`Ctrl+Shift+X,S` on Windows / `Cmd+Shift+X,S` on Mac)
+* look up Pull Requests which included the given commit
 
 Bitbucket Linky supports both **Bitbucket Cloud** and **Bitbucket Server** (formerly known as **Stash**).
                 
