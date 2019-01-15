@@ -3,6 +3,7 @@ package com.atlassian.bitbucket.linky.actions.authenticated
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloud
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloudApi
 import com.atlassian.bitbucket.cloud.rest.oauth.OAuthNotConfiguredException
+import com.atlassian.bitbucket.cloud.rest.oauth.OAuthAccessTokenLateRefreshException
 import com.atlassian.bitbucket.linky.logger
 import com.atlassian.bitbucket.linky.rest.BitbucketAuthenticationException
 import com.atlassian.bitbucket.linky.rest.BitbucketRestClientProvider
@@ -51,6 +52,9 @@ class DefaultCloudAuthenticator(private val project: Project,
             handleOAuthConfigurationError(e)
         } catch (e: OAuthNotConfiguredException) {
             handleOAuthConfigurationError(e)
+        } catch (e: OAuthAccessTokenLateRefreshException) {
+            // Access token refreshed, but request can't be retried automatically due to non-empty body, so retry here
+            invokeAction()
         } catch (e: Exception) {
             // TODO https://github.com/Kotlin/kotlinx.coroutines/issues/933
             val rootCause = Throwables.getRootCause(e)
