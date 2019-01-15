@@ -1,31 +1,22 @@
 package com.atlassian.bitbucket.linky.actions.prlinks
 
-import com.atlassian.bitbucket.cloud.rest.BitbucketCloudApi
-import com.atlassian.bitbucket.cloud.rest.BitbucketCloudRestClientException
-import com.atlassian.bitbucket.cloud.rest.CommitHash
 import com.atlassian.bitbucket.cloud.rest.commit.PullRequestLinksIndexingException
 import com.atlassian.bitbucket.cloud.rest.commit.PullRequestLinksNotEnabledException
 import com.atlassian.bitbucket.cloud.rest.oauth.OAuthNotConfiguredException
-import com.atlassian.bitbucket.cloud.rest.pagination.CloudPage
-import com.atlassian.bitbucket.cloud.rest.pullrequest.PullRequest
 import com.atlassian.bitbucket.linky.BitbucketRepository
 import com.atlassian.bitbucket.linky.Revision
 import com.atlassian.bitbucket.linky.actions.LinkyCommitActionContext
 import com.atlassian.bitbucket.linky.actions.LinkyFileActionContext
-import com.atlassian.bitbucket.linky.actions.authenticated.CloudAuthenticator
 import com.atlassian.bitbucket.linky.actions.linkyActionContext
-import com.atlassian.bitbucket.linky.coroutines.Background
+import com.atlassian.bitbucket.linky.actions.logActionUsage
 import com.atlassian.bitbucket.linky.coroutines.UI
 import com.atlassian.bitbucket.linky.gutter.DefaultGutterCommitDataProvider
 import com.atlassian.bitbucket.linky.gutter.GutterCommitDataProvider
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.PullRequestFind
 import com.atlassian.bitbucket.linky.logger
 import com.atlassian.bitbucket.linky.repository.hasRevisionBeenPushed
-import com.atlassian.bitbucket.linky.stats.UsageLog
-import com.atlassian.bitbucket.linky.stats.cloudEventAttributes
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
-import com.intellij.openapi.components.service
 import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vcs.annotate.AnnotationGutterActionProvider
@@ -37,7 +28,6 @@ import com.intellij.ui.content.Content
 import com.intellij.ui.content.ContentFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import java.io.IOException
 import kotlin.coroutines.CoroutineContext
@@ -47,7 +37,7 @@ private val log = logger()
 open class FindCommitRelatedPullRequestsAction : CoroutineScope, DumbAwareAction(
         "Find related Pull Requests", "Find Pull Requests that reviewed the selected commit", PullRequestFind) {
 
-    override val coroutineContext: CoroutineContext get() = Background
+    override val coroutineContext: CoroutineContext get() = UI
 
     override fun update(event: AnActionEvent) {
         val repositoryRevision = getBitbucketRepositoryRevision(event)
@@ -55,18 +45,14 @@ open class FindCommitRelatedPullRequestsAction : CoroutineScope, DumbAwareAction
             event.presentation.isEnabledAndVisible = false
         } else {
             val (bbRepo, revision) = repositoryRevision
-            event.presentation.isEnabledAndVisible =
-                    bbRepo is BitbucketRepository.Cloud &&
-                    bbRepo.repository.hasRevisionBeenPushed(revision)
+            event.presentation.isEnabledAndVisible = bbRepo.repository.hasRevisionBeenPushed(revision)
         }
     }
 
     override fun actionPerformed(event: AnActionEvent) {
         val (bitbucketRepository, revision) = getBitbucketRepositoryRevision(event) ?: return
-        if (bitbucketRepository is BitbucketRepository.Cloud) {
-            showPullRequestsForCommit(bitbucketRepository, revision)
-            service<UsageLog>().event("FindRelatedPullRequests", event.place, cloudEventAttributes)
-        }
+        showPullRequestsForCommit(bitbucketRepository, revision)
+        logActionUsage("FindRelatedPullRequests", event.place, bitbucketRepository)
     }
 
     internal open fun getBitbucketRepositoryRevision(event: AnActionEvent): Pair<BitbucketRepository, Revision>? {
@@ -79,55 +65,44 @@ open class FindCommitRelatedPullRequestsAction : CoroutineScope, DumbAwareAction
         }
     }
 
-    @UseExperimental(ExperimentalCoroutinesApi::class)
-    private fun showPullRequestsForCommit(cloudRepository: BitbucketRepository.Cloud, revision: Revision) = launch(UI) {
-        with(cloudRepository) {
-            val project = repository.project
-            val cloud = hosting
+    private suspend fun getRelatedPullRequests(repository: BitbucketRepository, revision: Revision) =
+            try {
+                when (repository) {
+                    is BitbucketRepository.Cloud -> fetchRelatedPullRequests(repository, revision)
+                    is BitbucketRepository.Server -> fetchRelatedPullRequests(repository, revision)
+                }
+            } catch (e: Exception) {
+                throw FetchRelatedPullRequestsException(e)
+            }
 
-            val cloudAuthHelper = project.service<CloudAuthenticator>()
-            cloudAuthHelper(cloud, "list related pull requests") { restClient ->
+    @UseExperimental(ExperimentalCoroutinesApi::class)
+    private fun showPullRequestsForCommit(repository: BitbucketRepository, revision: Revision) {
+        launch {
+            val project = repository.repository.project
+            // TODO show progress bar
+            val pullRequests = try {
+                getRelatedPullRequests(repository, revision)
+            } catch (e: FetchRelatedPullRequestsException) {
                 val prPanel = showRelatedPullRequestsToolWindow(project, revision)
-                launch(Background) {
-                    try {
-                        val prList = fetchAllRelatedPullRequests(restClient, owner, slug, revision)
-                        launch(UI) { prPanel.showPullRequests(prList.sortedBy { it.id }) }
-                    } catch (e: BitbucketCloudRestClientException) {
-                        showError(cloudRepository, prPanel, revision, e)
-                    }
-                }.join()
+                showError(repository, prPanel, revision, e.cause)
+                null
+            }
+
+            if (pullRequests != null) {
+                val prPanel = showRelatedPullRequestsToolWindow(project, revision)
+                prPanel.showPullRequests(pullRequests.sortedBy { it.id })
             }
         }
     }
-
-    private suspend fun fetchAllRelatedPullRequests(client: BitbucketCloudApi,
-                                                    owner: String,
-                                                    slug: String,
-                                                    commit: CommitHash): List<PullRequest> = coroutineScope {
-        fetchAll(
-                client,
-                client.repository(owner, slug).commit(commit).pagePullRequests(),
-                mutableListOf())
-    }
-
-    private tailrec suspend fun fetchAll(client: BitbucketCloudApi,
-                                         page: CloudPage<PullRequest>?,
-                                         pullRequests: MutableList<PullRequest>): MutableList<PullRequest> =
-            when (page) {
-                null -> pullRequests
-                else -> fetchAll(client, client.nextPage(page), pullRequests.apply { addAll(page.items) })
-            }
 
     private fun showRelatedPullRequestsToolWindow(project: Project, revision: Revision): CommitPullRequestsPanel {
         val vcsToolWindow = ToolWindowManager.getInstance(project).getToolWindow(ToolWindowId.VCS)
         val (commitPullRequestsPanel, content) = vcsToolWindow.getOrCreatePullRequestsPanel(revision)
 
-        launch(UI) {
-            commitPullRequestsPanel.showLoading()
-            vcsToolWindow.contentManager.setSelectedContent(content, true)
-            if (vcsToolWindow.isActive.not()) {
-                vcsToolWindow.activate(null)
-            }
+        commitPullRequestsPanel.showLoading()
+        vcsToolWindow.contentManager.setSelectedContent(content, true)
+        if (vcsToolWindow.isActive.not()) {
+            vcsToolWindow.activate(null)
         }
 
         return commitPullRequestsPanel
@@ -144,32 +119,30 @@ open class FindCommitRelatedPullRequestsAction : CoroutineScope, DumbAwareAction
             val commitPullRequestsPanel = CommitPullRequestsPanel(contentManager)
             val content = ContentFactory.SERVICE.getInstance()
                     .createContent(commitPullRequestsPanel, tabTitle, true)
-            launch(UI) { contentManager.addContent(content) }
+            contentManager.addContent(content)
             commitPullRequestsPanel to content
         }
     }
 
-    private fun <E : BitbucketCloudRestClientException> showError(repository: BitbucketRepository.Cloud,
-                                                                  prPanel: CommitPullRequestsPanel,
-                                                                  revision: Revision,
-                                                                  error: E) {
+    private fun <E : Throwable> showError(repository: BitbucketRepository,
+                                          prPanel: CommitPullRequestsPanel,
+                                          revision: Revision,
+                                          error: E) {
         // TODO timeout
-        launch(UI) {
-            when (error) {
-                is PullRequestLinksIndexingException -> prPanel.showPullRequestsAreBeingIndexed()
-                is PullRequestLinksNotEnabledException -> prPanel.showPullRequestsNeedToBeIndexed(repository, revision)
-                is OAuthNotConfiguredException -> {
-                    prPanel.showAuthenticationRequiredError()
-                    throw error
-                }
-                is IOException -> {
-                    log.warn("Failed to fetch related Pull Requests for $repository", error)
-                    prPanel.showNetworkError()
-                }
-                else -> {
-                    log.error("Failed to fetch related Pull Requests for $repository", error)
-                    prPanel.showGenericError()
-                }
+        when (error) {
+            is PullRequestLinksIndexingException -> prPanel.showPullRequestsAreBeingIndexed()
+            is PullRequestLinksNotEnabledException -> prPanel.showPullRequestsNeedToBeIndexed(repository as BitbucketRepository.Cloud, revision)
+            is OAuthNotConfiguredException -> {
+                prPanel.showAuthenticationRequiredError()
+                throw error
+            }
+            is IOException -> {
+                log.warn("Failed to fetch related Pull Requests for $repository", error)
+                prPanel.showNetworkError()
+            }
+            else -> {
+                log.error("Failed to fetch related Pull Requests for $repository", error)
+                prPanel.showGenericError()
             }
         }
     }
@@ -187,3 +160,5 @@ class FindCommitRelatedPullRequestsGutterActionProvider : AnnotationGutterAction
                 }
             }
 }
+
+private class FetchRelatedPullRequestsException(override val cause: Throwable) : RuntimeException(cause)

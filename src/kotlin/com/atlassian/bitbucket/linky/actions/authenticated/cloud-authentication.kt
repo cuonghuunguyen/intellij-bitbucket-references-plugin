@@ -2,8 +2,8 @@ package com.atlassian.bitbucket.linky.actions.authenticated
 
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloud
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloudApi
-import com.atlassian.bitbucket.cloud.rest.oauth.OAuthNotConfiguredException
 import com.atlassian.bitbucket.cloud.rest.oauth.OAuthAccessTokenLateRefreshException
+import com.atlassian.bitbucket.cloud.rest.oauth.OAuthNotConfiguredException
 import com.atlassian.bitbucket.linky.logger
 import com.atlassian.bitbucket.linky.rest.BitbucketAuthenticationException
 import com.atlassian.bitbucket.linky.rest.BitbucketRestClientProvider
@@ -19,34 +19,44 @@ import java.util.concurrent.atomic.AtomicReference
 private val log = logger()
 
 interface CloudAuthenticator {
-    suspend operator fun invoke(cloud: BitbucketCloud,
-                                actionDescription: String,
-                                action: suspend (BitbucketCloudApi) -> Unit)
+    suspend fun run(cloud: BitbucketCloud,
+                    actionDescription: String,
+                    action: suspend (BitbucketCloudApi) -> Unit)
+
+    suspend fun <R> call(cloud: BitbucketCloud,
+                         actionDescription: String,
+                         action: suspend (BitbucketCloudApi) -> R): R?
 }
 
 class DefaultCloudAuthenticator(private val project: Project,
                                 private val restClientProvider: BitbucketRestClientProvider,
                                 private val cloudOAuthConfigurer: BitbucketCloudOAuthConfigurer) : CloudAuthenticator {
 
-    override suspend operator fun invoke(cloud: BitbucketCloud,
-                                         actionDescription: String,
-                                         action: suspend (BitbucketCloudApi) -> Unit) {
-        suspend fun invokeAction() {
-            restClientProvider.bitbucketCloudRestClient(cloud, true)
-                    .use { restClient ->
-                        action(restClient)
-                    }
-        }
+    override suspend fun run(
+            cloud: BitbucketCloud,
+            actionDescription: String,
+            action: suspend (BitbucketCloudApi) -> Unit) {
+        call(cloud, actionDescription, action)
+    }
 
-        suspend fun handleOAuthConfigurationError(e: Exception) {
+    override suspend fun <R> call(cloud: BitbucketCloud,
+                                  actionDescription: String,
+                                  action: suspend (BitbucketCloudApi) -> R): R? {
+        suspend fun invokeAction(): R =
+                restClientProvider.bitbucketCloudRestClient(cloud, true)
+                        .use { restClient ->
+                            action(restClient)
+                        }
+
+        suspend fun handleOAuthConfigurationError(e: Exception): R? {
             log.debug(e.message)
             // This time we allow potential authentication error to bubble up
-            if (configureOAuth(cloud, actionDescription)) {
+            return if (configureOAuth(cloud, actionDescription)) {
                 invokeAction()
-            }
+            } else null
         }
 
-        try {
+        return try {
             invokeAction()
         } catch (e: BitbucketAuthenticationException) {
             handleOAuthConfigurationError(e)

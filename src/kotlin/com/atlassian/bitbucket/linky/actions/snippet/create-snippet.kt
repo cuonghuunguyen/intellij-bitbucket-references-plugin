@@ -49,7 +49,7 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
                 override fun run(indicator: ProgressIndicator) {
                     val cloudAuthHelper = project.service<CloudAuthenticator>()
                     runBlocking {
-                        cloudAuthHelper(cloud, "create snippet") {
+                        cloudAuthHelper.run(cloud, "create snippet") {
                             val createSnippet = it.snippets()
                                     .create()
                                     .withAccess(if (isPrivate) PRIVATE else PUBLIC)

@@ -1,6 +1,5 @@
 package com.atlassian.bitbucket.linky.actions.prlinks
 
-import com.atlassian.bitbucket.cloud.rest.pullrequest.PullRequest
 import com.atlassian.bitbucket.linky.BitbucketRepository
 import com.atlassian.bitbucket.linky.Constants
 import com.atlassian.bitbucket.linky.Revision
@@ -23,8 +22,6 @@ import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.content.ContentManager
 import com.intellij.ui.table.JBTable
 import io.ktor.http.toURI
-import org.commonmark.parser.Parser
-import org.commonmark.renderer.html.HtmlRenderer
 import java.awt.BorderLayout
 import java.awt.event.MouseAdapter
 import java.awt.event.MouseEvent
@@ -46,8 +43,6 @@ private const val TITLE_COLUMN = "Title"
 
 private val dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 private val centeredCellRenderer = DefaultTableCellRenderer().apply { horizontalAlignment = JLabel.CENTER }
-private val commonmarkParser = Parser.builder().build()
-private val commonmarkHtmlRenderer = HtmlRenderer.builder().build()
 
 class CommitPullRequestsPanel(contentManager: ContentManager?) :
         PanelWithActionsAndCloseButton(contentManager, null) {
@@ -129,7 +124,7 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
         prTable.setPaintBusy(true)
     }
 
-    fun showPullRequests(pullRequests: List<PullRequest>) {
+    fun showPullRequests(pullRequests: List<RelatedPullRequest>) {
         prTableModel.pullRequests = pullRequests
         prTable.emptyText.text = "No related Pull Requests"
         prTable.setPaintBusy(false)
@@ -183,7 +178,7 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
         private val authorColumn = 3
         private val titleColumn = 4
 
-        internal var pullRequests = listOf<PullRequest>()
+        internal var pullRequests = listOf<RelatedPullRequest>()
 
         override fun getRowCount(): Int = pullRequests.size
 
@@ -204,8 +199,8 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
             return when (columnIndex) {
                 idColumn -> pullRequest.id
                 titleColumn -> pullRequest.title
-                authorColumn -> pullRequest.author?.name ?: "Unknown"
-                stateColumn -> pullRequest.state.name.toLowerCase().capitalize()
+                authorColumn -> pullRequest.authorName ?: "Unknown"
+                stateColumn -> pullRequest.state.toLowerCase().capitalize()
                 createdDateColumn -> pullRequest.createdDate.displayValue()
                 else -> "".also { log.error("Unexpected column index '$columnIndex' in the pull requests table") }
             }
@@ -229,17 +224,8 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
         </style>
         """.trimIndent()
 
-    private fun PullRequest.html(): String = """
-        <h4>$title</h4>
-        <div class="branches">
-            <code>${source.branchName}</code> &rArr; <code>${destination.branchName}</code>
-        </div>
-        <hr/>
-        ${commonmarkHtmlRenderer.render(commonmarkParser.parse(description))}
-        """.trimIndent()
-
     private abstract class SelectedPullRequestAction(text: String, description: String, icon: Icon,
-                                                     private val pullRequestProvider: () -> PullRequest?)
+                                                     private val pullRequestProvider: () -> RelatedPullRequest?)
         : DumbAwareAction(text, description, icon) {
 
         override fun update(event: AnActionEvent) {
@@ -251,15 +237,14 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
         override fun actionPerformed(event: AnActionEvent) {
             val project = CommonDataKeys.PROJECT.getData(event.dataContext) ?: return
             val pullRequest = pullRequestProvider() ?: return
-            val uri = pullRequest.links["html"]?.href ?: return
 
-            actionPerformed(event, project, Link(uri, "Pull Request #${pullRequest.id}"))
+            actionPerformed(event, project, Link(pullRequest.uri, "Pull Request #${pullRequest.id}"))
         }
 
         protected abstract fun actionPerformed(event: AnActionEvent, project: Project, link: Link)
     }
 
-    private class CopySelectedPullRequestUrlAction(pullRequestProvider: () -> PullRequest?)
+    private class CopySelectedPullRequestUrlAction(pullRequestProvider: () -> RelatedPullRequest?)
         : SelectedPullRequestAction("Copy Bitbucket link", "Copy URL for the selected Pull Request",
             PullRequestCopyUrl, pullRequestProvider) {
         init {
@@ -272,7 +257,7 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
         }
     }
 
-    private class OpenSelectedPullRequestInBrowserAction(pullRequestProvider: () -> PullRequest?)
+    private class OpenSelectedPullRequestInBrowserAction(pullRequestProvider: () -> RelatedPullRequest?)
         : SelectedPullRequestAction("Show in Bitbucket", "Open selected Pull Request in Bitbucket",
             PullRequestOpen, pullRequestProvider) {
         init {
