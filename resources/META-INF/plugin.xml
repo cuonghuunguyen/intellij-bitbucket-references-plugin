@@ -92,12 +92,12 @@ Authentication with Bitbucket Cloud is required. Linky will suggest to configure
 
     <change-notes><![CDATA[
       <p><strong>6.4:</strong> released on 29.03.2019<ul>
-          <li><strong>Fix:</strong> Compatibility issue with IJ 2016.1</li></p>
+          <li><strong>Fix:</strong> Compatibility issue with IJ 2016.1</li></ul></p>
       <p><strong>6.3:</strong> released on 15.01.2019<ul>
           <li><strong>Fix:</strong> Commit URL for Bitbucket Cloud</li>
           <li><strong>Fix:</strong> Intermittent snippet creation error</li>
           <li><strong>Change:</strong> Handle revoked OAuth tokens</li>
-          <li><strong>Change:</strong> Handle OAuth access token leeway</li></p>
+          <li><strong>Change:</strong> Handle OAuth access token leeway</li></ul></p>
       <p><strong>6.2:</strong> released on 10.01.2019<ul>
           <li><strong>Change:</strong> Avoid retrying failing probe requests during detection</li>
           <li><strong>Fix:</strong> HTTP client lifecycle</li>
