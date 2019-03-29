@@ -13,7 +13,6 @@ import io.ktor.http.Parameters
 import io.ktor.http.Url
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.withContext
-import org.jetbrains.io.mandatory.NullCheckingFactory
 import java.io.IOException
 import java.time.Instant
 
@@ -67,7 +66,6 @@ class DefaultAmplitudeClient(application: Application) : AmplitudeClient {
 
 private fun createGson() = GsonBuilder()
         .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
-        .registerTypeAdapterFactory(NullCheckingFactory.INSTANCE)
         .registerTypeAdapter(Instant::class.java, JsonSerializer<Instant> { instant, _, _ ->
             JsonPrimitive(instant.toEpochMilli())
         })
