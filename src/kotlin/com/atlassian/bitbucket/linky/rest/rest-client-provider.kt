@@ -1,6 +1,5 @@
 package com.atlassian.bitbucket.linky.rest
 
-import com.atlassian.bitbucket.cloud.rest.Authentication
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloud
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloudApi
 import com.atlassian.bitbucket.cloud.rest.oauth.*
@@ -12,6 +11,11 @@ import com.atlassian.bitbucket.server.rest.BitbucketServerApi
 import com.intellij.credentialStore.Credentials
 import com.intellij.ide.passwordSafe.PasswordSafe
 import java.time.Instant
+
+private typealias CloudGuest = com.atlassian.bitbucket.cloud.rest.Authentication.Guest
+private typealias CloudOAuth = com.atlassian.bitbucket.cloud.rest.Authentication.OAuth
+private typealias ServerGuest = com.atlassian.bitbucket.server.rest.Authentication.Guest
+private typealias ServerBearer = com.atlassian.bitbucket.server.rest.Authentication.Bearer
 
 interface BitbucketRestClientProvider {
     fun bitbucketCloudOAuthClient(cloud: BitbucketCloud): BitbucketCloudOAuthApi
@@ -39,9 +43,9 @@ class DefaultBitbucketRestClientProvider(private val passwordSafe: PasswordSafe)
         val auth = if (authenticated) {
             val tokens = getOAuthTokens(cloud)
                     ?: throw NoCredentialsException("No OAuth refresh key for Bitbucket Cloud ($cloud)")
-            Authentication.OAuth(cloud.oAuthConsumer, tokens) { saveOAuthTokens(cloud, it) }
+            CloudOAuth(cloud.oAuthConsumer, tokens) { saveOAuthTokens(cloud, it) }
         } else {
-            Authentication.Guest
+            CloudGuest
         }
 
         return BitbucketCloudApi {
@@ -53,9 +57,11 @@ class DefaultBitbucketRestClientProvider(private val passwordSafe: PasswordSafe)
 
     override fun bitbucketServerRestClient(server: BitbucketServer, authenticated: Boolean): BitbucketServerApi {
         val auth = if (authenticated) {
-            throw UnsupportedOperationException("Authenticated Bitbucket Server REST API is not implemented")
+            val personalAccessToken = getPersonalAccessToken(server)
+                    ?: throw NoCredentialsException("No Personal access token for Bitbucket Server (${server.baseUrl})")
+            ServerBearer(personalAccessToken.value)
         } else {
-            com.atlassian.bitbucket.server.rest.Authentication.Guest
+            ServerGuest
         }
 
         return BitbucketServerApi {
@@ -93,7 +99,13 @@ class DefaultBitbucketRestClientProvider(private val passwordSafe: PasswordSafe)
         passwordSafe.set(credentialsAttributes(cloud),
                 Credentials(cloud.name, "$refreshToken$TOKENS_DELIMITER$accessTokenWithExpiry"))
     }
+
+    private fun getPersonalAccessToken(server: BitbucketServer): PersonalAccessToken? =
+            passwordSafe.getPassword(credentialsAttributes(server))
+                    ?.let { PersonalAccessToken(it) }
 }
+
+internal data class PersonalAccessToken(val value: String)
 
 open class BitbucketAuthenticationException(message: String) : RuntimeException(message)
 class NoCredentialsException(message: String) : BitbucketAuthenticationException(message)

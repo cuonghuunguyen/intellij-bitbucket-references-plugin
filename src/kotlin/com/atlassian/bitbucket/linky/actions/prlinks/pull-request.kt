@@ -22,10 +22,10 @@ data class RelatedPullRequest(
     fun html(): String = """
         <h4>$title</h4>
         <div class="branches">
-            <code>${sourceBranchName}</code> &rArr; <code>${destinationBranchName}</code>
+            <code>$sourceBranchName</code> &rArr; <code>$destinationBranchName</code>
         </div>
         <hr/>
-        ${commonmarkHtmlRenderer.render(commonmarkParser.parse(description))}
+        ${description?.let { commonmarkHtmlRenderer.render(commonmarkParser.parse(it)) } ?: ""}
         """.trimIndent()
 }
 
