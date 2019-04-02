@@ -65,8 +65,6 @@ class BitbucketServerLoginDialog(private val project: Project,
 
     init {
         title = "Log in to Bitbucket Server"
-        setOKButtonText("Log In")
-
         applyUi(passwordUi)
         init()
         Disposer.register(disposable, Disposable { progressIndicator?.cancel() })
@@ -117,6 +115,7 @@ class BitbucketServerLoginDialog(private val project: Project,
         currentUi = ui
         centerPanel.setContent(currentUi.getPanel())
         southAdditionalPanel.setContent(currentUi.getSouthPanel())
+        setOKButtonText(currentUi.getActionText())
         currentUi.getPreferredFocus().requestFocus()
         tokenAcquisitionError = null
     }
@@ -146,7 +145,7 @@ class BitbucketServerLoginDialog(private val project: Project,
                 foreground = JBColor.GRAY
             }
 
-            tokenNameField.emptyText.text = DEFAULT_TOKEN_NAME
+            tokenNameField.text = DEFAULT_TOKEN_NAME
         }
 
         override fun getPanel() = grid()
@@ -164,6 +163,8 @@ class BitbucketServerLoginDialog(private val project: Project,
         )
 
         override fun getSouthPanel() = switchUiLink
+
+        override fun getActionText() = "Acquire token"
 
         override suspend fun acquireToken(server: BitbucketServer, indicator: ProgressIndicator): PersonalAccessToken {
             val username = usernameField.text
@@ -200,7 +201,7 @@ class BitbucketServerLoginDialog(private val project: Project,
     private inner class TokenCredentialsUI : CredentialsUI {
         private val tokenField = JBTextField().apply { resetTokenAcquisitionErrorOnChange() }
 
-        private val switchUiLink = LinkLabel.create("Log in with username") { applyUi(passwordUi) }
+        private val switchUiLink = LinkLabel.create("Log in with username and password") { applyUi(passwordUi) }
 
         override fun getPanel() = grid()
                 .add(panel(serverTextField).withLabel("Server:"))
@@ -211,6 +212,8 @@ class BitbucketServerLoginDialog(private val project: Project,
         override fun getValidator() = { notBlank(tokenField, "Token cannot be empty") }
 
         override fun getSouthPanel() = switchUiLink
+
+        override fun getActionText() = "Check token"
 
         override suspend fun acquireToken(server: BitbucketServer, indicator: ProgressIndicator): PersonalAccessToken {
             val token = tokenField.text
@@ -250,8 +253,10 @@ private interface CredentialsUI {
     fun getSouthPanel(): JComponent
     fun getPreferredFocus(): JComponent
     fun getValidator(): Validator
-    suspend fun acquireToken(server: BitbucketServer, indicator: ProgressIndicator): PersonalAccessToken
+    fun getActionText(): String
 
+    suspend fun acquireToken(server: BitbucketServer, indicator: ProgressIndicator): PersonalAccessToken
     fun handleAcquireError(error: Throwable): ValidationInfo?
+
     fun setBusy(busy: Boolean)
 }
