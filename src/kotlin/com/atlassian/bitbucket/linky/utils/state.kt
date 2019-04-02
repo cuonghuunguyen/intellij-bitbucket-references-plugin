@@ -3,8 +3,8 @@ package com.atlassian.bitbucket.linky.utils
 import com.atlassian.bitbucket.linky.Constants
 import com.atlassian.bitbucket.linky.UriScheme
 import com.intellij.openapi.diagnostic.Logger
+import io.ktor.http.Url
 import org.jdom.Element
-import java.net.URI
 import java.time.Instant
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
@@ -23,11 +23,11 @@ fun Element.getInt(attributeName: String) = this.getAttributeValue(attributeName
     }
 }
 
-fun Element.getUri(attributeName: String) = this.getAttributeValue(attributeName)?.let {
+fun Element.getUrl(attributeName: String) = this.getAttributeValue(attributeName)?.let {
     try {
-        URI.create(it)
+        Url(it)
     } catch (e: IllegalArgumentException) {
-        log.warn("Malformed URI '$it' in the saved state")
+        log.warn("Malformed URL '$it' in the saved state")
         return null
     }
 }

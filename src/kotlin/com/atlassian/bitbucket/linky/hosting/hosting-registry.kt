@@ -116,7 +116,7 @@ class DefaultBitbucketServerRegistry : BitbucketServerRegistry, PersistentStateC
     override fun loadState(element: Element) {
         // Legacy format contains random UUID for each server
         val instances = loadInstances(element) {
-            val baseUri = it.getUri("baseUri") ?: return@loadInstances null
+            val baseUri = it.getUrl("baseUri") ?: return@loadInstances null
             val server = BitbucketServer(baseUri)
             val uuid = it.getUuid("uuid") ?: server.uuid
             uuid to server
