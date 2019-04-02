@@ -1,4 +1,4 @@
-image: gradle:alpine
+image: gradle:5.2.1-jdk8
 
 pipelines:
   default:
