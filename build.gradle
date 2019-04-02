@@ -86,6 +86,8 @@ sourceSets {
 repositories {
     mavenCentral()
     mavenLocal()
+    maven { url "https://kotlin.bintray.com/kotlinx" }
+    jcenter()
 }
 
 wrapper {
