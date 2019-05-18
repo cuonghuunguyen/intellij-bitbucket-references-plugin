@@ -151,7 +151,7 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
                 .appendText("Bitbucket commit view", SimpleTextAttributes.LINK_ATTRIBUTES) {
                     BrowserUtil.browse(repository.commit(commit).toURI())
                 }
-                .appendText(". You need to do this only once for ${repository.owner} account.")
+                .appendText(". You need to do this only once for ${repository.workspaceId} workspace.")
         prTable.setPaintBusy(false)
     }
 
@@ -204,7 +204,7 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
             return when (columnIndex) {
                 idColumn -> pullRequest.id
                 titleColumn -> pullRequest.title
-                authorColumn -> pullRequest.author?.name ?: "Unknown"
+                authorColumn -> pullRequest.author?.let { if (it.name.isBlank()) it.nickname else it.name } ?: "Unknown"
                 stateColumn -> pullRequest.state.name.toLowerCase().capitalize()
                 createdDateColumn -> pullRequest.createdDate.displayValue()
                 else -> "".also { log.error("Unexpected column index '$columnIndex' in the pull requests table") }
