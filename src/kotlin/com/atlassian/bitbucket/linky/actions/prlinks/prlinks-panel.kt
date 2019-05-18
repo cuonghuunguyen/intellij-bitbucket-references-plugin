@@ -146,7 +146,7 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
                 .appendText("Bitbucket commit view", SimpleTextAttributes.LINK_ATTRIBUTES) {
                     BrowserUtil.browse(repository.commit(commit).toURI())
                 }
-                .appendText(". You need to do this only once for ${repository.owner} account.")
+                .appendText(". You need to do this only once for ${repository.workspaceId} workspace.")
         prTable.setPaintBusy(false)
     }
 

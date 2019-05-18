@@ -37,9 +37,9 @@ fun com.atlassian.bitbucket.cloud.rest.pullrequest.PullRequest.toRelatedPullRequ
                 source.branchName,
                 destination.branchName,
                 state.name,
-                author?.name,
+                author?.let { if (it.name.isBlank()) it.nickname else it.name },
                 createdDate,
-                links["html"]!!.href
+                links.getValue("html").href
         )
 
 fun com.atlassian.bitbucket.server.rest.pullrequest.PullRequest.toRelatedPullRequest() =
@@ -52,5 +52,5 @@ fun com.atlassian.bitbucket.server.rest.pullrequest.PullRequest.toRelatedPullReq
                 state.name,
                 author.name,
                 createdDate,
-                links["self"]!!.href
+                links.getValue("self").href
         )

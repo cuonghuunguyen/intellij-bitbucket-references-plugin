@@ -13,7 +13,7 @@ internal suspend fun fetchRelatedPullRequests(repository: BitbucketRepository.Cl
     val cloudAuthHelper = project.service<CloudAuthenticator>()
     return cloudAuthHelper.call(cloud, "list related pull requests") { client ->
         fetchAllPagedItems(
-                client.repository(repository.owner, repository.slug).commit(revision).pagePullRequests(),
+                client.repository(repository.workspaceId, repository.slug).commit(revision).pagePullRequests(),
                 { page -> client.nextPage(page) },
                 { page -> page.items }
         ).map {

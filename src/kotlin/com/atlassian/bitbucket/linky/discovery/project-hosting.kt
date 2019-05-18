@@ -104,9 +104,9 @@ class CloudBitbucketRepositoryDiscoverer(private val cloudRegistry: BitbucketClo
             log.debug("Remote URL path '$path' matches Bitbucket Cloud repository path pattern")
             val cloud = discoverCloudHosting(scheme, host, port, active)
             if (cloud != null) {
-                val owner = matcher.group(1)
+                val workspaceId = matcher.group(1)
                 val slug = matcher.group(2)
-                return BitbucketRepository.Cloud(repository, remoteUrl, cloud, owner, slug)
+                return BitbucketRepository.Cloud(repository, remoteUrl, cloud, workspaceId, slug)
             }
         }
         return null
