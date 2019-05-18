@@ -65,8 +65,7 @@ allprojects {
         updateSinceUntilBuild false
     }
     publishPlugin {
-        username credentials.linkyPublishUsername
-        password credentials.linkyPublishPassword
+        token credentials.linkyPublishToken
     }
 }
 
