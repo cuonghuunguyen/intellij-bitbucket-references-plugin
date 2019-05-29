@@ -28,7 +28,7 @@ private val REPORT_ANALYTICS_INITIAL_DELAY = Duration.ofMinutes(1)
 // so there's no need to report them frequently
 private val REPORT_ANALYTICS_DELAY = Duration.ofHours(1)
 
-class LinkyAnalyticsService(private val amplitudeClient: AmplitudeClient) : ApplicationComponent, CoroutineScope {
+class LinkyAnalyticsService(private val amplitudeClient: AmplitudeClient) : BaseComponent, CoroutineScope {
 
     override val coroutineContext: CoroutineContext get() = Background
 
@@ -52,9 +52,6 @@ class LinkyAnalyticsService(private val amplitudeClient: AmplitudeClient) : Appl
                 REPORT_ANALYTICS_INITIAL_DELAY.toMillis(),
                 REPORT_ANALYTICS_DELAY.toMillis(),
                 TimeUnit.MILLISECONDS)
-    }
-
-    override fun disposeComponent() {
     }
 
     private fun attemptToSendAnalytics() = launch {

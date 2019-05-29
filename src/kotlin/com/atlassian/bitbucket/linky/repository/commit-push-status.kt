@@ -5,7 +5,7 @@ import com.atlassian.bitbucket.linky.isGitAvailable
 import com.atlassian.bitbucket.linky.isHgAvailable
 import com.atlassian.bitbucket.linky.logger
 import com.intellij.dvcs.repo.Repository
-import com.intellij.openapi.components.AbstractProjectComponent
+import com.intellij.openapi.components.ProjectComponent
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
@@ -21,7 +21,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 private val log = logger()
 
-class GitRevisionPushStatusReporter(private val project: Project) : AbstractProjectComponent(project) {
+class GitRevisionPushStatusReporter(private val project: Project) : ProjectComponent {
 
     private val outgoingRevisionsMap = ConcurrentHashMap<VirtualFile, Set<Revision>>()
     private val git by lazy { service<Git>() }
@@ -46,12 +46,12 @@ class GitRevisionPushStatusReporter(private val project: Project) : AbstractProj
         val result = git.runCommand(lineHandler)
 
         if (result.success()) {
-            outgoingRevisionsMap.put(root, result.output.toSet())
+            outgoingRevisionsMap[root] = result.output.toSet()
         }
     }
 }
 
-class HgRevisionPushStatusReporter(private val project: Project) : AbstractProjectComponent(project) {
+class HgRevisionPushStatusReporter(private val project: Project) : ProjectComponent {
 
     private val outgoingRevisionsMap = ConcurrentHashMap<VirtualFile, Set<Revision>>()
     private val revisionPrefix = "#-"
@@ -76,8 +76,8 @@ class HgRevisionPushStatusReporter(private val project: Project) : AbstractProje
             val outgoingRevisions = result?.outputLines
                     ?.filter { it.startsWith(revisionPrefix) }
                     ?.map { it.removePrefix(revisionPrefix) }
-                    ?.toSet() ?: setOf<Revision>()
-            outgoingRevisionsMap.put(root, outgoingRevisions)
+                    ?.toSet() ?: setOf()
+            outgoingRevisionsMap[root] = outgoingRevisions
         }
     }
 }

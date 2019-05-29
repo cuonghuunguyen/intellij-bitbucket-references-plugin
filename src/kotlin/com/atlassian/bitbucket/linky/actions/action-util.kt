@@ -65,12 +65,12 @@ fun showStatusBarPopupMessage(project: Project?, messageType: MessageType, messa
 fun showLogInFileManager() = triggerAction("ShowLog")
 
 fun triggerAction(action: AnAction) {
-    DataManager.getInstance().dataContextFromFocus
-            .doWhenDone(Consumer { ctx ->
+    DataManager.getInstance().dataContextFromFocusAsync
+            .onSuccess { ctx ->
                 val actionManager = ActionManager.getInstance()
                 val actionEvent = AnActionEvent(null, ctx, ActionPlaces.UNKNOWN, Presentation(), actionManager, 0)
                 action.actionPerformed(actionEvent)
-            })
+            }
 }
 
 private fun delayAction(delay: Duration, action: () -> Unit) {
