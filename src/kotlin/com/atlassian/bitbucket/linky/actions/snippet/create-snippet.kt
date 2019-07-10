@@ -23,7 +23,6 @@ import com.intellij.openapi.util.TextRange
 import com.intellij.openapi.vcs.changes.ChangeListManager
 import com.intellij.openapi.vfs.VirtualFile
 import kotlinx.coroutines.runBlocking
-import java.io.InputStream
 
 
 class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbucket Snippet", SnippetCreate) {
@@ -59,14 +58,18 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
                             with(context) {
                                 ReadAction.run<Exception> {
                                     when {
-                                        editor != null -> createSnippet.withFile(file?.name
-                                                ?: "file", selectedTextSnippet(editor).byteInputStream())
+                                        editor != null -> {
+                                            val selectedText = selectedTextSnippet(editor)
+                                            createSnippet.withFile(file?.name ?: "file") {
+                                                selectedText.byteInputStream()
+                                            }
+                                        }
                                         files.isNotEmpty() -> files
                                                 .flatMap { f -> f.snippetHunks(project, "") }
-                                                .forEach { (name, inputStream) ->
-                                                    createSnippet.withFile(name, inputStream)
+                                                .forEach { (name, file) ->
+                                                    createSnippet.withFile(name) { file.inputStream }
                                                 }
-                                        file != null -> createSnippet.withFile(file.name, file.inputStream)
+                                        file != null -> createSnippet.withFile(file.name) { file.inputStream }
                                     }
                                 }
                             }
@@ -114,13 +117,13 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
         }
     }
 
-    private fun VirtualFile.snippetHunks(project: Project, namePrefix: String): List<Pair<String, InputStream>> =
+    private fun VirtualFile.snippetHunks(project: Project, namePrefix: String): List<Pair<String, VirtualFile>> =
             if (isDirectory) {
                 children
                         .filterNot { isFileIgnored(project, it) }
                         .flatMap { it.snippetHunks(project, "$namePrefix$name/") }
             } else {
-                listOf("$namePrefix$name" to inputStream)
+                listOf("$namePrefix$name" to this)
             }
 
     private fun isFileIgnored(project: Project, file: VirtualFile) =

@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>com.atlassian.bitbucket.references</id>
     <name>Bitbucket Linky</name>
-    <version>7.1</version>
+    <version>7.2</version>
     <vendor email="dpenkin@atlassian.com" url="https://bitbucket.org/atlassianlabs/intellij-bitbucket-references-plugin">Atlassian Labs</vendor>
 
     <description><![CDATA[
@@ -88,9 +88,10 @@ Authentication with Bitbucket Cloud is required. Linky will suggest to configure
     </description>
 
     <change-notes><![CDATA[
-<h5>Changed</h5>
+<h5>Fixed</h5>
 <ul>
-    <li>Get ready for GDPR changes in Bitbucket Cloud</li>
+    <li>Occasional "update failed for AnAction" error</li>
+    <li>Handle new error type returned by Related Pull Request lookup API</li>
 </ul>
 ]]>
     </change-notes>

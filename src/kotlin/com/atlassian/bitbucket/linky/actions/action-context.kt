@@ -4,9 +4,6 @@ import com.atlassian.bitbucket.linky.*
 import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
 import com.atlassian.bitbucket.linky.blame.blameLineReferenceProvider
 import com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesService
-import com.google.common.cache.CacheBuilder
-import com.google.common.cache.CacheLoader
-import com.google.common.cache.LoadingCache
 import com.intellij.diff.requests.ContentDiffRequest
 import com.intellij.diff.tools.util.DiffDataKeys
 import com.intellij.dvcs.repo.Repository
@@ -26,7 +23,6 @@ import com.intellij.openapi.vcs.vfs.VcsVirtualFile
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.vcs.log.VcsLogDataKeys
 import com.intellij.vcsUtil.VcsUtil
-import java.util.concurrent.TimeUnit
 
 
 private val log = Logger.getInstance(LOGGER_NAME)
@@ -69,15 +65,8 @@ class CachingLinkyActionContextProvider(val project: Project,
                                         val vcsRepositoryManager: VcsRepositoryManager,
                                         private val bitbucketRepositoriesService: BitbucketRepositoriesService) : LinkyActionContextProvider {
 
-    private val cache: LoadingCache<DataContext, LinkyActionContext> = CacheBuilder.newBuilder()
-            .expireAfterAccess(5, TimeUnit.SECONDS)
-            .build(CacheLoader.from { dataContext ->
-                dataContext?.let { gatherLinkyActionContext(it) } ?: EmptyLinkyActionContext
-            })
-
-    override fun getLinkyActionContext(event: AnActionEvent): LinkyActionContext = cache.get(event.dataContext)
-
-    private fun gatherLinkyActionContext(context: DataContext): LinkyActionContext {
+    override fun getLinkyActionContext(event: AnActionEvent): LinkyActionContext {
+        val context = event.dataContext
         val contextProject = CommonDataKeys.PROJECT.getData(context) ?: return EmptyLinkyActionContext
         if (contextProject != project) {
             log.warn("expected project '${project.name}, context project is '${contextProject.name}'")
