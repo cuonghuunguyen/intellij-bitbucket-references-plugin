@@ -17,7 +17,7 @@ plugins {
 
 
 dependencies {
-    def bitbucket_rest_client_version = '4.0.1'
+    def bitbucket_rest_client_version = '4.0.2'
     def commonmark_version = '0.12.1'
     def jetty_version = '9.4.18.v20190429'
     def junit_jupiter_version = '5.4.2'

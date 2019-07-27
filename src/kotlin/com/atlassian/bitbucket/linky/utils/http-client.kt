@@ -27,11 +27,10 @@ fun createHttpClient(baseUrl: Url): HttpClient =
             followRedirects = true
 
             install(Logging) {
-                // Can't log body as it can only be read once if it's a stream
-                level = LogLevel.INFO
+                level = LogLevel.HEADERS
                 logger = object : KtorLogger {
                     override fun log(message: String) {
-                        log.info(message)
+                        log.debug(message)
                     }
                 }
             }
