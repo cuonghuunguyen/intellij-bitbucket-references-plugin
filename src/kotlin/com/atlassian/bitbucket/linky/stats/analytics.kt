@@ -2,35 +2,28 @@ package com.atlassian.bitbucket.linky.stats
 
 import com.atlassian.bitbucket.linky.Constants
 import com.atlassian.bitbucket.linky.SETTINGS_STORAGE_FILE
-import com.atlassian.bitbucket.linky.coroutines.Background
 import com.atlassian.bitbucket.linky.utils.getString
-import com.intellij.concurrency.JobScheduler
 import com.intellij.openapi.application.ApplicationInfo
 import com.intellij.openapi.application.ApplicationNamesInfo
 import com.intellij.openapi.components.*
 import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.util.SystemInfo
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.jdom.Element
 import java.time.Duration
 import java.time.Instant
 import java.util.*
-import java.util.concurrent.ScheduledFuture
-import java.util.concurrent.TimeUnit
-import kotlin.coroutines.CoroutineContext
+import kotlin.concurrent.fixedRateTimer
 
 private val log = Logger.getInstance(Constants.LOGGER_NAME)
 
 // Slightly delay analytics after busy IDE startup time
-private val REPORT_ANALYTICS_INITIAL_DELAY = Duration.ofMinutes(1)
+private val REPORT_ANALYTICS_DELAY = Duration.ofMinutes(1)
 // Stats are saved locally together with all configuration options,
 // so there's no need to report them frequently
-private val REPORT_ANALYTICS_DELAY = Duration.ofHours(1)
+private val REPORT_ANALYTICS_PERIOD = Duration.ofHours(1)
 
-class LinkyAnalyticsService(private val amplitudeClient: AmplitudeClient) : BaseComponent, CoroutineScope {
-
-    override val coroutineContext: CoroutineContext get() = Background
+class LinkyAnalyticsService(private val amplitudeClient: AmplitudeClient) : BaseComponent {
 
     private val linkyVersion: String = javaClass.classLoader
             .getResourceAsStream("/META-INF/plugin.xml")
@@ -42,21 +35,20 @@ class LinkyAnalyticsService(private val amplitudeClient: AmplitudeClient) : Base
             .map { it.substring(9, it.length - 10) }
             .orElse("unknown")
 
-    private var scheduled: ScheduledFuture<*>? = null
-
     override fun getComponentName(): String = "BitbucketLinkyAnalytics"
 
     override fun initComponent() {
-        scheduled = JobScheduler.getScheduler().scheduleWithFixedDelay(
-                { attemptToSendAnalytics() },
-                REPORT_ANALYTICS_INITIAL_DELAY.toMillis(),
+        fixedRateTimer(
+                "analyticsSender",
+                true,
                 REPORT_ANALYTICS_DELAY.toMillis(),
-                TimeUnit.MILLISECONDS)
-    }
-
-    private fun attemptToSendAnalytics() = launch {
-        sendAnalytics { reportInstalled() }
-        sendAnalytics { reportEvents() }
+                REPORT_ANALYTICS_PERIOD.toMillis()
+        ) {
+            amplitudeClient.launch {
+                sendAnalytics { reportInstalled() }
+                sendAnalytics { reportEvents() }
+            }
+        }
     }
 
     private suspend fun sendAnalytics(send: suspend () -> Unit) {

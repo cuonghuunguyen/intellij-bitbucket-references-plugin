@@ -50,9 +50,12 @@ open class FindCommitRelatedPullRequestsAction : CoroutineScope, DumbAwareAction
     }
 
     override fun actionPerformed(event: AnActionEvent) {
-        val (bitbucketRepository, revision) = getBitbucketRepositoryRevision(event) ?: return
-        showPullRequestsForCommit(bitbucketRepository, revision)
-        logActionUsage("FindRelatedPullRequests", event.place, bitbucketRepository)
+        launch {
+            val (bitbucketRepository, revision) =
+                    getBitbucketRepositoryRevision(event) ?: return@launch
+            showPullRequestsForCommit(bitbucketRepository, revision)
+            logActionUsage("FindRelatedPullRequests", event.place, bitbucketRepository)
+        }
     }
 
     internal open fun getBitbucketRepositoryRevision(event: AnActionEvent): Pair<BitbucketRepository, Revision>? {
@@ -76,22 +79,20 @@ open class FindCommitRelatedPullRequestsAction : CoroutineScope, DumbAwareAction
             }
 
     @UseExperimental(ExperimentalCoroutinesApi::class)
-    private fun showPullRequestsForCommit(repository: BitbucketRepository, revision: Revision) {
-        launch {
-            val project = repository.repository.project
-            // TODO show progress bar
-            val pullRequests = try {
-                getRelatedPullRequests(repository, revision)
-            } catch (e: FetchRelatedPullRequestsException) {
-                val prPanel = showRelatedPullRequestsToolWindow(project, revision)
-                showError(repository, prPanel, revision, e.cause)
-                null
-            }
+    private suspend fun showPullRequestsForCommit(repository: BitbucketRepository, revision: Revision) {
+        val project = repository.repository.project
+        // TODO show progress bar
+        val pullRequests = try {
+            getRelatedPullRequests(repository, revision)
+        } catch (e: FetchRelatedPullRequestsException) {
+            val prPanel = showRelatedPullRequestsToolWindow(project, revision)
+            showError(repository, prPanel, revision, e.cause)
+            null
+        }
 
-            if (pullRequests != null) {
-                val prPanel = showRelatedPullRequestsToolWindow(project, revision)
-                prPanel.showPullRequests(pullRequests.sortedBy { it.id })
-            }
+        if (pullRequests != null) {
+            val prPanel = showRelatedPullRequestsToolWindow(project, revision)
+            prPanel.showPullRequests(pullRequests.sortedBy { it.id })
         }
     }
 

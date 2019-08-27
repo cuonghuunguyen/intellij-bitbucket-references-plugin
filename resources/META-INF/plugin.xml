@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>com.atlassian.bitbucket.references</id>
     <name>Bitbucket Linky</name>
-    <version>7.3</version>
+    <version>7.4</version>
     <vendor email="dpenkin@atlassian.com" url="https://bitbucket.org/atlassianlabs/intellij-bitbucket-references-plugin">Atlassian Labs</vendor>
 
     <description><![CDATA[
@@ -90,7 +90,7 @@ Authentication with Bitbucket Cloud is required. Linky will suggest to configure
     <change-notes><![CDATA[
 <h5>Fixed</h5>
 <ul>
-    <li>Related pull request lookup action failing to refresh OAuth access token</li>
+    <li>Sporadic high CPU usage</li>
 </ul>
 ]]>
     </change-notes>
