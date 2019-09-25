@@ -80,13 +80,9 @@ sourceSets {
     }
     test {
 //        java.srcDirs "test/java"
-        kotlin.srcDirs "test/kotlin"
+//        kotlin.srcDirs "test/kotlin"
         resources.srcDirs "testResources"
     }
-}
-
-test {
-    useJUnitPlatform()
 }
 
 repositories {
