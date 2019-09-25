@@ -111,6 +111,8 @@ Authentication with Bitbucket Cloud is required. Linky will suggest to configure
     </application-components>
 
     <extensions defaultExtensionNs="com.intellij">
+        <fileTypeFactory implementation="com.atlassian.bitbucket.linky.PipelinesFileTypeFactory"/>
+
         <applicationService serviceInterface="com.atlassian.bitbucket.linky.hosting.BitbucketCloudRegistry"
                             serviceImplementation="com.atlassian.bitbucket.linky.hosting.DefaultBitbucketCloudRegistry"/>
         <applicationService serviceInterface="com.atlassian.bitbucket.linky.hosting.BitbucketServerRegistry"
