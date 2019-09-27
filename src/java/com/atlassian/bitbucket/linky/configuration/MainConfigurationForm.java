@@ -1,7 +1,6 @@
 package com.atlassian.bitbucket.linky.configuration;
 
 import com.atlassian.bitbucket.linky.BitbucketRepository;
-import com.atlassian.bitbucket.linky.Constants;
 import com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesService;
 import com.atlassian.bitbucket.linky.discovery.CloudBitbucketRepositoryDiscoverer;
 import com.atlassian.bitbucket.linky.discovery.ServerBitbucketRepositoryDiscoverer;
@@ -36,11 +35,12 @@ import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.time.Duration;
-import java.util.*;
 import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.atlassian.bitbucket.linky.ConstantsKt.LINKY_ISSUES_URL;
 import static com.atlassian.bitbucket.linky.configuration.UiUtil.repositoryRelativePath;
 
 public class MainConfigurationForm implements SearchableConfigurable, Configurable.NoScroll {
@@ -217,7 +217,7 @@ public class MainConfigurationForm implements SearchableConfigurable, Configurab
         letMeKnowLabel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                BrowserUtil.browse(Constants.LINKY_ISSUES_URL);
+                BrowserUtil.browse(LINKY_ISSUES_URL);
             }
         });
     }

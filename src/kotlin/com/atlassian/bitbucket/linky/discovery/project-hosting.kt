@@ -2,23 +2,22 @@ package com.atlassian.bitbucket.linky.discovery
 
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloud
 import com.atlassian.bitbucket.linky.BitbucketRepository
-import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
 import com.atlassian.bitbucket.linky.UriScheme
 import com.atlassian.bitbucket.linky.UriScheme.HTTP
 import com.atlassian.bitbucket.linky.UriScheme.HTTPS
 import com.atlassian.bitbucket.linky.hosting.BitbucketCloudRegistry
 import com.atlassian.bitbucket.linky.hosting.BitbucketServerRegistry
+import com.atlassian.bitbucket.linky.logger
 import com.atlassian.bitbucket.linky.repository.ProjectRepositoriesTraverser
 import com.atlassian.bitbucket.linky.repository.getRemoteUrls
 import com.atlassian.bitbucket.server.rest.BitbucketServer
 import com.intellij.dvcs.repo.Repository
-import com.intellij.openapi.diagnostic.Logger
 import kotlinx.coroutines.coroutineScope
 import java.net.URI
 import java.util.regex.Matcher
 import java.util.regex.Pattern
 
-private val log = Logger.getInstance(LOGGER_NAME)
+private val log = logger()
 
 interface BitbucketRepositoriesDiscoveryService {
     suspend fun discoverBitbucketRepositories(): List<RepositoryHostedOnBitbucket>

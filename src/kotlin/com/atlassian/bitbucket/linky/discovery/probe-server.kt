@@ -1,13 +1,12 @@
 package com.atlassian.bitbucket.linky.discovery
 
-import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
 import com.atlassian.bitbucket.linky.UriScheme
 import com.atlassian.bitbucket.linky.UriScheme.GIT
 import com.atlassian.bitbucket.linky.UriScheme.SSH
+import com.atlassian.bitbucket.linky.logger
 import com.atlassian.bitbucket.linky.rest.BitbucketRestClientProvider
 import com.atlassian.bitbucket.server.rest.BitbucketServer
 import com.atlassian.bitbucket.server.rest.BitbucketServerRestClientException
-import com.intellij.openapi.diagnostic.Logger
 import io.ktor.http.URLBuilder
 import io.ktor.http.URLProtocol
 import io.ktor.http.Url
@@ -18,7 +17,7 @@ import java.time.Duration
 import java.time.Instant
 import javax.net.ssl.SSLException
 
-private val log = Logger.getInstance(LOGGER_NAME)
+private val log = logger()
 private val probeTimeout = Duration.ofSeconds(10)
 private val probeRetryTimeout = Duration.ofHours(1)
 

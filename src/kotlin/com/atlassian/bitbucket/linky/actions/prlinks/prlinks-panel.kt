@@ -1,7 +1,7 @@
 package com.atlassian.bitbucket.linky.actions.prlinks
 
 import com.atlassian.bitbucket.linky.BitbucketRepository
-import com.atlassian.bitbucket.linky.Constants
+import com.atlassian.bitbucket.linky.LINKY_ISSUES_URL
 import com.atlassian.bitbucket.linky.Revision
 import com.atlassian.bitbucket.linky.actions.*
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.PullRequestCopyUrl
@@ -161,7 +161,7 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
                 .appendText("Failed to lookup related Pull Requests, please ")
                 .appendText("check the log", SimpleTextAttributes.LINK_ATTRIBUTES) { showLogInFileManager() }
                 .appendText(" and ")
-                .appendText("raise an issue", SimpleTextAttributes.LINK_ATTRIBUTES) { BrowserUtil.browse(Constants.LINKY_ISSUES_URL) }
+                .appendText("raise an issue", SimpleTextAttributes.LINK_ATTRIBUTES) { BrowserUtil.browse(LINKY_ISSUES_URL) }
         prTable.setPaintBusy(false)
     }
 

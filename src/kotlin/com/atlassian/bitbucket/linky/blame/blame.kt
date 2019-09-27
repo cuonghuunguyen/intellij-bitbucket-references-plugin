@@ -1,23 +1,21 @@
 package com.atlassian.bitbucket.linky.blame
 
-import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
 import com.atlassian.bitbucket.linky.LinkyFile
 import com.atlassian.bitbucket.linky.RelativePath
+import com.atlassian.bitbucket.linky.logger
 import com.atlassian.bitbucket.linky.repository.isGit
 import com.atlassian.bitbucket.linky.repository.isHg
 import com.intellij.dvcs.repo.Repository
 import com.intellij.openapi.components.service
-import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.project.Project
 import git4idea.commands.Git
 import git4idea.commands.GitCommand
 import git4idea.commands.GitLineHandler
-import git4idea.config.GitVcsApplicationSettings
 import git4idea.util.StringScanner
 import org.zmlx.hg4idea.execution.HgCommandExecutor
 
 
-private val log = Logger.getInstance(LOGGER_NAME)
+private val log = logger()
 
 interface LineBlamer {
 

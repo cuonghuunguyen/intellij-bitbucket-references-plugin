@@ -1,12 +1,12 @@
 package com.atlassian.bitbucket.linky.actions.link
 
 import com.atlassian.bitbucket.linky.BitbucketRepository
-import com.atlassian.bitbucket.linky.LinesSelection
 import com.atlassian.bitbucket.linky.LinkyFile
 import com.atlassian.bitbucket.linky.actions.*
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.FileCopyUrl
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.FileOpen
 import com.atlassian.bitbucket.linky.repository.hasRevisionBeenPushed
+import com.atlassian.bitbucket.linky.selection.LinesSelection
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.CommonDataKeys
 import com.intellij.openapi.editor.Document
@@ -71,7 +71,7 @@ abstract class AbstractFileSourceViewAction(text: String, description: String, i
             endLineNumber--
         }
 
-        return if (startLineNumber <= endLineNumber) LinesSelection.of(startLineNumber + 1, endLineNumber + 1) else null
+        return if (startLineNumber <= endLineNumber) LinesSelection(startLineNumber + 1, endLineNumber + 1) else null
     }
 
     private fun getLinkText(linkyFile: LinkyFile, editor: Editor?): String {

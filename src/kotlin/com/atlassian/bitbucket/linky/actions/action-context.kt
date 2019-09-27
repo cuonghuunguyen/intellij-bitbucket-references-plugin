@@ -1,7 +1,6 @@
 package com.atlassian.bitbucket.linky.actions
 
 import com.atlassian.bitbucket.linky.*
-import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
 import com.atlassian.bitbucket.linky.blame.blameLineReferenceProvider
 import com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesService
 import com.intellij.diff.requests.ContentDiffRequest
@@ -12,7 +11,6 @@ import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.CommonDataKeys
 import com.intellij.openapi.actionSystem.DataContext
 import com.intellij.openapi.components.service
-import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.io.FileUtil
 import com.intellij.openapi.vcs.*
@@ -25,7 +23,7 @@ import com.intellij.vcs.log.VcsLogDataKeys
 import com.intellij.vcsUtil.VcsUtil
 
 
-private val log = Logger.getInstance(LOGGER_NAME)
+private val log = logger()
 
 sealed class LinkyActionContext {
     abstract fun getBitbucketRepository(): BitbucketRepository?
@@ -183,7 +181,7 @@ class CachingLinkyActionContextProvider(val project: Project,
 
     private fun gatherRepositoryActionContext(): LinkyRepositoryActionContext? =
     // If there's only one recognized remote Bitbucket repository,
-    // it is considered as a context for Linky actions
+            // it is considered as a context for Linky actions
             vcsRepositoryManager.repositories
                     .flatMap { repo -> bitbucketRepositoriesService.getBitbucketRepositories(repo).values }
                     .distinct()

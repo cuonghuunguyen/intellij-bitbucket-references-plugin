@@ -20,7 +20,6 @@ import com.intellij.openapi.ui.popup.Balloon
 import com.intellij.openapi.ui.popup.JBPopupFactory
 import com.intellij.openapi.wm.WindowManager
 import com.intellij.ui.awt.RelativePoint
-import com.intellij.util.Consumer
 import com.intellij.util.TimeoutUtil
 import java.net.URI
 import java.time.Duration
@@ -56,7 +55,7 @@ fun showStatusBarPopupMessage(project: Project?, messageType: MessageType, messa
                     .createHtmlTextBalloonBuilder(message, messageType, null)
                     .setFadeoutTime(5000)
                     .createBalloon()
-                    .show(RelativePoint.getCenterOf(statusBar.getComponent()),
+                    .show(RelativePoint.getCenterOf(statusBar.component),
                             Balloon.Position.atRight)
         }
     }
@@ -81,7 +80,7 @@ private fun delayAction(delay: Duration, action: () -> Unit) {
         }
 
         override fun onCanceled(indicator: ProgressIndicator) {
-            ProgressIndicatorUtils.scheduleWithWriteActionPriority(this);
+            ProgressIndicatorUtils.scheduleWithWriteActionPriority(this)
         }
     })
 }

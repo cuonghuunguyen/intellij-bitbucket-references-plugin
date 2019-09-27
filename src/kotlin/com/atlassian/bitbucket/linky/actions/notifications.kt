@@ -36,7 +36,7 @@ fun showLinkToLocalRevisionError(project: Project, repository: Repository) {
                                 }
                             }
                             if (!window.isVisible) {
-                                window.activate(null, true);
+                                window.activate(null, true)
                             }
                         }
                     }

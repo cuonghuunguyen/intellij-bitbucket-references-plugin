@@ -1,8 +1,7 @@
 package com.atlassian.bitbucket.linky.utils
 
-import com.atlassian.bitbucket.linky.Constants
+import com.atlassian.bitbucket.linky.logger
 import com.google.common.util.concurrent.ThreadFactoryBuilder
-import com.intellij.openapi.diagnostic.Logger
 import com.intellij.util.net.HttpConfigurable
 import com.intellij.util.net.ssl.CertificateManager
 import io.ktor.client.HttpClient
@@ -19,7 +18,7 @@ import org.apache.http.impl.client.BasicCredentialsProvider
 
 typealias KtorLogger = io.ktor.client.features.logging.Logger
 
-private val log = Logger.getInstance(Constants.LOGGER_NAME)
+private val log = logger()
 
 fun createHttpClient(baseUrl: Url): HttpClient =
 // TODO feature to show warning on 407: HttpStatusCode.ProxyAuthenticationRequired

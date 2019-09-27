@@ -1,8 +1,7 @@
 package com.atlassian.bitbucket.linky.utils
 
-import com.atlassian.bitbucket.linky.Constants
 import com.atlassian.bitbucket.linky.UriScheme
-import com.intellij.openapi.diagnostic.Logger
+import com.atlassian.bitbucket.linky.logger
 import io.ktor.http.Url
 import org.jdom.Element
 import java.time.Instant
@@ -10,7 +9,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.util.*
 
-private val log = Logger.getInstance(Constants.LOGGER_NAME)
+private val log = logger()
 
 fun Element.getString(attributeName: String): String? = this.getAttributeValue(attributeName)
 

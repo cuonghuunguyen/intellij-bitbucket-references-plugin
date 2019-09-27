@@ -1,12 +1,11 @@
 package com.atlassian.bitbucket.linky.stats
 
-import com.atlassian.bitbucket.linky.Constants
 import com.atlassian.bitbucket.linky.SETTINGS_STORAGE_FILE
+import com.atlassian.bitbucket.linky.logger
 import com.atlassian.bitbucket.linky.utils.getString
 import com.intellij.openapi.application.ApplicationInfo
 import com.intellij.openapi.application.ApplicationNamesInfo
 import com.intellij.openapi.components.*
-import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.util.SystemInfo
 import kotlinx.coroutines.launch
 import org.jdom.Element
@@ -15,7 +14,7 @@ import java.time.Instant
 import java.util.*
 import kotlin.concurrent.fixedRateTimer
 
-private val log = Logger.getInstance(Constants.LOGGER_NAME)
+private val log = logger()
 
 // Slightly delay analytics after busy IDE startup time
 private val REPORT_ANALYTICS_DELAY = Duration.ofMinutes(1)

@@ -8,6 +8,7 @@ import com.atlassian.bitbucket.cloud.rest.BitbucketCloud
 import com.atlassian.bitbucket.linky.blame.LineBlamer
 import com.atlassian.bitbucket.linky.discovery.RemoteUrl
 import com.atlassian.bitbucket.linky.repository.RepositorySettings
+import com.atlassian.bitbucket.linky.selection.LinesSelection
 import com.intellij.dvcs.repo.Repository
 import com.intellij.mock.MockVirtualFile
 import io.mockk.every
@@ -77,7 +78,7 @@ internal class CloudLinkyTest {
 
     @Test
     fun `test getSourceViewUri for file with lines selected`() {
-        val sourceUri = linky.getSourceViewUri(linkyFile, listOf(LinesSelection.of(1, 7), LinesSelection.of(239, 405)))
+        val sourceUri = linky.getSourceViewUri(linkyFile, listOf(LinesSelection(1, 7), LinesSelection(239, 405)))
 
         assertThat(sourceUri).hasToString("https://bitbucket.org/someOwner/someSlug/src/someRevision/dir/file#file-1:7,239:405")
     }

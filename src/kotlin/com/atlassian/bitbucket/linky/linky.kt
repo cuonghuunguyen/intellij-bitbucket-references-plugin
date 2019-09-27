@@ -2,17 +2,13 @@ package com.atlassian.bitbucket.linky
 
 import com.atlassian.bitbucket.linky.repository.RepositorySettings
 import com.atlassian.bitbucket.linky.repository.SettingKey
-import com.atlassian.bitbucket.linky.util.LineSelections.collectLinesSelections
+import com.atlassian.bitbucket.linky.selection.LinesSelection
+import com.atlassian.bitbucket.linky.selection.compileStringReference
 import com.atlassian.bitbucket.util.resolve
-import com.intellij.util.UriUtil
 import io.ktor.http.URLBuilder
-import io.ktor.http.append
 import io.ktor.http.takeFrom
 import io.ktor.http.toURI
-import org.apache.commons.httpclient.util.URIUtil
-import org.apache.http.client.utils.URIUtils
 import java.net.URI
-import java.net.URLEncoder
 import java.util.*
 
 typealias Revision = String
@@ -89,8 +85,8 @@ class CloudLinky(private val cloud: BitbucketRepository.Cloud,
                                   linesSelections: List<LinesSelection>): URI =
             URLBuilder().apply {
                 takeFrom(cloud.baseUri.resolve("$sourceViewRelativePath/${linkyFile.revision}/${linkyFile.relativePath}"))
-                collectLinesSelections(linesSelections, linkyFile.name + "-", ",", ":", "")
-                        .ifPresent { fragment = it }
+                linesSelections.compileStringReference(linkyFile.name + "-", ",", ":", "")
+                        ?.let { fragment = it }
             }.build().toURI()
 
     override fun getPullRequestUri(): Optional<URI> =
@@ -139,8 +135,8 @@ class ServerLinky(private val server: BitbucketRepository.Server,
             URLBuilder().apply {
                 takeFrom(server.baseUri.resolve("$sourceViewRelativePath/${linkyFile.relativePath}"))
                 parameters["at"] = linkyFile.revision
-                collectLinesSelections(linesSelections, "", ",", "-", "")
-                        .ifPresent { fragment = it }
+                linesSelections.compileStringReference("", ",", "-", "")
+                        ?.let { fragment = it }
             }.build().toURI()
 
     override fun getPullRequestUri(): Optional<URI> =

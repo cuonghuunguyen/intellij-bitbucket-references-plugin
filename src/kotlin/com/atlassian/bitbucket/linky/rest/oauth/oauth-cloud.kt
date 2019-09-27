@@ -2,12 +2,11 @@ package com.atlassian.bitbucket.linky.rest.oauth
 
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloud
 import com.atlassian.bitbucket.cloud.rest.oauth.AuthorizationCode
-import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
 import com.atlassian.bitbucket.linky.coroutines.Background
+import com.atlassian.bitbucket.linky.logger
 import com.atlassian.bitbucket.linky.rest.BitbucketRestClientProvider
 import com.google.common.util.concurrent.ThreadFactoryBuilder
 import com.intellij.ide.BrowserUtil
-import com.intellij.openapi.diagnostic.Logger
 import io.ktor.http.toURI
 import kotlinx.coroutines.*
 import org.eclipse.jetty.server.Request
@@ -24,7 +23,7 @@ import javax.servlet.http.HttpServletResponse
 import kotlin.concurrent.withLock
 import kotlin.coroutines.CoroutineContext
 
-private val log = Logger.getInstance(LOGGER_NAME)
+private val log = logger()
 
 private const val SERVER_PORT = 23945
 private val AUTHORIZATION_TIMEOUT = Duration.ofMinutes(20)

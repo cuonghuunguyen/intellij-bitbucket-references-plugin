@@ -7,6 +7,7 @@ import assertk.assertions.isTrue
 import com.atlassian.bitbucket.linky.blame.LineBlamer
 import com.atlassian.bitbucket.linky.discovery.RemoteUrl
 import com.atlassian.bitbucket.linky.repository.RepositorySettings
+import com.atlassian.bitbucket.linky.selection.LinesSelection
 import com.atlassian.bitbucket.server.rest.BitbucketServer
 import com.intellij.dvcs.repo.Repository
 import com.intellij.mock.MockVirtualFile
@@ -78,7 +79,7 @@ internal class ServerLinkyTest {
 
     @Test
     fun `test getSourceViewUri for file with lines selected`() {
-        val sourceUri = linky.getSourceViewUri(linkyFile, listOf(LinesSelection.of(1, 7), LinesSelection.of(239, 405)))
+        val sourceUri = linky.getSourceViewUri(linkyFile, listOf(LinesSelection(1, 7), LinesSelection(239, 405)))
 
         assertThat(sourceUri).hasToString("http://example.com:1234/path/projects/someProject/repos/someSlug/browse/dir/file?at=someRevision#1-7,239-405")
     }

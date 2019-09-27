@@ -1,12 +1,11 @@
 package com.atlassian.bitbucket.linky.discovery
 
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloud
-import com.atlassian.bitbucket.linky.Constants.LOGGER_NAME
 import com.atlassian.bitbucket.linky.UriScheme
-import com.intellij.openapi.diagnostic.Logger
+import com.atlassian.bitbucket.linky.logger
 import io.ktor.http.URLBuilder
 
-private val log = Logger.getInstance(LOGGER_NAME)
+private val log = logger()
 
 interface BitbucketCloudProbe {
     fun probeBitbucketCloud(detectedScheme: UriScheme,
