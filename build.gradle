@@ -72,6 +72,10 @@ allprojects {
     }
 }
 
+test {
+    useJUnitPlatform()
+}
+
 sourceSets {
     main {
         java.srcDirs "src/java"
@@ -79,8 +83,7 @@ sourceSets {
         resources.srcDirs "resources"
     }
     test {
-//        java.srcDirs "test/java"
-//        kotlin.srcDirs "test/kotlin"
+        kotlin.srcDirs "test/kotlin"
         resources.srcDirs "testResources"
     }
 }

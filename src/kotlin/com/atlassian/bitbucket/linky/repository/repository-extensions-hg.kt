@@ -24,7 +24,7 @@ fun HgRepository.getRemoteUrls(): List<RemoteUrl> =
 fun HgRepository.hasRevisionBeenPushed(revision: Revision) =
         project.getComponent(HgRevisionPushStatusReporter::class.java).hasRevisionBeenPushed(this, revision)
 
-private class HgRemoteUrlParser {
+class HgRemoteUrlParser {
 
     fun parseRemoteUrl(url: String): RemoteUrl? {
         val urlToParse = url.toLowerCase()

@@ -37,7 +37,7 @@ private fun GitRepository.getMainRemote(): GitRemote? {
     return null
 }
 
-private class GitRemoteUrlParser {
+class GitRemoteUrlParser {
     fun parseRemoteUrl(url: String): RemoteUrl? {
         var urlToParse = url.toLowerCase()
         if (!urlToParse.contains("://")) {

@@ -4,10 +4,15 @@ import com.atlassian.bitbucket.linky.repository.RepositorySettings
 import com.atlassian.bitbucket.linky.repository.SettingKey
 import com.atlassian.bitbucket.linky.util.LineSelections.collectLinesSelections
 import com.atlassian.bitbucket.util.resolve
+import com.intellij.util.UriUtil
 import io.ktor.http.URLBuilder
+import io.ktor.http.append
 import io.ktor.http.takeFrom
 import io.ktor.http.toURI
+import org.apache.commons.httpclient.util.URIUtil
+import org.apache.http.client.utils.URIUtils
 import java.net.URI
+import java.net.URLEncoder
 import java.util.*
 
 typealias Revision = String
@@ -144,8 +149,8 @@ class ServerLinky(private val server: BitbucketRepository.Server,
                         .map { currentBranch ->
                             URLBuilder().apply {
                                 takeFrom(server.baseUri.resolve("pull-requests"))
-                                // TODO no value required here
-                                parameters["create"] = ""
+                                // Workaround to set no actual value for `create` query parameter
+                                parameters.appendMissing("create", emptyList())
                                 parameters["sourceBranch"] = currentBranch
                                 settings.getProperty(server.repository, SettingKey.PULL_REQUEST_DEFAULT_TARGET_BRANCH_NAME)?.let { dest ->
                                     parameters["targetBranch"] = dest
