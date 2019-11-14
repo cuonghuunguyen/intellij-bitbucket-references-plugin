@@ -43,6 +43,7 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
             val cloud = dialog.getBitbucketInstance()
             val scm = dialog.getScm()
             val isPrivate = dialog.isPrivate()
+            val workspace: String? = dialog.workspace()
 
             object : Task.Backgroundable(project, "Creating Snippet...") {
                 override fun run(indicator: ProgressIndicator) {
@@ -50,7 +51,7 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
                     runBlocking {
                         cloudAuthHelper.run(cloud, "create snippet") {
                             val createSnippet = it.snippets()
-                                    .create()
+                                    .create(workspace) // put workspaceId here
                                     .withAccess(if (isPrivate) PRIVATE else PUBLIC)
                                     .withScm(scm)
                             title?.let { createSnippet.withTitle(it) }

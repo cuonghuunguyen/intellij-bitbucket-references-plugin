@@ -38,6 +38,16 @@ class CreateSnippetDialog(project: Project, allowBbInstanceSelection: Boolean = 
         bbInstanceButtonGroup.elements.asSequence().forEach { add(it) }
     }
 
+    private val workspaceTextField = JBTextField().apply {
+        columns = 15
+        emptyText.text = "Workspace (optional)"
+        setResizable(false)
+    }
+    private val workspacePanel = JPanel().apply {
+        layout = FlowLayout()
+        add(workspaceTextField)
+    }
+
     private val gitRadioButton = JRadioButton("Git").apply {
         border = EmptyBorder(1, 1, 1, 1)
     }
@@ -58,6 +68,7 @@ class CreateSnippetDialog(project: Project, allowBbInstanceSelection: Boolean = 
         layout = BoxLayout(this, BoxLayout.Y_AXIS)
         add(titleAccessPanel)
         add(bbInstancePanel)
+        add(workspacePanel)
         add(scmPanel)
     }
 
@@ -89,4 +100,6 @@ class CreateSnippetDialog(project: Project, allowBbInstanceSelection: Boolean = 
     fun isPrivate() = privateCheckbox.isSelected
 
     fun getScm() = if (gitRadioButton.isSelected) Scm.GIT else Scm.HG
+
+    fun workspace(): String? = workspaceTextField.text
 }
