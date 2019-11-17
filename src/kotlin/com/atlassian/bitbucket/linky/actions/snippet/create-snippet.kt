@@ -7,6 +7,7 @@ import com.atlassian.bitbucket.linky.actions.authenticated.CloudAuthenticator
 import com.atlassian.bitbucket.linky.actions.openUriInBrowser
 import com.atlassian.bitbucket.linky.hosting.BitbucketCloudRegistry
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.SnippetCreate
+import com.atlassian.bitbucket.linky.stats.LinkyInstanceState
 import com.atlassian.bitbucket.linky.stats.UsageLog
 import com.atlassian.bitbucket.linky.stats.cloudEventAttributes
 import com.intellij.openapi.actionSystem.AnActionEvent
@@ -51,7 +52,7 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
                     runBlocking {
                         cloudAuthHelper.run(cloud, "create snippet") {
                             val createSnippet = it.snippets()
-                                    .create(workspace) // put workspaceId here
+                                    .create(workspace)
                                     .withAccess(if (isPrivate) PRIVATE else PUBLIC)
                                     .withScm(scm)
                             title?.let { createSnippet.withTitle(it) }
@@ -79,6 +80,7 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
                                 snippet.links["html"]?.href?.let {
                                     openUriInBrowser(project, Link(it, "Snippet"))
                                     service<UsageLog>().event("CreateSnippet", e.place, cloudEventAttributes)
+                                    service<LinkyInstanceState>().createSnippetWorkspace = workspace
                                 }
                             }
                         }

@@ -2,12 +2,15 @@ package com.atlassian.bitbucket.linky.actions.snippet
 
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloud
 import com.atlassian.bitbucket.cloud.rest.snippet.Scm
+import com.atlassian.bitbucket.linky.stats.LinkyInstanceState
+import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.DialogWrapper
 import com.intellij.ui.components.JBTextField
 import java.awt.FlowLayout
 import javax.swing.*
 import javax.swing.border.EmptyBorder
+import java.awt.FlowLayout.LEFT as LEFT
 
 class CreateSnippetDialog(project: Project, allowBbInstanceSelection: Boolean = false) : DialogWrapper(project, true) {
     private val titleTextField = JBTextField().apply {
@@ -40,11 +43,12 @@ class CreateSnippetDialog(project: Project, allowBbInstanceSelection: Boolean = 
 
     private val workspaceTextField = JBTextField().apply {
         columns = 15
+        text = service<LinkyInstanceState>().createSnippetWorkspace
         emptyText.text = "Workspace (optional)"
         setResizable(false)
     }
     private val workspacePanel = JPanel().apply {
-        layout = FlowLayout()
+        layout = FlowLayout(LEFT)
         add(workspaceTextField)
     }
 

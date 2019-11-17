@@ -108,6 +108,7 @@ class LinkyInstanceState : PersistentStateComponent<Element> {
     internal var instanceIdentifier: String = UUID.randomUUID().toString()
         private set
     internal var versionReported: String? = null
+    internal var createSnippetWorkspace: String? = null
 
     override fun getState() =
             Element("state").apply {
@@ -115,10 +116,14 @@ class LinkyInstanceState : PersistentStateComponent<Element> {
                 if (versionReported != null) {
                     setAttribute("version", versionReported)
                 }
+                if (createSnippetWorkspace != null) {
+                    setAttribute("createSnippetWorkspace", createSnippetWorkspace)
+                }
             }
 
     override fun loadState(element: Element) {
         instanceIdentifier = element.getString("id") ?: instanceIdentifier
         versionReported = element.getString("version")
+        createSnippetWorkspace = element.getString("createSnippetWorkspace")
     }
 }
