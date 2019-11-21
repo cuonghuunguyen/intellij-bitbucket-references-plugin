@@ -165,8 +165,7 @@ Authentication with Bitbucket Cloud is required. Linky will suggest to configure
         <projectService serviceInterface="com.atlassian.bitbucket.linky.repository.ProjectRepositoriesTraverser"
                         serviceImplementation="com.atlassian.bitbucket.linky.repository.ProjectRepositoriesTraverser"/>
 
-        <projectService serviceInterface="com.atlassian.bitbucket.linky.repository.RepositorySettings"
-                        serviceImplementation="com.atlassian.bitbucket.linky.repository.DefaultRepositorySettings"/>
+        <projectService serviceImplementation="com.atlassian.bitbucket.linky.preferences.RepositoryPreferencesState"/>
 
         <projectService serviceInterface="com.atlassian.bitbucket.linky.rest.oauth.BitbucketCloudOAuthConfigurer"
                         serviceImplementation="com.atlassian.bitbucket.linky.rest.oauth.DefaultBitbucketCloudOAuthConfigurer"/>

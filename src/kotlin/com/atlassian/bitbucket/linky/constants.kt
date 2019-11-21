@@ -1,7 +1,5 @@
 package com.atlassian.bitbucket.linky
 
-import java.net.URI
-
 const val LINKY_ISSUES_URL = "https://bitbucket.org/atlassianlabs/intellij-bitbucket-references-plugin/issues?status=new&status=open"
 
 /**

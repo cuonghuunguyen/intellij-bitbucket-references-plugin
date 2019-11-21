@@ -1,7 +1,7 @@
 package com.atlassian.bitbucket.linky
 
-import com.atlassian.bitbucket.linky.repository.RepositorySettings
-import com.atlassian.bitbucket.linky.repository.SettingKey
+import com.atlassian.bitbucket.linky.preferences.preferences
+import com.atlassian.bitbucket.linky.repository.pullRequestDefaultTargetBranchName
 import com.atlassian.bitbucket.linky.selection.LinesSelection
 import com.atlassian.bitbucket.linky.selection.compileStringReference
 import com.atlassian.bitbucket.util.resolve
@@ -58,8 +58,7 @@ interface BitbucketLinky {
     fun getPullRequestUri(): Optional<URI>
 }
 
-class CloudLinky(private val cloud: BitbucketRepository.Cloud,
-                 private val settings: RepositorySettings) : BitbucketLinky {
+class CloudLinky(private val cloud: BitbucketRepository.Cloud) : BitbucketLinky {
     private val sourceViewRelativePath = "src"
 
     override fun getRepository(): BitbucketRepository = cloud
@@ -96,16 +95,14 @@ class CloudLinky(private val cloud: BitbucketRepository.Cloud,
                             URLBuilder().apply {
                                 takeFrom(cloud.baseUri.resolve("pull-requests/new"))
                                 parameters["source"] = currentBranch
-                                settings.getProperty(cloud.repository, SettingKey.PULL_REQUEST_DEFAULT_TARGET_BRANCH_NAME)?.let { dest ->
-                                    parameters["dest"] = dest
-                                }
+                                cloud.repository.preferences().getProperty(pullRequestDefaultTargetBranchName)
+                                        ?.let { dest -> parameters["dest"] = dest }
                             }.build().toURI()
                         }
             }
 }
 
-class ServerLinky(private val server: BitbucketRepository.Server,
-                  private val settings: RepositorySettings) : BitbucketLinky {
+class ServerLinky(private val server: BitbucketRepository.Server) : BitbucketLinky {
     private val sourceViewRelativePath = "browse"
 
     override fun getRepository(): BitbucketRepository = server
@@ -148,9 +145,8 @@ class ServerLinky(private val server: BitbucketRepository.Server,
                                 // Workaround to set no actual value for `create` query parameter
                                 parameters.appendMissing("create", emptyList())
                                 parameters["sourceBranch"] = currentBranch
-                                settings.getProperty(server.repository, SettingKey.PULL_REQUEST_DEFAULT_TARGET_BRANCH_NAME)?.let { dest ->
-                                    parameters["targetBranch"] = dest
-                                }
+                                server.repository.preferences().getProperty(pullRequestDefaultTargetBranchName)
+                                        ?.let { dest -> parameters["targetBranch"] = dest }
                             }.build().toURI()
                         }
             }

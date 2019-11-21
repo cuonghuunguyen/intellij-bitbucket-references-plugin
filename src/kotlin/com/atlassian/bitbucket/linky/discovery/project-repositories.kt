@@ -1,8 +1,8 @@
 package com.atlassian.bitbucket.linky.discovery
 
 import com.atlassian.bitbucket.linky.BitbucketRepository
-import com.atlassian.bitbucket.linky.repository.RepositorySettings
-import com.atlassian.bitbucket.linky.repository.SettingKey
+import com.atlassian.bitbucket.linky.preferences.preferences
+import com.atlassian.bitbucket.linky.repository.alwaysLinkToSelectedRemote
 import com.atlassian.bitbucket.linky.repository.getOrderedRemoteUrls
 import com.google.common.util.concurrent.ThreadFactoryBuilder
 import com.intellij.dvcs.repo.Repository
@@ -28,8 +28,7 @@ interface BitbucketRepositoriesService {
 }
 
 class DefaultBitbucketRepositoriesService(private val project: Project,
-                                          private val discoveryService: BitbucketRepositoriesDiscoveryService,
-                                          private val repositorySettings: RepositorySettings) :
+                                          private val discoveryService: BitbucketRepositoriesDiscoveryService) :
         ProjectComponent, BitbucketRepositoriesService, VcsListener {
     private val discoveryDelay = Duration.ofMinutes(10)
     private val repositories: MutableMap<Repository, MutableMap<RemoteUrl, BitbucketRepository>> = ConcurrentHashMap()
@@ -94,7 +93,7 @@ class DefaultBitbucketRepositoriesService(private val project: Project,
 
     private fun Repository.remoteUrlCandidates(): List<RemoteUrl> =
             // if specific remote URL is defined in properties, use it
-            repositorySettings.getProperty(this, SettingKey.ALWAYS_LINK_TO_SELECTED_REMOTE)
+            preferences().getProperty(alwaysLinkToSelectedRemote)
                     // fallback to remote URL selected based on the repository
                     ?.let { serializedRemote -> RemoteUrl.parse(serializedRemote) }
                     ?.let { listOf(it) }
