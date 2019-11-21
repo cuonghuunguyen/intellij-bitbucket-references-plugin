@@ -131,6 +131,9 @@ Authentication with Bitbucket Cloud is required. Linky will suggest to configure
                 serviceInterface="com.atlassian.bitbucket.linky.discovery.ServerBitbucketRepositoryDiscoverer"
                 serviceImplementation="com.atlassian.bitbucket.linky.discovery.ServerBitbucketRepositoryDiscoverer"/>
 
+        <applicationService
+                serviceImplementation="com.atlassian.bitbucket.linky.preferences.BitbucketInstancePreferencesState"/>
+
         <applicationService serviceInterface="com.atlassian.bitbucket.linky.stats.LinkyInstanceState"
                             serviceImplementation="com.atlassian.bitbucket.linky.stats.LinkyInstanceState"/>
 

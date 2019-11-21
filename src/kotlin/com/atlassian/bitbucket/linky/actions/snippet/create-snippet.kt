@@ -7,6 +7,7 @@ import com.atlassian.bitbucket.linky.actions.authenticated.CloudAuthenticator
 import com.atlassian.bitbucket.linky.actions.openUriInBrowser
 import com.atlassian.bitbucket.linky.hosting.BitbucketCloudRegistry
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.SnippetCreate
+import com.atlassian.bitbucket.linky.preferences.preferences
 import com.atlassian.bitbucket.linky.stats.UsageLog
 import com.atlassian.bitbucket.linky.stats.cloudEventAttributes
 import com.intellij.openapi.actionSystem.AnActionEvent
@@ -43,6 +44,7 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
             val cloud = dialog.getBitbucketInstance()
             val scm = dialog.getScm()
             val isPrivate = dialog.isPrivate()
+            val workspace: String? = dialog.workspace()
 
             object : Task.Backgroundable(project, "Creating Snippet...") {
                 override fun run(indicator: ProgressIndicator) {
@@ -50,7 +52,7 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
                     runBlocking {
                         cloudAuthHelper.run(cloud, "create snippet") {
                             val createSnippet = it.snippets()
-                                    .create()
+                                    .create(workspace)
                                     .withAccess(if (isPrivate) PRIVATE else PUBLIC)
                                     .withScm(scm)
                             title?.let { createSnippet.withTitle(it) }
@@ -78,6 +80,10 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
                                 snippet.links["html"]?.href?.let {
                                     openUriInBrowser(project, Link(it, "Snippet"))
                                     service<UsageLog>().event("CreateSnippet", e.place, cloudEventAttributes)
+                                    when (workspace) {
+                                        null -> cloud.preferences().removeProperty(createSnippetWorkspace)
+                                        else -> cloud.preferences().setProperty(createSnippetWorkspace, workspace)
+                                    }
                                 }
                             }
                         }
@@ -135,5 +141,3 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
                                               val file: VirtualFile?,
                                               val files: List<VirtualFile>)
 }
-
-

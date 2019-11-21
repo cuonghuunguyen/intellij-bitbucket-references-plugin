@@ -32,7 +32,7 @@ To build the plugin:
 
 To run IDEA with the plugin:
 
-* run `gradle runIdea` or use that gradle task to create a run/debug configuration in IDEA
+* run `gradle runIde` or use that gradle task to create a run/debug configuration in IDEA
 
 ## Publishing the plugin
 
