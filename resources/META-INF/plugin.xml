@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>com.atlassian.bitbucket.references</id>
     <name>Bitbucket Linky</name>
-    <version>7.4</version>
+    <version>7.5</version>
     <vendor email="dpenkin@atlassian.com" url="https://bitbucket.org/atlassianlabs/intellij-bitbucket-references-plugin">Atlassian Labs</vendor>
 
     <description><![CDATA[
@@ -83,14 +83,14 @@ Authentication with Bitbucket Cloud is required. Linky will suggest to configure
 <p>Bitbucket Linky collects information about your usage of the features it provides and reports this information back to the author of the plugin via Amplitude. This information is used to get insights on how Linky is used so that it can be improved to provide better value in the future. This information is anonymous and doesn't contain any personal data.</p>
 
 <h4>Contributors</h4>
-<p>Huge thanks to <strong>Brent Plump</strong>, <strong>Zaki Salleh</strong> and <strong>Piotr Wilczyński</strong>!</p>
+<p>Huge thanks to <strong>Brent Plump</strong>, <strong>Zaki Salleh</strong> , <strong>Piotr Wilczyński</strong> and <strong>Gerry Tan</strong>!</p>
 ]]>
     </description>
 
     <change-notes><![CDATA[
-<h5>Fixed</h5>
+<h5>New</h5>
 <ul>
-    <li>Sporadic high CPU usage</li>
+    <li>Specify a workspace when creating a snippet</li>
 </ul>
 ]]>
     </change-notes>
