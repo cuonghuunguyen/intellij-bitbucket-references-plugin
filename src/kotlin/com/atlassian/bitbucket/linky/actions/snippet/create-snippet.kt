@@ -7,7 +7,7 @@ import com.atlassian.bitbucket.linky.actions.authenticated.CloudAuthenticator
 import com.atlassian.bitbucket.linky.actions.openUriInBrowser
 import com.atlassian.bitbucket.linky.hosting.BitbucketCloudRegistry
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.SnippetCreate
-import com.atlassian.bitbucket.linky.stats.LinkyInstanceState
+import com.atlassian.bitbucket.linky.preferences.preferences
 import com.atlassian.bitbucket.linky.stats.UsageLog
 import com.atlassian.bitbucket.linky.stats.cloudEventAttributes
 import com.intellij.openapi.actionSystem.AnActionEvent
@@ -80,7 +80,10 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
                                 snippet.links["html"]?.href?.let {
                                     openUriInBrowser(project, Link(it, "Snippet"))
                                     service<UsageLog>().event("CreateSnippet", e.place, cloudEventAttributes)
-                                    service<LinkyInstanceState>().createSnippetWorkspace = workspace
+                                    when (workspace) {
+                                        null -> cloud.preferences().removeProperty(createSnippetWorkspace)
+                                        else -> cloud.preferences().setProperty(createSnippetWorkspace, workspace)
+                                    }
                                 }
                             }
                         }
@@ -138,5 +141,3 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
                                               val file: VirtualFile?,
                                               val files: List<VirtualFile>)
 }
-
-
