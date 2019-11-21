@@ -7,7 +7,6 @@ import com.atlassian.bitbucket.linky.discovery.ServerBitbucketRepositoryDiscover
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons;
 import com.atlassian.bitbucket.linky.repository.ProjectRepositoriesTraverser;
 import com.atlassian.bitbucket.linky.repository.RepositoriesKt;
-import com.atlassian.bitbucket.linky.repository.RepositorySettings;
 import com.intellij.dvcs.repo.Repository;
 import com.intellij.ide.BrowserUtil;
 import com.intellij.openapi.options.Configurable;
@@ -52,7 +51,6 @@ public class MainConfigurationForm implements SearchableConfigurable, Configurab
     private final BitbucketRepositoriesService bitbucketRepositoriesService;
     private final CloudBitbucketRepositoryDiscoverer cloudBitbucketRepositoryDiscoverer;
     private final ServerBitbucketRepositoryDiscoverer serverBitbucketRepositoryDiscoverer;
-    private final RepositorySettings repositorySettings;
 
     private final Map<Repository, LinkConfigurationForm> linkableForms = new HashMap<>();
     private final Map<Repository, LinkedRepositoryConfigurationForm> linkedForms = new HashMap<>();
@@ -81,14 +79,12 @@ public class MainConfigurationForm implements SearchableConfigurable, Configurab
                                  ProjectRepositoriesTraverser repositoriesTraverser,
                                  BitbucketRepositoriesService bitbucketRepositoriesService,
                                  CloudBitbucketRepositoryDiscoverer cloudBitbucketRepositoryDiscoverer,
-                                 ServerBitbucketRepositoryDiscoverer serverBitbucketRepositoryDiscoverer,
-                                 RepositorySettings repositorySettings) {
+                                 ServerBitbucketRepositoryDiscoverer serverBitbucketRepositoryDiscoverer) {
         this.project = project;
         this.repositoriesTraverser = repositoriesTraverser;
         this.bitbucketRepositoriesService = bitbucketRepositoriesService;
         this.cloudBitbucketRepositoryDiscoverer = cloudBitbucketRepositoryDiscoverer;
         this.serverBitbucketRepositoryDiscoverer = serverBitbucketRepositoryDiscoverer;
-        this.repositorySettings = repositorySettings;
 
         // reloadRepositoriesTree might change tree selection, so first set right pane to empty
         switchRightPane(EMPTY);
@@ -290,7 +286,7 @@ public class MainConfigurationForm implements SearchableConfigurable, Configurab
             repositoryTreeRoot.add(linkedRepositoriesNode);
             linkedRepositories.forEach(repo -> {
                 linkedRepositoriesNode.add(new DefaultMutableTreeNode(repo));
-                LinkedRepositoryConfigurationForm form = new LinkedRepositoryConfigurationForm(repositorySettings, repo, bitbucketRepositoriesService);
+                LinkedRepositoryConfigurationForm form = new LinkedRepositoryConfigurationForm(repo, bitbucketRepositoriesService);
                 rightPanel.add(form.createComponent(), repositoryRelativePath(repo));
                 linkedForms.put(repo, form);
             });

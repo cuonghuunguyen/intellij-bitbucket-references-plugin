@@ -7,12 +7,14 @@ import assertk.assertions.isTrue
 import com.atlassian.bitbucket.cloud.rest.BitbucketCloud
 import com.atlassian.bitbucket.linky.blame.LineBlamer
 import com.atlassian.bitbucket.linky.discovery.RemoteUrl
-import com.atlassian.bitbucket.linky.repository.RepositorySettings
+import com.atlassian.bitbucket.linky.preferences.Preferences
+import com.atlassian.bitbucket.linky.preferences.preferences
 import com.atlassian.bitbucket.linky.selection.LinesSelection
 import com.intellij.dvcs.repo.Repository
 import com.intellij.mock.MockVirtualFile
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkStatic
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.net.URLEncoder
@@ -21,7 +23,7 @@ internal class CloudLinkyTest {
 
     private val lineBlamer = mockk<LineBlamer>()
     private val repository = mockk<Repository>()
-    private val settings = mockk<RepositorySettings>()
+    private val preferences = mockk<Preferences>()
 
     private lateinit var linkyFile: LinkyFile
     private lateinit var linky: CloudLinky
@@ -40,10 +42,13 @@ internal class CloudLinkyTest {
                 "someOwner",
                 "someSlug"
         )
-        linky = CloudLinky(cloudRepo, settings)
+        linky = CloudLinky(cloudRepo)
 
         every { lineBlamer.blameLine(linkyFile, 239) } returns null
-        every { settings.getProperty(any(), any()) } returns null
+
+        mockkStatic("com.atlassian.bitbucket.linky.preferences.Repository_preferencesKt")
+        every { repository.preferences() } returns preferences
+        every { preferences.getProperty(any(), any()) } returns null
     }
 
     @Test

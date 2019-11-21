@@ -3,9 +3,8 @@ package com.atlassian.bitbucket.linky.configuration;
 import com.atlassian.bitbucket.linky.BitbucketRepository;
 import com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesService;
 import com.atlassian.bitbucket.linky.discovery.RemoteUrl;
+import com.atlassian.bitbucket.linky.preferences.Repository_preferencesKt;
 import com.atlassian.bitbucket.linky.repository.RepositoriesKt;
-import com.atlassian.bitbucket.linky.repository.RepositorySettings;
-import com.atlassian.bitbucket.linky.repository.SettingKey;
 import com.intellij.dvcs.repo.Repository;
 import com.intellij.ide.BrowserUtil;
 import com.intellij.openapi.options.Configurable;
@@ -29,10 +28,12 @@ import java.util.List;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import static com.atlassian.bitbucket.linky.repository.PreferencesKt.alwaysLinkToSelectedRemote;
+import static com.atlassian.bitbucket.linky.repository.PreferencesKt.pullRequestDefaultTargetBranchName;
 import static io.ktor.http.URLUtilsJvmKt.toURI;
 
 public class LinkedRepositoryConfigurationForm implements Configurable {
-    private final TwoStepRepositorySettings settings;
+    private final TwoStepPreferences preferences;
     private final Repository repository;
     private final BitbucketRepositoriesService bitbucketRepositoriesService;
 
@@ -47,10 +48,9 @@ public class LinkedRepositoryConfigurationForm implements Configurable {
 
     private AtomicBoolean updatingState = new AtomicBoolean(false);
 
-    LinkedRepositoryConfigurationForm(RepositorySettings settings,
-                                      Repository repository,
+    LinkedRepositoryConfigurationForm(Repository repository,
                                       BitbucketRepositoriesService bitbucketRepositoriesService) {
-        this.settings = new TwoStepRepositorySettings(settings);
+        this.preferences = new TwoStepPreferences(Repository_preferencesKt.preferences(repository));
         this.repository = repository;
         this.bitbucketRepositoriesService = bitbucketRepositoriesService;
 
@@ -85,20 +85,20 @@ public class LinkedRepositoryConfigurationForm implements Configurable {
 
     @Override
     public boolean isModified() {
-        return settings.isModified();
+        return preferences.isModified();
     }
 
     @Override
     public void apply() throws ConfigurationException {
-        settings.apply();
+        preferences.apply();
     }
 
     @Override
     public void reset() {
         updatingState.set(true);
 
-        settings.reset();
-        branchNameTextField.setText(settings.getProperty(repository, SettingKey.PULL_REQUEST_DEFAULT_TARGET_BRANCH_NAME, ""));
+        preferences.reset();
+        branchNameTextField.setText(preferences.getProperty(pullRequestDefaultTargetBranchName, ""));
 
         Optional<RemoteUrl> fixedRemoteUrl = getFixedRemoteUrl();
         if (fixedRemoteUrl.isPresent()) {
@@ -113,7 +113,7 @@ public class LinkedRepositoryConfigurationForm implements Configurable {
     }
 
     private Optional<RemoteUrl> getFixedRemoteUrl() {
-        return Optional.ofNullable(settings.getProperty(repository, SettingKey.ALWAYS_LINK_TO_SELECTED_REMOTE, null))
+        return Optional.ofNullable(preferences.getProperty(alwaysLinkToSelectedRemote, null))
                 .flatMap(fixedRemote -> Optional.ofNullable(RemoteUrl.Companion.parse(fixedRemote)));
     }
 
@@ -142,12 +142,12 @@ public class LinkedRepositoryConfigurationForm implements Configurable {
             @Override
             protected void textChanged(DocumentEvent documentEvent) {
                 String userInput = branchNameTextField.getText();
-                String oldBranchName = settings.getProperty(repository, SettingKey.PULL_REQUEST_DEFAULT_TARGET_BRANCH_NAME, "");
+                String oldBranchName = preferences.getProperty(pullRequestDefaultTargetBranchName, "");
                 if (!StringUtils.equals(userInput, oldBranchName)) {
                     if (StringUtils.isBlank(userInput)) {
-                        settings.removeProperty(repository, SettingKey.PULL_REQUEST_DEFAULT_TARGET_BRANCH_NAME);
+                        preferences.removeProperty(pullRequestDefaultTargetBranchName);
                     } else {
-                        settings.setProperty(repository, SettingKey.PULL_REQUEST_DEFAULT_TARGET_BRANCH_NAME, userInput);
+                        preferences.setProperty(pullRequestDefaultTargetBranchName, userInput);
                     }
                 }
             }
@@ -160,11 +160,11 @@ public class LinkedRepositoryConfigurationForm implements Configurable {
         }
 
         if (automaticRadioButton.isSelected()) {
-            settings.removeProperty(repository, SettingKey.ALWAYS_LINK_TO_SELECTED_REMOTE);
+            preferences.removeProperty(alwaysLinkToSelectedRemote);
             automaticSelectionEnabled();
         } else {
             BitbucketRepository bbRepo = (BitbucketRepository) bbReposComboBox.getSelectedItem();
-            settings.setProperty(repository, SettingKey.ALWAYS_LINK_TO_SELECTED_REMOTE, bbRepo.getRemoteUrl().serialize());
+            preferences.setProperty(alwaysLinkToSelectedRemote, bbRepo.getRemoteUrl().serialize());
             fixedBitbucketRepositoryEnabled(bbRepo);
         }
     }
