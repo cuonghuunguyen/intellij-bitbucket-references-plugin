@@ -1,0 +1,19 @@
+<idea-plugin>
+    <extensions defaultExtensionNs="com.intellij">
+        <projectService serviceImplementation="com.atlassian.bitbucket.linky.blame.HgLineBlamer"/>
+
+        <projectService serviceImplementation="com.atlassian.bitbucket.linky.repository.HgRevisionPushStatusReporter"/>
+    </extensions>
+
+    <extensions defaultExtensionNs="com.atlassian.bitbucket.linky">
+        <vcsRevisionResolver implementation="com.atlassian.bitbucket.linky.revision.HgRevisionResolver"/>
+        <repositoriesTraverser implementation="com.atlassian.bitbucket.linky.repository.HgRepositoriesTraverser"/>
+    </extensions>
+
+    <project-components>
+        <component>
+            <implementation-class>com.atlassian.bitbucket.linky.repository.HgRevisionPushStatusReporter
+            </implementation-class>
+        </component>
+    </project-components>
+</idea-plugin>

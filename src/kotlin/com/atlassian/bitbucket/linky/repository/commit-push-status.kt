@@ -1,8 +1,6 @@
 package com.atlassian.bitbucket.linky.repository
 
 import com.atlassian.bitbucket.linky.Revision
-import com.atlassian.bitbucket.linky.isGitAvailable
-import com.atlassian.bitbucket.linky.isHgAvailable
 import com.atlassian.bitbucket.linky.logger
 import com.intellij.dvcs.repo.Repository
 import com.intellij.openapi.components.ProjectComponent
@@ -27,12 +25,10 @@ class GitRevisionPushStatusReporter(private val project: Project) : ProjectCompo
     private val git by lazy { service<Git>() }
 
     override fun initComponent() {
-        if (isGitAvailable()) {
-            project.messageBus.connect()
-                    .subscribe(GitRepository.GIT_REPO_CHANGE, GitRepositoryChangeListener { gitRepository ->
-                        updateOutgoingRevisions(project, gitRepository.root)
-                    })
-        }
+        project.messageBus.connect()
+                .subscribe(GitRepository.GIT_REPO_CHANGE, GitRepositoryChangeListener { gitRepository ->
+                    updateOutgoingRevisions(project, gitRepository.root)
+                })
     }
 
     fun hasRevisionBeenPushed(repository: Repository, revision: Revision) =
@@ -56,14 +52,12 @@ class HgRevisionPushStatusReporter(private val project: Project) : ProjectCompon
     private val outgoingRevisionsMap = ConcurrentHashMap<VirtualFile, Set<Revision>>()
     private val revisionPrefix = "#-"
 
-    override fun initComponent() =
-            if (isHgAvailable()) {
-                project.messageBus.connect()
-                        .subscribe(HgVcs.STATUS_TOPIC, HgUpdater { project, root ->
-                            root?.let { updateOutgoingRevisions(project, it) }
-                        })
-            } else {
-            }
+    override fun initComponent() {
+        project.messageBus.connect()
+                .subscribe(HgVcs.STATUS_TOPIC, HgUpdater { project, root ->
+                    root?.let { updateOutgoingRevisions(project, it) }
+                })
+    }
 
     fun hasRevisionBeenPushed(repository: Repository, revision: Revision) =
             outgoingRevisionsMap.getOrDefault(repository.root, setOf()).contains(revision).not()

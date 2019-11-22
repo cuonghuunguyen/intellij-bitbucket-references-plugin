@@ -2,48 +2,19 @@ package com.atlassian.bitbucket.linky.repository
 
 import com.atlassian.bitbucket.linky.Revision
 import com.atlassian.bitbucket.linky.discovery.RemoteUrl
-import com.atlassian.bitbucket.linky.isGitAvailable
-import com.atlassian.bitbucket.linky.isHgAvailable
 import com.intellij.dvcs.repo.Repository
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vcs.AbstractVcs
 import com.intellij.openapi.vfs.VfsUtil
-import git4idea.GitUtil
 import git4idea.repo.GitRepository
 import org.apache.commons.lang.StringUtils
 import org.zmlx.hg4idea.repo.HgRepository
-import org.zmlx.hg4idea.util.HgUtil
 
-// TODO get rid of this, just return all repositories
-interface RepositoriesTraverser {
-    fun traverseRepositories(): Collection<Repository>
-    fun <T> traverseRepositories(onAnyRepository: (Repository) -> T): Collection<T>
-    fun <T> traverseRepositories(onGitRepository: (Repository) -> T, onHgRepository: (Repository) -> T): Collection<T>
-}
-
-class ProjectRepositoriesTraverser(private val project: Project) : RepositoriesTraverser {
-
-    override fun traverseRepositories(): Collection<Repository> = traverseRepositories { it }
-
-    override fun <T> traverseRepositories(onAnyRepository: (Repository) -> T) = traverseRepositories(onAnyRepository, onAnyRepository)
-
-    override fun <T> traverseRepositories(onGitRepository: (Repository) -> T, onHgRepository: (Repository) -> T): Collection<T> {
-        val gitItems = if (isGitAvailable()) {
-            GitUtil.getRepositoryManager(project)
-                    .repositories
-                    .map { onGitRepository.invoke(it) }
-        } else {
-            emptyList()
-        }
-        val hgItems = if (isHgAvailable()) {
-            HgUtil.getRepositoryManager(project)
-                    .repositories
-                    .map { onHgRepository.invoke(it) }
-        } else {
-            emptyList()
-        }
-        return gitItems + hgItems
-    }
+class ProjectRepositoriesTraverser(private val project: Project) {
+    fun traverseRepositories(): Collection<Repository> =
+            RepositoriesTraverser.EP_NAME.extensions
+                    .map { it.traverseRepositories(project) }
+                    .flatten()
 }
 
 fun AbstractVcs<*>.isGit() = this.keyInstanceMethod.name == "Git"

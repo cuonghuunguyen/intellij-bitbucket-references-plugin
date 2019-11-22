@@ -1,11 +1,11 @@
 package com.atlassian.bitbucket.linky
 
 import com.atlassian.bitbucket.linky.blame.LineBlamer
+import com.atlassian.bitbucket.linky.revision.VcsRevisionResolver
 import com.intellij.dvcs.repo.Repository
+import com.intellij.openapi.components.service
 import com.intellij.openapi.vcs.history.VcsRevisionNumber
 import com.intellij.openapi.vfs.VirtualFile
-import git4idea.GitRevisionNumber
-import org.zmlx.hg4idea.HgRevisionNumber
 
 typealias RelativePath = String
 
@@ -20,8 +20,4 @@ class LinkyFile(val virtualFile: VirtualFile,
 }
 
 val VcsRevisionNumber.revisionHash: Revision?
-    get() = when {
-        isGitAvailable() && this is GitRevisionNumber -> rev
-        isHgAvailable() && this is HgRevisionNumber -> changeset
-        else -> null
-    }
+    get() = service<VcsRevisionResolver>().resolveVcsRevision(this)

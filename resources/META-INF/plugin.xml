@@ -2,7 +2,9 @@
     <id>com.atlassian.bitbucket.references</id>
     <name>Bitbucket Linky</name>
     <version>7.5</version>
-    <vendor email="dpenkin@atlassian.com" url="https://bitbucket.org/atlassianlabs/intellij-bitbucket-references-plugin">Atlassian Labs</vendor>
+    <vendor email="dpenkin@atlassian.com"
+            url="https://bitbucket.org/atlassianlabs/intellij-bitbucket-references-plugin">Atlassian Labs
+    </vendor>
 
     <description><![CDATA[
 <p><strong>Bitbucket Linky</strong> provides easy navigation to and interaction with <a href="https://www.atlassian.com/software/bitbucket">Atlassian Bitbucket</a>.</p>
@@ -99,12 +101,11 @@ Authentication with Bitbucket Cloud is required. Linky will suggest to configure
     <idea-version since-build="183.2153.8"/>
 
     <depends>com.intellij.modules.lang</depends>
-    <depends optional="true">Git4Idea</depends>
-    <depends optional="true">hg4idea</depends>
+    <depends optional="true" config-file="git-plugin.xml">Git4Idea</depends>
+    <depends optional="true" config-file="hg-plugin.xml">hg4idea</depends>
 
     <application-components>
         <component>
-            <interface-class>com.atlassian.bitbucket.linky.stats.LinkyAnalyticsService</interface-class>
             <implementation-class>com.atlassian.bitbucket.linky.stats.LinkyAnalyticsService</implementation-class>
         </component>
         <!-- Add your application components here -->
@@ -125,17 +126,14 @@ Authentication with Bitbucket Cloud is required. Linky will suggest to configure
                             serviceImplementation="com.atlassian.bitbucket.linky.discovery.DefaultBitbucketServerProbe"/>
 
         <applicationService
-                serviceInterface="com.atlassian.bitbucket.linky.discovery.CloudBitbucketRepositoryDiscoverer"
                 serviceImplementation="com.atlassian.bitbucket.linky.discovery.CloudBitbucketRepositoryDiscoverer"/>
         <applicationService
-                serviceInterface="com.atlassian.bitbucket.linky.discovery.ServerBitbucketRepositoryDiscoverer"
                 serviceImplementation="com.atlassian.bitbucket.linky.discovery.ServerBitbucketRepositoryDiscoverer"/>
 
         <applicationService
                 serviceImplementation="com.atlassian.bitbucket.linky.preferences.BitbucketInstancePreferencesState"/>
 
-        <applicationService serviceInterface="com.atlassian.bitbucket.linky.stats.LinkyInstanceState"
-                            serviceImplementation="com.atlassian.bitbucket.linky.stats.LinkyInstanceState"/>
+        <applicationService serviceImplementation="com.atlassian.bitbucket.linky.stats.LinkyInstanceState"/>
 
         <applicationService serviceInterface="com.atlassian.bitbucket.linky.stats.UsageLog"
                             serviceImplementation="com.atlassian.bitbucket.linky.stats.UsageLogState"/>
@@ -143,27 +141,20 @@ Authentication with Bitbucket Cloud is required. Linky will suggest to configure
         <applicationService serviceInterface="com.atlassian.bitbucket.linky.stats.AmplitudeClient"
                             serviceImplementation="com.atlassian.bitbucket.linky.stats.DefaultAmplitudeClient"/>
 
+        <applicationService serviceInterface="com.atlassian.bitbucket.linky.revision.VcsRevisionResolver"
+                            serviceImplementation="com.atlassian.bitbucket.linky.revision.DefaultVcsRevisionResolver"/>
+
         <projectService serviceInterface="com.atlassian.bitbucket.linky.actions.LinkyActionContextProvider"
                         serviceImplementation="com.atlassian.bitbucket.linky.actions.CachingLinkyActionContextProvider"/>
 
         <projectService serviceInterface="com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesDiscoveryService"
                         serviceImplementation="com.atlassian.bitbucket.linky.discovery.DefaultBitbucketRepositoriesDiscoveryService"/>
 
-        <projectService serviceInterface="com.atlassian.bitbucket.linky.blame.GitLineBlamer"
-                        serviceImplementation="com.atlassian.bitbucket.linky.blame.GitLineBlamer"/>
-        <projectService serviceInterface="com.atlassian.bitbucket.linky.blame.HgLineBlamer"
-                        serviceImplementation="com.atlassian.bitbucket.linky.blame.HgLineBlamer"/>
-
-        <projectService serviceInterface="com.atlassian.bitbucket.linky.repository.GitRevisionPushStatusReporter"
-                        serviceImplementation="com.atlassian.bitbucket.linky.repository.GitRevisionPushStatusReporter"/>
-        <projectService serviceInterface="com.atlassian.bitbucket.linky.repository.HgRevisionPushStatusReporter"
-                        serviceImplementation="com.atlassian.bitbucket.linky.repository.HgRevisionPushStatusReporter"/>
 
         <projectService serviceInterface="com.atlassian.bitbucket.linky.BitbucketLinkyProvider"
                         serviceImplementation="com.atlassian.bitbucket.linky.DefaultBitbucketLinkyProvider"/>
 
-        <projectService serviceInterface="com.atlassian.bitbucket.linky.repository.ProjectRepositoriesTraverser"
-                        serviceImplementation="com.atlassian.bitbucket.linky.repository.ProjectRepositoriesTraverser"/>
+        <projectService serviceImplementation="com.atlassian.bitbucket.linky.repository.ProjectRepositoriesTraverser"/>
 
         <projectService serviceImplementation="com.atlassian.bitbucket.linky.preferences.RepositoryPreferencesState"/>
 
@@ -189,20 +180,17 @@ Authentication with Bitbucket Cloud is required. Linky will suggest to configure
                              nonDefaultProject="true"/>
     </extensions>
 
+    <extensionPoints>
+        <extensionPoint qualifiedName="com.atlassian.bitbucket.linky.repositoriesTraverser"
+                        interface="com.atlassian.bitbucket.linky.repository.RepositoriesTraverser"/>
+        <extensionPoint qualifiedName="com.atlassian.bitbucket.linky.vcsRevisionResolver"
+                        interface="com.atlassian.bitbucket.linky.revision.VcsRevisionResolver"/>
+    </extensionPoints>
+
     <project-components>
         <component>
             <interface-class>com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesService</interface-class>
             <implementation-class>com.atlassian.bitbucket.linky.discovery.DefaultBitbucketRepositoriesService
-            </implementation-class>
-        </component>
-        <component>
-            <interface-class>com.atlassian.bitbucket.linky.repository.GitRevisionPushStatusReporter</interface-class>
-            <implementation-class>com.atlassian.bitbucket.linky.repository.GitRevisionPushStatusReporter
-            </implementation-class>
-        </component>
-        <component>
-            <interface-class>com.atlassian.bitbucket.linky.repository.HgRevisionPushStatusReporter</interface-class>
-            <implementation-class>com.atlassian.bitbucket.linky.repository.HgRevisionPushStatusReporter
             </implementation-class>
         </component>
     </project-components>
