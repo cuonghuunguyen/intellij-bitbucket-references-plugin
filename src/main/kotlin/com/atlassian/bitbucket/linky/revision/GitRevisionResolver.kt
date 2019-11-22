@@ -6,8 +6,8 @@ import git4idea.GitRevisionNumber
 
 class GitRevisionResolver : VcsRevisionResolver {
     override fun resolveVcsRevision(vcsRevisionNumber: VcsRevisionNumber): Revision? =
-            when (vcsRevisionNumber) {
-                is GitRevisionNumber -> vcsRevisionNumber.rev
-                else -> null
-            }
+        when (vcsRevisionNumber) {
+            is GitRevisionNumber -> vcsRevisionNumber.rev
+            else -> null
+        }
 }

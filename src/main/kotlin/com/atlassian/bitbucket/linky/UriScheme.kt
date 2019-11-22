@@ -20,6 +20,6 @@ enum class UriScheme constructor(val presentation: String) {
 
     companion object {
         fun forName(presentation: String?): UriScheme? =
-                values().find { it.presentation.equals(presentation, ignoreCase = true) }
+            values().find { it.presentation.equals(presentation, ignoreCase = true) }
     }
 }

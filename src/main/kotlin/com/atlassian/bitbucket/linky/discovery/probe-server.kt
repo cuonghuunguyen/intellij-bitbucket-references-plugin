@@ -22,10 +22,12 @@ private val probeTimeout = Duration.ofSeconds(10)
 private val probeRetryTimeout = Duration.ofHours(1)
 
 interface BitbucketServerProbe {
-    suspend fun probeBitbucketServer(detectedScheme: UriScheme,
-                                     detectedHost: String,
-                                     detectedPort: Int,
-                                     detectedApplicationPath: String): BitbucketServer?
+    suspend fun probeBitbucketServer(
+        detectedScheme: UriScheme,
+        detectedHost: String,
+        detectedPort: Int,
+        detectedApplicationPath: String
+    ): BitbucketServer?
 }
 
 class DefaultBitbucketServerProbe(private val restClientProvider: BitbucketRestClientProvider) : BitbucketServerProbe {
@@ -35,10 +37,12 @@ class DefaultBitbucketServerProbe(private val restClientProvider: BitbucketRestC
     private val blackList = mutableSetOf<Url>()
     private val probeTimestamps = mutableMapOf<Url, Instant>()
 
-    override suspend fun probeBitbucketServer(detectedScheme: UriScheme,
-                                              detectedHost: String,
-                                              detectedPort: Int,
-                                              detectedApplicationPath: String): BitbucketServer? {
+    override suspend fun probeBitbucketServer(
+        detectedScheme: UriScheme,
+        detectedHost: String,
+        detectedPort: Int,
+        detectedApplicationPath: String
+    ): BitbucketServer? {
         val appPath = if (detectedApplicationPath.isEmpty()) "/" else detectedApplicationPath
         for (it in candidates(detectedScheme, detectedHost, detectedPort, appPath)) {
             val server = probe(it)
@@ -49,10 +53,12 @@ class DefaultBitbucketServerProbe(private val restClientProvider: BitbucketRestC
         return null
     }
 
-    private fun candidates(detectedScheme: UriScheme,
-                           detectedHost: String,
-                           detectedPort: Int,
-                           detectedPath: String): List<Url> {
+    private fun candidates(
+        detectedScheme: UriScheme,
+        detectedHost: String,
+        detectedPort: Int,
+        detectedPath: String
+    ): List<Url> {
         val candidateProtocols = when (detectedScheme) {
             SSH, GIT -> listOf(URLProtocol.HTTPS, URLProtocol.HTTP)
             else -> listOf(detectedScheme.toUrlProtocol())
@@ -60,24 +66,24 @@ class DefaultBitbucketServerProbe(private val restClientProvider: BitbucketRestC
 
         return candidateProtocols.flatMap { protocol ->
             listOf(-1, detectedPort)
-                    .distinct()
-                    .map { port ->
-                        URLBuilder().apply {
-                            this.protocol = protocol
-                            this.host = detectedHost
-                            if (port > 0) {
-                                this.port = port
-                            }
-                            this.encodedPath = detectedPath
-                        }.build()
-                    }
+                .distinct()
+                .map { port ->
+                    URLBuilder().apply {
+                        this.protocol = protocol
+                        this.host = detectedHost
+                        if (port > 0) {
+                            this.port = port
+                        }
+                        this.encodedPath = detectedPath
+                    }.build()
+                }
         }
     }
 
     private suspend fun probe(url: Url): BitbucketServer? = when {
         blackList.contains(url) -> null
         probeTimestamps.getOrDefault(url, Instant.ofEpochMilli(0))
-                .isAfter(Instant.now().minus(probeRetryTimeout)) -> null
+            .isAfter(Instant.now().minus(probeRetryTimeout)) -> null
         else -> {
             log.debug("Probing for Bitbucket Server at '$url")
             try {

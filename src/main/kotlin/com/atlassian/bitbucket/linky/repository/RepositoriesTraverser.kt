@@ -8,6 +8,7 @@ interface RepositoriesTraverser {
     fun traverseRepositories(project: Project): Collection<Repository>
 
     companion object {
-        val EP_NAME = ExtensionPointName.create<RepositoriesTraverser>("com.atlassian.bitbucket.linky.repositoriesTraverser")
+        val EP_NAME =
+            ExtensionPointName.create<RepositoriesTraverser>("com.atlassian.bitbucket.linky.repositoriesTraverser")
     }
 }

@@ -19,8 +19,8 @@ import com.intellij.openapi.vcs.annotate.FileAnnotation
 import java.net.URI
 import javax.swing.Icon
 
-abstract class CommitLinkAction(text: String, description: String, icon: Icon)
-    : DumbAwareAction(text, description, icon) {
+abstract class CommitLinkAction(text: String, description: String, icon: Icon) :
+    DumbAwareAction(text, description, icon) {
 
     override fun actionPerformed(event: AnActionEvent) {
         val ctx = event.linkyActionContext()
@@ -39,49 +39,58 @@ abstract class CommitLinkAction(text: String, description: String, icon: Icon)
 
     override fun update(event: AnActionEvent) {
         val ctx = event.linkyActionContext()
-        event.presentation.isVisible = (ctx is LinkyCommitActionContext || ctx is LinkyFileActionContext) && ctx.getLinky() != null
+        event.presentation.isVisible =
+            (ctx is LinkyCommitActionContext || ctx is LinkyFileActionContext) && ctx.getLinky() != null
         event.presentation.isEnabled = event.presentation.isVisible && canPerformActionIfVisible(event)
     }
 
-    protected abstract fun actionPerformed(project: Project,
-                                           link: Link,
-                                           warn: Boolean,
-                                           place: String,
-                                           repository: BitbucketRepository)
+    protected abstract fun actionPerformed(
+        project: Project,
+        link: Link,
+        warn: Boolean,
+        place: String,
+        repository: BitbucketRepository
+    )
 
     internal open fun canPerformActionIfVisible(event: AnActionEvent) = true
 
     internal open fun getCommitViewUrl(event: AnActionEvent): Pair<Revision, URI>? {
         val ctx = event.linkyActionContext()
         val revision =
-                when (ctx) {
-                    is LinkyCommitActionContext -> ctx.revision
-                    is LinkyFileActionContext -> ctx.linkyFile.revision
-                    else -> return null
-                }
+            when (ctx) {
+                is LinkyCommitActionContext -> ctx.revision
+                is LinkyFileActionContext -> ctx.linkyFile.revision
+                else -> return null
+            }
         return ctx.getLinky()?.getCommitViewUri(revision)?.let { revision to it }
     }
 }
 
 open class CopyCommitLinkAction : CommitLinkAction(
-        "Copy Bitbucket Commit link", "Copy URL for Bitbucket Commit view of the selected commit", CommitCopyUrl) {
-    override fun actionPerformed(project: Project,
-                                 link: Link,
-                                 warn: Boolean,
-                                 place: String,
-                                 repository: BitbucketRepository) {
+    "Copy Bitbucket Commit link", "Copy URL for Bitbucket Commit view of the selected commit", CommitCopyUrl
+) {
+    override fun actionPerformed(
+        project: Project,
+        link: Link,
+        warn: Boolean,
+        place: String,
+        repository: BitbucketRepository
+    ) {
         copyToClipboard(project, link, warn)
         logActionUsage("CopyLinkToCommit", place, repository)
     }
 }
 
 open class OpenCommitInBitbucketAction : CommitLinkAction(
-        "Open Commit in Bitbucket", "Open selected Commit in Bitbucket", CommitOpen) {
-    override fun actionPerformed(project: Project,
-                                 link: Link,
-                                 warn: Boolean,
-                                 place: String,
-                                 repository: BitbucketRepository) {
+    "Open Commit in Bitbucket", "Open selected Commit in Bitbucket", CommitOpen
+) {
+    override fun actionPerformed(
+        project: Project,
+        link: Link,
+        warn: Boolean,
+        place: String,
+        repository: BitbucketRepository
+    ) {
         openUriInBrowser(project, link, warn)
         logActionUsage("OpenCommit", place, repository)
     }
@@ -89,25 +98,26 @@ open class OpenCommitInBitbucketAction : CommitLinkAction(
 
 class OpenCommitInBitbucketGutterActionProvider : AnnotationGutterActionProvider {
     override fun createAction(annotation: FileAnnotation): AnAction =
-            object : OpenCommitInBitbucketAction(),
-                    GutterCommitDataProvider by DefaultGutterCommitDataProvider(annotation) {
+        object : OpenCommitInBitbucketAction(),
+            GutterCommitDataProvider by DefaultGutterCommitDataProvider(annotation) {
 
-                override fun canPerformActionIfVisible(event: AnActionEvent): Boolean = canPerformActionIfVisible(getGutterCommitData(event))
+            override fun canPerformActionIfVisible(event: AnActionEvent): Boolean =
+                canPerformActionIfVisible(getGutterCommitData(event))
 
-                override fun getCommitViewUrl(event: AnActionEvent) = getGutterCommitViewUrl(getGutterCommitData(event))
-            }
+            override fun getCommitViewUrl(event: AnActionEvent) = getGutterCommitViewUrl(getGutterCommitData(event))
+        }
 }
 
 class CopyCommitLinkGutterActionProvider : AnnotationGutterActionProvider {
     override fun createAction(annotation: FileAnnotation): AnAction =
-            object : CopyCommitLinkAction(),
-                    GutterCommitDataProvider by DefaultGutterCommitDataProvider(annotation) {
+        object : CopyCommitLinkAction(),
+            GutterCommitDataProvider by DefaultGutterCommitDataProvider(annotation) {
 
-                override fun canPerformActionIfVisible(event: AnActionEvent): Boolean =
-                        canPerformActionIfVisible(getGutterCommitData(event))
+            override fun canPerformActionIfVisible(event: AnActionEvent): Boolean =
+                canPerformActionIfVisible(getGutterCommitData(event))
 
-                override fun getCommitViewUrl(event: AnActionEvent) = getGutterCommitViewUrl(getGutterCommitData(event))
-            }
+            override fun getCommitViewUrl(event: AnActionEvent) = getGutterCommitViewUrl(getGutterCommitData(event))
+        }
 }
 
 private fun getGutterCommitViewUrl(gutterCommitData: GutterCommitData?): Pair<Revision, URI>? {
@@ -121,4 +131,4 @@ private fun getGutterCommitViewUrl(gutterCommitData: GutterCommitData?): Pair<Re
 }
 
 private fun canPerformActionIfVisible(gutterCommitData: GutterCommitData?): Boolean =
-        gutterCommitData?.let { it.actualLineNumber != null && it.revision != null } ?: false
+    gutterCommitData?.let { it.actualLineNumber != null && it.revision != null } ?: false

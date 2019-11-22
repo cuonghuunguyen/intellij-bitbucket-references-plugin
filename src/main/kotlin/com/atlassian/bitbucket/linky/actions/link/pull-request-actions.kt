@@ -8,7 +8,8 @@ import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
 
 class BitbucketCreatePullRequestAction : DumbAwareAction(
-        "Bitbucket Pull Request", "Create Bitbucket Pull Request", PullRequestCreate) {
+    "Bitbucket Pull Request", "Create Bitbucket Pull Request", PullRequestCreate
+) {
 
     override fun actionPerformed(event: AnActionEvent) {
         val ctx = event.linkyActionContext()
@@ -40,8 +41,8 @@ class BitbucketCreatePullRequestAction : DumbAwareAction(
     }
 
     private fun navigateToBitbucket(linky: BitbucketLinky?, project: Project, eventPlace: String) =
-            linky?.getPullRequestUri()?.ifPresent {
-                openUriInBrowser(project, Link(it, "Create Pull Request form"))
-                logActionUsage("CreatePullRequest", eventPlace, linky.getRepository())
-            }
+        linky?.getPullRequestUri()?.ifPresent {
+            openUriInBrowser(project, Link(it, "Create Pull Request form"))
+            logActionUsage("CreatePullRequest", eventPlace, linky.getRepository())
+        }
 }

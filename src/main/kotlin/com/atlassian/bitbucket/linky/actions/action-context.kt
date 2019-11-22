@@ -32,20 +32,29 @@ sealed class LinkyActionContext {
 
 data class LinkyFileActionContext(val linkyFile: LinkyFile) : LinkyActionContext() {
     val project = linkyFile.repository.project
-    override fun getBitbucketRepository() = project.getComponent(BitbucketRepositoriesService::class.java).getBitbucketRepository(linkyFile.repository)
-    override fun getLinky() = linkyFile.repository.project.service<BitbucketLinkyProvider>().getBitbucketLinky(linkyFile.repository)
+    override fun getBitbucketRepository() =
+        project.getComponent(BitbucketRepositoriesService::class.java).getBitbucketRepository(linkyFile.repository)
+
+    override fun getLinky() =
+        linkyFile.repository.project.service<BitbucketLinkyProvider>().getBitbucketLinky(linkyFile.repository)
 }
 
-data class LinkyCommitActionContext(val repository: Repository,
-                                    val revision: Revision) : LinkyActionContext() {
+data class LinkyCommitActionContext(
+    val repository: Repository,
+    val revision: Revision
+) : LinkyActionContext() {
     val project = repository.project
-    override fun getBitbucketRepository() = project.getComponent(BitbucketRepositoriesService::class.java).getBitbucketRepository(repository)
+    override fun getBitbucketRepository() =
+        project.getComponent(BitbucketRepositoriesService::class.java).getBitbucketRepository(repository)
+
     override fun getLinky() = repository.project.service<BitbucketLinkyProvider>().getBitbucketLinky(repository)
 }
 
 data class LinkyRepositoryActionContext(val repository: Repository) : LinkyActionContext() {
     val project = repository.project
-    override fun getBitbucketRepository() = project.getComponent(BitbucketRepositoriesService::class.java).getBitbucketRepository(repository)
+    override fun getBitbucketRepository() =
+        project.getComponent(BitbucketRepositoriesService::class.java).getBitbucketRepository(repository)
+
     override fun getLinky() = project.service<BitbucketLinkyProvider>().getBitbucketLinky(repository)
 }
 
@@ -58,10 +67,12 @@ interface LinkyActionContextProvider {
     fun getLinkyActionContext(event: AnActionEvent): LinkyActionContext
 }
 
-class CachingLinkyActionContextProvider(val project: Project,
-                                        val vcsManager: ProjectLevelVcsManager,
-                                        val vcsRepositoryManager: VcsRepositoryManager,
-                                        private val bitbucketRepositoriesService: BitbucketRepositoriesService) : LinkyActionContextProvider {
+class CachingLinkyActionContextProvider(
+    val project: Project,
+    val vcsManager: ProjectLevelVcsManager,
+    val vcsRepositoryManager: VcsRepositoryManager,
+    private val bitbucketRepositoriesService: BitbucketRepositoriesService
+) : LinkyActionContextProvider {
 
     override fun getLinkyActionContext(event: AnActionEvent): LinkyActionContext {
         val context = event.dataContext
@@ -103,7 +114,7 @@ class CachingLinkyActionContextProvider(val project: Project,
             filePath = VcsUtil.getFilePath(file.path)
             repository = repositoryForFile(filePath)
             fileRevision = VcsDataKeys.VCS_FILE_REVISION.getData(context)?.revisionNumber?.revisionHash
-                    ?: repository?.let { it.currentRevision ?: it.currentBranchName }
+                ?: repository?.let { it.currentRevision ?: it.currentBranchName }
         }
 
         if (filePath == null || repository == null || fileRevision == null || !fileTrackedStatus(project, file)) {
@@ -114,7 +125,7 @@ class CachingLinkyActionContextProvider(val project: Project,
     }
 
     private fun fileTrackedStatus(project: Project, file: VirtualFile) =
-            FileStatusManager.getInstance(project)?.getStatus(file) !in listOf(FileStatus.UNKNOWN, FileStatus.IGNORED)
+        FileStatusManager.getInstance(project)?.getStatus(file) !in listOf(FileStatus.UNKNOWN, FileStatus.IGNORED)
 
     private fun gatherChangeListViewFileActionContext(context: DataContext): LinkyFileActionContext? {
         val changes = VcsDataKeys.SELECTED_CHANGES.getData(context)
@@ -133,11 +144,11 @@ class CachingLinkyActionContextProvider(val project: Project,
         if (diffRequest is ContentDiffRequest) {
             val indexOfCurrentContent = diffRequest.contents.indexOf(currentContent)
             val contentRevision =
-                    if (indexOfCurrentContent == 0) {
-                        currentChange.beforeRevision
-                    } else if (indexOfCurrentContent == 1) {
-                        currentChange.afterRevision
-                    } else return null
+                if (indexOfCurrentContent == 0) {
+                    currentChange.beforeRevision
+                } else if (indexOfCurrentContent == 1) {
+                    currentChange.afterRevision
+                } else return null
 
             return createLinkyFileActionContext(contentRevision)
         }
@@ -155,12 +166,22 @@ class CachingLinkyActionContextProvider(val project: Project,
 
     }
 
-    private fun createLinkyFileActionContext(repository: Repository,
-                                             file: VirtualFile,
-                                             filePath: FilePath,
-                                             fileRevision: Revision): LinkyFileActionContext? {
+    private fun createLinkyFileActionContext(
+        repository: Repository,
+        file: VirtualFile,
+        filePath: FilePath,
+        fileRevision: Revision
+    ): LinkyFileActionContext? {
         val relativePath = FileUtil.getRelativePath(repository.root.path, filePath.path, '/') ?: return null
-        return LinkyFileActionContext(LinkyFile(file, repository, fileRevision, relativePath, repository.blameLineReferenceProvider()))
+        return LinkyFileActionContext(
+            LinkyFile(
+                file,
+                repository,
+                fileRevision,
+                relativePath,
+                repository.blameLineReferenceProvider()
+            )
+        )
     }
 
     private fun gatherVcsLogActionContext(context: DataContext): LinkyCommitActionContext? {
@@ -177,17 +198,17 @@ class CachingLinkyActionContextProvider(val project: Project,
     }
 
     private fun repositoryForFile(filePath: FilePath) =
-            vcsRepositoryManager.getRepositoryForRoot(vcsManager.getVcsRootFor(filePath))
+        vcsRepositoryManager.getRepositoryForRoot(vcsManager.getVcsRootFor(filePath))
 
     private fun gatherRepositoryActionContext(): LinkyRepositoryActionContext? =
     // If there's only one recognized remote Bitbucket repository,
-            // it is considered as a context for Linky actions
-            vcsRepositoryManager.repositories
-                    .flatMap { repo -> bitbucketRepositoriesService.getBitbucketRepositories(repo).values }
-                    .distinct()
-                    .singleOrNull()
-                    ?.let { bbRepo -> LinkyRepositoryActionContext(bbRepo.repository) }
+        // it is considered as a context for Linky actions
+        vcsRepositoryManager.repositories
+            .flatMap { repo -> bitbucketRepositoriesService.getBitbucketRepositories(repo).values }
+            .distinct()
+            .singleOrNull()
+            ?.let { bbRepo -> LinkyRepositoryActionContext(bbRepo.repository) }
 }
 
 fun AnActionEvent.linkyActionContext() =
-        project?.service<LinkyActionContextProvider>()?.getLinkyActionContext(this) ?: EmptyLinkyActionContext
+    project?.service<LinkyActionContextProvider>()?.getLinkyActionContext(this) ?: EmptyLinkyActionContext

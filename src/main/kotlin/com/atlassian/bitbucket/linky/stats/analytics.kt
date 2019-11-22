@@ -25,23 +25,23 @@ private val REPORT_ANALYTICS_PERIOD = Duration.ofHours(1)
 class LinkyAnalyticsService(private val amplitudeClient: AmplitudeClient) : BaseComponent {
 
     private val linkyVersion: String = javaClass.classLoader
-            .getResourceAsStream("/META-INF/plugin.xml")
-            .bufferedReader()
-            .lines()
-            .map { it.trim() }
-            .filter { it.startsWith("<version>") && it.endsWith("</version>") }
-            .findFirst()
-            .map { it.substring(9, it.length - 10) }
-            .orElse("unknown")
+        .getResourceAsStream("/META-INF/plugin.xml")
+        .bufferedReader()
+        .lines()
+        .map { it.trim() }
+        .filter { it.startsWith("<version>") && it.endsWith("</version>") }
+        .findFirst()
+        .map { it.substring(9, it.length - 10) }
+        .orElse("unknown")
 
     override fun getComponentName(): String = "BitbucketLinkyAnalytics"
 
     override fun initComponent() {
         fixedRateTimer(
-                "analyticsSender",
-                true,
-                REPORT_ANALYTICS_DELAY.toMillis(),
-                REPORT_ANALYTICS_PERIOD.toMillis()
+            "analyticsSender",
+            true,
+            REPORT_ANALYTICS_DELAY.toMillis(),
+            REPORT_ANALYTICS_PERIOD.toMillis()
         ) {
             amplitudeClient.launch {
                 sendAnalytics { reportInstalled() }
@@ -74,30 +74,32 @@ class LinkyAnalyticsService(private val amplitudeClient: AmplitudeClient) : Base
         val events = statsService.getEvents()
         // Amplitude allows no more than 10 events per second for a given user
         events.chunked(10)
-                .map { eventsChunk ->
-                    val amplitudeEvents = eventsChunk.map {
-                        createEvent(it.event, it.timestamp, eventProperties = it.attributes + mapOf("place" to it.place))
-                    }
-                    amplitudeClient.sendEvents(amplitudeEvents)
-                    statsService.removeEvents(eventsChunk)
+            .map { eventsChunk ->
+                val amplitudeEvents = eventsChunk.map {
+                    createEvent(it.event, it.timestamp, eventProperties = it.attributes + mapOf("place" to it.place))
                 }
+                amplitudeClient.sendEvents(amplitudeEvents)
+                statsService.removeEvents(eventsChunk)
+            }
     }
 
-    private fun createEvent(eventType: String,
-                            timestamp: Instant = Instant.now(),
-                            eventProperties: Map<String, String> = mapOf(),
-                            userProperties: Map<String, String> = mapOf()): AmplitudeEvent {
+    private fun createEvent(
+        eventType: String,
+        timestamp: Instant = Instant.now(),
+        eventProperties: Map<String, String> = mapOf(),
+        userProperties: Map<String, String> = mapOf()
+    ): AmplitudeEvent {
         return with(service<ApplicationInfo>()) {
             AmplitudeEvent(
-                    deviceId = service<LinkyInstanceState>().instanceIdentifier,
-                    eventType = eventType,
-                    time = timestamp,
-                    platform = ApplicationNamesInfo.getInstance().fullProductName,
-                    appVersion = linkyVersion,
-                    osName = SystemInfo.OS_NAME,
-                    osVersion = SystemInfo.OS_VERSION,
-                    eventProperties = eventProperties + Pair("platform_version", "$fullVersion ${build.asString()}"),
-                    userProperties = userProperties
+                deviceId = service<LinkyInstanceState>().instanceIdentifier,
+                eventType = eventType,
+                time = timestamp,
+                platform = ApplicationNamesInfo.getInstance().fullProductName,
+                appVersion = linkyVersion,
+                osName = SystemInfo.OS_NAME,
+                osVersion = SystemInfo.OS_VERSION,
+                eventProperties = eventProperties + Pair("platform_version", "$fullVersion ${build.asString()}"),
+                userProperties = userProperties
             )
         }
     }
@@ -110,12 +112,12 @@ class LinkyInstanceState : PersistentStateComponent<Element> {
     internal var versionReported: String? = null
 
     override fun getState() =
-            Element("state").apply {
-                setAttribute("id", instanceIdentifier)
-                if (versionReported != null) {
-                    setAttribute("version", versionReported)
-                }
+        Element("state").apply {
+            setAttribute("id", instanceIdentifier)
+            if (versionReported != null) {
+                setAttribute("version", versionReported)
             }
+        }
 
     override fun loadState(element: Element) {
         instanceIdentifier = element.getString("id") ?: instanceIdentifier

@@ -18,15 +18,17 @@ import java.io.IOException
 import java.time.Instant
 import kotlin.coroutines.CoroutineContext
 
-data class AmplitudeEvent(val deviceId: String,
-                          val eventType: String,
-                          val time: Instant,
-                          val platform: String,
-                          val appVersion: String,
-                          val osName: String,
-                          val osVersion: String,
-                          val eventProperties: Map<String, String> = mapOf(),
-                          val userProperties: Map<String, String> = mapOf())
+data class AmplitudeEvent(
+    val deviceId: String,
+    val eventType: String,
+    val time: Instant,
+    val platform: String,
+    val appVersion: String,
+    val osName: String,
+    val osVersion: String,
+    val eventProperties: Map<String, String> = mapOf(),
+    val userProperties: Map<String, String> = mapOf()
+)
 
 interface AmplitudeClient : CoroutineScope {
     @Throws(AmplitudeException::class)
@@ -39,7 +41,8 @@ private val AMPLITUDE_API_URL = Url("https://api.amplitude.com/httpapi")
 
 class DefaultAmplitudeClient(application: Application) : AmplitudeClient {
 
-    private val apiKey = if (application.isInternal) "35c5a9fae64c76956f586bc0f97dc0a8" else "f29e96dfe10d70c847f65062891f7533"
+    private val apiKey =
+        if (application.isInternal) "35c5a9fae64c76956f586bc0f97dc0a8" else "f29e96dfe10d70c847f65062891f7533"
     private val gson = createGson()
     private val httpClient = createHttpClient(AMPLITUDE_API_URL)
 
@@ -51,7 +54,10 @@ class DefaultAmplitudeClient(application: Application) : AmplitudeClient {
 
         val formData = Parameters.build {
             append("api_key", apiKey)
-            append("event", events.joinToString(separator = ",", prefix = "[", postfix = "]", transform = { gson.toJson(it) }))
+            append(
+                "event",
+                events.joinToString(separator = ",", prefix = "[", postfix = "]", transform = { gson.toJson(it) })
+            )
         }
 
         try {
@@ -69,8 +75,8 @@ class DefaultAmplitudeClient(application: Application) : AmplitudeClient {
 }
 
 private fun createGson() = GsonBuilder()
-        .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
-        .registerTypeAdapter(Instant::class.java, JsonSerializer<Instant> { instant, _, _ ->
-            JsonPrimitive(instant.toEpochMilli())
-        })
-        .create()
+    .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
+    .registerTypeAdapter(Instant::class.java, JsonSerializer<Instant> { instant, _, _ ->
+        JsonPrimitive(instant.toEpochMilli())
+    })
+    .create()

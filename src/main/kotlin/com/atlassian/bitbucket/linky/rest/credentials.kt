@@ -21,6 +21,6 @@ internal fun credentialsAttributes(server: BitbucketServer): CredentialAttribute
 
 // Legacy place where token used to live
 internal fun refreshTokenCredentialAttributes(cloud: BitbucketCloud) =
-        CredentialAttributes(generateServiceName("Linky", "refresh token - ${cloud.baseUri}"), null, null, false)
+    CredentialAttributes(generateServiceName("Linky", "refresh token - ${cloud.baseUri}"), null, null, false)
 
 private fun generateServiceName(subsystem: String, key: String): String = "$SERVICE_NAME_PREFIX $subsystem — $key"

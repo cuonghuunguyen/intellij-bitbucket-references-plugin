@@ -1,6 +1,7 @@
 package com.atlassian.bitbucket.linky
 
-const val LINKY_ISSUES_URL = "https://bitbucket.org/atlassianlabs/intellij-bitbucket-references-plugin/issues?status=new&status=open"
+const val LINKY_ISSUES_URL =
+    "https://bitbucket.org/atlassianlabs/intellij-bitbucket-references-plugin/issues?status=new&status=open"
 
 /**
  * Key that should be used to create {@link org.slf4j.Logger} instance.

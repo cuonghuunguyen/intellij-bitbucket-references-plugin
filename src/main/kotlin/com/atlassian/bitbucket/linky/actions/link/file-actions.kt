@@ -19,7 +19,7 @@ import javax.swing.Icon
 private const val LINK_TEXT_MAX_LENGTH = 100
 
 abstract class AbstractFileSourceViewAction(text: String, description: String, icon: Icon) :
-        DumbAwareAction(text, description, icon) {
+    DumbAwareAction(text, description, icon) {
 
     override fun actionPerformed(event: AnActionEvent) {
         val ctx = event.linkyActionContext()
@@ -43,20 +43,22 @@ abstract class AbstractFileSourceViewAction(text: String, description: String, i
     override fun update(event: AnActionEvent) {
         val actionContext = event.linkyActionContext()
         event.presentation.isEnabledAndVisible =
-                actionContext is LinkyFileActionContext && actionContext.getLinky() != null
+            actionContext is LinkyFileActionContext && actionContext.getLinky() != null
     }
 
     internal abstract fun actionPerformed(project: Project, link: Link, warn: Boolean, stats: FileActionStats)
 
     private fun getLineSelections(editor: Editor): List<LinesSelection> =
-            with(editor.selectionModel) {
-                blockSelectionStarts.zip(blockSelectionEnds)
-                        .mapNotNull { (start, end) -> getLineSelection(editor.document, start, end) }
-            }
+        with(editor.selectionModel) {
+            blockSelectionStarts.zip(blockSelectionEnds)
+                .mapNotNull { (start, end) -> getLineSelection(editor.document, start, end) }
+        }
 
-    private fun getLineSelection(document: Document,
-                                 selectionStartOffset: Int,
-                                 selectionEndOffset: Int): LinesSelection? {
+    private fun getLineSelection(
+        document: Document,
+        selectionStartOffset: Int,
+        selectionEndOffset: Int
+    ): LinesSelection? {
         var startLineNumber = document.getLineNumber(selectionStartOffset)
         val startLineEndOffset = document.getLineEndOffset(startLineNumber)
         // exclude first line if selection starts from its very end
@@ -78,18 +80,21 @@ abstract class AbstractFileSourceViewAction(text: String, description: String, i
         if (editor?.caretModel?.caretCount == 1) {
             val text = editor.selectionModel.selectedText?.trim() ?: ""
             if (text.isNotBlank() &&
-                    text.length <= LINK_TEXT_MAX_LENGTH &&
-                    !text.contains(Regex("[^ -~]+"))) {
+                text.length <= LINK_TEXT_MAX_LENGTH &&
+                !text.contains(Regex("[^ -~]+"))
+            ) {
                 return escapeHtml(text)
             }
         }
         return linkyFile.name
     }
 
-    private fun actionStats(place: String,
-                            repository: BitbucketRepository,
-                            editor: Editor?,
-                            linesSelections: List<LinesSelection>): FileActionStats {
+    private fun actionStats(
+        place: String,
+        repository: BitbucketRepository,
+        editor: Editor?,
+        linesSelections: List<LinesSelection>
+    ): FileActionStats {
         val multipleLines = linesSelections.size > 1 ||
                 linesSelections.firstOrNull()?.let { it.lastLineNumber > it.firstLineNumber } ?: false
         val multipleCarets = editor?.caretModel?.caretCount ?: 0 > 1
@@ -97,20 +102,23 @@ abstract class AbstractFileSourceViewAction(text: String, description: String, i
     }
 }
 
-internal data class FileActionStats(val place: String,
-                                    val repository: BitbucketRepository,
-                                    val editor: Boolean,
-                                    val multipleLines: Boolean,
-                                    val multipleCarets: Boolean) {
+internal data class FileActionStats(
+    val place: String,
+    val repository: BitbucketRepository,
+    val editor: Boolean,
+    val multipleLines: Boolean,
+    val multipleCarets: Boolean
+) {
     fun attributesMap() = mapOf(
-            "editor" to editor,
-            "multipleLines" to multipleLines,
-            "multipleCarets" to multipleCarets
+        "editor" to editor,
+        "multipleLines" to multipleLines,
+        "multipleCarets" to multipleCarets
     )
 }
 
 class CopyFileUrlInBitbucketAction : AbstractFileSourceViewAction(
-        "Copy Bitbucket link", "Copy URL for Bitbucket Source view of the current file", FileCopyUrl) {
+    "Copy Bitbucket link", "Copy URL for Bitbucket Source view of the current file", FileCopyUrl
+) {
     override fun actionPerformed(project: Project, link: Link, warn: Boolean, stats: FileActionStats) {
         copyToClipboard(project, link, warn)
         logActionUsage("CopyLinkToFile", stats.place, stats.repository, stats.attributesMap())
@@ -118,7 +126,8 @@ class CopyFileUrlInBitbucketAction : AbstractFileSourceViewAction(
 }
 
 class OpenFileInBitbucketAction : AbstractFileSourceViewAction(
-        "Open in Bitbucket", "Open Bitbucket Source view of the current file", FileOpen) {
+    "Open in Bitbucket", "Open Bitbucket Source view of the current file", FileOpen
+) {
     override fun actionPerformed(project: Project, link: Link, warn: Boolean, stats: FileActionStats) {
         openUriInBrowser(project, link, warn)
         logActionUsage("OpenFile", stats.place, stats.repository, stats.attributesMap())

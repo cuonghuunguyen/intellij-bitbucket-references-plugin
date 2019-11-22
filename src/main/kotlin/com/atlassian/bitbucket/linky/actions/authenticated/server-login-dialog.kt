@@ -36,10 +36,11 @@ import javax.swing.event.DocumentEvent
 
 private const val DEFAULT_TOKEN_NAME = "Bitbucket Linky IntelliJ plugin"
 
-class BitbucketServerLoginDialog(private val project: Project,
-                                 private val server: BitbucketServer,
-                                 parent: Component? = null)
-    : DialogWrapper(project, parent, false, IdeModalityType.PROJECT) {
+class BitbucketServerLoginDialog(
+    private val project: Project,
+    private val server: BitbucketServer,
+    parent: Component? = null
+) : DialogWrapper(project, parent, false, IdeModalityType.PROJECT) {
 
     private val serverTextField = ExtendableTextField().apply {
         isEditable = false
@@ -74,7 +75,8 @@ class BitbucketServerLoginDialog(private val project: Project,
         setBusy(true)
         tokenAcquisitionError = null
 
-        service<ProgressManager>().runProcessWithProgressAsynchronously(object : Task.Backgroundable(project, "Not Visible") {
+        service<ProgressManager>().runProcessWithProgressAsynchronously(object :
+            Task.Backgroundable(project, "Not Visible") {
             override fun run(indicator: ProgressIndicator) {
                 // This runs asynchronously in the background, and blocking here is not a big deal
                 token = runBlocking { currentUi.acquireToken(server, indicator).value }
@@ -121,14 +123,14 @@ class BitbucketServerLoginDialog(private val project: Project,
     }
 
     override fun doValidateAll(): List<ValidationInfo> =
-            listOf(currentUi.getValidator(), { tokenAcquisitionError }).mapNotNull { it() }
+        listOf(currentUi.getValidator(), { tokenAcquisitionError }).mapNotNull { it() }
 
     private fun JTextField.resetTokenAcquisitionErrorOnChange() =
-            document.addDocumentListener(object : DocumentAdapter() {
-                override fun textChanged(e: DocumentEvent) {
-                    tokenAcquisitionError = null
-                }
-            })
+        document.addDocumentListener(object : DocumentAdapter() {
+            override fun textChanged(e: DocumentEvent) {
+                tokenAcquisitionError = null
+            }
+        })
 
 
     private inner class LoginPasswordCredentialsUI : CredentialsUI {
@@ -149,17 +151,17 @@ class BitbucketServerLoginDialog(private val project: Project,
         }
 
         override fun getPanel() = grid()
-                .add(panel(serverTextField).withLabel("Server:"))
-                .add(panel(usernameField).withLabel("Username:"))
-                .add(panel(passwordField).withLabel("Password:"))
-                .add(panel(tokenNameField).withLabel("Token name:"))
-                .add(panel(contextHelp)).createPanel()
+            .add(panel(serverTextField).withLabel("Server:"))
+            .add(panel(usernameField).withLabel("Username:"))
+            .add(panel(passwordField).withLabel("Password:"))
+            .add(panel(tokenNameField).withLabel("Token name:"))
+            .add(panel(contextHelp)).createPanel()
 
         override fun getPreferredFocus() = usernameField
 
         override fun getValidator() = chain(
-                { notBlank(usernameField, "Username cannot be empty") },
-                { notBlank(passwordField, "Password cannot be empty") }
+            { notBlank(usernameField, "Username cannot be empty") },
+            { notBlank(passwordField, "Password cannot be empty") }
         )
 
         override fun getSouthPanel() = switchUiLink
@@ -178,7 +180,7 @@ class BitbucketServerLoginDialog(private val project: Project,
             val tokenName = if (userTokenName.isNullOrBlank()) tokenNameField.emptyText.text else userTokenName
 
             val token = client.personalAccessTokens(username)
-                    .create(tokenName, listOf(ProjectPermission(READ), RepositoryPermission(READ)))
+                .create(tokenName, listOf(ProjectPermission(READ), RepositoryPermission(READ)))
 
             return PersonalAccessToken(token.token)
         }
@@ -204,8 +206,8 @@ class BitbucketServerLoginDialog(private val project: Project,
         private val switchUiLink = LinkLabel.create("Log in with username and password") { applyUi(passwordUi) }
 
         override fun getPanel() = grid()
-                .add(panel(serverTextField).withLabel("Server:"))
-                .add(panel(tokenField).withLabel("Token:")).createPanel()
+            .add(panel(serverTextField).withLabel("Server:"))
+            .add(panel(tokenField).withLabel("Token:")).createPanel()
 
         override fun getPreferredFocus() = tokenField
 
@@ -229,11 +231,14 @@ class BitbucketServerLoginDialog(private val project: Project,
         }
 
         override fun handleAcquireError(error: Throwable): ValidationInfo? =
-                when (error) {
-                    is ForbiddenException -> ValidationInfo("Insufficient access level", tokenField)
-                    is UnauthorizedException -> ValidationInfo("Incorrect personal access token", tokenField).withOKEnabled()
-                    else -> ValidationInfo(error.message ?: "Failed to validate personal access token").withOKEnabled()
-                }
+            when (error) {
+                is ForbiddenException -> ValidationInfo("Insufficient access level", tokenField)
+                is UnauthorizedException -> ValidationInfo(
+                    "Incorrect personal access token",
+                    tokenField
+                ).withOKEnabled()
+                else -> ValidationInfo(error.message ?: "Failed to validate personal access token").withOKEnabled()
+            }
 
         override fun setBusy(busy: Boolean) {
             tokenField.isEnabled = !busy
@@ -244,9 +249,11 @@ class BitbucketServerLoginDialog(private val project: Project,
 
 typealias Validator = () -> ValidationInfo?
 
-private fun chain(vararg validators: Validator): Validator = { validators.asSequence().mapNotNull { it() }.firstOrNull() }
+private fun chain(vararg validators: Validator): Validator =
+    { validators.asSequence().mapNotNull { it() }.firstOrNull() }
+
 private fun notBlank(textField: JTextField, message: String): ValidationInfo? =
-        if (textField.text.isNullOrBlank()) ValidationInfo(message, textField) else null
+    if (textField.text.isNullOrBlank()) ValidationInfo(message, textField) else null
 
 private interface CredentialsUI {
     fun getPanel(): JPanel

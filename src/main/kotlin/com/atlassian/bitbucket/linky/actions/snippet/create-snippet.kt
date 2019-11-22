@@ -52,9 +52,9 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
                     runBlocking {
                         cloudAuthHelper.run(cloud, "create snippet") {
                             val createSnippet = it.snippets()
-                                    .create(workspace)
-                                    .withAccess(if (isPrivate) PRIVATE else PUBLIC)
-                                    .withScm(scm)
+                                .create(workspace)
+                                .withAccess(if (isPrivate) PRIVATE else PUBLIC)
+                                .withScm(scm)
                             title?.let { createSnippet.withTitle(it) }
 
                             with(context) {
@@ -67,10 +67,10 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
                                             }
                                         }
                                         files.isNotEmpty() -> files
-                                                .flatMap { f -> f.snippetHunks(project, "") }
-                                                .forEach { (name, file) ->
-                                                    createSnippet.withFile(name) { file.inputStream }
-                                                }
+                                            .flatMap { f -> f.snippetHunks(project, "") }
+                                            .forEach { (name, file) ->
+                                                createSnippet.withFile(name) { file.inputStream }
+                                            }
                                         file != null -> createSnippet.withFile(file.name) { file.inputStream }
                                     }
                                 }
@@ -102,8 +102,9 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
         val files = CommonDataKeys.VIRTUAL_FILE_ARRAY.getData(context) ?: arrayOf()
 
         return if (project == null ||
-                (editor == null && file == null && files.isEmpty()) ||
-                (editor != null && editor.document.textLength == 0)) {
+            (editor == null && file == null && files.isEmpty()) ||
+            (editor != null && editor.document.textLength == 0)
+        ) {
             null
         } else {
             SnippetCreationContext(project, editor, file, files.toList())
@@ -113,9 +114,9 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
     private fun selectedTextSnippet(editor: Editor): String {
         val hunks = with(editor.selectionModel) {
             blockSelectionStarts
-                    .zip(blockSelectionEnds)
-                    .filter { (start, end) -> start != end }
-                    .map { (start, end) -> editor.document.getText(TextRange.create(start, end)) }
+                .zip(blockSelectionEnds)
+                .filter { (start, end) -> start != end }
+                .map { (start, end) -> editor.document.getText(TextRange.create(start, end)) }
         }
         return when {
             hunks.isEmpty() -> editor.document.text
@@ -124,20 +125,22 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
     }
 
     private fun VirtualFile.snippetHunks(project: Project, namePrefix: String): List<Pair<String, VirtualFile>> =
-            if (isDirectory) {
-                children
-                        .filterNot { isFileIgnored(project, it) }
-                        .flatMap { it.snippetHunks(project, "$namePrefix$name/") }
-            } else {
-                listOf("$namePrefix$name" to this)
-            }
+        if (isDirectory) {
+            children
+                .filterNot { isFileIgnored(project, it) }
+                .flatMap { it.snippetHunks(project, "$namePrefix$name/") }
+        } else {
+            listOf("$namePrefix$name" to this)
+        }
 
     private fun isFileIgnored(project: Project, file: VirtualFile) =
-            ChangeListManager.getInstance(project).isIgnoredFile(file) ||
-                    FileTypeManager.getInstance().isFileIgnored(file)
+        ChangeListManager.getInstance(project).isIgnoredFile(file) ||
+                FileTypeManager.getInstance().isFileIgnored(file)
 
-    private data class SnippetCreationContext(val project: Project,
-                                              val editor: Editor?,
-                                              val file: VirtualFile?,
-                                              val files: List<VirtualFile>)
+    private data class SnippetCreationContext(
+        val project: Project,
+        val editor: Editor?,
+        val file: VirtualFile?,
+        val files: List<VirtualFile>
+    )
 }

@@ -7,18 +7,22 @@ import com.atlassian.bitbucket.util.resolve
 import com.intellij.dvcs.repo.Repository
 import io.ktor.http.Url
 
-sealed class BitbucketRepository(val repository: Repository,
-                                 val remoteUrl: RemoteUrl,
-                                 val slug: String) {
+sealed class BitbucketRepository(
+    val repository: Repository,
+    val remoteUrl: RemoteUrl,
+    val slug: String
+) {
     abstract val baseUri: Url
 
     abstract val fullSlug: String
 
-    class Cloud(repository: Repository,
-                remoteUrl: RemoteUrl,
-                val hosting: BitbucketCloud,
-                val workspaceId: String,
-                slug: String) : BitbucketRepository(repository, remoteUrl, slug) {
+    class Cloud(
+        repository: Repository,
+        remoteUrl: RemoteUrl,
+        val hosting: BitbucketCloud,
+        val workspaceId: String,
+        slug: String
+    ) : BitbucketRepository(repository, remoteUrl, slug) {
         override val baseUri: Url
             get() = hosting.baseUrl.resolve(fullSlug)
         override val fullSlug: String
@@ -29,11 +33,13 @@ sealed class BitbucketRepository(val repository: Repository,
         }
     }
 
-    class Server(repository: Repository,
-                 remoteUrl: RemoteUrl,
-                 val hosting: BitbucketServer,
-                 val projectKey: String,
-                 slug: String) : BitbucketRepository(repository, remoteUrl, slug) {
+    class Server(
+        repository: Repository,
+        remoteUrl: RemoteUrl,
+        val hosting: BitbucketServer,
+        val projectKey: String,
+        slug: String
+    ) : BitbucketRepository(repository, remoteUrl, slug) {
         override val baseUri: Url
             get() = hosting.baseUrl.resolve("projects/$projectKey/repos/$slug")
         override val fullSlug: String

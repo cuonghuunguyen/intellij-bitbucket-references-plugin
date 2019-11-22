@@ -33,25 +33,25 @@ class BitbucketInstancePreferencesState : PersistentStateComponent<Element> {
     internal val properties = mutableMapOf<Pair<String, String>, String>()
 
     override fun getState() =
-            Element("state").apply {
-                properties.forEach { (keyPair, propertyValue) ->
-                    val (bitbucketId, propertyKey) = keyPair
-                    addContent(Element("property").apply {
-                        setAttribute("instance", bitbucketId)
-                        setAttribute("key", propertyKey)
-                        setAttribute("value", escapeXmlEntities(propertyValue))
-                    })
-                }
+        Element("state").apply {
+            properties.forEach { (keyPair, propertyValue) ->
+                val (bitbucketId, propertyKey) = keyPair
+                addContent(Element("property").apply {
+                    setAttribute("instance", bitbucketId)
+                    setAttribute("key", propertyKey)
+                    setAttribute("value", escapeXmlEntities(propertyValue))
+                })
             }
+        }
 
     override fun loadState(element: Element) {
         properties.clear()
         element.getChildren("property")
-                .forEach {
-                    val bitbucketId = it.getAttributeValue("instance")
-                    val key = it.getAttributeValue("key")
-                    val value = it.getAttributeValue("value")
-                    properties[bitbucketId to key] = unescapeXmlEntities(value)
-                }
+            .forEach {
+                val bitbucketId = it.getAttributeValue("instance")
+                val key = it.getAttributeValue("key")
+                val value = it.getAttributeValue("value")
+                properties[bitbucketId to key] = unescapeXmlEntities(value)
+            }
     }
 }

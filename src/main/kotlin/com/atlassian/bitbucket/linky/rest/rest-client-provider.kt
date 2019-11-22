@@ -32,17 +32,17 @@ class DefaultBitbucketRestClientProvider(private val passwordSafe: PasswordSafe)
     // TODO cache REST clients
 
     override fun bitbucketCloudOAuthClient(cloud: BitbucketCloud): BitbucketCloudOAuthApi =
-            BitbucketCloudOAuthApi {
-                instance = cloud
-                consumer = cloud.oAuthConsumer
-                httpClient { createHttpClient(cloud.baseUrl) }
-                onOAuthTokensUpdate = { saveOAuthTokens(cloud, it) }
-            }
+        BitbucketCloudOAuthApi {
+            instance = cloud
+            consumer = cloud.oAuthConsumer
+            httpClient { createHttpClient(cloud.baseUrl) }
+            onOAuthTokensUpdate = { saveOAuthTokens(cloud, it) }
+        }
 
     override fun bitbucketCloudRestClient(cloud: BitbucketCloud, authenticated: Boolean): BitbucketCloudApi {
         val auth = if (authenticated) {
             val tokens = getOAuthTokens(cloud)
-                    ?: throw NoCredentialsException("No OAuth refresh key for Bitbucket Cloud ($cloud)")
+                ?: throw NoCredentialsException("No OAuth refresh key for Bitbucket Cloud ($cloud)")
             CloudOAuth(cloud.oAuthConsumer, tokens) { saveOAuthTokens(cloud, it) }
         } else {
             CloudGuest
@@ -58,7 +58,7 @@ class DefaultBitbucketRestClientProvider(private val passwordSafe: PasswordSafe)
     override fun bitbucketServerRestClient(server: BitbucketServer, authenticated: Boolean): BitbucketServerApi {
         val auth = if (authenticated) {
             val personalAccessToken = getPersonalAccessToken(server)
-                    ?: throw NoCredentialsException("No Personal access token for Bitbucket Server (${server.baseUrl})")
+                ?: throw NoCredentialsException("No Personal access token for Bitbucket Server (${server.baseUrl})")
             ServerBearer(personalAccessToken.value)
         } else {
             ServerGuest
@@ -78,13 +78,14 @@ class DefaultBitbucketRestClientProvider(private val passwordSafe: PasswordSafe)
             // Try to read from the legacy location, in this case only read
             // refresh token since access token has very likely expired
             passwordSafe.getPassword(refreshTokenCredentialAttributes(cloud))
-                    ?.let { RefreshTokenOnly(it) }
+                ?.let { RefreshTokenOnly(it) }
         } else {
             if (tokens.contains(TOKENS_DELIMITER)) {
                 val refreshToken = tokens.substringBefore(TOKENS_DELIMITER)
                 val accessTokenWithExpiry = tokens.substringAfter(TOKENS_DELIMITER)
                 val accessToken = accessTokenWithExpiry.substringBefore(ACCESS_TOKEN_EXPIRY_DELIMITER)
-                val expiry = Instant.ofEpochMilli(accessTokenWithExpiry.substringAfter(ACCESS_TOKEN_EXPIRY_DELIMITER).toLong())
+                val expiry =
+                    Instant.ofEpochMilli(accessTokenWithExpiry.substringAfter(ACCESS_TOKEN_EXPIRY_DELIMITER).toLong())
                 RefreshAndAccessTokens(refreshToken, AccessToken(accessToken, expiry))
             } else {
                 RefreshTokenOnly(tokens)
@@ -95,14 +96,16 @@ class DefaultBitbucketRestClientProvider(private val passwordSafe: PasswordSafe)
     private fun saveOAuthTokens(cloud: BitbucketCloud, tokens: RefreshAndAccessTokens) {
         val (refreshToken, accessToken) = tokens
         val accessTokenWithExpiry =
-                "${accessToken.value}$ACCESS_TOKEN_EXPIRY_DELIMITER${accessToken.expiresAt.toEpochMilli()}"
-        passwordSafe.set(credentialsAttributes(cloud),
-                Credentials(cloud.name, "$refreshToken$TOKENS_DELIMITER$accessTokenWithExpiry"))
+            "${accessToken.value}$ACCESS_TOKEN_EXPIRY_DELIMITER${accessToken.expiresAt.toEpochMilli()}"
+        passwordSafe.set(
+            credentialsAttributes(cloud),
+            Credentials(cloud.name, "$refreshToken$TOKENS_DELIMITER$accessTokenWithExpiry")
+        )
     }
 
     private fun getPersonalAccessToken(server: BitbucketServer): PersonalAccessToken? =
-            passwordSafe.getPassword(credentialsAttributes(server))
-                    ?.let { PersonalAccessToken(it) }
+        passwordSafe.getPassword(credentialsAttributes(server))
+            ?.let { PersonalAccessToken(it) }
 }
 
 internal data class PersonalAccessToken(val value: String)

@@ -6,8 +6,8 @@ import org.zmlx.hg4idea.HgRevisionNumber
 
 class HgRevisionResolver : VcsRevisionResolver {
     override fun resolveVcsRevision(vcsRevisionNumber: VcsRevisionNumber): Revision? =
-            when (vcsRevisionNumber) {
-                is HgRevisionNumber -> vcsRevisionNumber.changeset
-                else -> null
-            }
+        when (vcsRevisionNumber) {
+            is HgRevisionNumber -> vcsRevisionNumber.changeset
+            else -> null
+        }
 }

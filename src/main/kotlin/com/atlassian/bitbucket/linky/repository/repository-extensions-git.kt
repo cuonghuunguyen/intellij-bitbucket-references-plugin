@@ -12,16 +12,16 @@ private val log = logger()
 private val remoteUrlParser = GitRemoteUrlParser()
 
 fun GitRepository.getCurrentRemoteUrl(): RemoteUrl? =
-        getMainRemote()?.pushUrls?.first()?.let { remoteUrlParser.parseRemoteUrl(it) }
+    getMainRemote()?.pushUrls?.first()?.let { remoteUrlParser.parseRemoteUrl(it) }
 
 fun GitRepository.getRemoteUrls(): List<RemoteUrl> =
-        remotes.flatMap { it.pushUrls }
-                .distinct()
-                .map { remoteUrlParser.parseRemoteUrl(it) }
-                .filterNotNull()
+    remotes.flatMap { it.pushUrls }
+        .distinct()
+        .map { remoteUrlParser.parseRemoteUrl(it) }
+        .filterNotNull()
 
 fun GitRepository.hasRevisionBeenPushed(revision: Revision) =
-        project.getComponent(GitRevisionPushStatusReporter::class.java).hasRevisionBeenPushed(this, revision)
+    project.getComponent(GitRevisionPushStatusReporter::class.java).hasRevisionBeenPushed(this, revision)
 
 private fun GitRepository.getMainRemote(): GitRemote? {
     val trackInfo = GitUtil.getTrackInfoForCurrentBranch(this)

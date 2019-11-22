@@ -6,5 +6,5 @@ import org.zmlx.hg4idea.util.HgUtil
 
 class HgRepositoriesTraverser : RepositoriesTraverser {
     override fun traverseRepositories(project: Project): Collection<Repository> =
-            HgUtil.getRepositoryManager(project).repositories
+        HgUtil.getRepositoryManager(project).repositories
 }

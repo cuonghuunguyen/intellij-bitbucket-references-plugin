@@ -8,10 +8,11 @@ import java.net.URI
 
 data class TransferableLink(val uri: URI, val text: String) : Transferable {
     private val dataFlavors = arrayOf(
-            allHtmlFlavor,
-            selectionHtmlFlavor,
-            fragmentHtmlFlavor,
-            stringFlavor)
+        allHtmlFlavor,
+        selectionHtmlFlavor,
+        fragmentHtmlFlavor,
+        stringFlavor
+    )
 
     override fun getTransferData(flavor: DataFlavor?): String {
         val encodedUri = uri.toASCIIString()
@@ -23,8 +24,8 @@ data class TransferableLink(val uri: URI, val text: String) : Transferable {
     }
 
     override fun isDataFlavorSupported(flavor: DataFlavor?): Boolean =
-            dataFlavors.contains(flavor)
+        dataFlavors.contains(flavor)
 
     override fun getTransferDataFlavors(): Array<DataFlavor> =
-            dataFlavors.copyOf()
+        dataFlavors.copyOf()
 }

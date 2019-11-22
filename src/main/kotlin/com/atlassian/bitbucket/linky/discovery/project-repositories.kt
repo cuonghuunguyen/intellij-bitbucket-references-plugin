@@ -27,16 +27,19 @@ interface BitbucketRepositoriesService {
     fun configurationChanged(awaitTimeout: Duration = Duration.ZERO)
 }
 
-class DefaultBitbucketRepositoriesService(private val project: Project,
-                                          private val discoveryService: BitbucketRepositoriesDiscoveryService) :
-        ProjectComponent, BitbucketRepositoriesService, VcsListener {
+class DefaultBitbucketRepositoriesService(
+    private val project: Project,
+    private val discoveryService: BitbucketRepositoriesDiscoveryService
+) :
+    ProjectComponent, BitbucketRepositoriesService, VcsListener {
     private val discoveryDelay = Duration.ofMinutes(10)
     private val repositories: MutableMap<Repository, MutableMap<RemoteUrl, BitbucketRepository>> = ConcurrentHashMap()
     private val discoveryExecutor = Executors.newSingleThreadScheduledExecutor(
-            ThreadFactoryBuilder()
-                    .setNameFormat("bitbucket-reference-plugin-remote-discoverer-%d")
-                    .setDaemon(true)
-                    .build())
+        ThreadFactoryBuilder()
+            .setNameFormat("bitbucket-reference-plugin-remote-discoverer-%d")
+            .setDaemon(true)
+            .build()
+    )
     private val discoveryFinished = AtomicInteger(0)
     private val discoveryTask = {
         runBlocking {
@@ -44,8 +47,8 @@ class DefaultBitbucketRepositoriesService(private val project: Project,
             discoveryFinished.incrementAndGet()
             bbRepos.forEach { (repository, remoteUrl, bitbucketRepository) ->
                 repositories
-                        .getOrPut(repository) { ConcurrentHashMap() }
-                        .putIfAbsent(remoteUrl, bitbucketRepository)
+                    .getOrPut(repository) { ConcurrentHashMap() }
+                    .putIfAbsent(remoteUrl, bitbucketRepository)
             }
         }
     }
@@ -54,7 +57,7 @@ class DefaultBitbucketRepositoriesService(private val project: Project,
 
     override fun initComponent() {
         project.messageBus.connect()
-                .subscribe(ProjectLevelVcsManager.VCS_CONFIGURATION_CHANGED, this)
+            .subscribe(ProjectLevelVcsManager.VCS_CONFIGURATION_CHANGED, this)
     }
 
     override fun getBitbucketRepositories(repository: Repository): Map<RemoteUrl, BitbucketRepository> {
@@ -62,11 +65,11 @@ class DefaultBitbucketRepositoriesService(private val project: Project,
     }
 
     override fun getBitbucketRepository(repository: Repository) =
-            getBitbucketRepositories(repository).let { bbRepos ->
-                repository.remoteUrlCandidates()
-                        .find { bbRepos.keys.contains(it) }
-                        ?.let { bbRepos[it] }
-            }
+        getBitbucketRepositories(repository).let { bbRepos ->
+            repository.remoteUrlCandidates()
+                .find { bbRepos.keys.contains(it) }
+                ?.let { bbRepos[it] }
+        }
 
     override fun configurationChanged(awaitTimeout: Duration) {
         discoveryTaskFuture?.cancel(true)
@@ -92,11 +95,11 @@ class DefaultBitbucketRepositoriesService(private val project: Project,
     }
 
     private fun Repository.remoteUrlCandidates(): List<RemoteUrl> =
-            // if specific remote URL is defined in properties, use it
-            preferences().getProperty(alwaysLinkToSelectedRemote)
-                    // fallback to remote URL selected based on the repository
-                    ?.let { serializedRemote -> RemoteUrl.parse(serializedRemote) }
-                    ?.let { listOf(it) }
-            // same for the case when no specific remote URL is defined
-                    ?: getOrderedRemoteUrls()
+        // if specific remote URL is defined in properties, use it
+        preferences().getProperty(alwaysLinkToSelectedRemote)
+            // fallback to remote URL selected based on the repository
+            ?.let { serializedRemote -> RemoteUrl.parse(serializedRemote) }
+            ?.let { listOf(it) }
+        // same for the case when no specific remote URL is defined
+            ?: getOrderedRemoteUrls()
 }

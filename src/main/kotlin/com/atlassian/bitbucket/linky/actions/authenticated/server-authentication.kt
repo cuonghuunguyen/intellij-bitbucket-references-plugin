@@ -19,27 +19,37 @@ import java.util.concurrent.atomic.AtomicReference
 private val log = logger()
 
 interface ServerAuthenticator {
-    suspend fun run(server: BitbucketServer,
-                    actionDescription: String,
-                    action: suspend (BitbucketServerApi) -> Unit) {
+    suspend fun run(
+        server: BitbucketServer,
+        actionDescription: String,
+        action: suspend (BitbucketServerApi) -> Unit
+    ) {
         call(server, actionDescription, action)
     }
 
-    suspend fun <R> call(server: BitbucketServer,
-                         actionDescription: String,
-                         action: suspend (BitbucketServerApi) -> R): R?
+    suspend fun <R> call(
+        server: BitbucketServer,
+        actionDescription: String,
+        action: suspend (BitbucketServerApi) -> R
+    ): R?
 }
 
-class DefaultServerAuthenticator(private val project: Project,
-                                 private val passwordSafe: PasswordSafe,
-                                 private val restClientProvider: BitbucketRestClientProvider) : ServerAuthenticator {
+class DefaultServerAuthenticator(
+    private val project: Project,
+    private val passwordSafe: PasswordSafe,
+    private val restClientProvider: BitbucketRestClientProvider
+) : ServerAuthenticator {
 
-    override suspend fun <R> call(server: BitbucketServer, actionDescription: String, action: suspend (BitbucketServerApi) -> R): R? {
+    override suspend fun <R> call(
+        server: BitbucketServer,
+        actionDescription: String,
+        action: suspend (BitbucketServerApi) -> R
+    ): R? {
         suspend fun invokeAction(): R =
-                restClientProvider.bitbucketServerRestClient(server, true)
-                        .use { restClient ->
-                            action(restClient)
-                        }
+            restClientProvider.bitbucketServerRestClient(server, true)
+                .use { restClient ->
+                    action(restClient)
+                }
 
         suspend fun handleAuthConfigurationError(e: Exception): R? {
             log.debug(e.message)
@@ -62,8 +72,10 @@ class DefaultServerAuthenticator(private val project: Project,
         if (userWantsToConfigureAuth(actionDescription)) {
             val dialog = BitbucketServerLoginDialog(project, server)
             if (dialog.showAndGet()) {
-                passwordSafe.set(credentialsAttributes(server),
-                        Credentials(server.uuid.toString(), dialog.token))
+                passwordSafe.set(
+                    credentialsAttributes(server),
+                    Credentials(server.uuid.toString(), dialog.token)
+                )
                 return true
             }
         }
@@ -75,15 +87,17 @@ class DefaultServerAuthenticator(private val project: Project,
         val userWantsToConfigureOAuth = AtomicReference<Boolean>()
         ApplicationManager.getApplication().invokeAndWait {
             val result = MessageDialogBuilder
-                    .yesNo("Authentication required",
-                            """|Linky needs to access Bitbucket on your behalf to $actionDescription.
+                .yesNo(
+                    "Authentication required",
+                    """|Linky needs to access Bitbucket on your behalf to $actionDescription.
                                |
                                |Do you want to create a personal access token now?
-                            """.trimMargin())
-                    .yesText("Configure access token")
-                    .noText("Cancel")
-                    .project(project)
-                    .show()
+                            """.trimMargin()
+                )
+                .yesText("Configure access token")
+                .noText("Cancel")
+                .project(project)
+                .show()
             userWantsToConfigureOAuth.set(result == Messages.YES)
         }
         return userWantsToConfigureOAuth.get()

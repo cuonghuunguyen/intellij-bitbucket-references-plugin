@@ -6,5 +6,5 @@ import git4idea.repo.GitRepository
 
 class GitRepositoriesTraverser : RepositoriesTraverser {
     override fun traverseRepositories(project: Project): Collection<GitRepository> =
-            GitUtil.getRepositoryManager(project).repositories
+        GitUtil.getRepositoryManager(project).repositories
 }

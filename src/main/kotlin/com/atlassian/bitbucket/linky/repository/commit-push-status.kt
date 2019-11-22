@@ -26,13 +26,13 @@ class GitRevisionPushStatusReporter(private val project: Project) : ProjectCompo
 
     override fun initComponent() {
         project.messageBus.connect()
-                .subscribe(GitRepository.GIT_REPO_CHANGE, GitRepositoryChangeListener { gitRepository ->
-                    updateOutgoingRevisions(project, gitRepository.root)
-                })
+            .subscribe(GitRepository.GIT_REPO_CHANGE, GitRepositoryChangeListener { gitRepository ->
+                updateOutgoingRevisions(project, gitRepository.root)
+            })
     }
 
     fun hasRevisionBeenPushed(repository: Repository, revision: Revision) =
-            outgoingRevisionsMap.getOrDefault(repository.root, setOf()).contains(revision).not()
+        outgoingRevisionsMap.getOrDefault(repository.root, setOf()).contains(revision).not()
 
     private fun updateOutgoingRevisions(project: Project, root: VirtualFile) {
         val lineHandler = GitLineHandler(project, root, GitCommand.LOG).apply {
@@ -54,13 +54,13 @@ class HgRevisionPushStatusReporter(private val project: Project) : ProjectCompon
 
     override fun initComponent() {
         project.messageBus.connect()
-                .subscribe(HgVcs.STATUS_TOPIC, HgUpdater { project, root ->
-                    root?.let { updateOutgoingRevisions(project, it) }
-                })
+            .subscribe(HgVcs.STATUS_TOPIC, HgUpdater { project, root ->
+                root?.let { updateOutgoingRevisions(project, it) }
+            })
     }
 
     fun hasRevisionBeenPushed(repository: Repository, revision: Revision) =
-            outgoingRevisionsMap.getOrDefault(repository.root, setOf()).contains(revision).not()
+        outgoingRevisionsMap.getOrDefault(repository.root, setOf()).contains(revision).not()
 
 
     private fun updateOutgoingRevisions(project: Project, root: VirtualFile) {
@@ -68,9 +68,9 @@ class HgRevisionPushStatusReporter(private val project: Project) : ProjectCompon
         val hgCommandExecutor = HgRemoteCommandExecutor(project, null, null, true)
         hgCommandExecutor.execute(root, "outgoing", listOf("--template", "$revisionPrefix{node}\n")) { result ->
             val outgoingRevisions = result?.outputLines
-                    ?.filter { it.startsWith(revisionPrefix) }
-                    ?.map { it.removePrefix(revisionPrefix) }
-                    ?.toSet() ?: setOf()
+                ?.filter { it.startsWith(revisionPrefix) }
+                ?.map { it.removePrefix(revisionPrefix) }
+                ?.toSet() ?: setOf()
             outgoingRevisionsMap[root] = outgoingRevisions
         }
     }

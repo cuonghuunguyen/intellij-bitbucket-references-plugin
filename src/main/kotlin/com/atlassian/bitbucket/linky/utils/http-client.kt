@@ -22,44 +22,51 @@ private val log = logger()
 
 fun createHttpClient(baseUrl: Url): HttpClient =
 // TODO feature to show warning on 407: HttpStatusCode.ProxyAuthenticationRequired
-        HttpClient(Apache) {
-            followRedirects = true
+    HttpClient(Apache) {
+        followRedirects = true
 
-            install(Logging) {
-                level = LogLevel.HEADERS
-                logger = object : KtorLogger {
-                    override fun log(message: String) {
-                        log.debug(message)
-                    }
+        install(Logging) {
+            level = LogLevel.HEADERS
+            logger = object : KtorLogger {
+                override fun log(message: String) {
+                    log.debug(message)
                 }
             }
+        }
 
-            engine {
-                sslContext = CertificateManager.getInstance().sslContext
-                customizeClient {
-                    setThreadFactory(ThreadFactoryBuilder()
-                            .setNameFormat("bitbucket-linky-http-client-%d")
-                            .setDaemon(true)
-                            .build())
+        engine {
+            sslContext = CertificateManager.getInstance().sslContext
+            customizeClient {
+                setThreadFactory(
+                    ThreadFactoryBuilder()
+                        .setNameFormat("bitbucket-linky-http-client-%d")
+                        .setDaemon(true)
+                        .build()
+                )
 
-                    // Setup algorithm copied from com.intellij.util.net.IdeHttpClientHelpers.ApacheHttpClient4
-                    val httpConfig = HttpConfigurable.getInstance()
-                    if (httpConfig.USE_HTTP_PROXY && httpConfig.isHttpProxyEnabledForUrl(baseUrl.toString())) {
-                        val proxyHost = httpConfig.PROXY_HOST ?: ""
-                        val proxyPort = httpConfig.PROXY_PORT
-                        setProxy(HttpHost(proxyHost, proxyPort))
+                // Setup algorithm copied from com.intellij.util.net.IdeHttpClientHelpers.ApacheHttpClient4
+                val httpConfig = HttpConfigurable.getInstance()
+                if (httpConfig.USE_HTTP_PROXY && httpConfig.isHttpProxyEnabledForUrl(baseUrl.toString())) {
+                    val proxyHost = httpConfig.PROXY_HOST ?: ""
+                    val proxyPort = httpConfig.PROXY_PORT
+                    setProxy(HttpHost(proxyHost, proxyPort))
 
-                        if (httpConfig.PROXY_AUTHENTICATION) {
-                            val proxyLogin = httpConfig.proxyLogin ?: ""
-                            val proxyPassword = httpConfig.plainProxyPassword ?: ""
-                            setDefaultCredentialsProvider(BasicCredentialsProvider().apply {
-                                val ntlmUserPassword = "${proxyLogin.replace('\\', '/')}:$proxyPassword"
-                                setCredentials(AuthScope(proxyHost, proxyPort, AuthScope.ANY_REALM, AuthSchemes.NTLM),
-                                        NTCredentials(ntlmUserPassword))
-                                setCredentials(AuthScope(proxyHost, proxyPort), UsernamePasswordCredentials(proxyLogin, proxyPassword))
-                            })
-                        }
+                    if (httpConfig.PROXY_AUTHENTICATION) {
+                        val proxyLogin = httpConfig.proxyLogin ?: ""
+                        val proxyPassword = httpConfig.plainProxyPassword ?: ""
+                        setDefaultCredentialsProvider(BasicCredentialsProvider().apply {
+                            val ntlmUserPassword = "${proxyLogin.replace('\\', '/')}:$proxyPassword"
+                            setCredentials(
+                                AuthScope(proxyHost, proxyPort, AuthScope.ANY_REALM, AuthSchemes.NTLM),
+                                NTCredentials(ntlmUserPassword)
+                            )
+                            setCredentials(
+                                AuthScope(proxyHost, proxyPort),
+                                UsernamePasswordCredentials(proxyLogin, proxyPassword)
+                            )
+                        })
                     }
                 }
             }
         }
+    }

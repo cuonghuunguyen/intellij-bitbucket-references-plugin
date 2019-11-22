@@ -19,29 +19,37 @@ import java.util.concurrent.atomic.AtomicReference
 private val log = logger()
 
 interface CloudAuthenticator {
-    suspend fun run(cloud: BitbucketCloud,
-                    actionDescription: String,
-                    action: suspend (BitbucketCloudApi) -> Unit) {
+    suspend fun run(
+        cloud: BitbucketCloud,
+        actionDescription: String,
+        action: suspend (BitbucketCloudApi) -> Unit
+    ) {
         call(cloud, actionDescription, action)
     }
 
-    suspend fun <R> call(cloud: BitbucketCloud,
-                         actionDescription: String,
-                         action: suspend (BitbucketCloudApi) -> R): R?
+    suspend fun <R> call(
+        cloud: BitbucketCloud,
+        actionDescription: String,
+        action: suspend (BitbucketCloudApi) -> R
+    ): R?
 }
 
-class DefaultCloudAuthenticator(private val project: Project,
-                                private val restClientProvider: BitbucketRestClientProvider,
-                                private val cloudOAuthConfigurer: BitbucketCloudOAuthConfigurer) : CloudAuthenticator {
+class DefaultCloudAuthenticator(
+    private val project: Project,
+    private val restClientProvider: BitbucketRestClientProvider,
+    private val cloudOAuthConfigurer: BitbucketCloudOAuthConfigurer
+) : CloudAuthenticator {
 
-    override suspend fun <R> call(cloud: BitbucketCloud,
-                                  actionDescription: String,
-                                  action: suspend (BitbucketCloudApi) -> R): R? {
+    override suspend fun <R> call(
+        cloud: BitbucketCloud,
+        actionDescription: String,
+        action: suspend (BitbucketCloudApi) -> R
+    ): R? {
         suspend fun invokeAction(): R =
-                restClientProvider.bitbucketCloudRestClient(cloud, true)
-                        .use { restClient ->
-                            action(restClient)
-                        }
+            restClientProvider.bitbucketCloudRestClient(cloud, true)
+                .use { restClient ->
+                    action(restClient)
+                }
 
         suspend fun handleOAuthConfigurationError(e: Exception): R? {
             log.debug(e.message)
@@ -89,17 +97,19 @@ class DefaultCloudAuthenticator(private val project: Project,
         val userWantsToConfigureOAuth = AtomicReference<Boolean>()
         ApplicationManager.getApplication().invokeAndWait {
             val result = MessageDialogBuilder
-                    .yesNo("Authentication required",
-                            """|Linky needs to access Bitbucket on your behalf to $actionDescription.
+                .yesNo(
+                    "Authentication required",
+                    """|Linky needs to access Bitbucket on your behalf to $actionDescription.
                                |
                                |You will be navigated to Bitbucket in your browser where you can check the details and grant Linky access.
                                |
                                |Do you like to configure OAuth access now?
-                            """.trimMargin())
-                    .yesText("Configure OAuth")
-                    .noText("Cancel")
-                    .project(project)
-                    .show()
+                            """.trimMargin()
+                )
+                .yesText("Configure OAuth")
+                .noText("Cancel")
+                .project(project)
+                .show()
             userWantsToConfigureOAuth.set(result == Messages.YES)
         }
         return userWantsToConfigureOAuth.get()

@@ -32,8 +32,8 @@ interface BitbucketCloudOAuthConfigurer {
     fun asyncConfigureOAuth(cloud: BitbucketCloud): Job
 }
 
-class DefaultBitbucketCloudOAuthConfigurer(private val restClientProvider: BitbucketRestClientProvider)
-    : CoroutineScope, BitbucketCloudOAuthConfigurer {
+class DefaultBitbucketCloudOAuthConfigurer(private val restClientProvider: BitbucketRestClientProvider) :
+    CoroutineScope, BitbucketCloudOAuthConfigurer {
 
     override val coroutineContext: CoroutineContext get() = Background
 
@@ -60,21 +60,24 @@ object OAuthCallbackListener {
     private val serverLifecycleLock = ReentrantLock()
     private val server = Server(SERVER_PORT)
     private val cleanupExecutor = Executors.newSingleThreadScheduledExecutor(
-            ThreadFactoryBuilder().setNameFormat("oauth-callback-cleanup-%d").setDaemon(true).build())
+        ThreadFactoryBuilder().setNameFormat("oauth-callback-cleanup-%d").setDaemon(true).build()
+    )
 
     init {
         server.handler = object : AbstractHandler() {
-            override fun handle(target: String,
-                                baseRequest: Request,
-                                request: HttpServletRequest,
-                                response: HttpServletResponse) {
+            override fun handle(
+                target: String,
+                baseRequest: Request,
+                request: HttpServletRequest,
+                response: HttpServletResponse
+            ) {
                 baseRequest.isHandled = true
 
                 if (target == "/linky/oauth") {
                     val parameters = baseRequest.parameterMap
                     val stateToken = parameters["state"]?.firstOrNull()
-                            ?: return response.replyWith(HttpServletResponse.SC_BAD_REQUEST, "bad_request.html")
-                                    .also { log.info("Query parameter 'state' is required in OAuth callback request: ${baseRequest.describe()}") }
+                        ?: return response.replyWith(HttpServletResponse.SC_BAD_REQUEST, "bad_request.html")
+                            .also { log.info("Query parameter 'state' is required in OAuth callback request: ${baseRequest.describe()}") }
 
                     val error = parameters["error"]?.firstOrNull()
                     if (error != null) {
@@ -94,8 +97,8 @@ object OAuthCallbackListener {
                         }
                     } else {
                         val code = parameters["code"]?.firstOrNull()
-                                ?: return response.replyWith(HttpServletResponse.SC_BAD_REQUEST, "bad_request.html")
-                                        .also { log.info("Query parameter 'code' is required in OAuth callback request: ${baseRequest.describe()}") }
+                            ?: return response.replyWith(HttpServletResponse.SC_BAD_REQUEST, "bad_request.html")
+                                .also { log.info("Query parameter 'code' is required in OAuth callback request: ${baseRequest.describe()}") }
 
                         if (authorizationGranted(stateToken, code)) {
                             response.replyWith(HttpServletResponse.SC_OK, "success.html")
@@ -107,7 +110,7 @@ object OAuthCallbackListener {
                     cleanupExecutor.schedule({ shutDownServerIfRequired() }, 10, TimeUnit.SECONDS)
                 } else {
                     return response.replyWith(HttpServletResponse.SC_NOT_FOUND, "not_found.html")
-                            .also { log.warn("Unrecognized HTTP request: '${baseRequest.method} ${baseRequest.httpURI}'") }
+                        .also { log.warn("Unrecognized HTTP request: '${baseRequest.method} ${baseRequest.httpURI}'") }
                 }
             }
         }
@@ -120,7 +123,11 @@ object OAuthCallbackListener {
             throw IllegalStateException("Already expecting callback for state token '$stateToken'")
         }
 
-        cleanupExecutor.schedule({ timeoutExpectingCallback(stateToken) }, expectCallbackTimeout.toMillis(), TimeUnit.MILLISECONDS)
+        cleanupExecutor.schedule(
+            { timeoutExpectingCallback(stateToken) },
+            expectCallbackTimeout.toMillis(),
+            TimeUnit.MILLISECONDS
+        )
         startUpServerIfRequired()
 
         return deferredAuthorizationCode
@@ -157,7 +164,7 @@ object OAuthCallbackListener {
 
     private fun timeoutExpectingCallback(stateToken: String) {
         expectedCallbacks.remove(stateToken)
-                ?.completeExceptionally(TimeoutExpectingOAuthCallbackException(stateToken, expectCallbackTimeout))
+            ?.completeExceptionally(TimeoutExpectingOAuthCallbackException(stateToken, expectCallbackTimeout))
         shutDownServerIfRequired()
     }
 
@@ -168,7 +175,10 @@ object OAuthCallbackListener {
                 try {
                     server.start()
                 } catch (e: RuntimeException) {
-                    throw IllegalStateException("Failed to start OAuth callback listening HTTP server on port $SERVER_PORT", e)
+                    throw IllegalStateException(
+                        "Failed to start OAuth callback listening HTTP server on port $SERVER_PORT",
+                        e
+                    )
                 }
             }
         }
@@ -192,14 +202,15 @@ object OAuthCallbackListener {
         this.contentType = "text/html; charset=utf-8"
         this.status = status
         javaClass.classLoader
-                .getResourceAsStream("/html/oauth/$template")
-                .copyTo(this.outputStream)
+            .getResourceAsStream("/html/oauth/$template")
+            .copyTo(this.outputStream)
     }
 }
 
 open class OAuthCallbackException(message: String, cause: Throwable? = null) : RuntimeException(message, cause)
 
 class TimeoutExpectingOAuthCallbackException(stateToken: String, timeout: Duration) :
-        OAuthCallbackException("OAuth callback for state token '$stateToken' has not been received within ${timeout.toMillis()} ms")
+    OAuthCallbackException("OAuth callback for state token '$stateToken' has not been received within ${timeout.toMillis()} ms")
 
-class OAuthDeclinedException(stateToken: String) : OAuthCallbackException("User declined Bitbucket OAuth authorization for state token '$stateToken'")
+class OAuthDeclinedException(stateToken: String) :
+    OAuthCallbackException("User declined Bitbucket OAuth authorization for state token '$stateToken'")

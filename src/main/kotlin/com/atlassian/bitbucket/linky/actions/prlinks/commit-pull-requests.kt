@@ -35,7 +35,8 @@ import kotlin.coroutines.CoroutineContext
 private val log = logger()
 
 open class FindCommitRelatedPullRequestsAction : CoroutineScope, DumbAwareAction(
-        "Find related Pull Requests", "Find Pull Requests that reviewed the selected commit", PullRequestFind) {
+    "Find related Pull Requests", "Find Pull Requests that reviewed the selected commit", PullRequestFind
+) {
 
     override val coroutineContext: CoroutineContext get() = UI
 
@@ -52,7 +53,7 @@ open class FindCommitRelatedPullRequestsAction : CoroutineScope, DumbAwareAction
     override fun actionPerformed(event: AnActionEvent) {
         launch {
             val (bitbucketRepository, revision) =
-                    getBitbucketRepositoryRevision(event) ?: return@launch
+                getBitbucketRepositoryRevision(event) ?: return@launch
             showPullRequestsForCommit(bitbucketRepository, revision)
             logActionUsage("FindRelatedPullRequests", event.place, bitbucketRepository)
         }
@@ -69,14 +70,14 @@ open class FindCommitRelatedPullRequestsAction : CoroutineScope, DumbAwareAction
     }
 
     private suspend fun getRelatedPullRequests(repository: BitbucketRepository, revision: Revision) =
-            try {
-                when (repository) {
-                    is BitbucketRepository.Cloud -> fetchRelatedPullRequests(repository, revision)
-                    is BitbucketRepository.Server -> fetchRelatedPullRequests(repository, revision)
-                }
-            } catch (e: Exception) {
-                throw FetchRelatedPullRequestsException(e)
+        try {
+            when (repository) {
+                is BitbucketRepository.Cloud -> fetchRelatedPullRequests(repository, revision)
+                is BitbucketRepository.Server -> fetchRelatedPullRequests(repository, revision)
             }
+        } catch (e: Exception) {
+            throw FetchRelatedPullRequestsException(e)
+        }
 
     @UseExperimental(ExperimentalCoroutinesApi::class)
     private suspend fun showPullRequestsForCommit(repository: BitbucketRepository, revision: Revision) {
@@ -119,20 +120,25 @@ open class FindCommitRelatedPullRequestsAction : CoroutineScope, DumbAwareAction
         } else {
             val commitPullRequestsPanel = CommitPullRequestsPanel(contentManager)
             val content = ContentFactory.SERVICE.getInstance()
-                    .createContent(commitPullRequestsPanel, tabTitle, true)
+                .createContent(commitPullRequestsPanel, tabTitle, true)
             contentManager.addContent(content)
             commitPullRequestsPanel to content
         }
     }
 
-    private fun <E : Throwable> showError(repository: BitbucketRepository,
-                                          prPanel: CommitPullRequestsPanel,
-                                          revision: Revision,
-                                          error: E) {
+    private fun <E : Throwable> showError(
+        repository: BitbucketRepository,
+        prPanel: CommitPullRequestsPanel,
+        revision: Revision,
+        error: E
+    ) {
         // TODO timeout
         when (error) {
             is PullRequestLinksIndexingException -> prPanel.showPullRequestsAreBeingIndexed()
-            is PullRequestLinksNotEnabledException -> prPanel.showPullRequestsNeedToBeIndexed(repository as BitbucketRepository.Cloud, revision)
+            is PullRequestLinksNotEnabledException -> prPanel.showPullRequestsNeedToBeIndexed(
+                repository as BitbucketRepository.Cloud,
+                revision
+            )
             is OAuthNotConfiguredException -> {
                 prPanel.showAuthenticationRequiredError()
                 throw error
@@ -151,15 +157,15 @@ open class FindCommitRelatedPullRequestsAction : CoroutineScope, DumbAwareAction
 
 class FindCommitRelatedPullRequestsGutterActionProvider : AnnotationGutterActionProvider {
     override fun createAction(annotation: FileAnnotation): AnAction =
-            object : FindCommitRelatedPullRequestsAction(),
-                    GutterCommitDataProvider by DefaultGutterCommitDataProvider(annotation) {
+        object : FindCommitRelatedPullRequestsAction(),
+            GutterCommitDataProvider by DefaultGutterCommitDataProvider(annotation) {
 
-                override fun getBitbucketRepositoryRevision(event: AnActionEvent): Pair<BitbucketRepository, Revision>? {
-                    val (bitbucketRepository, _) = super.getBitbucketRepositoryRevision(event) ?: return null
-                    val (_, _, lineRevision) = getGutterCommitData(event) ?: return null
-                    return lineRevision?.let { Pair(bitbucketRepository, lineRevision) }
-                }
+            override fun getBitbucketRepositoryRevision(event: AnActionEvent): Pair<BitbucketRepository, Revision>? {
+                val (bitbucketRepository, _) = super.getBitbucketRepositoryRevision(event) ?: return null
+                val (_, _, lineRevision) = getGutterCommitData(event) ?: return null
+                return lineRevision?.let { Pair(bitbucketRepository, lineRevision) }
             }
+        }
 }
 
 private class FetchRelatedPullRequestsException(override val cause: Throwable) : RuntimeException(cause)

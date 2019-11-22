@@ -9,11 +9,13 @@ import com.intellij.openapi.vfs.VirtualFile
 
 typealias RelativePath = String
 
-class LinkyFile(val virtualFile: VirtualFile,
-                val repository: Repository,
-                val revision: Revision,
-                val relativePath: RelativePath,
-                private val lineBlamer: LineBlamer) {
+class LinkyFile(
+    val virtualFile: VirtualFile,
+    val repository: Repository,
+    val revision: Revision,
+    val relativePath: RelativePath,
+    private val lineBlamer: LineBlamer
+) {
     val name = virtualFile.name
 
     fun blameLine(lineNumber: Int) = lineBlamer.blameLine(this, lineNumber)

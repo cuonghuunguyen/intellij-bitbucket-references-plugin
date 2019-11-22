@@ -8,15 +8,19 @@ import io.ktor.http.URLBuilder
 private val log = logger()
 
 interface BitbucketCloudProbe {
-    fun probeBitbucketCloud(detectedScheme: UriScheme,
-                            detectedHost: String,
-                            detectedPort: Int): BitbucketCloud?
+    fun probeBitbucketCloud(
+        detectedScheme: UriScheme,
+        detectedHost: String,
+        detectedPort: Int
+    ): BitbucketCloud?
 }
 
 class DefaultBitbucketCloudProbe : BitbucketCloudProbe {
-    override fun probeBitbucketCloud(detectedScheme: UriScheme,
-                                     detectedHost: String,
-                                     detectedPort: Int): BitbucketCloud? {
+    override fun probeBitbucketCloud(
+        detectedScheme: UriScheme,
+        detectedHost: String,
+        detectedPort: Int
+    ): BitbucketCloud? {
         val url = URLBuilder().apply {
             this.protocol = detectedScheme.toUrlProtocol()
             this.host = detectedHost

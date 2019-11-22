@@ -7,14 +7,15 @@ interface BitbucketLinkyProvider {
     fun getBitbucketLinky(repository: Repository): BitbucketLinky?
 }
 
-class DefaultBitbucketLinkyProvider(private val bitbucketRepositoriesService: BitbucketRepositoriesService) : BitbucketLinkyProvider {
+class DefaultBitbucketLinkyProvider(private val bitbucketRepositoriesService: BitbucketRepositoriesService) :
+    BitbucketLinkyProvider {
 
     override fun getBitbucketLinky(repository: Repository): BitbucketLinky? =
-            bitbucketRepositoriesService.getBitbucketRepository(repository)
-                    ?.let { bitbucketRepo ->
-                        when (bitbucketRepo) {
-                            is BitbucketRepository.Cloud -> CloudLinky(bitbucketRepo)
-                            is BitbucketRepository.Server -> ServerLinky(bitbucketRepo)
-                        }
-                    }
+        bitbucketRepositoriesService.getBitbucketRepository(repository)
+            ?.let { bitbucketRepo ->
+                when (bitbucketRepo) {
+                    is BitbucketRepository.Cloud -> CloudLinky(bitbucketRepo)
+                    is BitbucketRepository.Server -> ServerLinky(bitbucketRepo)
+                }
+            }
 }

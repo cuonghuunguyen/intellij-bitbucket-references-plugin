@@ -12,16 +12,16 @@ private val log = logger()
 private val remoteUrlParser: HgRemoteUrlParser = HgRemoteUrlParser()
 
 fun HgRepository.getCurrentRemoteUrl(): RemoteUrl? =
-        repositoryConfig.defaultPushPath?.let { remoteUrlParser.parseRemoteUrl(it) }
+    repositoryConfig.defaultPushPath?.let { remoteUrlParser.parseRemoteUrl(it) }
 
 fun HgRepository.getRemoteUrls(): List<RemoteUrl> =
-        repositoryConfig.paths
-                .distinct()
-                .map { remoteUrlParser.parseRemoteUrl(it) }
-                .filterNotNull()
+    repositoryConfig.paths
+        .distinct()
+        .map { remoteUrlParser.parseRemoteUrl(it) }
+        .filterNotNull()
 
 fun HgRepository.hasRevisionBeenPushed(revision: Revision) =
-        project.getComponent(HgRevisionPushStatusReporter::class.java).hasRevisionBeenPushed(this, revision)
+    project.getComponent(HgRevisionPushStatusReporter::class.java).hasRevisionBeenPushed(this, revision)
 
 class HgRemoteUrlParser {
 

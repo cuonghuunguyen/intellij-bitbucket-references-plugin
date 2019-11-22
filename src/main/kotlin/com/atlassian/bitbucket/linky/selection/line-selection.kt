@@ -7,21 +7,24 @@ data class LinesSelection(val firstLineNumber: Int, val lastLineNumber: Int) : C
     init {
         if (firstLineNumber > lastLineNumber) {
             throw IllegalArgumentException(
-                    "Expected first line number $firstLineNumber to be not greater than last line number $lastLineNumber")
+                "Expected first line number $firstLineNumber to be not greater than last line number $lastLineNumber"
+            )
         }
     }
 
     override fun compareTo(other: LinesSelection): Int =
-            when (firstLineNumber) {
-                other.firstLineNumber -> lastLineNumber - other.lastLineNumber
-                else -> firstLineNumber - other.firstLineNumber
-            }
+        when (firstLineNumber) {
+            other.firstLineNumber -> lastLineNumber - other.lastLineNumber
+            else -> firstLineNumber - other.firstLineNumber
+        }
 }
 
-fun List<LinesSelection>.compileStringReference(prefix: CharSequence,
-                                                selectionsDelimiter: CharSequence,
-                                                intervalSign: CharSequence,
-                                                suffix: CharSequence): String? {
+fun List<LinesSelection>.compileStringReference(
+    prefix: CharSequence,
+    selectionsDelimiter: CharSequence,
+    intervalSign: CharSequence,
+    suffix: CharSequence
+): String? {
 
     val selections = mutableListOf<LinesSelection>()
     var currentSelection: LinesSelection? = null

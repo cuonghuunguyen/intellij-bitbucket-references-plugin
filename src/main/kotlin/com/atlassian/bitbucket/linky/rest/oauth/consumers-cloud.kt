@@ -15,10 +15,10 @@ val BitbucketCloud.oAuthConsumer: OAuthConsumer
     }
 
 fun BitbucketCloud.oAuthAuthorizationUrl(stateToken: String): Url =
-        when (this) {
-            is Production ->
-                Url("https://bitbucket.org/site/oauth2/authorize?client_id=${oAuthConsumer.id}&response_type=code&state=$stateToken")
-            is Staging ->
-                Url("https://staging.bb-inf.net/site/oauth2/authorize?client_id=${oAuthConsumer.id}&response_type=code&state=$stateToken")
-            else -> throw NoOAuthConsumerException("OAuth is not available with Bitbucket Cloud ($baseUrl)")
-        }
+    when (this) {
+        is Production ->
+            Url("https://bitbucket.org/site/oauth2/authorize?client_id=${oAuthConsumer.id}&response_type=code&state=$stateToken")
+        is Staging ->
+            Url("https://staging.bb-inf.net/site/oauth2/authorize?client_id=${oAuthConsumer.id}&response_type=code&state=$stateToken")
+        else -> throw NoOAuthConsumerException("OAuth is not available with Bitbucket Cloud ($baseUrl)")
+    }

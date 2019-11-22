@@ -50,11 +50,11 @@ fun Element.getUuid(attributeName: String) = this.getAttributeValue(attributeNam
 }
 
 fun Element.getInstant(attributeName: String) =
-        this.getAttributeValue(attributeName)?.let {
-            try {
-                Instant.from(DateTimeFormatter.ISO_INSTANT.parse(it))
-            } catch (e: DateTimeParseException) {
-                log.warn("Malformed timestamp '$it' in the saved state")
-                return null
-            }
+    this.getAttributeValue(attributeName)?.let {
+        try {
+            Instant.from(DateTimeFormatter.ISO_INSTANT.parse(it))
+        } catch (e: DateTimeParseException) {
+            log.warn("Malformed timestamp '$it' in the saved state")
+            return null
         }
+    }

@@ -9,13 +9,14 @@ interface VcsRevisionResolver {
     fun resolveVcsRevision(vcsRevisionNumber: VcsRevisionNumber): Revision?
 
     companion object {
-        val EP_NAME = ExtensionPointName.create<VcsRevisionResolver>("com.atlassian.bitbucket.linky.vcsRevisionResolver")
+        val EP_NAME =
+            ExtensionPointName.create<VcsRevisionResolver>("com.atlassian.bitbucket.linky.vcsRevisionResolver")
     }
 }
 
 class DefaultVcsRevisionResolver : VcsRevisionResolver {
     override fun resolveVcsRevision(vcsRevisionNumber: VcsRevisionNumber): Revision? =
-            VcsRevisionResolver.EP_NAME.extensions
-                    .mapNotNull { it.resolveVcsRevision(vcsRevisionNumber) }
-                    .firstOrNull()
+        VcsRevisionResolver.EP_NAME.extensions
+            .mapNotNull { it.resolveVcsRevision(vcsRevisionNumber) }
+            .firstOrNull()
 }

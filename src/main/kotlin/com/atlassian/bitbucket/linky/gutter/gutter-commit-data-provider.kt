@@ -12,9 +12,11 @@ interface GutterCommitDataProvider : UpToDateLineNumberListener {
     fun getGutterCommitData(event: AnActionEvent): GutterCommitData?
 }
 
-data class GutterCommitData(val ctx: LinkyFileActionContext,
-                            val actualLineNumber: Int? = null,
-                            val revision: Revision? = null)
+data class GutterCommitData(
+    val ctx: LinkyFileActionContext,
+    val actualLineNumber: Int? = null,
+    val revision: Revision? = null
+)
 
 class DefaultGutterCommitDataProvider(private val annotation: FileAnnotation) : GutterCommitDataProvider {
     private var lineNumber: Int = -1
@@ -27,15 +29,15 @@ class DefaultGutterCommitDataProvider(private val annotation: FileAnnotation) : 
         val ctx = event.linkyActionContext()
         return if (ctx is LinkyFileActionContext) {
             getLineNumberAndRevision()
-                    ?.let { (line, revision) -> GutterCommitData(ctx, line, revision) }
-                    ?: GutterCommitData(ctx)
+                ?.let { (line, revision) -> GutterCommitData(ctx, line, revision) }
+                ?: GutterCommitData(ctx)
         } else {
             null
         }
     }
 
     private fun getLineNumberAndRevision(): Pair<Int, Revision>? =
-            lineNumber.takeIf { it >= 0 }?.let {
-                annotation.getLineRevisionNumber(it)?.revisionHash?.let { revision -> Pair(it, revision) }
-            }
+        lineNumber.takeIf { it >= 0 }?.let {
+            annotation.getLineRevisionNumber(it)?.revisionHash?.let { revision -> Pair(it, revision) }
+        }
 }
