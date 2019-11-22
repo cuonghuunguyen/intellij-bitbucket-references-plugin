@@ -7,8 +7,8 @@ import com.intellij.openapi.components.PersistentStateComponent
 import com.intellij.openapi.components.State
 import com.intellij.openapi.components.Storage
 import com.intellij.openapi.components.service
-import com.intellij.openapi.util.text.StringUtil.escapeXml
-import com.intellij.openapi.util.text.StringUtil.unescapeXml
+import com.intellij.openapi.util.text.StringUtil.escapeXmlEntities
+import com.intellij.openapi.util.text.StringUtil.unescapeXmlEntities
 import org.jdom.Element
 
 
@@ -16,7 +16,7 @@ fun BitbucketCloud.preferences() = object : Preferences {
     private val preferencesState = service<BitbucketInstancePreferencesState>()
 
     override fun getProperty(key: String, defaultValue: String?): String? =
-            preferencesState.properties.getOrDefault(name to key, defaultValue)
+        preferencesState.properties.getOrDefault(name to key, defaultValue)
 
     override fun setProperty(key: String, value: String) {
         preferencesState.properties[name to key] = value
@@ -39,7 +39,7 @@ class BitbucketInstancePreferencesState : PersistentStateComponent<Element> {
                     addContent(Element("property").apply {
                         setAttribute("instance", bitbucketId)
                         setAttribute("key", propertyKey)
-                        setAttribute("value", escapeXml(propertyValue))
+                        setAttribute("value", escapeXmlEntities(propertyValue))
                     })
                 }
             }
@@ -51,7 +51,7 @@ class BitbucketInstancePreferencesState : PersistentStateComponent<Element> {
                     val bitbucketId = it.getAttributeValue("instance")
                     val key = it.getAttributeValue("key")
                     val value = it.getAttributeValue("value")
-                    properties[bitbucketId to key] = unescapeXml(value)
+                    properties[bitbucketId to key] = unescapeXmlEntities(value)
                 }
     }
 }

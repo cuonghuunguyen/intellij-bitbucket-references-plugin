@@ -74,7 +74,10 @@ tasks.getByName<PatchPluginXmlTask>("patchPluginXml") {
 }
 
 tasks.withType<KotlinCompile> {
-    kotlinOptions.jvmTarget = "1.8"
+    kotlinOptions.apply {
+        jvmTarget = "1.8"
+        freeCompilerArgs = listOf("-Xinline-classes", "-Xuse-experimental=kotlin.Experimental")
+    }
 }
 
 repositories {

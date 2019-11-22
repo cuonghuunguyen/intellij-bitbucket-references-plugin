@@ -6,15 +6,15 @@ import com.intellij.openapi.components.PersistentStateComponent
 import com.intellij.openapi.components.State
 import com.intellij.openapi.components.Storage
 import com.intellij.openapi.components.service
-import com.intellij.openapi.util.text.StringUtil.escapeXml
-import com.intellij.openapi.util.text.StringUtil.unescapeXml
+import com.intellij.openapi.util.text.StringUtil.escapeXmlEntities
+import com.intellij.openapi.util.text.StringUtil.unescapeXmlEntities
 import org.jdom.Element
 
 fun Repository.preferences() = object : Preferences {
     private val preferencesState = project.service<RepositoryPreferencesState>()
 
     override fun getProperty(key: String, defaultValue: String?): String? =
-            preferencesState.properties.getOrDefault(getRelativePathInProject() to key, defaultValue)
+        preferencesState.properties.getOrDefault(getRelativePathInProject() to key, defaultValue)
 
     override fun setProperty(key: String, value: String) {
         preferencesState.properties[getRelativePathInProject() to key] = value
@@ -39,10 +39,13 @@ class RepositoryPreferencesState : PersistentStateComponent<Element> {
                             setAttribute("relativeRootPath", relativePath)
                             addContent(Element("properties").apply {
                                 keys.forEach { key ->
-                                    addContent(Element("property").apply {
-                                        setAttribute("name", key.second)
-                                        addContent(escapeXml(properties[key]))
-                                    })
+                                    val value = properties[key]
+                                    if (value != null) {
+                                        addContent(Element("property").apply {
+                                            setAttribute("name", key.second)
+                                            addContent(escapeXmlEntities(value))
+                                        })
+                                    }
                                 }
                             })
                         })
@@ -60,7 +63,7 @@ class RepositoryPreferencesState : PersistentStateComponent<Element> {
                             .forEach {
                                 val propertyName = it.getAttributeValue("name")
                                 val propertyValue = it.value
-                                properties[relativePath to propertyName] = unescapeXml(propertyValue)
+                                properties[relativePath to propertyName] = unescapeXmlEntities(propertyValue)
                             }
                 }
     }
