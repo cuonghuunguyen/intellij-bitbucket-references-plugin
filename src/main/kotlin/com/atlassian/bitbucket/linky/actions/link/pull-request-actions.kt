@@ -12,8 +12,7 @@ class BitbucketCreatePullRequestAction : DumbAwareAction(
 ) {
 
     override fun actionPerformed(event: AnActionEvent) {
-        val ctx = event.linkyActionContext()
-        when (ctx) {
+        when (val ctx = event.linkyActionContext()) {
             is LinkyFileActionContext -> navigateToBitbucket(ctx.getLinky(), ctx.project, event.place)
             is LinkyRepositoryActionContext -> navigateToBitbucket(ctx.getLinky(), ctx.project, event.place)
             else -> return

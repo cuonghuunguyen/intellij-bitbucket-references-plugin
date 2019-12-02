@@ -1,8 +1,7 @@
 package com.atlassian.bitbucket.linky.preferences
 
-import com.atlassian.bitbucket.cloud.rest.BitbucketCloud
 import com.atlassian.bitbucket.linky.SETTINGS_STORAGE_FILE
-import com.atlassian.bitbucket.linky.hosting.name
+import com.atlassian.bitbucket.rest.cloud.BitbucketCloud
 import com.intellij.openapi.components.PersistentStateComponent
 import com.intellij.openapi.components.State
 import com.intellij.openapi.components.Storage

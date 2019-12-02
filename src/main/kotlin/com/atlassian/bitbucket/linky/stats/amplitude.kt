@@ -1,22 +1,16 @@
 package com.atlassian.bitbucket.linky.stats
 
-import com.atlassian.bitbucket.linky.coroutines.IO
-import com.atlassian.bitbucket.linky.utils.createHttpClient
-import com.atlassian.bitbucket.util.submitForm
+import com.atlassian.bitbucket.rest.configureFuelHttpClient
+import com.github.kittinunf.fuel.core.isSuccessful
 import com.google.gson.FieldNamingPolicy
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonPrimitive
 import com.google.gson.JsonSerializer
 import com.intellij.openapi.application.Application
-import io.ktor.client.response.HttpResponse
-import io.ktor.http.Parameters
-import io.ktor.http.Url
-import io.ktor.http.isSuccess
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.withContext
 import java.io.IOException
+import java.net.URI
 import java.time.Instant
-import kotlin.coroutines.CoroutineContext
+import java.util.concurrent.CompletableFuture
 
 data class AmplitudeEvent(
     val deviceId: String,
@@ -30,47 +24,50 @@ data class AmplitudeEvent(
     val userProperties: Map<String, String> = mapOf()
 )
 
-interface AmplitudeClient : CoroutineScope {
+interface AmplitudeClient {
     @Throws(AmplitudeException::class)
-    suspend fun sendEvents(events: Collection<AmplitudeEvent>)
+    fun sendEvents(events: Collection<AmplitudeEvent>): CompletableFuture<Void>
 }
 
 class AmplitudeException(message: String? = null, cause: Throwable? = null) : RuntimeException(message, cause)
 
-private val AMPLITUDE_API_URL = Url("https://api.amplitude.com/httpapi")
+private val AMPLITUDE_API_URL = URI.create("https://api.amplitude.com/httpapi")
 
 class DefaultAmplitudeClient(application: Application) : AmplitudeClient {
 
     private val apiKey =
         if (application.isInternal) "35c5a9fae64c76956f586bc0f97dc0a8" else "f29e96dfe10d70c847f65062891f7533"
+    private val fuel = configureFuelHttpClient(AMPLITUDE_API_URL)
     private val gson = createGson()
-    private val httpClient = createHttpClient(AMPLITUDE_API_URL)
 
-    override val coroutineContext: CoroutineContext
-        get() = httpClient.coroutineContext
+    override fun sendEvents(events: Collection<AmplitudeEvent>): CompletableFuture<Void> {
+        if (events.isEmpty()) return CompletableFuture.completedFuture(null)
 
-    override suspend fun sendEvents(events: Collection<AmplitudeEvent>) {
-        if (events.isEmpty()) return
-
-        val formData = Parameters.build {
-            append("api_key", apiKey)
-            append(
-                "event",
-                events.joinToString(separator = ",", prefix = "[", postfix = "]", transform = { gson.toJson(it) })
+        val future = CompletableFuture<Void>()
+        fuel.post(
+            AMPLITUDE_API_URL.toString(), listOf(
+                "api_key" to apiKey,
+                "event" to events.joinToString(
+                    separator = ",",
+                    prefix = "[",
+                    postfix = "]",
+                    transform = { gson.toJson(it) })
             )
-        }
-
-        try {
-            val response = withContext(IO) {
-                httpClient.submitForm<HttpResponse>(AMPLITUDE_API_URL, formData)
+        ).response { _, response, _ ->
+            // TODO figure out what to do
+//            result.fold(
+//                success = { future.complete(null) },
+//                failure = { future.completeExceptionally(it.exception) }
+//            )
+            if (response.isSuccessful) {
+                future.complete(null)
+            } else {
+                future.completeExceptionally(
+                    AmplitudeException("Got ${response.statusCode} error response from Amplitude: ${response.responseMessage}")
+                )
             }
-            val status = response.status
-            if (!status.isSuccess()) {
-                throw AmplitudeException("Got ${status.value} error response from Amplitude: ${status.description}")
-            }
-        } catch (e: IOException) {
-            throw AmplitudeException("Failed to request Amplitude", e)
         }
+        return future
     }
 }
 

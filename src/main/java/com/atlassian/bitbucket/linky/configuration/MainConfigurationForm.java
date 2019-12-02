@@ -2,8 +2,6 @@ package com.atlassian.bitbucket.linky.configuration;
 
 import com.atlassian.bitbucket.linky.BitbucketRepository;
 import com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesService;
-import com.atlassian.bitbucket.linky.discovery.CloudBitbucketRepositoryDiscoverer;
-import com.atlassian.bitbucket.linky.discovery.ServerBitbucketRepositoryDiscoverer;
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons;
 import com.atlassian.bitbucket.linky.repository.ProjectRepositoriesTraverser;
 import com.atlassian.bitbucket.linky.repository.RepositoriesKt;
@@ -33,7 +31,6 @@ import javax.swing.tree.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.time.Duration;
 import java.util.List;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -41,6 +38,8 @@ import java.util.stream.Stream;
 
 import static com.atlassian.bitbucket.linky.ConstantsKt.LINKY_ISSUES_URL;
 import static com.atlassian.bitbucket.linky.configuration.UiUtil.repositoryRelativePath;
+import static com.atlassian.bitbucket.linky.discovery.RemoteUrlKt.matchesCloudPattern;
+import static com.atlassian.bitbucket.linky.discovery.RemoteUrlKt.matchesServerPattern;
 
 public class MainConfigurationForm implements SearchableConfigurable, Configurable.NoScroll {
     private static final String EMPTY = "empty";
@@ -49,8 +48,6 @@ public class MainConfigurationForm implements SearchableConfigurable, Configurab
     private final Project project;
     private final ProjectRepositoriesTraverser repositoriesTraverser;
     private final BitbucketRepositoriesService bitbucketRepositoriesService;
-    private final CloudBitbucketRepositoryDiscoverer cloudBitbucketRepositoryDiscoverer;
-    private final ServerBitbucketRepositoryDiscoverer serverBitbucketRepositoryDiscoverer;
 
     private final Map<Repository, LinkConfigurationForm> linkableForms = new HashMap<>();
     private final Map<Repository, LinkedRepositoryConfigurationForm> linkedForms = new HashMap<>();
@@ -77,14 +74,10 @@ public class MainConfigurationForm implements SearchableConfigurable, Configurab
 
     public MainConfigurationForm(Project project,
                                  ProjectRepositoriesTraverser repositoriesTraverser,
-                                 BitbucketRepositoriesService bitbucketRepositoriesService,
-                                 CloudBitbucketRepositoryDiscoverer cloudBitbucketRepositoryDiscoverer,
-                                 ServerBitbucketRepositoryDiscoverer serverBitbucketRepositoryDiscoverer) {
+                                 BitbucketRepositoriesService bitbucketRepositoriesService) {
         this.project = project;
         this.repositoriesTraverser = repositoriesTraverser;
         this.bitbucketRepositoriesService = bitbucketRepositoriesService;
-        this.cloudBitbucketRepositoryDiscoverer = cloudBitbucketRepositoryDiscoverer;
-        this.serverBitbucketRepositoryDiscoverer = serverBitbucketRepositoryDiscoverer;
 
         // reloadRepositoriesTree might change tree selection, so first set right pane to empty
         switchRightPane(EMPTY);
@@ -141,7 +134,7 @@ public class MainConfigurationForm implements SearchableConfigurable, Configurab
         if (atLeastOneLinkableFormModified) {
             SwingUtilities.invokeLater(() -> {
                 repositoryTree.setEnabled(false);
-                bitbucketRepositoriesService.configurationChanged(Duration.ofSeconds(10));
+                bitbucketRepositoriesService.configurationChanged();
                 reloadRepositoriesTree();
                 repositoryTree.setEnabled(true);
             });
@@ -248,8 +241,7 @@ public class MainConfigurationForm implements SearchableConfigurable, Configurab
         List<Repository> linkableRepositories = allRepositories.stream()
                 .filter(repo -> !linkedRepositories.contains(repo))
                 .filter(repo -> RepositoriesKt.getRemoteUrls(repo).stream()
-                        .anyMatch(url -> cloudBitbucketRepositoryDiscoverer.remoteUrlMatchesPattern(url) ||
-                                serverBitbucketRepositoryDiscoverer.remoteUrlMatchesPattern(url)))
+                        .anyMatch(url -> matchesCloudPattern(url) || matchesServerPattern(url)))
                 .collect(Collectors.toList());
 
         List<Repository> unsupportedRepositories = allRepositories.stream()

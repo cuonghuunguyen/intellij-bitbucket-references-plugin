@@ -2,17 +2,10 @@
 
 package com.atlassian.bitbucket.linky.hosting
 
-import com.atlassian.bitbucket.cloud.rest.BitbucketCloud
 import com.atlassian.bitbucket.linky.UriScheme
-import com.atlassian.bitbucket.server.rest.BitbucketServer
-import io.ktor.http.toURI
+import com.atlassian.bitbucket.rest.cloud.BitbucketCloud
+import com.atlassian.bitbucket.rest.server.BitbucketServer
 import java.util.*
-
-val BitbucketCloud.baseUri
-    get() = baseUrl.toURI()
-
-val BitbucketCloud.name: String
-    get() = this.javaClass.simpleName
 
 val BitbucketServer.uuid: UUID
     get() = UUID.nameUUIDFromBytes(baseUrl.toString().toByteArray())

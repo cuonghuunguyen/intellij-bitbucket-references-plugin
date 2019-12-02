@@ -1,15 +1,16 @@
 package com.atlassian.bitbucket.linky.actions.snippet
 
-import com.atlassian.bitbucket.cloud.rest.snippet.Access.PRIVATE
-import com.atlassian.bitbucket.cloud.rest.snippet.Access.PUBLIC
+import com.atlassian.bitbucket.LinkyBundle.message
 import com.atlassian.bitbucket.linky.actions.Link
-import com.atlassian.bitbucket.linky.actions.authenticated.CloudAuthenticator
 import com.atlassian.bitbucket.linky.actions.openUriInBrowser
 import com.atlassian.bitbucket.linky.hosting.BitbucketCloudRegistry
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.SnippetCreate
 import com.atlassian.bitbucket.linky.preferences.preferences
+import com.atlassian.bitbucket.rest.BitbucketRestClientProvider
 import com.atlassian.bitbucket.linky.stats.UsageLog
 import com.atlassian.bitbucket.linky.stats.cloudEventAttributes
+import com.atlassian.bitbucket.rest.cloud.Access
+import com.atlassian.bitbucket.rest.cloud.SnippetFile
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.CommonDataKeys
 import com.intellij.openapi.application.ReadAction
@@ -23,7 +24,6 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.TextRange
 import com.intellij.openapi.vcs.changes.ChangeListManager
 import com.intellij.openapi.vfs.VirtualFile
-import kotlinx.coroutines.runBlocking
 
 
 class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbucket Snippet", SnippetCreate) {
@@ -36,62 +36,81 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
         val context = snippetCreationContext(e) ?: return
         val project = context.project
 
-        val cloudRegistry = service<BitbucketCloudRegistry>()
-
-        val dialog = CreateSnippetDialog(project, cloudRegistry.isStagingDiscovered())
+        val dialog = CreateSnippetDialog(project, service<BitbucketCloudRegistry>().isStagingDiscovered())
         if (dialog.showAndGet()) {
-            val title = dialog.getSnippetTitle()
             val cloud = dialog.getBitbucketInstance()
-            val scm = dialog.getScm()
-            val isPrivate = dialog.isPrivate()
-            val workspace: String? = dialog.workspace()
+            val workspace = dialog.workspace()
 
-            object : Task.Backgroundable(project, "Creating Snippet...") {
-                override fun run(indicator: ProgressIndicator) {
-                    val cloudAuthHelper = project.service<CloudAuthenticator>()
-                    runBlocking {
-                        cloudAuthHelper.run(cloud, "create snippet") {
-                            val createSnippet = it.snippets()
-                                .create(workspace)
-                                .withAccess(if (isPrivate) PRIVATE else PUBLIC)
-                                .withScm(scm)
-                            title?.let { createSnippet.withTitle(it) }
+            val client = service<BitbucketRestClientProvider>()
+                .bitbucketCloudRestClient(cloud, message("action.create.snippet.authentication.required.label"))
 
-                            with(context) {
-                                ReadAction.run<Exception> {
-                                    when {
-                                        editor != null -> {
-                                            val selectedText = selectedTextSnippet(editor)
-                                            createSnippet.withFile(file?.name ?: "file") {
-                                                selectedText.byteInputStream()
-                                            }
-                                        }
-                                        files.isNotEmpty() -> files
-                                            .flatMap { f -> f.snippetHunks(project, "") }
-                                            .forEach { (name, file) ->
-                                                createSnippet.withFile(name) { file.inputStream }
-                                            }
-                                        file != null -> createSnippet.withFile(file.name) { file.inputStream }
+            client.thenApply {
+                it?.let { api ->
+                    object : Task.Backgroundable(project, "Creating Snippet...") {
+                        override fun run(indicator: ProgressIndicator) {
+                            api.snippets()
+                                .create(
+                                    access = if (dialog.isPrivate()) Access.PRIVATE else Access.PUBLIC,
+                                    files = snippetFiles(context),
+                                    scm = dialog.getScm(),
+                                    title = dialog.getSnippetTitle(),
+                                    workspaceId = workspace
+                                )
+                                .thenAccept { snippet ->
+                                    snippet.links["html"]?.href?.let { link ->
+                                        openUriInBrowser(project, Link(link, "Snippet"))
                                     }
                                 }
-                            }
-                            runBlocking {
-                                val snippet = createSnippet.save()
-                                snippet.links["html"]?.href?.let {
-                                    openUriInBrowser(project, Link(it, "Snippet"))
-                                    service<UsageLog>().event("CreateSnippet", e.place, cloudEventAttributes)
+                                .thenAccept {
+                                    service<UsageLog>().event(
+                                        "CreateSnippet",
+                                        e.place,
+                                        cloudEventAttributes
+                                    )
+                                }
+                                .thenAccept {
                                     when (workspace) {
                                         null -> cloud.preferences().removeProperty(createSnippetWorkspace)
                                         else -> cloud.preferences().setProperty(createSnippetWorkspace, workspace)
                                     }
                                 }
-                            }
                         }
-                    }
+                    }.queue()
                 }
-            }.queue()
+            }
         }
     }
+
+
+    private fun snippetFiles(context: SnippetCreationContext): List<SnippetFile> =
+        ReadAction.compute<List<SnippetFile>, Exception> {
+            with(context) {
+                when {
+                    editor != null -> {
+                        val selectedText = selectedTextSnippet(editor)
+                        listOf(SnippetFile(file?.name ?: "file") {
+                            selectedText.byteInputStream()
+                        }
+                        )
+                    }
+                    files.isNotEmpty() -> files
+                        .flatMap { f -> f.snippetHunks(project, "") }
+                        .map { (name, file) ->
+                            SnippetFile(
+                                name,
+                                file::getInputStream
+                            )
+                        }
+                    file != null -> listOf(
+                        SnippetFile(
+                            file.name,
+                            file::getInputStream
+                        )
+                    )
+                    else -> listOf()
+                }
+            }
+        }
 
     private fun snippetCreationContext(e: AnActionEvent): SnippetCreationContext? {
         val context = e.dataContext
@@ -136,6 +155,7 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
     private fun isFileIgnored(project: Project, file: VirtualFile) =
         ChangeListManager.getInstance(project).isIgnoredFile(file) ||
                 FileTypeManager.getInstance().isFileIgnored(file)
+
 
     private data class SnippetCreationContext(
         val project: Project,

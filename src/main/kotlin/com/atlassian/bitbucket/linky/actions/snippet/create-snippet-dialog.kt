@@ -1,8 +1,8 @@
 package com.atlassian.bitbucket.linky.actions.snippet
 
-import com.atlassian.bitbucket.cloud.rest.BitbucketCloud
-import com.atlassian.bitbucket.cloud.rest.snippet.Scm
 import com.atlassian.bitbucket.linky.preferences.preferences
+import com.atlassian.bitbucket.rest.cloud.BitbucketCloud
+import com.atlassian.bitbucket.rest.cloud.Scm
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.DialogWrapper
 import com.intellij.ui.components.JBTextField

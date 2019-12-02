@@ -4,12 +4,12 @@ import assertk.assertThat
 import assertk.assertions.hasToString
 import assertk.assertions.isFalse
 import assertk.assertions.isTrue
-import com.atlassian.bitbucket.cloud.rest.BitbucketCloud
 import com.atlassian.bitbucket.linky.blame.LineBlamer
 import com.atlassian.bitbucket.linky.discovery.RemoteUrl
 import com.atlassian.bitbucket.linky.preferences.Preferences
 import com.atlassian.bitbucket.linky.preferences.preferences
 import com.atlassian.bitbucket.linky.selection.LinesSelection
+import com.atlassian.bitbucket.rest.cloud.BitbucketCloud
 import com.intellij.dvcs.repo.Repository
 import com.intellij.mock.MockVirtualFile
 import io.mockk.every

@@ -1,11 +1,18 @@
-package com.atlassian.bitbucket.linky.actions.authenticated
+package com.atlassian.bitbucket.rest.server.config
 
-import com.atlassian.bitbucket.linky.rest.PersonalAccessToken
-import com.atlassian.bitbucket.linky.utils.createHttpClient
-import com.atlassian.bitbucket.server.rest.*
-import com.atlassian.bitbucket.server.rest.personalaccesstoken.AccessLevel.READ
-import com.atlassian.bitbucket.server.rest.personalaccesstoken.Permission.ProjectPermission
-import com.atlassian.bitbucket.server.rest.personalaccesstoken.Permission.RepositoryPermission
+import com.atlassian.bitbucket.rest.ForbiddenException
+import com.atlassian.bitbucket.rest.UnauthorizedException
+import com.atlassian.bitbucket.rest.auth.Authentication
+import com.atlassian.bitbucket.rest.auth.Authentication.AccessToken
+import com.atlassian.bitbucket.rest.auth.Authentication.Basic
+import com.atlassian.bitbucket.rest.auth.PersonalAccessToken
+import com.atlassian.bitbucket.rest.configureFuelHttpClient
+import com.atlassian.bitbucket.rest.server.AccessLevel.READ
+import com.atlassian.bitbucket.rest.server.BitbucketServer
+import com.atlassian.bitbucket.rest.server.BitbucketServerApi
+import com.atlassian.bitbucket.rest.server.BitbucketServerApiImpl
+import com.atlassian.bitbucket.rest.server.Permission.ProjectPermission
+import com.atlassian.bitbucket.rest.server.Permission.RepositoryPermission
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.ModalityState
 import com.intellij.openapi.components.service
@@ -29,8 +36,8 @@ import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UI.PanelFactory.grid
 import com.intellij.util.ui.UI.PanelFactory.panel
 import com.intellij.util.ui.UIUtil
-import kotlinx.coroutines.runBlocking
 import java.awt.Component
+import java.util.concurrent.CompletableFuture
 import javax.swing.*
 import javax.swing.event.DocumentEvent
 
@@ -78,8 +85,9 @@ class BitbucketServerLoginDialog(
         service<ProgressManager>().runProcessWithProgressAsynchronously(object :
             Task.Backgroundable(project, "Not Visible") {
             override fun run(indicator: ProgressIndicator) {
-                // This runs asynchronously in the background, and blocking here is not a big deal
-                token = runBlocking { currentUi.acquireToken(server, indicator).value }
+                currentUi.acquireToken(server, indicator).thenApply {
+                    token = it.value
+                }
             }
 
             override fun onSuccess() {
@@ -133,7 +141,8 @@ class BitbucketServerLoginDialog(
         })
 
 
-    private inner class LoginPasswordCredentialsUI : CredentialsUI {
+    private inner class LoginPasswordCredentialsUI :
+        CredentialsUI {
         private val usernameField = JBTextField().apply { resetTokenAcquisitionErrorOnChange() }
         private val passwordField = JPasswordField().apply { resetTokenAcquisitionErrorOnChange() }
         private val tokenNameField = JBTextField()
@@ -160,29 +169,36 @@ class BitbucketServerLoginDialog(
         override fun getPreferredFocus() = usernameField
 
         override fun getValidator() = chain(
-            { notBlank(usernameField, "Username cannot be empty") },
-            { notBlank(passwordField, "Password cannot be empty") }
+            {
+                notBlank(
+                    usernameField,
+                    "Username cannot be empty"
+                )
+            },
+            {
+                notBlank(
+                    passwordField,
+                    "Password cannot be empty"
+                )
+            }
         )
 
         override fun getSouthPanel() = switchUiLink
 
         override fun getActionText() = "Acquire token"
 
-        override suspend fun acquireToken(server: BitbucketServer, indicator: ProgressIndicator): PersonalAccessToken {
+        override fun acquireToken(
+            server: BitbucketServer,
+            indicator: ProgressIndicator
+        ): CompletableFuture<PersonalAccessToken> {
             val username = usernameField.text
-            val client = BitbucketServerApi {
-                instance = server
-                authentication = Authentication.Basic(username, String(passwordField.password))
-                httpClient { createHttpClient(server.apiBaseUrl) }
-            }
+            val client = createClient(server, Basic(username, String(passwordField.password)))
 
             val userTokenName = tokenNameField.text
             val tokenName = if (userTokenName.isNullOrBlank()) tokenNameField.emptyText.text else userTokenName
 
-            val token = client.personalAccessTokens(username)
+            return client.personalAccessTokens(username)
                 .create(tokenName, listOf(ProjectPermission(READ), RepositoryPermission(READ)))
-
-            return PersonalAccessToken(token.token)
         }
 
         override fun handleAcquireError(error: Throwable): ValidationInfo? = when (error) {
@@ -200,7 +216,8 @@ class BitbucketServerLoginDialog(
         }
     }
 
-    private inner class TokenCredentialsUI : CredentialsUI {
+    private inner class TokenCredentialsUI :
+        CredentialsUI {
         private val tokenField = JBTextField().apply { resetTokenAcquisitionErrorOnChange() }
 
         private val switchUiLink = LinkLabel.create("Log in with username and password") { applyUi(passwordUi) }
@@ -211,23 +228,26 @@ class BitbucketServerLoginDialog(
 
         override fun getPreferredFocus() = tokenField
 
-        override fun getValidator() = { notBlank(tokenField, "Token cannot be empty") }
+        override fun getValidator(): Validator = {
+            notBlank(
+                tokenField,
+                "Token cannot be empty"
+            )
+        }
 
         override fun getSouthPanel() = switchUiLink
 
         override fun getActionText() = "Check token"
 
-        override suspend fun acquireToken(server: BitbucketServer, indicator: ProgressIndicator): PersonalAccessToken {
-            val token = tokenField.text
-            val client = BitbucketServerApi {
-                instance = server
-                authentication = Authentication.Bearer(token)
-                httpClient { createHttpClient(server.apiBaseUrl) }
-            }
+        override fun acquireToken(
+            server: BitbucketServer,
+            indicator: ProgressIndicator
+        ): CompletableFuture<PersonalAccessToken> {
+            val token = PersonalAccessToken(tokenField.text)
+            val client = createClient(server, AccessToken(token))
 
-            client.testConnectivity().authenticatedResource()
-
-            return PersonalAccessToken(token)
+            return client.testConnectivity().authenticatedResource()
+                .thenApply { token }
         }
 
         override fun handleAcquireError(error: Throwable): ValidationInfo? =
@@ -247,6 +267,15 @@ class BitbucketServerLoginDialog(
     }
 }
 
+private fun createClient(server: BitbucketServer, auth: Authentication): BitbucketServerApi {
+    return BitbucketServerApiImpl(
+        createFuel = { configureFuelHttpClient(server.baseUrl) }
+    ) {
+        instance = server
+        authentication = auth
+    }
+}
+
 typealias Validator = () -> ValidationInfo?
 
 private fun chain(vararg validators: Validator): Validator =
@@ -262,7 +291,7 @@ private interface CredentialsUI {
     fun getValidator(): Validator
     fun getActionText(): String
 
-    suspend fun acquireToken(server: BitbucketServer, indicator: ProgressIndicator): PersonalAccessToken
+    fun acquireToken(server: BitbucketServer, indicator: ProgressIndicator): CompletableFuture<PersonalAccessToken>
     fun handleAcquireError(error: Throwable): ValidationInfo?
 
     fun setBusy(busy: Boolean)

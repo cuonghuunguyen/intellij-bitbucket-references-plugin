@@ -9,7 +9,7 @@ import com.atlassian.bitbucket.linky.discovery.RemoteUrl
 import com.atlassian.bitbucket.linky.preferences.Preferences
 import com.atlassian.bitbucket.linky.preferences.preferences
 import com.atlassian.bitbucket.linky.selection.LinesSelection
-import com.atlassian.bitbucket.server.rest.BitbucketServer
+import com.atlassian.bitbucket.rest.server.BitbucketServer
 import com.intellij.dvcs.repo.Repository
 import com.intellij.mock.MockVirtualFile
 import io.mockk.every
@@ -17,6 +17,7 @@ import io.mockk.mockk
 import io.mockk.mockkStatic
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import java.net.URI
 import java.net.URLEncoder
 
 internal class ServerLinkyTest {
@@ -35,7 +36,7 @@ internal class ServerLinkyTest {
 
         val remoteUrl = RemoteUrl(UriScheme.HTTP, "example.com", 80, "/")
 
-        val hosting = BitbucketServer("http://example.com:1234/path")
+        val hosting = BitbucketServer(URI.create("http://example.com:1234/path/"))
         val serverRepo = BitbucketRepository.Server(
                 repository,
                 remoteUrl,

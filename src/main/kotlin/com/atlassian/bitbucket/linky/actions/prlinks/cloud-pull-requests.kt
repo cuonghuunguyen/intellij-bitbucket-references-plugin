@@ -1,26 +1,47 @@
 package com.atlassian.bitbucket.linky.actions.prlinks
 
+import com.atlassian.bitbucket.LinkyBundle.message
 import com.atlassian.bitbucket.linky.BitbucketRepository
 import com.atlassian.bitbucket.linky.Revision
-import com.atlassian.bitbucket.linky.actions.authenticated.CloudAuthenticator
-import com.atlassian.bitbucket.linky.utils.fetchAllPagedItems
+import com.atlassian.bitbucket.rest.BitbucketRestClientProvider
+import com.atlassian.bitbucket.rest.cloud.BitbucketCloudApi
+import com.atlassian.bitbucket.rest.cloud.RepositoryId.WorkspaceAndSlug
+import com.atlassian.bitbucket.rest.pagination.Page
 import com.intellij.openapi.components.service
+import java.util.concurrent.CompletableFuture
 
-internal suspend fun fetchRelatedPullRequests(
+internal fun fetchRelatedPullRequests(
     repository: BitbucketRepository.Cloud,
     revision: Revision
-): List<RelatedPullRequest>? {
+): CompletableFuture<List<RelatedPullRequest>?> {
     val project = repository.repository.project
     val cloud = repository.hosting
 
-    val cloudAuthHelper = project.service<CloudAuthenticator>()
-    return cloudAuthHelper.call(cloud, "list related pull requests") { client ->
-        fetchAllPagedItems(
-            client.repository(repository.workspaceId, repository.slug).commit(revision).pagePullRequests(),
-            { page -> client.nextPage(page) },
-            { page -> page.items }
-        ).map {
-            it.toRelatedPullRequest()
-        }
+    val client = service<BitbucketRestClientProvider>()
+        .bitbucketCloudRestClient(cloud, message("action.list.related.pull.requests.authentication.required.label"))
+
+    return client.thenCompose {
+        it?.let { api ->
+            val pullRequests = mutableListOf<RelatedPullRequest>()
+            val repoId = WorkspaceAndSlug(repository.workspaceId, repository.slug)
+
+            api.repository(repoId)
+                .commit(revision)
+                .relatedPullRequests()
+                .fetchRemaining(api) { items -> pullRequests.addAll(items) }
+                .thenApply { pullRequests.toList() }
+        } ?: CompletableFuture.completedFuture<List<RelatedPullRequest>?>(null)
+    }
+}
+
+fun <T> CompletableFuture<Page<T>>.fetchRemaining(
+    api: BitbucketCloudApi,
+    consumeItems: (List<T>) -> Unit
+): CompletableFuture<Page<T>?> {
+    return thenCompose { page ->
+        consumeItems(page.items)
+        page.nextPage?.invoke(api)
+            ?.fetchRemaining(api, consumeItems)
+            ?: CompletableFuture.completedFuture<Page<T>?>(null)
     }
 }

@@ -30,7 +30,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import static com.atlassian.bitbucket.linky.repository.PreferencesKt.alwaysLinkToSelectedRemote;
 import static com.atlassian.bitbucket.linky.repository.PreferencesKt.pullRequestDefaultTargetBranchName;
-import static io.ktor.http.URLUtilsJvmKt.toURI;
 
 public class LinkedRepositoryConfigurationForm implements Configurable {
     private final TwoStepPreferences preferences;
@@ -123,7 +122,7 @@ public class LinkedRepositoryConfigurationForm implements Configurable {
         urlLabel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                BrowserUtil.browse(toURI(currentBitbucketRepository.getBaseUri()));
+                BrowserUtil.browse(currentBitbucketRepository.getBaseUri());
             }
         });
 

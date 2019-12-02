@@ -9,7 +9,7 @@ import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.PullReque
 import com.atlassian.bitbucket.linky.logger
 import com.atlassian.bitbucket.linky.stats.UsageLog
 import com.atlassian.bitbucket.linky.stats.cloudEventAttributes
-import com.atlassian.bitbucket.util.resolve
+import com.atlassian.bitbucket.rest.PullRequest
 import com.intellij.ide.BrowserUtil
 import com.intellij.openapi.actionSystem.*
 import com.intellij.openapi.components.service
@@ -21,7 +21,8 @@ import com.intellij.ui.SimpleTextAttributes
 import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.content.ContentManager
 import com.intellij.ui.table.JBTable
-import io.ktor.http.toURI
+import org.commonmark.parser.Parser
+import org.commonmark.renderer.html.HtmlRenderer
 import java.awt.BorderLayout
 import java.awt.event.MouseAdapter
 import java.awt.event.MouseEvent
@@ -32,6 +33,8 @@ import javax.swing.*
 import javax.swing.table.AbstractTableModel
 import javax.swing.table.DefaultTableCellRenderer
 import javax.swing.table.TableColumn
+
+typealias RelatedPullRequest = PullRequest
 
 private val log = logger()
 
@@ -144,7 +147,7 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
         prTable.emptyText.clear()
             .appendText("Enable lookup by clicking on \"Pull Requests\" link on ")
             .appendText("Bitbucket commit view", SimpleTextAttributes.LINK_ATTRIBUTES) {
-                BrowserUtil.browse(repository.commit(commit).toURI())
+                BrowserUtil.browse(repository.commit(commit))
             }
             .appendText(". You need to do this only once for ${repository.workspaceId} workspace.")
         prTable.setPaintBusy(false)
@@ -277,3 +280,15 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
 }
 
 private fun BitbucketRepository.Cloud.commit(commit: Revision) = baseUri.resolve("commits/$commit")
+
+private val commonmarkHtmlRenderer = HtmlRenderer.builder().build()
+private val commonmarkParser = Parser.builder().build()
+
+private fun RelatedPullRequest.html(): String = """
+        <h4>$title</h4>
+        <div class="branches">
+            <code>$sourceBranchName</code> &rArr; <code>$destinationBranchName</code>
+        </div>
+        <hr/>
+        ${description?.let { commonmarkHtmlRenderer.render(commonmarkParser.parse(it)) } ?: ""}
+        """.trimIndent()

@@ -12,6 +12,8 @@ import com.atlassian.bitbucket.linky.repository.hasRevisionBeenPushed
 import com.atlassian.bitbucket.linky.short
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
+import com.intellij.openapi.progress.ProgressIndicator
+import com.intellij.openapi.progress.Task
 import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vcs.annotate.AnnotationGutterActionProvider
@@ -23,25 +25,34 @@ abstract class CommitLinkAction(text: String, description: String, icon: Icon) :
     DumbAwareAction(text, description, icon) {
 
     override fun actionPerformed(event: AnActionEvent) {
+        val project = event.project ?: return
         val ctx = event.linkyActionContext()
         val bbRepo = ctx.getBitbucketRepository() ?: return
         val repository = bbRepo.repository
 
-        getCommitViewUrl(event)?.let { (revision, uri) ->
-            val revisionNotPushed = repository.hasRevisionBeenPushed(revision).not()
-            if (revisionNotPushed) {
-                showLinkToLocalRevisionError(repository.project, repository)
+        object : Task.Backgroundable(project, "Calculating commit link...") {
+            override fun run(indicator: ProgressIndicator) {
+                getCommitViewUrl(event)?.let { (revision, uri) ->
+                    val revisionNotPushed = repository.hasRevisionBeenPushed(revision).not()
+                    if (revisionNotPushed) {
+                        showLinkToLocalRevisionError(repository.project, repository)
+                    }
+                    val link = Link(uri, revision.short())
+                    actionPerformed(repository.project, link, revisionNotPushed, event.place, bbRepo)
+                }
             }
-            val link = Link(uri, revision.short())
-            actionPerformed(repository.project, link, revisionNotPushed, event.place, bbRepo)
-        }
+        }.queue()
     }
 
     override fun update(event: AnActionEvent) {
-        val ctx = event.linkyActionContext()
-        event.presentation.isVisible =
-            (ctx is LinkyCommitActionContext || ctx is LinkyFileActionContext) && ctx.getLinky() != null
-        event.presentation.isEnabled = event.presentation.isVisible && canPerformActionIfVisible(event)
+        if (event.project == null) {
+            event.presentation.isEnabledAndVisible = false
+        } else {
+            val ctx = event.linkyActionContext()
+            event.presentation.isVisible =
+                (ctx is LinkyCommitActionContext || ctx is LinkyFileActionContext) && ctx.getLinky() != null
+            event.presentation.isEnabled = event.presentation.isVisible && canPerformActionIfVisible(event)
+        }
     }
 
     protected abstract fun actionPerformed(

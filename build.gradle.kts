@@ -4,7 +4,7 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
     id("org.jetbrains.intellij") version "0.4.13"
-    kotlin("jvm") version "1.3.60"
+    kotlin("jvm") version "1.3.61"
 }
 
 group = "com.atlassian.bitbucket.pipelines"
@@ -17,33 +17,16 @@ repositories {
 dependencies {
     implementation(kotlin("stdlib-jdk8"))
 
-//    val commonmarkVersion = "0.13.0"
-//    val fuelVersion = "2.2.1"
-//    val nanohttpdVersion = "2.3.1"
-//    val urlbuilderVersion = "2.0.9"
-//
-//    implementation("com.atlassian.commonmark", "commonmark", commonmarkVersion)
-//    implementation("org.nanohttpd", "nanohttpd", nanohttpdVersion)
-//    implementation("com.github.kittinunf.fuel", "fuel", fuelVersion)
-//    implementation("com.github.kittinunf.fuel", "fuel-gson", fuelVersion)
-//    implementation("io.mikael", "urlbuilder", urlbuilderVersion)
+    val commonmarkVersion = "0.13.0"
+    val fuelVersion = "2.2.1"
+    val nanoHttpdVersion = "2.3.1"
+    val urlBuilderVersion = "2.0.9"
 
-    val bitbucket_rest_client_version = "4.0.3"
-    val commonmark_version = "0.13.0"
-    val jetty_version = "9.4.19.v20190610"
-    val ktor_version = "1.2.3"
-
-    implementation("com.atlassian.commonmark", "commonmark", commonmark_version)
-    implementation("org.eclipse.jetty", "jetty-server", jetty_version)
-    implementation("org.bitbucket.dpenkin", "bitbucket-cloud-rest-client", bitbucket_rest_client_version) {
-        exclude("org.slf4j", "slf4j-api")
-    }
-    implementation("org.bitbucket.dpenkin", "bitbucket-server-rest-client", bitbucket_rest_client_version) {
-        exclude("org.slf4j", "slf4j-api")
-    }
-    implementation("io.ktor", "ktor-client-apache", ktor_version) { exclude("org.slf4j", "slf4j-api") }
-    implementation("io.ktor", "ktor-client-logging-jvm", ktor_version) { exclude("org.slf4j", "slf4j-api") }
-
+    implementation("com.atlassian.commonmark", "commonmark", commonmarkVersion)
+    implementation("org.nanohttpd", "nanohttpd", nanoHttpdVersion)
+    implementation("com.github.kittinunf.fuel", "fuel", fuelVersion)
+    implementation("com.github.kittinunf.fuel", "fuel-gson", fuelVersion)
+    implementation("io.mikael", "urlbuilder", urlBuilderVersion)
 
     val assertkVersion = "0.19"
     val jsonassertVersion = "1.5.0"

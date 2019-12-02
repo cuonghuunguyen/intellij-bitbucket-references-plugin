@@ -8,6 +8,6 @@ const val LINKY_ISSUES_URL =
  * It is easier to filter {@code idea.log} by just one expression
  * while troubleshooting.
  */
-const val LOGGER_NAME = "BitbucketReferences"
+const val LOGGER_NAME = "BitbucketLinky"
 
 internal const val SETTINGS_STORAGE_FILE = "bitbucket-linky.xml"

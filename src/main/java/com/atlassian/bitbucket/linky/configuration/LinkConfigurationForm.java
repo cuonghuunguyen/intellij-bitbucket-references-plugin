@@ -1,16 +1,16 @@
 package com.atlassian.bitbucket.linky.configuration;
 
-import com.atlassian.bitbucket.cloud.rest.BitbucketCloud;
-import com.atlassian.bitbucket.linky.discovery.CloudBitbucketRepositoryDiscoverer;
+import com.atlassian.bitbucket.linky.discovery.BitbucketCloudProbe;
+import com.atlassian.bitbucket.linky.discovery.ManualRepositoryLinker;
 import com.atlassian.bitbucket.linky.discovery.RemoteUrl;
-import com.atlassian.bitbucket.linky.discovery.ServerBitbucketRepositoryDiscoverer;
 import com.atlassian.bitbucket.linky.repository.RepositoriesKt;
-import com.atlassian.bitbucket.server.rest.BitbucketServer;
+import com.atlassian.bitbucket.rest.cloud.BitbucketCloud;
+import com.atlassian.bitbucket.rest.server.BitbucketServer;
 import com.intellij.dvcs.repo.Repository;
 import com.intellij.openapi.components.ServiceManager;
 import com.intellij.openapi.options.Configurable;
-import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.ComboBox;
+import com.intellij.openapi.util.text.StringUtil;
 import com.intellij.openapi.vfs.VfsUtil;
 import com.intellij.ui.CollectionComboBoxModel;
 import com.intellij.ui.ListCellRendererWrapper;
@@ -27,18 +27,14 @@ import java.util.List;
 import java.util.Optional;
 
 public class LinkConfigurationForm implements Configurable {
-    private final CloudBitbucketRepositoryDiscoverer cloudDiscoverer;
-    private final ServerBitbucketRepositoryDiscoverer serverDiscoverer;
-
+    private ManualRepositoryLinker repositoryLinker;
     private JPanel mainPanel;
     private ComboBox<RemoteUrl> remoteComboBox;
     private JBTextField repoUrlTextField;
     private JTextField pathTextField;
 
     LinkConfigurationForm(Repository repository) {
-        Project project = repository.getProject();
-        this.cloudDiscoverer = ServiceManager.getService(project, CloudBitbucketRepositoryDiscoverer.class);
-        this.serverDiscoverer = ServiceManager.getService(project, ServerBitbucketRepositoryDiscoverer.class);
+        this.repositoryLinker = ServiceManager.getService(ManualRepositoryLinker.class);
 
         String relativePath = VfsUtil.getRelativePath(repository.getRoot(), repository.getProject().getBaseDir());
         if (StringUtils.isBlank(relativePath)) {
@@ -98,30 +94,26 @@ public class LinkConfigurationForm implements Configurable {
                                 .ifPresent(url -> {
                                     Optional<BitbucketCloud> maybeCloud = getBitbucketCloud(url);
                                     if (maybeCloud.isPresent()) {
-                                        maybeCloud.ifPresent(cloud ->
-                                                cloudDiscoverer.registerManuallyConfigured(remoteUrl, cloud));
+                                        maybeCloud.ifPresent(cloud -> repositoryLinker.register(remoteUrl, cloud));
                                     } else {
                                         Optional<BitbucketServer> maybeServer = getBitbucketServer(url);
-                                        maybeServer.ifPresent(server ->
-                                                serverDiscoverer.registerManuallyConfigured(remoteUrl, server));
+                                        maybeServer.ifPresent(server -> repositoryLinker.register(remoteUrl, server));
                                     }
                                 }));
     }
 
     private Optional<URI> getRepositoryUrl() {
         try {
-            return Optional.of(URI.create(repoUrlTextField.getText()));
+            return Optional.ofNullable(StringUtil.nullize(repoUrlTextField.getText()))
+                    .map(URI::create);
         } catch (IllegalArgumentException ignored) {
             return Optional.empty();
         }
     }
 
     private Optional<BitbucketCloud> getBitbucketCloud(URI repoUrl) {
-        try {
-            return Optional.of(BitbucketCloud.Companion.forUrl(repoUrl));
-        } catch (IllegalArgumentException ignored) {
-            return Optional.empty();
-        }
+        return Optional.ofNullable(repoUrl.getHost())
+                .map(BitbucketCloudProbe.INSTANCE::probeBitbucketCloud);
     }
 
     private Optional<BitbucketServer> getBitbucketServer(URI repoUrl) {
@@ -130,7 +122,8 @@ public class LinkConfigurationForm implements Configurable {
         int projectsIndex = pathSegments.lastIndexOf("projects");
         int reposIndex = pathSegments.lastIndexOf("repos");
         if (reposIndex == projectsIndex + 2) {
-            URI baseUrl = repoUrl.resolve("/" + String.join("/", pathSegments.subList(0, projectsIndex)));
+            // TODO verify this
+            URI baseUrl = repoUrl.resolve("/" + String.join("/", pathSegments.subList(0, projectsIndex)) + "/");
             return Optional.of(new BitbucketServer(baseUrl));
         } else {
             return Optional.empty();

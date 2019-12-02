@@ -2,8 +2,8 @@ package com.atlassian.bitbucket.linky.utils
 
 import com.atlassian.bitbucket.linky.UriScheme
 import com.atlassian.bitbucket.linky.logger
-import io.ktor.http.Url
 import org.jdom.Element
+import java.net.URI
 import java.time.Instant
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
@@ -24,7 +24,7 @@ fun Element.getInt(attributeName: String) = this.getAttributeValue(attributeName
 
 fun Element.getUrl(attributeName: String) = this.getAttributeValue(attributeName)?.let {
     try {
-        Url(it)
+        URI.create(it.appendTrailSlash())
     } catch (e: IllegalArgumentException) {
         log.warn("Malformed URL '$it' in the saved state")
         return null

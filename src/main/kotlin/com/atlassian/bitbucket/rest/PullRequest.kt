@@ -1,0 +1,16 @@
+package com.atlassian.bitbucket.rest
+
+import java.net.URI
+import java.time.Instant
+
+data class PullRequest(
+    val id: Long,
+    val title: String,
+    val description: String?,
+    val sourceBranchName: String,
+    val destinationBranchName: String,
+    val state: String,
+    val authorName: String?,
+    val createdDate: Instant,
+    val uri: URI
+)

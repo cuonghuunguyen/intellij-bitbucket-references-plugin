@@ -1,13 +1,13 @@
 package com.atlassian.bitbucket.linky.hosting
 
-import com.atlassian.bitbucket.cloud.rest.BitbucketCloud
-import com.atlassian.bitbucket.cloud.rest.BitbucketCloud.Production
-import com.atlassian.bitbucket.cloud.rest.BitbucketCloud.Staging
 import com.atlassian.bitbucket.linky.SETTINGS_STORAGE_FILE
 import com.atlassian.bitbucket.linky.UriScheme
 import com.atlassian.bitbucket.linky.UriScheme.HTTP
 import com.atlassian.bitbucket.linky.utils.*
-import com.atlassian.bitbucket.server.rest.BitbucketServer
+import com.atlassian.bitbucket.rest.cloud.BitbucketCloud
+import com.atlassian.bitbucket.rest.cloud.BitbucketCloud.Production
+import com.atlassian.bitbucket.rest.cloud.BitbucketCloud.Staging
+import com.atlassian.bitbucket.rest.server.BitbucketServer
 import com.intellij.openapi.components.PersistentStateComponent
 import com.intellij.openapi.components.State
 import com.intellij.openapi.components.Storage
@@ -137,7 +137,7 @@ class DefaultBitbucketServerRegistry : BitbucketServerRegistry, PersistentStateC
                 val uuid = it.getUuid("uuid")
                 val server = instances[uuid]
                 if (uriScheme != null && hostname != null && port != null && path != null && server != null) {
-                    lookupMap.put(BitbucketServerCoordinates(uriScheme, hostname, port, path), server)
+                    lookupMap[BitbucketServerCoordinates(uriScheme, hostname, port, path)] = server
                 }
             }
     }
