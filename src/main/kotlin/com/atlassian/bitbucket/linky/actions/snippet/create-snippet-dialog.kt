@@ -5,6 +5,7 @@ import com.atlassian.bitbucket.rest.cloud.BitbucketCloud
 import com.atlassian.bitbucket.rest.cloud.Scm
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.DialogWrapper
+import com.intellij.openapi.util.text.StringUtil
 import com.intellij.ui.components.JBTextField
 import java.awt.FlowLayout
 import java.awt.event.ItemEvent
@@ -104,7 +105,7 @@ class CreateSnippetDialog(project: Project, allowBbInstanceSelection: Boolean = 
 
     override fun getPreferredFocusedComponent() = titleTextField
 
-    fun getSnippetTitle(): String? = titleTextField.text
+    fun getSnippetTitle(): String? = StringUtil.nullize(titleTextField.text)
 
     fun getBitbucketInstance() = when {
         productionRadioButton.isSelected -> BitbucketCloud.Production

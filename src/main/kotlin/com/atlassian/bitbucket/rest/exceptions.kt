@@ -1,7 +1,10 @@
 package com.atlassian.bitbucket.rest
 
+import com.atlassian.bitbucket.linky.logger
 import com.github.kittinunf.fuel.core.FuelError
 import com.github.kittinunf.fuel.core.HttpException
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.CompletionException
 import javax.net.ssl.SSLException
 
 open class BitbucketRestException(message: String, cause: Throwable? = null) : RuntimeException(message, cause)
@@ -30,8 +33,14 @@ class NotFoundException(
 class MalformedResponseException : BitbucketRestException("Failed to parse response JSON")
 
 
+fun Throwable.unwrap() = when (this) {
+    is CompletionException -> cause ?: this
+    else -> this
+}
+
+
 fun FuelError.mapException(endpointName: String) =
-    when (exception) {
+    when (val error = exception.unwrap()) {
         is HttpException ->
             with(response) {
                 when (statusCode) {
@@ -41,7 +50,19 @@ fun FuelError.mapException(endpointName: String) =
                     else -> BadResponseCodeException(statusCode, responseMessage, endpointName)
                 }
             }
-        is SSLException -> BitbucketRestException("SSL error", exception)
+        is SSLException -> BitbucketRestException("SSL error", error)
         is IllegalStateException -> MalformedResponseException()
-        else -> BitbucketRestException("Unrecognised Bitbucket client error", exception)
+        else -> BitbucketRestException("Unrecognised Bitbucket client error", error)
+    }
+
+
+private val log = logger()
+
+fun <T> CompletableFuture<T>.onBitbucketError(block: (BitbucketRestException) -> Unit): CompletableFuture<T> =
+    whenComplete lambda@{ _, maybeError: Throwable? ->
+        val error = maybeError?.unwrap() ?: return@lambda
+        when (error) {
+            is BitbucketRestException -> block(error)
+            else -> log.error("Unrecognised exception from Bitbucket REST client", error)
+        }
     }

@@ -1,6 +1,7 @@
 package com.atlassian.bitbucket.rest.cloud
 
 import java.io.InputStream
+import java.net.URI
 import java.time.Instant
 import java.util.concurrent.CompletableFuture
 
@@ -9,8 +10,7 @@ interface SnippetsApi {
         files: List<SnippetFile>,
         title: String? = null,
         access: Access = Access.PRIVATE,
-        scm: Scm = Scm.GIT,
-        workspaceId: String? = null
+        scm: Scm = Scm.GIT
     ): CompletableFuture<Snippet>
 }
 
@@ -21,13 +21,5 @@ enum class Scm { GIT, HG }
 
 data class Snippet(
     val id: String,
-    val title: String,
-    val creator: User?,
-    val owner: Account,
-    val scm: Scm,
-    val isPrivate: Boolean,
-    val createdDate: Instant,
-    val updatedDate: Instant,
-    val files: Map<String, Links>,
-    val links: Links
+    val link: URI
 )

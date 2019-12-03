@@ -11,7 +11,7 @@ import java.util.concurrent.CompletableFuture
 
 interface BitbucketCloudApi {
     fun repository(repositoryId: RepositoryId): RepositoryApi
-    fun snippets(): SnippetsApi
+    fun snippets(workspaceId: String? = null): SnippetsApi
 }
 
 interface RepositoryApi {
@@ -57,5 +57,7 @@ sealed class RepositoryId {
         override fun urlPresentation() = "{}/{$uuid}"
     }
 }
+
+inline class Link(val href: URI)
 
 data class Pipeline(val uuid: UUID)

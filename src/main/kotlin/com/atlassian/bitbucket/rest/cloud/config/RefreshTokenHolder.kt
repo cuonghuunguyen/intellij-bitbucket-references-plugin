@@ -6,6 +6,7 @@ import com.atlassian.bitbucket.rest.cloud.BitbucketCloud
 import com.intellij.credentialStore.CredentialAttributes
 import com.intellij.credentialStore.Credentials
 import com.intellij.ide.passwordSafe.PasswordSafe
+import com.intellij.openapi.components.service
 
 interface RefreshTokenHolder {
     fun getRefreshToken(instance: BitbucketCloud): RefreshToken?
@@ -15,15 +16,17 @@ interface RefreshTokenHolder {
 
 private const val TOKENS_DELIMITER = " : "
 
-class DefaultRefreshTokenHolder(private val passwordSafe: PasswordSafe) : RefreshTokenHolder {
+class DefaultRefreshTokenHolder : RefreshTokenHolder {
 
     override fun getRefreshToken(instance: BitbucketCloud): RefreshToken? {
+        val passwordSafe = service<PasswordSafe>()
         val tokenString = passwordSafe.getPassword(credentialsAttributes(instance)) ?: return null
         val refreshToken = tokenString.substringBefore(TOKENS_DELIMITER)
         return RefreshToken(refreshToken)
     }
 
     override fun saveRefreshToken(instance: BitbucketCloud, refreshToken: RefreshToken) {
+        val passwordSafe = service<PasswordSafe>()
         passwordSafe.set(credentialsAttributes(instance), Credentials(instance.name, refreshToken.value))
     }
 

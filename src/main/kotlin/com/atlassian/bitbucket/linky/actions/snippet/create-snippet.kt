@@ -2,15 +2,21 @@ package com.atlassian.bitbucket.linky.actions.snippet
 
 import com.atlassian.bitbucket.LinkyBundle.message
 import com.atlassian.bitbucket.linky.actions.Link
+import com.atlassian.bitbucket.linky.actions.notificationGroup
 import com.atlassian.bitbucket.linky.actions.openUriInBrowser
 import com.atlassian.bitbucket.linky.hosting.BitbucketCloudRegistry
+import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.SnippetCreate
+import com.atlassian.bitbucket.linky.logger
 import com.atlassian.bitbucket.linky.preferences.preferences
-import com.atlassian.bitbucket.rest.BitbucketRestClientProvider
 import com.atlassian.bitbucket.linky.stats.UsageLog
 import com.atlassian.bitbucket.linky.stats.cloudEventAttributes
+import com.atlassian.bitbucket.rest.BitbucketRestClientProvider
 import com.atlassian.bitbucket.rest.cloud.Access
 import com.atlassian.bitbucket.rest.cloud.SnippetFile
+import com.atlassian.bitbucket.rest.cloud.oauth.OAuthException
+import com.atlassian.bitbucket.rest.onBitbucketError
+import com.intellij.notification.NotificationType
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.CommonDataKeys
 import com.intellij.openapi.application.ReadAction
@@ -24,7 +30,9 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.TextRange
 import com.intellij.openapi.vcs.changes.ChangeListManager
 import com.intellij.openapi.vfs.VirtualFile
+import java.io.IOException
 
+private val log = logger()
 
 class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbucket Snippet", SnippetCreate) {
 
@@ -41,26 +49,21 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
             val cloud = dialog.getBitbucketInstance()
             val workspace = dialog.workspace()
 
-            val client = service<BitbucketRestClientProvider>()
+            val client = project.service<BitbucketRestClientProvider>()
                 .bitbucketCloudRestClient(cloud, message("action.create.snippet.authentication.required.label"))
 
             client.thenApply {
                 it?.let { api ->
                     object : Task.Backgroundable(project, "Creating Snippet...") {
                         override fun run(indicator: ProgressIndicator) {
-                            api.snippets()
+                            api.snippets(workspace)
                                 .create(
                                     access = if (dialog.isPrivate()) Access.PRIVATE else Access.PUBLIC,
                                     files = snippetFiles(context),
                                     scm = dialog.getScm(),
-                                    title = dialog.getSnippetTitle(),
-                                    workspaceId = workspace
+                                    title = dialog.getSnippetTitle()
                                 )
-                                .thenAccept { snippet ->
-                                    snippet.links["html"]?.href?.let { link ->
-                                        openUriInBrowser(project, Link(link, "Snippet"))
-                                    }
-                                }
+                                .thenAccept { snippet -> openUriInBrowser(project, Link(snippet.link, "Snippet")) }
                                 .thenAccept {
                                     service<UsageLog>().event(
                                         "CreateSnippet",
@@ -74,6 +77,34 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
                                         else -> cloud.preferences().setProperty(createSnippetWorkspace, workspace)
                                     }
                                 }
+                                .onBitbucketError { error ->
+                                    when (val cause = error.cause) {
+                                        is OAuthException -> {
+                                            val oAuthCause = cause.cause ?: cause
+                                            if (oAuthCause is IOException) {
+                                                showIOError(project, oAuthCause)
+                                            } else {
+                                                showSnippetCreationError(
+                                                    project,
+                                                    oAuthCause.message ?: message("error.oauth")
+                                                )
+                                            }
+                                        }
+                                        is IOException ->
+                                            showSnippetCreationError(
+                                                project,
+                                                cause.message ?: message("error.io")
+                                            )
+                                        else ->
+                                            showSnippetCreationError(
+                                                project,
+                                                error.message ?: message("error.generic")
+                                            ).also {
+                                                log.error("Failed to create a snippet", error)
+                                            }
+                                    }
+                                }
+                                .join()
                         }
                     }.queue()
                 }
@@ -163,4 +194,19 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
         val file: VirtualFile?,
         val files: List<VirtualFile>
     )
+
+    private fun showIOError(project: Project, e: IOException) {
+        showSnippetCreationError(project, e.message ?: message("error.io"))
+    }
+
+    private fun showSnippetCreationError(project: Project, text: String) {
+        notificationGroup.createNotification(
+            message("action.create.snippet.error.notification.title"),
+            message("action.create.snippet.error.notification.text", text),
+            NotificationType.ERROR,
+            null
+        ).setIcon(BitbucketLinkyIcons.Bitbucket)
+            .setImportant(true)
+            .notify(project)
+    }
 }

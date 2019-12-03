@@ -10,6 +10,7 @@ import com.atlassian.bitbucket.rest.cloud.BitbucketCloud
 import com.github.kittinunf.fuel.core.*
 import com.github.kittinunf.fuel.core.extensions.authentication
 import com.github.kittinunf.fuel.core.requests.RepeatableBody
+import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicReference
@@ -80,8 +81,11 @@ class OAuthInterceptors(
 
     private fun refreshTokens(refreshToken: RefreshToken): RefreshAndAccessTokens =
         try {
-            oAuthApi.refreshOAuthTokens(refreshToken).get(10, TimeUnit.SECONDS)
+            oAuthApi.refreshOAuthTokens(refreshToken)
+                .get(10, TimeUnit.SECONDS)
                 .also { updateTokens(it) }
+        } catch (e: ExecutionException) {
+            throw OAuthException("Error when refreshing OAuth access code", e)
         } catch (e: TimeoutException) {
             throw OAuthException("Timeout when refreshing OAuth access code", e)
         }

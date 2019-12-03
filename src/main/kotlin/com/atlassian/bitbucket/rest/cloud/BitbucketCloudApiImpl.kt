@@ -2,6 +2,7 @@ package com.atlassian.bitbucket.rest.cloud
 
 import com.atlassian.bitbucket.rest.auth.Authentication.*
 import com.atlassian.bitbucket.rest.auth.basicAuthInterceptor
+import com.atlassian.bitbucket.rest.cloud.config.defaultGson
 import com.atlassian.bitbucket.rest.cloud.oauth.BitbucketCloudOAuthApiImpl
 import com.atlassian.bitbucket.rest.cloud.oauth.OAuthInterceptors
 import com.github.kittinunf.fuel.core.FuelManager
@@ -10,7 +11,7 @@ import com.google.gson.Gson
 // TODO error mapping
 class BitbucketCloudApiImpl(
     private val createFuel: () -> FuelManager = { FuelManager() },
-    private val gson: Gson = Gson(),
+    private val gson: Gson = defaultGson(),
     customConfig: BitbucketCloudApiConfig.() -> Unit = { }
 ) : BitbucketCloudApi {
 
@@ -41,7 +42,5 @@ class BitbucketCloudApiImpl(
     override fun repository(repositoryId: RepositoryId): RepositoryApi =
         RepositoryApiImpl(fuel, gson, config.instance, repositoryId)
 
-    override fun snippets(): SnippetsApi {
-        TODO("not implemented") //To change body of created functions use File | Settings | File Templates.
-    }
+    override fun snippets(workspaceId: String?): SnippetsApi = SnippetsApiImpl(fuel, gson, config.instance, workspaceId)
 }

@@ -7,18 +7,17 @@ import com.atlassian.bitbucket.linky.logger
 import com.atlassian.bitbucket.linky.utils.anyMatch
 import com.atlassian.bitbucket.linky.utils.appendTrailSlash
 import com.atlassian.bitbucket.rest.BadResponseCodeException
-import com.atlassian.bitbucket.rest.BitbucketRestException
 import com.atlassian.bitbucket.rest.MalformedResponseException
 import com.atlassian.bitbucket.rest.configureFuelHttpClient
+import com.atlassian.bitbucket.rest.onBitbucketError
 import com.atlassian.bitbucket.rest.server.BitbucketServer
 import com.atlassian.bitbucket.rest.server.BitbucketServerApiImpl
 import io.mikael.urlbuilder.UrlBuilder
-import java.net.ConnectException
+import java.io.IOException
 import java.net.URI
 import java.time.Duration
 import java.time.Instant
 import java.util.concurrent.CompletableFuture
-import java.util.concurrent.CompletionException
 import javax.net.ssl.SSLException
 
 private val log = logger()
@@ -83,31 +82,23 @@ object BitbucketServerProbe {
                 }
                 client.testConnectivity().unauthenticatedResource()
                     .thenApply { server }
-                    .exceptionally { error ->
-                        val e = if (error is CompletionException) error.cause else error
-
+                    .onBitbucketError { error ->
                         // TODO add to blacklist in case of SSL exception or protocol exception
                         // log.debug("Didn't find Bitbucket Server at candidate url '$url'", e)
                         // TODO timeout -> return null
                         // log.debug("Timeout [${probeTimeout.seconds}s] exceeded while trying Bitbucket Server candidate url '$url'")
                         val errorMessage = "No Bitbucket Server found at '$url'"
-                        fun logAndBlacklist(e: Throwable) {
-                            blackList.add(url)
-                            log.debug(errorMessage, e)
-                        }
 
-                        when (e) {
-                            is ConnectException, is BadResponseCodeException -> log.debug(errorMessage, e)
-                            is MalformedResponseException -> logAndBlacklist(e)
-                            is BitbucketRestException ->
-                                when (val cause = e.cause) {
-                                    is SSLException -> logAndBlacklist(cause)
-                                    null -> log.error(errorMessage, e)
-                                    else -> log.error(errorMessage, cause)
-                                }
-                            else -> log.error(errorMessage, e)
+                        when {
+                            error is MalformedResponseException || error.cause is SSLException ->
+                                blackList.add(url).also { log.debug(errorMessage, error) }
+                            error is BadResponseCodeException || error.cause is IOException ->
+                                log.debug(errorMessage, error)
+                            error.cause == null ->
+                                log.error("[unexpected null] $errorMessage", error)
+                            else ->
+                                log.error("[unexpected case] $errorMessage", error)
                         }
-                        null
                     }
             }
         }

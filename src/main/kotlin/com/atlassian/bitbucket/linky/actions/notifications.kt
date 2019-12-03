@@ -10,11 +10,13 @@ import com.intellij.openapi.wm.ToolWindowManager
 import com.intellij.vcs.log.impl.VcsLogContentProvider
 import javax.swing.event.HyperlinkEvent
 
-private val ACTIONS_NOTIFICATION_GROUP =
+val notificationGroup =
+    NotificationGroup("Bitbucket Linky", NotificationDisplayType.BALLOON, true)
+val stickyNotificationGroup =
     NotificationGroup("Bitbucket Linky", NotificationDisplayType.STICKY_BALLOON, true)
 
 fun showLinkToLocalRevisionError(project: Project, repository: Repository) {
-    ACTIONS_NOTIFICATION_GROUP.createNotification(
+    stickyNotificationGroup.createNotification(
         "Bitbucket Linky: link to a local commit",
         "<p>You created a link for a commit that exists only in your local repository and has not been pushed to the remote repository.</p>" +
                 "<p>You'll get <b>404 Not Found</b> error when you open this link in the browser.</p>" +

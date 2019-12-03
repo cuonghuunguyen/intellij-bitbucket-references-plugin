@@ -4,6 +4,7 @@ import com.atlassian.bitbucket.rest.auth.AccessToken
 import com.atlassian.bitbucket.rest.auth.OAuthTokens.RefreshAndAccessTokens
 import com.atlassian.bitbucket.rest.auth.RefreshToken
 import com.atlassian.bitbucket.rest.cloud.BitbucketCloud
+import com.atlassian.bitbucket.rest.cloud.config.defaultGson
 import com.github.kittinunf.fuel.core.FuelManager
 import com.github.kittinunf.fuel.core.Parameters
 import com.github.kittinunf.fuel.core.extensions.authentication
@@ -56,10 +57,6 @@ class BitbucketCloudOAuthApiImpl(
         return future
     }
 }
-
-private fun defaultGson() = GsonBuilder()
-    .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
-    .create()
 
 private val BitbucketCloud.accessTokenUrl
     get() = baseUrl.resolve("/site/oauth2/access_token").toString()

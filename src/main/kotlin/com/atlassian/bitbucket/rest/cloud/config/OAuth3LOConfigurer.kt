@@ -7,6 +7,7 @@ import com.atlassian.bitbucket.rest.cloud.oauth.AuthorizationCode
 import com.atlassian.bitbucket.rest.cloud.oauth.BitbucketCloudOAuthApiImpl
 import com.atlassian.bitbucket.rest.configureFuelHttpClient
 import com.intellij.ide.BrowserUtil
+import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.MessageDialogBuilder
 import com.intellij.openapi.ui.Messages
@@ -20,10 +21,7 @@ interface OAuth3LOConfigurer {
     ): CompletableFuture<RefreshAndAccessTokens?>
 }
 
-class DefaultOAuth3LOConfigurer(
-    private val project: Project,
-    private val refreshTokenHolder: RefreshTokenHolder
-) : OAuth3LOConfigurer {
+class DefaultOAuth3LOConfigurer(private val project: Project) : OAuth3LOConfigurer {
 
     override fun configureOAuth3LO(
         cloud: BitbucketCloud,
@@ -37,6 +35,7 @@ class DefaultOAuth3LOConfigurer(
                         else -> requestOAuthTokens(cloud, authCode)
                             .thenApply {
                                 it.also {
+                                    val refreshTokenHolder = service<RefreshTokenHolder>()
                                     refreshTokenHolder.saveRefreshToken(cloud, it.refreshToken)
                                 }
                             }

@@ -47,7 +47,7 @@ class PipelinesApiImpl(
             api.repository(repositoryId).pipelines().page(pageNumber)
         }
 
-        return Page<Pipeline>(
+        return Page(
             items = values.map { it.toPipeline() },
             pageSize = requestedPageSize,
             pageNumber = page,

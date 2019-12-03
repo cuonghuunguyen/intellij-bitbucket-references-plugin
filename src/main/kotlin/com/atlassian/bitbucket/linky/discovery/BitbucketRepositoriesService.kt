@@ -30,9 +30,7 @@ interface BitbucketRepositoriesService {
 }
 
 class DefaultBitbucketRepositoriesService(
-    private val project: Project,
-    private val cloudRegistry: BitbucketCloudRegistry,
-    private val serverRegistry: BitbucketServerRegistry
+    private val project: Project
 ) : ProjectComponent, BitbucketRepositoriesService, VcsListener {
 
     private val discoveryDelay = Duration.ofMinutes(10)
@@ -82,11 +80,13 @@ class DefaultBitbucketRepositoriesService(
     private fun getBitbucketRepository(repository: Repository, remoteUrl: RemoteUrl): BitbucketRepository? {
         if (remoteUrl.matchesCloudPattern()) {
             val (workspace, slug) = remoteUrl.cloudWorkspaceAndSlug()
+            val cloudRegistry = service<BitbucketCloudRegistry>()
             cloudRegistry.lookup(remoteUrl.scheme, remoteUrl.hostname, remoteUrl.port)
                 ?.let { return Cloud(repository, remoteUrl, it, workspace, slug) }
         }
         if (remoteUrl.matchesServerPattern()) {
             val (appPath, project, slug) = remoteUrl.serverPathProjectAndSlug()
+            val serverRegistry = service<BitbucketServerRegistry>()
             serverRegistry.lookup(remoteUrl.scheme, remoteUrl.hostname, remoteUrl.port, appPath)
                 ?.let { return Server(repository, remoteUrl, it, project, slug) }
         }

@@ -15,7 +15,7 @@ class ConnectivityTestApiImpl(
 
     override fun authenticatedResource(): CompletableFuture<Void> {
         val future = CompletableFuture<Void>()
-        fuel.get(instance.inboxPullRequestsCountUrl().toString())
+        fuel.get(instance.inboxPullRequestsCountUrl.toString())
             .responseObject<InboxPullRequestsCountBean>(gson) { _, _, result ->
                 result.fold(
                     success = { future.complete(null) },
@@ -27,7 +27,7 @@ class ConnectivityTestApiImpl(
 
     override fun unauthenticatedResource(): CompletableFuture<Void> {
         val future = CompletableFuture<Void>()
-        fuel.get(instance.applicationPropertiesUrl().toString())
+        fuel.get(instance.applicationPropertiesUrl.toString())
             .responseObject<ApplicationPropertiesBean>(gson) { _, _, result ->
                 result.fold(
                     success = { future.complete(null) },
@@ -38,11 +38,11 @@ class ConnectivityTestApiImpl(
     }
 }
 
-private fun BitbucketServer.applicationPropertiesUrl(): URI =
-    apiBaseUrl.resolve("rest/api/1.0/application-properties")
+private val BitbucketServer.applicationPropertiesUrl: URI
+    get() = apiBaseUrl.resolve("rest/api/1.0/application-properties")
 
-private fun BitbucketServer.inboxPullRequestsCountUrl(): URI =
-    apiBaseUrl.resolve("rest/api/1.0/inbox/pull-requests/count")
+private val BitbucketServer.inboxPullRequestsCountUrl: URI
+    get() = apiBaseUrl.resolve("rest/api/1.0/inbox/pull-requests/count")
 
 private data class InboxPullRequestsCountBean(val count: Int)
 
