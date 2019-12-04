@@ -2,7 +2,6 @@ package com.atlassian.bitbucket.rest.cloud
 
 import com.atlassian.bitbucket.rest.BitbucketRestException
 import com.atlassian.bitbucket.rest.PullRequest
-import com.atlassian.bitbucket.rest.pagination.Page
 import java.util.concurrent.CompletableFuture
 
 interface CommitApi {

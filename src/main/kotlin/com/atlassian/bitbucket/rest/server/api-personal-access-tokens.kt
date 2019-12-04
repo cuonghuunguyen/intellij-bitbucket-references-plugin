@@ -18,6 +18,8 @@ sealed class Permission(internal open val entity: String, open val accessLevel: 
 
     data class ProjectPermission(override val accessLevel: AccessLevel) : Permission("PROJECT", accessLevel)
     data class RepositoryPermission(override val accessLevel: AccessLevel) : Permission("REPO", accessLevel)
-    data class UnknownEntityPermission(override val entity: String,
-                                       override val accessLevel: AccessLevel) : Permission(entity, accessLevel)
+    data class UnknownEntityPermission(
+        override val entity: String,
+        override val accessLevel: AccessLevel
+    ) : Permission(entity, accessLevel)
 }

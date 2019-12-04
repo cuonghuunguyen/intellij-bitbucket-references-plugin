@@ -31,8 +31,10 @@ class PersonalAccessTokensApiImpl(
 private fun BitbucketServer.personalAccessTokensUrl(username: String) =
     apiBaseUrl.resolve("rest/access-tokens/1.0/users/$username")
 
-private data class CreatePersonalAccessTokenBean(val name: String,
-                                                  val permissions: Iterable<String>)
+private data class CreatePersonalAccessTokenBean(
+    val name: String,
+    val permissions: Iterable<String>
+)
 
 private data class PersonalAccessTokenBean(
     val id: String,

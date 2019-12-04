@@ -1,8 +1,8 @@
 package com.atlassian.bitbucket.rest.server
 
 import com.atlassian.bitbucket.rest.auth.Authentication.*
-import com.atlassian.bitbucket.rest.auth.basicAuthInterceptor
 import com.atlassian.bitbucket.rest.auth.RequestAuthenticationInterceptorBase
+import com.atlassian.bitbucket.rest.auth.basicAuthInterceptor
 import com.atlassian.bitbucket.rest.server.config.defaultGson
 import com.github.kittinunf.fuel.core.FoldableRequestInterceptor
 import com.github.kittinunf.fuel.core.FuelManager
@@ -10,7 +10,6 @@ import com.github.kittinunf.fuel.core.Request
 import com.github.kittinunf.fuel.core.RequestTransformer
 import com.github.kittinunf.fuel.core.extensions.authentication
 import com.google.gson.Gson
-import java.net.URI
 
 // TODO error mapping
 class BitbucketServerApiImpl(

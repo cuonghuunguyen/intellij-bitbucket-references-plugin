@@ -1,13 +1,9 @@
 package com.atlassian.bitbucket.rest.server
 
-import com.atlassian.bitbucket.rest.PullRequest
 import com.atlassian.bitbucket.rest.auth.Authentication
 import com.atlassian.bitbucket.rest.auth.Authentication.Guest
-import com.atlassian.bitbucket.rest.cloud.BitbucketCloudApi
 import com.atlassian.bitbucket.rest.pagination.Page
-import java.lang.IllegalArgumentException
 import java.net.URI
-import java.util.concurrent.CompletableFuture
 
 interface BitbucketServerApi {
     fun personalAccessTokens(username: String): PersonalAccessTokensApi

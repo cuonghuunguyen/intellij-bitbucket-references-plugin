@@ -2,7 +2,6 @@ package com.atlassian.bitbucket.rest.cloud
 
 import java.io.InputStream
 import java.net.URI
-import java.time.Instant
 import java.util.concurrent.CompletableFuture
 
 interface SnippetsApi {

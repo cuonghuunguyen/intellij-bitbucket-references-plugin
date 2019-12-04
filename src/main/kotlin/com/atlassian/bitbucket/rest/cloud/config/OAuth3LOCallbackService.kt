@@ -122,14 +122,14 @@ private class HttpServer(
 
         val error = params["error"]?.firstOrNull()
         if (error != null) {
-            when (error) {
+            return when (error) {
                 "access_denied" -> {
                     callback.onDecline()
-                    return replyWith(OK, "authorization_declined")
+                    replyWith(OK, "authorization_declined")
                 }
                 else -> {
                     callback.onError(params["error_description"]?.firstOrNull())
-                    return replyWith(BAD_REQUEST, "authorization_failed")
+                    replyWith(BAD_REQUEST, "authorization_failed")
                 }
             }
         } else {

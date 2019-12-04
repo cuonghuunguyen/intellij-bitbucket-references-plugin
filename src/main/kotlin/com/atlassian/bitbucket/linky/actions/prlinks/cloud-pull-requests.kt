@@ -4,9 +4,7 @@ import com.atlassian.bitbucket.LinkyBundle.message
 import com.atlassian.bitbucket.linky.BitbucketRepository
 import com.atlassian.bitbucket.linky.Revision
 import com.atlassian.bitbucket.rest.BitbucketRestClientProvider
-import com.atlassian.bitbucket.rest.cloud.BitbucketCloudApi
 import com.atlassian.bitbucket.rest.cloud.RepositoryId.WorkspaceAndSlug
-import com.atlassian.bitbucket.rest.pagination.Page
 import com.atlassian.bitbucket.rest.pagination.fetchRemaining
 import com.intellij.openapi.components.service
 import java.util.concurrent.CompletableFuture
