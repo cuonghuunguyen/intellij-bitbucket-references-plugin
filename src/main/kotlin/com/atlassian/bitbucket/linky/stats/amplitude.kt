@@ -1,6 +1,6 @@
 package com.atlassian.bitbucket.linky.stats
 
-import com.atlassian.bitbucket.rest.configureFuelHttpClient
+import com.atlassian.bitbucket.linky.rest.configureFuelHttpClient
 import com.github.kittinunf.fuel.core.isSuccessful
 import com.google.gson.FieldNamingPolicy
 import com.google.gson.GsonBuilder

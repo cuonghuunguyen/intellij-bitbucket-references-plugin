@@ -7,9 +7,9 @@ import com.atlassian.bitbucket.linky.actions.*
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.PullRequestCopyUrl
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.PullRequestOpen
 import com.atlassian.bitbucket.linky.logger
+import com.atlassian.bitbucket.linky.rest.PullRequest
 import com.atlassian.bitbucket.linky.stats.UsageLog
 import com.atlassian.bitbucket.linky.stats.cloudEventAttributes
-import com.atlassian.bitbucket.rest.PullRequest
 import com.intellij.ide.BrowserUtil
 import com.intellij.openapi.actionSystem.*
 import com.intellij.openapi.components.service

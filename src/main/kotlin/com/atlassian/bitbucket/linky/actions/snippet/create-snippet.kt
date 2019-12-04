@@ -1,6 +1,6 @@
 package com.atlassian.bitbucket.linky.actions.snippet
 
-import com.atlassian.bitbucket.LinkyBundle.message
+import com.atlassian.bitbucket.linky.LinkyBundle.message
 import com.atlassian.bitbucket.linky.actions.Link
 import com.atlassian.bitbucket.linky.actions.notificationGroup
 import com.atlassian.bitbucket.linky.actions.openUriInBrowser
@@ -9,14 +9,14 @@ import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.SnippetCreate
 import com.atlassian.bitbucket.linky.logger
 import com.atlassian.bitbucket.linky.preferences.preferences
+import com.atlassian.bitbucket.linky.rest.BitbucketRestClientProvider
+import com.atlassian.bitbucket.linky.rest.cloud.Access
+import com.atlassian.bitbucket.linky.rest.cloud.SnippetFile
+import com.atlassian.bitbucket.linky.rest.cloud.oauth.OAuthAccessTokenLateRefreshException
+import com.atlassian.bitbucket.linky.rest.cloud.oauth.OAuthException
+import com.atlassian.bitbucket.linky.rest.onBitbucketError
 import com.atlassian.bitbucket.linky.stats.UsageLog
 import com.atlassian.bitbucket.linky.stats.cloudEventAttributes
-import com.atlassian.bitbucket.rest.BitbucketRestClientProvider
-import com.atlassian.bitbucket.rest.cloud.Access
-import com.atlassian.bitbucket.rest.cloud.SnippetFile
-import com.atlassian.bitbucket.rest.cloud.oauth.OAuthAccessTokenLateRefreshException
-import com.atlassian.bitbucket.rest.cloud.oauth.OAuthException
-import com.atlassian.bitbucket.rest.onBitbucketError
 import com.intellij.notification.NotificationType
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.CommonDataKeys

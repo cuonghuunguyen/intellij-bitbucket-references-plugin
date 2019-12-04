@@ -11,3 +11,7 @@ const val LINKY_ISSUES_URL =
 const val LOGGER_NAME = "BitbucketLinky"
 
 internal const val SETTINGS_STORAGE_FILE = "bitbucket-linky.xml"
+
+private const val SERVICE_NAME_PREFIX = "IntelliJ Platform"
+
+internal fun generateServiceName(key: String): String = "$SERVICE_NAME_PREFIX Linky — $key"

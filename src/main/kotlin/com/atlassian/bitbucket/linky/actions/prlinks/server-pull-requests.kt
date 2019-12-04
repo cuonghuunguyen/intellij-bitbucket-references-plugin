@@ -1,11 +1,11 @@
 package com.atlassian.bitbucket.linky.actions.prlinks
 
-import com.atlassian.bitbucket.LinkyBundle.message
 import com.atlassian.bitbucket.linky.BitbucketRepository
+import com.atlassian.bitbucket.linky.LinkyBundle.message
 import com.atlassian.bitbucket.linky.Revision
-import com.atlassian.bitbucket.rest.BitbucketRestClientProvider
-import com.atlassian.bitbucket.rest.pagination.fetchRemaining
-import com.atlassian.bitbucket.rest.server.RepositoryId
+import com.atlassian.bitbucket.linky.rest.BitbucketRestClientProvider
+import com.atlassian.bitbucket.linky.rest.pagination.fetchRemaining
+import com.atlassian.bitbucket.linky.rest.server.RepositoryId
 import com.intellij.openapi.components.service
 import java.util.concurrent.CompletableFuture
 

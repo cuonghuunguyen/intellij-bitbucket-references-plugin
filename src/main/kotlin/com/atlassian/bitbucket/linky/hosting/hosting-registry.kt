@@ -3,11 +3,11 @@ package com.atlassian.bitbucket.linky.hosting
 import com.atlassian.bitbucket.linky.SETTINGS_STORAGE_FILE
 import com.atlassian.bitbucket.linky.UriScheme
 import com.atlassian.bitbucket.linky.UriScheme.HTTP
+import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud
+import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud.Production
+import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud.Staging
+import com.atlassian.bitbucket.linky.rest.server.BitbucketServer
 import com.atlassian.bitbucket.linky.utils.*
-import com.atlassian.bitbucket.rest.cloud.BitbucketCloud
-import com.atlassian.bitbucket.rest.cloud.BitbucketCloud.Production
-import com.atlassian.bitbucket.rest.cloud.BitbucketCloud.Staging
-import com.atlassian.bitbucket.rest.server.BitbucketServer
 import com.intellij.openapi.components.PersistentStateComponent
 import com.intellij.openapi.components.State
 import com.intellij.openapi.components.Storage

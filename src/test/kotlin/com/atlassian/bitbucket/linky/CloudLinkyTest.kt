@@ -9,7 +9,7 @@ import com.atlassian.bitbucket.linky.discovery.RemoteUrl
 import com.atlassian.bitbucket.linky.preferences.Preferences
 import com.atlassian.bitbucket.linky.preferences.preferences
 import com.atlassian.bitbucket.linky.selection.LinesSelection
-import com.atlassian.bitbucket.rest.cloud.BitbucketCloud
+import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud
 import com.intellij.dvcs.repo.Repository
 import com.intellij.mock.MockVirtualFile
 import io.mockk.every

@@ -3,8 +3,8 @@
 package com.atlassian.bitbucket.linky.hosting
 
 import com.atlassian.bitbucket.linky.UriScheme
-import com.atlassian.bitbucket.rest.cloud.BitbucketCloud
-import com.atlassian.bitbucket.rest.server.BitbucketServer
+import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud
+import com.atlassian.bitbucket.linky.rest.server.BitbucketServer
 import java.util.*
 
 val BitbucketServer.uuid: UUID

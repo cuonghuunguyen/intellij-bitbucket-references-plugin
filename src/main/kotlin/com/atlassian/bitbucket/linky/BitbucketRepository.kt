@@ -1,8 +1,8 @@
 package com.atlassian.bitbucket.linky
 
 import com.atlassian.bitbucket.linky.discovery.RemoteUrl
-import com.atlassian.bitbucket.rest.cloud.BitbucketCloud
-import com.atlassian.bitbucket.rest.server.BitbucketServer
+import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud
+import com.atlassian.bitbucket.linky.rest.server.BitbucketServer
 import com.intellij.dvcs.repo.Repository
 import java.net.URI
 

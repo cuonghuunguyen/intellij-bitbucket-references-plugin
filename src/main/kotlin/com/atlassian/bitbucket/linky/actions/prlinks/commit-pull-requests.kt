@@ -11,11 +11,11 @@ import com.atlassian.bitbucket.linky.gutter.GutterCommitDataProvider
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.PullRequestFind
 import com.atlassian.bitbucket.linky.logger
 import com.atlassian.bitbucket.linky.repository.hasRevisionBeenPushed
-import com.atlassian.bitbucket.rest.BitbucketRestException
-import com.atlassian.bitbucket.rest.cloud.PullRequestLinksIndexingException
-import com.atlassian.bitbucket.rest.cloud.PullRequestLinksNotEnabledException
-import com.atlassian.bitbucket.rest.cloud.oauth.OAuthException
-import com.atlassian.bitbucket.rest.onBitbucketError
+import com.atlassian.bitbucket.linky.rest.BitbucketRestException
+import com.atlassian.bitbucket.linky.rest.cloud.PullRequestLinksIndexingException
+import com.atlassian.bitbucket.linky.rest.cloud.PullRequestLinksNotEnabledException
+import com.atlassian.bitbucket.linky.rest.cloud.oauth.OAuthException
+import com.atlassian.bitbucket.linky.rest.onBitbucketError
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.application.ApplicationManager

@@ -154,18 +154,18 @@ Authentication with Bitbucket Cloud is required. Linky will suggest to configure
                              nonDefaultProject="true"/>
 
 
-        <applicationService serviceInterface="com.atlassian.bitbucket.rest.cloud.config.RefreshTokenHolder"
-                            serviceImplementation="com.atlassian.bitbucket.rest.cloud.config.DefaultRefreshTokenHolder"/>
-        <applicationService serviceInterface="com.atlassian.bitbucket.rest.server.config.PersonalAccessTokenHolder"
-                            serviceImplementation="com.atlassian.bitbucket.rest.server.config.DefaultPersonalAccessTokenHolder"/>
+        <applicationService serviceInterface="com.atlassian.bitbucket.linky.rest.cloud.config.RefreshTokenHolder"
+                            serviceImplementation="com.atlassian.bitbucket.linky.rest.cloud.config.DefaultRefreshTokenHolder"/>
+        <applicationService serviceInterface="com.atlassian.bitbucket.linky.rest.server.config.PersonalAccessTokenHolder"
+                            serviceImplementation="com.atlassian.bitbucket.linky.rest.server.config.DefaultPersonalAccessTokenHolder"/>
         <applicationService serviceInterface="com.atlassian.bitbucket.linky.discovery.ManualRepositoryLinker"
                             serviceImplementation="com.atlassian.bitbucket.linky.discovery.DefaultManualRepositoryLinker"/>
-        <projectService serviceInterface="com.atlassian.bitbucket.rest.BitbucketRestClientProvider"
-                        serviceImplementation="com.atlassian.bitbucket.rest.DefaultBitbucketRestClientProvider"/>
-        <projectService serviceInterface="com.atlassian.bitbucket.rest.cloud.config.OAuth3LOConfigurer"
-                        serviceImplementation="com.atlassian.bitbucket.rest.cloud.config.DefaultOAuth3LOConfigurer"/>
-        <projectService serviceInterface="com.atlassian.bitbucket.rest.server.config.PersonalAccessTokenConfigurer"
-                        serviceImplementation="com.atlassian.bitbucket.rest.server.config.DefaultPersonalAccessTokenConfigurer"/>
+        <projectService serviceInterface="com.atlassian.bitbucket.linky.rest.BitbucketRestClientProvider"
+                        serviceImplementation="com.atlassian.bitbucket.linky.rest.DefaultBitbucketRestClientProvider"/>
+        <projectService serviceInterface="com.atlassian.bitbucket.linky.rest.cloud.config.OAuth3LOConfigurer"
+                        serviceImplementation="com.atlassian.bitbucket.linky.rest.cloud.config.DefaultOAuth3LOConfigurer"/>
+        <projectService serviceInterface="com.atlassian.bitbucket.linky.rest.server.config.PersonalAccessTokenConfigurer"
+                        serviceImplementation="com.atlassian.bitbucket.linky.rest.server.config.DefaultPersonalAccessTokenConfigurer"/>
     </extensions>
 
     <extensionPoints>

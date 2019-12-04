@@ -3,8 +3,8 @@ package com.atlassian.bitbucket.linky.discovery
 import com.atlassian.bitbucket.linky.hosting.BitbucketCloudRegistry
 import com.atlassian.bitbucket.linky.hosting.BitbucketServerRegistry
 import com.atlassian.bitbucket.linky.repository.getRemoteUrls
-import com.atlassian.bitbucket.rest.cloud.BitbucketCloud
-import com.atlassian.bitbucket.rest.server.BitbucketServer
+import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud
+import com.atlassian.bitbucket.linky.rest.server.BitbucketServer
 import com.intellij.dvcs.repo.Repository
 import com.intellij.openapi.components.service
 

@@ -1,9 +1,9 @@
 package com.atlassian.bitbucket.linky.discovery
 
 import com.atlassian.bitbucket.linky.logger
-import com.atlassian.bitbucket.rest.cloud.BitbucketCloud
-import com.atlassian.bitbucket.rest.cloud.BitbucketCloud.Production
-import com.atlassian.bitbucket.rest.cloud.BitbucketCloud.Staging
+import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud
+import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud.Production
+import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud.Staging
 
 private val log = logger()
 
