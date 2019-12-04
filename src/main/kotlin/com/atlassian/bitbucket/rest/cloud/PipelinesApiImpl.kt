@@ -16,8 +16,8 @@ class PipelinesApiImpl(
     private val repositoryId: RepositoryId
 ) : PipelinesApi {
 
-    override fun page(pageNumber: Int): CompletableFuture<Page<Pipeline>> {
-        val future = CompletableFuture<Page<Pipeline>>()
+    override fun page(pageNumber: Int): CompletableFuture<CloudPage<Pipeline>> {
+        val future = CompletableFuture<CloudPage<Pipeline>>()
         fuel.get(
             instance.pipelinesPageUrl(repositoryId).toString(),
             listOf(
@@ -33,7 +33,7 @@ class PipelinesApiImpl(
         return future
     }
 
-    private fun PagedBean<PipelineBean>.toPipelinesPage(requestedPageSize: Int): Page<Pipeline> {
+    private fun PagedBean<PipelineBean>.toPipelinesPage(requestedPageSize: Int): CloudPage<Pipeline> {
         // Pipelines API returns incorrect `pagelen` and no `next` or `previous` links
         // so we do some heuristics here to calculate them
 
@@ -41,7 +41,6 @@ class PipelinesApiImpl(
         val size = this.size!!
         // There's next page only if this page is full, and we covered less items than total
         val hasNextPage = (requestedPageSize == values.size) && (page * requestedPageSize < size)
-        val hasPreviousPage = page > 1
 
         fun pageFetcher(pageNumber: Int) = { api: BitbucketCloudApi ->
             api.repository(repositoryId).pipelines().page(pageNumber)
@@ -52,8 +51,7 @@ class PipelinesApiImpl(
             pageSize = requestedPageSize,
             pageNumber = page,
             totalSize = size,
-            nextPage = if (hasNextPage) pageFetcher(page + 1) else null,
-            previousPage = if (hasPreviousPage) pageFetcher(page - 1) else null
+            nextPage = if (hasNextPage) pageFetcher(page + 1) else null
         )
     }
 }

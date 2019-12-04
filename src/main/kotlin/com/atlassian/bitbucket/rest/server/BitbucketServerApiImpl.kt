@@ -3,6 +3,7 @@ package com.atlassian.bitbucket.rest.server
 import com.atlassian.bitbucket.rest.auth.Authentication.*
 import com.atlassian.bitbucket.rest.auth.basicAuthInterceptor
 import com.atlassian.bitbucket.rest.auth.RequestAuthenticationInterceptorBase
+import com.atlassian.bitbucket.rest.server.config.defaultGson
 import com.github.kittinunf.fuel.core.FoldableRequestInterceptor
 import com.github.kittinunf.fuel.core.FuelManager
 import com.github.kittinunf.fuel.core.Request
@@ -13,8 +14,8 @@ import java.net.URI
 
 // TODO error mapping
 class BitbucketServerApiImpl(
-    private val createFuel: () -> FuelManager = { FuelManager() },
-    private val gson: Gson = Gson(),
+    createFuel: () -> FuelManager = { FuelManager() },
+    private val gson: Gson = defaultGson(),
     customConfig: BitbucketServerApiConfig.() -> Unit = { }
 ) : BitbucketServerApi {
 

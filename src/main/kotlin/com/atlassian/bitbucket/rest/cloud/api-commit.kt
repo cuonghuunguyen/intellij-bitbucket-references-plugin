@@ -6,7 +6,7 @@ import com.atlassian.bitbucket.rest.pagination.Page
 import java.util.concurrent.CompletableFuture
 
 interface CommitApi {
-    fun relatedPullRequests(pageNumber: Int = 1): CompletableFuture<Page<PullRequest>>
+    fun relatedPullRequests(pageNumber: Int = 1): CompletableFuture<CloudPage<PullRequest>>
 }
 
 enum class PullRequestState {

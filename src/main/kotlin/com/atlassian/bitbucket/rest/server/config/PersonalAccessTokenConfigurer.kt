@@ -3,6 +3,8 @@ package com.atlassian.bitbucket.rest.server.config
 import com.atlassian.bitbucket.LinkyBundle.message
 import com.atlassian.bitbucket.rest.auth.PersonalAccessToken
 import com.atlassian.bitbucket.rest.server.BitbucketServer
+import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.MessageDialogBuilder
 import com.intellij.openapi.ui.Messages
@@ -15,22 +17,28 @@ interface PersonalAccessTokenConfigurer {
     ): CompletableFuture<PersonalAccessToken?>
 }
 
-class DefaultPersonalAccessTokenConfigurer(
-    private val project: Project,
-    private val personalAccessTokenHolder: PersonalAccessTokenHolder
-) : PersonalAccessTokenConfigurer {
+class DefaultPersonalAccessTokenConfigurer(private val project: Project) : PersonalAccessTokenConfigurer {
 
     override fun configurePersonalAccessToken(
         server: BitbucketServer,
         actionDescription: String
     ): CompletableFuture<PersonalAccessToken?> {
-        if (userWantsToConfigureAuth(actionDescription)) {
-            val dialog = BitbucketServerLoginDialog(project, server)
-            if (dialog.showAndGet()) {
-                personalAccessTokenHolder.savePersonalAccessToken(server, PersonalAccessToken(dialog.token))
+        val future = CompletableFuture<PersonalAccessToken?>()
+
+        ApplicationManager.getApplication().invokeLater ui@{
+            if (userWantsToConfigureAuth(actionDescription)) {
+                val dialog = BitbucketServerLoginDialog(project, server)
+                if (dialog.showAndGet()) {
+                    val personalAccessToken = PersonalAccessToken(dialog.token)
+                    val personalAccessTokenHolder = service<PersonalAccessTokenHolder>()
+                    personalAccessTokenHolder.savePersonalAccessToken(server, personalAccessToken)
+                    future.complete(personalAccessToken)
+                    return@ui
+                }
             }
+            future.complete(null)
         }
-        return CompletableFuture.completedFuture(null)
+        return future
     }
 
     private fun userWantsToConfigureAuth(actionDescription: String): Boolean =
@@ -43,5 +51,4 @@ class DefaultPersonalAccessTokenConfigurer(
             .noText(message("authentication.required.cancel.button.label"))
             .project(project)
             .show()
-
 }

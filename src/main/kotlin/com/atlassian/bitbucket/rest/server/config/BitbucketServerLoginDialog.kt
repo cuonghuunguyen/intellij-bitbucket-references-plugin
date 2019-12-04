@@ -38,6 +38,7 @@ import com.intellij.util.ui.UI.PanelFactory.panel
 import com.intellij.util.ui.UIUtil
 import java.awt.Component
 import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit
 import javax.swing.*
 import javax.swing.event.DocumentEvent
 
@@ -85,9 +86,9 @@ class BitbucketServerLoginDialog(
         service<ProgressManager>().runProcessWithProgressAsynchronously(object :
             Task.Backgroundable(project, "Not Visible") {
             override fun run(indicator: ProgressIndicator) {
-                currentUi.acquireToken(server, indicator).thenApply {
-                    token = it.value
-                }
+                currentUi.acquireToken(server, indicator)
+                    .thenApply { token = it.value }
+                    .get(10, TimeUnit.SECONDS)
             }
 
             override fun onSuccess() {

@@ -87,7 +87,7 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
                                             )
                                         is OAuthException -> {
                                             val oAuthCause = cause.cause ?: cause
-                                            // TODO bubble up IOException to top level, leave OAuthException for domain-specific errors only
+                                            // TODO bubble up IOException and TimeoutException to top level, leave OAuthException for domain-specific errors only
                                             if (oAuthCause is IOException) {
                                                 showIOError(project, oAuthCause)
                                             } else {

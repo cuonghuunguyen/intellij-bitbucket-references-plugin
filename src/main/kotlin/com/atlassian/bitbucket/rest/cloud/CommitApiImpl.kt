@@ -2,13 +2,11 @@ package com.atlassian.bitbucket.rest.cloud
 
 import com.atlassian.bitbucket.rest.PullRequest
 import com.atlassian.bitbucket.rest.mapException
-import com.atlassian.bitbucket.rest.pagination.Page
 import com.github.kittinunf.fuel.core.FuelManager
 import com.github.kittinunf.fuel.gson.responseObject
 import com.google.gson.Gson
 import io.mikael.urlbuilder.UrlBuilder
 import java.net.URI
-import java.time.Instant
 import java.time.ZonedDateTime
 import java.util.concurrent.CompletableFuture
 
@@ -19,10 +17,10 @@ class CommitApiImpl(
     private val repositoryId: RepositoryId,
     private val commit: String
 ) : CommitApi {
-    override fun relatedPullRequests(pageNumber: Int): CompletableFuture<Page<PullRequest>> {
-        val future = CompletableFuture<Page<PullRequest>>()
+    override fun relatedPullRequests(pageNumber: Int): CompletableFuture<CloudPage<PullRequest>> {
+        val future = CompletableFuture<CloudPage<PullRequest>>()
 
-        fuel.get(instance.relatedPullRequestsUrl(repositoryId, commit).toString())
+        fuel.get(instance.relatedPullRequestsUrl(repositoryId, commit, pageNumber).toString())
             .responseObject<PagedBean<PullRequestBean>>(gson) { _, response, result ->
                 result.fold(
                     success = {
@@ -44,25 +42,25 @@ class CommitApiImpl(
         return future
     }
 
-    private fun PagedBean<PullRequestBean>.toPullRequestsPage(): Page<PullRequest> {
+    private fun PagedBean<PullRequestBean>.toPullRequestsPage(): CloudPage<PullRequest> {
         fun pageFetcher(pageNumber: Int) = { api: BitbucketCloudApi ->
             api.repository(repositoryId)
                 .commit(commit)
                 .relatedPullRequests(pageNumber)
         }
-        return Page(
+        return CloudPage(
             items = values.map { it.toPullRequest() },
             pageSize = pagelen,
             pageNumber = page,
-            nextPage = next?.let { pageFetcher(page + 1) },
-            previousPage = previous?.let { pageFetcher(page - 1) }
+            nextPage = next?.let { pageFetcher(page + 1) }
         )
     }
 }
 
 private fun BitbucketCloud.relatedPullRequestsUrl(
     repositoryId: RepositoryId,
-    commitHash: String
+    commitHash: String,
+    pageNumber: Int
 ): URI {
     val paginationFields = listOf(
         "page",
@@ -87,6 +85,7 @@ private fun BitbucketCloud.relatedPullRequestsUrl(
     return UrlBuilder
         .fromUri(apiBaseUrl.resolve("2.0/repositories/${repositoryId.urlPresentation}/commit/$commitHash/pullrequests"))
         .addParameter("fields", (paginationFields + pullRequestFields).joinToString(separator = ","))
+        .addParameter("page", "$pageNumber")
         .toUri()
 }
 
@@ -107,7 +106,7 @@ private data class PullRequestBean(
         description = description,
         sourceBranchName = source.branch.name,
         destinationBranchName = destination.branch.name,
-        state = state.toString(),
+        state = state.name,
         authorName = author?.let { it.displayName ?: it.nickname },
         createdDate = createdOn,
         link = links.uri()

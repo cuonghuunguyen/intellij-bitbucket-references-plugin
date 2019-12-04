@@ -1,9 +1,12 @@
 package com.atlassian.bitbucket.rest.server
 
 import com.atlassian.bitbucket.rest.PullRequest
-import com.atlassian.bitbucket.rest.pagination.Page
+import com.atlassian.bitbucket.rest.mapException
 import com.github.kittinunf.fuel.core.FuelManager
+import com.github.kittinunf.fuel.gson.responseObject
 import com.google.gson.Gson
+import java.net.URI
+import java.time.ZonedDateTime
 import java.util.concurrent.CompletableFuture
 
 class CommitApiImpl(
@@ -14,7 +17,71 @@ class CommitApiImpl(
     private val commit: String
 ) : CommitApi {
 
-    override fun relatedPullRequests(pageNumber: Int): CompletableFuture<Page<PullRequest>> {
-        TODO("not implemented") //To change body of created functions use File | Settings | File Templates.
+    override fun relatedPullRequests(start: Int): CompletableFuture<ServerPage<PullRequest>> {
+        val future = CompletableFuture<ServerPage<PullRequest>>()
+
+        fuel.get(instance.relatedPullRequestsUrl(repositoryId, commit, start).toString())
+            .responseObject<PagedBean<PullRequestBean>>(gson) { _, _, result ->
+                result.fold(
+                    success = { future.complete(it.toPullRequestsPage()) },
+                    failure = { future.completeExceptionally(it.mapException("commit pull requests")) }
+                )
+            }
+        return future
+    }
+
+    private fun PagedBean<PullRequestBean>.toPullRequestsPage(): ServerPage<PullRequest> {
+        fun pageFetcher(start: Int) = { api: BitbucketServerApi ->
+            api.repository(repositoryId)
+                .commit(commit)
+                .relatedPullRequests(start)
+        }
+        return ServerPage(
+            items = values.map { it.toPullRequest() },
+            pageSize = limit,
+            totalSize = size,
+            nextPage = nextPageStart?.let { pageFetcher(nextPageStart) }
+        )
     }
 }
+
+private fun BitbucketServer.relatedPullRequestsUrl(
+    repositoryId: RepositoryId,
+    commitHash: String,
+    start: Int
+): URI =
+    apiBaseUrl.resolve("rest/api/1.0/${repositoryId.urlPresentation}/commits/$commitHash/pull-requests?start=$start")
+
+
+private data class PullRequestBean(
+    val id: Long,
+    val title: String,
+    val description: String?,
+    val fromRef: RefInfoBean,
+    val toRef: RefInfoBean,
+    val state: PullRequestState,
+    val author: AuthorBean,
+    // TODO unix timestamp in BBS
+    val createdDate: ZonedDateTime,
+    val links: SelfLinksBean
+) {
+    fun toPullRequest() = PullRequest(
+        id = id,
+        title = title,
+        description = description,
+        sourceBranchName = fromRef.displayId,
+        destinationBranchName = toRef.displayId,
+        state = state.name,
+        authorName = author.user.displayName,
+        createdDate = createdDate,
+        link = links.uri()
+    )
+}
+
+private data class AuthorBean(val user: UserBean)
+
+private data class RefInfoBean(
+    val id: String,
+    val displayId: String,
+    val latestCommit: String
+)

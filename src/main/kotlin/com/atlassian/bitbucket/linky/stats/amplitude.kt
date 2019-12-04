@@ -6,8 +6,7 @@ import com.google.gson.FieldNamingPolicy
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonPrimitive
 import com.google.gson.JsonSerializer
-import com.intellij.openapi.application.Application
-import java.io.IOException
+import com.intellij.openapi.application.ApplicationManager
 import java.net.URI
 import java.time.Instant
 import java.util.concurrent.CompletableFuture
@@ -33,10 +32,10 @@ class AmplitudeException(message: String? = null, cause: Throwable? = null) : Ru
 
 private val AMPLITUDE_API_URL = URI.create("https://api.amplitude.com/httpapi")
 
-class DefaultAmplitudeClient(application: Application) : AmplitudeClient {
+class DefaultAmplitudeClient : AmplitudeClient {
 
     private val apiKey =
-        if (application.isInternal) "35c5a9fae64c76956f586bc0f97dc0a8" else "f29e96dfe10d70c847f65062891f7533"
+        if (ApplicationManager.getApplication().isInternal) "35c5a9fae64c76956f586bc0f97dc0a8" else "f29e96dfe10d70c847f65062891f7533"
     private val fuel = configureFuelHttpClient(AMPLITUDE_API_URL)
     private val gson = createGson()
 

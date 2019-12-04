@@ -7,6 +7,7 @@ import com.atlassian.bitbucket.rest.cloud.oauth.AuthorizationCode
 import com.atlassian.bitbucket.rest.cloud.oauth.BitbucketCloudOAuthApiImpl
 import com.atlassian.bitbucket.rest.configureFuelHttpClient
 import com.intellij.ide.BrowserUtil
+import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.MessageDialogBuilder
@@ -26,24 +27,28 @@ class DefaultOAuth3LOConfigurer(private val project: Project) : OAuth3LOConfigur
     override fun configureOAuth3LO(
         cloud: BitbucketCloud,
         actionDescription: String
-    ): CompletableFuture<RefreshAndAccessTokens?> =
-        if (userWantsToConfigureOAuth(actionDescription)) {
-            getAuthorizationCode(cloud)
-                .thenCompose { authCode ->
-                    when (authCode) {
-                        null -> CompletableFuture.completedFuture<RefreshAndAccessTokens?>(null)
-                        else -> requestOAuthTokens(cloud, authCode)
-                            .thenApply {
-                                it.also {
+    ): CompletableFuture<RefreshAndAccessTokens?> {
+        val future = CompletableFuture<RefreshAndAccessTokens?>()
+
+        ApplicationManager.getApplication().invokeLater {
+            if (userWantsToConfigureOAuth(actionDescription)) {
+                getAuthorizationCode(cloud)
+                    .thenApply { authCode ->
+                        if (authCode != null) {
+                            requestOAuthTokens(cloud, authCode)
+                                .thenApply {
                                     val refreshTokenHolder = service<RefreshTokenHolder>()
                                     refreshTokenHolder.saveRefreshToken(cloud, it.refreshToken)
+                                    future.complete(it)
                                 }
-                            }
+                        }
                     }
-                }
-        } else {
-            CompletableFuture.completedFuture(null)
+            } else {
+                future.complete(null)
+            }
         }
+        return future
+    }
 
     private fun getAuthorizationCode(cloud: BitbucketCloud): CompletableFuture<String?> {
         val codeFuture = CompletableFuture<String?>()

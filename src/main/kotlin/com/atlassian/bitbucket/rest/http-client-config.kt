@@ -1,6 +1,7 @@
 package com.atlassian.bitbucket.rest
 
 import com.atlassian.bitbucket.linky.logger
+import com.atlassian.bitbucket.linky.stats.linkyVersion
 import com.github.kittinunf.fuel.core.*
 import com.intellij.util.net.HttpConfigurable
 import com.intellij.util.net.ssl.CertificateManager
@@ -26,6 +27,10 @@ fun configureFuelHttpClient(baseUrl: URI): FuelManager =
                 Proxy(Proxy.Type.HTTP, address)
             } else null
         }
+
+        baseHeaders = mapOf(
+            Headers.USER_AGENT to "BitbucketLinky/$linkyVersion"
+        )
     }
 
 object LogRequestInterceptor : FoldableRequestInterceptor {

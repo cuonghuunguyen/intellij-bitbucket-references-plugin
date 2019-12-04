@@ -3,6 +3,7 @@ package com.atlassian.bitbucket.rest.server
 import com.atlassian.bitbucket.rest.PullRequest
 import com.atlassian.bitbucket.rest.auth.Authentication
 import com.atlassian.bitbucket.rest.auth.Authentication.Guest
+import com.atlassian.bitbucket.rest.cloud.BitbucketCloudApi
 import com.atlassian.bitbucket.rest.pagination.Page
 import java.lang.IllegalArgumentException
 import java.net.URI
@@ -14,12 +15,10 @@ interface BitbucketServerApi {
     fun testConnectivity(): ConnectivityTestApi
 }
 
+typealias ServerPage<T> = Page<BitbucketServerApi, T>
+
 interface RepositoryApi {
     fun commit(commit: String): CommitApi
-}
-
-interface CommitApi {
-    fun relatedPullRequests(pageNumber: Int = 1): CompletableFuture<Page<PullRequest>>
 }
 
 class BitbucketServerApiConfig {
@@ -39,6 +38,6 @@ data class BitbucketServer(val baseUrl: URI) {
 }
 
 data class RepositoryId(val project: String, val slug: String) {
-    val urlPresentation = "$project/$slug"
-    val displayPresentation = urlPresentation
+    val urlPresentation = "projects/$project/repos/$slug"
+    val displayPresentation = "$project/$slug"
 }

@@ -1,13 +1,23 @@
 package com.atlassian.bitbucket.rest.pagination
 
-import com.atlassian.bitbucket.rest.cloud.BitbucketCloudApi
 import java.util.concurrent.CompletableFuture
 
-data class Page<T>(
+data class Page<A, T>(
     val items: List<T>,
     val pageSize: Int,
     val pageNumber: Int? = null,
     val totalSize: Int? = null,
-    val nextPage: ((BitbucketCloudApi) -> CompletableFuture<Page<T>>)?,
-    val previousPage: ((BitbucketCloudApi) -> CompletableFuture<Page<T>>)?
+    val nextPage: ((A) -> CompletableFuture<Page<A, T>>)?
 )
+
+fun <A, T> CompletableFuture<Page<A, T>>.fetchRemaining(
+    api: A,
+    consumeItems: (List<T>) -> Unit
+): CompletableFuture<Page<A, T>?> {
+    return thenCompose { page ->
+        consumeItems(page.items)
+        page.nextPage?.invoke(api)
+            ?.fetchRemaining(api, consumeItems)
+            ?: CompletableFuture.completedFuture<Page<A, T>?>(null)
+    }
+}

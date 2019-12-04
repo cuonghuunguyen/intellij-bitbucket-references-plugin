@@ -23,17 +23,6 @@ private val REPORT_ANALYTICS_PERIOD = Duration.ofHours(1)
 
 class LinkyAnalyticsService(private val amplitudeClient: AmplitudeClient) : BaseComponent {
 
-    private val linkyVersion: String = javaClass.classLoader
-        .getResourceAsStream("/META-INF/plugin.xml")
-        ?.bufferedReader()
-        ?.lines()
-        ?.map { it.trim() }
-        ?.filter { it.startsWith("<version>") && it.endsWith("</version>") }
-        ?.findFirst()
-        ?.map { it.substring(9, it.length - 10) }
-        ?.orElse("unknown")
-        ?: "failed"
-
     override fun getComponentName(): String = "BitbucketLinkyAnalytics"
 
     override fun initComponent() {

@@ -7,6 +7,7 @@ import com.atlassian.bitbucket.rest.BitbucketRestClientProvider
 import com.atlassian.bitbucket.rest.cloud.BitbucketCloudApi
 import com.atlassian.bitbucket.rest.cloud.RepositoryId.WorkspaceAndSlug
 import com.atlassian.bitbucket.rest.pagination.Page
+import com.atlassian.bitbucket.rest.pagination.fetchRemaining
 import com.intellij.openapi.components.service
 import java.util.concurrent.CompletableFuture
 
@@ -18,7 +19,9 @@ internal fun fetchRelatedPullRequests(
     val cloud = repository.hosting
 
     val client = project.service<BitbucketRestClientProvider>()
-        .bitbucketCloudRestClient(cloud, message("action.list.related.pull.requests.authentication.required.label"))
+        .bitbucketCloudRestClient(
+            cloud, message("action.list.related.pull.requests.authentication.required.label")
+        )
 
     return client.thenCompose {
         it?.let { api ->
@@ -31,17 +34,5 @@ internal fun fetchRelatedPullRequests(
                 .fetchRemaining(api) { items -> pullRequests.addAll(items) }
                 .thenApply { pullRequests.toList() }
         } ?: CompletableFuture.completedFuture<List<RelatedPullRequest>?>(null)
-    }
-}
-
-fun <T> CompletableFuture<Page<T>>.fetchRemaining(
-    api: BitbucketCloudApi,
-    consumeItems: (List<T>) -> Unit
-): CompletableFuture<Page<T>?> {
-    return thenCompose { page ->
-        consumeItems(page.items)
-        page.nextPage?.invoke(api)
-            ?.fetchRemaining(api, consumeItems)
-            ?: CompletableFuture.completedFuture<Page<T>?>(null)
     }
 }

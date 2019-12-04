@@ -13,13 +13,15 @@ interface BitbucketCloudApi {
     fun snippets(workspaceId: String? = null): SnippetsApi
 }
 
+typealias CloudPage<T> = Page<BitbucketCloudApi, T>
+
 interface RepositoryApi {
     fun commit(commit: String): CommitApi
     fun pipelines(): PipelinesApi
 }
 
 interface PipelinesApi {
-    fun page(pageNumber: Int = 1): CompletableFuture<Page<Pipeline>>
+    fun page(pageNumber: Int = 1): CompletableFuture<CloudPage<Pipeline>>
 }
 
 
