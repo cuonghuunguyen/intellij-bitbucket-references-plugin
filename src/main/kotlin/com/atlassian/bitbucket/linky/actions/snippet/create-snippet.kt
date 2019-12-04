@@ -14,6 +14,7 @@ import com.atlassian.bitbucket.linky.stats.cloudEventAttributes
 import com.atlassian.bitbucket.rest.BitbucketRestClientProvider
 import com.atlassian.bitbucket.rest.cloud.Access
 import com.atlassian.bitbucket.rest.cloud.SnippetFile
+import com.atlassian.bitbucket.rest.cloud.oauth.OAuthAccessTokenLateRefreshException
 import com.atlassian.bitbucket.rest.cloud.oauth.OAuthException
 import com.atlassian.bitbucket.rest.onBitbucketError
 import com.intellij.notification.NotificationType
@@ -79,8 +80,14 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
                                 }
                                 .onBitbucketError { error ->
                                     when (val cause = error.cause) {
+                                        is OAuthAccessTokenLateRefreshException ->
+                                            showSnippetCreationError(
+                                                project,
+                                                cause.message!!
+                                            )
                                         is OAuthException -> {
                                             val oAuthCause = cause.cause ?: cause
+                                            // TODO bubble up IOException to top level, leave OAuthException for domain-specific errors only
                                             if (oAuthCause is IOException) {
                                                 showIOError(project, oAuthCause)
                                             } else {

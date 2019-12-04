@@ -27,7 +27,9 @@ import java.awt.BorderLayout
 import java.awt.event.MouseAdapter
 import java.awt.event.MouseEvent
 import java.time.Instant
+import java.time.ZoneId
 import java.time.ZoneOffset
+import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import javax.swing.*
 import javax.swing.table.AbstractTableModel
@@ -209,7 +211,7 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
             }
         }
 
-        private fun Instant.displayValue() = atZone(ZoneOffset.systemDefault()).format(dateFormatter)
+        private fun ZonedDateTime.displayValue() = withZoneSameInstant(ZoneId.systemDefault()).format(dateFormatter)
     }
 
     private fun TableColumn.fixedWidthCentered(width: Int) {
@@ -242,7 +244,7 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
             val project = CommonDataKeys.PROJECT.getData(event.dataContext) ?: return
             val pullRequest = pullRequestProvider() ?: return
 
-            actionPerformed(event, project, Link(pullRequest.uri, "Pull Request #${pullRequest.id}"))
+            actionPerformed(event, project, Link(pullRequest.link, "Pull Request #${pullRequest.id}"))
         }
 
         protected abstract fun actionPerformed(event: AnActionEvent, project: Project, link: Link)

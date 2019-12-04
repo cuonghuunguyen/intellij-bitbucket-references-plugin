@@ -11,8 +11,16 @@ import com.atlassian.bitbucket.linky.gutter.GutterCommitDataProvider
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.PullRequestFind
 import com.atlassian.bitbucket.linky.logger
 import com.atlassian.bitbucket.linky.repository.hasRevisionBeenPushed
+import com.atlassian.bitbucket.rest.BitbucketRestException
+import com.atlassian.bitbucket.rest.cloud.PullRequestLinksIndexingException
+import com.atlassian.bitbucket.rest.cloud.PullRequestLinksNotEnabledException
+import com.atlassian.bitbucket.rest.cloud.oauth.OAuthException
+import com.atlassian.bitbucket.rest.onBitbucketError
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
+import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.progress.ProgressIndicator
+import com.intellij.openapi.progress.Task
 import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vcs.annotate.AnnotationGutterActionProvider
@@ -43,13 +51,21 @@ open class FindCommitRelatedPullRequestsAction : DumbAwareAction(
 
     override fun actionPerformed(event: AnActionEvent) {
         val (bitbucketRepository, revision) = getBitbucketRepositoryRevision(event) ?: return
-        // TODO show progress bar
-        getRelatedPullRequests(bitbucketRepository, revision)
-            .thenApply { it?.let {list ->
-                handleRelatedPullRequests(list, bitbucketRepository, revision)
-                logActionUsage("FindRelatedPullRequests", event.place, bitbucketRepository)
-            } }
-            .exceptionally { e -> handleError(e, bitbucketRepository, revision) }
+        val project = bitbucketRepository.repository.project
+
+        object : Task.Backgroundable(project, "Looking for related pull requests...") {
+            override fun run(indicator: ProgressIndicator) {
+                getRelatedPullRequests(bitbucketRepository, revision)
+                    .thenApply {
+                        it?.let { list ->
+                            handleRelatedPullRequests(list, bitbucketRepository, revision)
+                            logActionUsage("FindRelatedPullRequests", event.place, bitbucketRepository)
+                        }
+                    }
+                    .onBitbucketError { error -> handleError(error, bitbucketRepository, revision) }
+                    .join()
+            }
+        }.queue()
     }
 
     internal open fun getBitbucketRepositoryRevision(event: AnActionEvent): Pair<BitbucketRepository, Revision>? {
@@ -62,7 +78,10 @@ open class FindCommitRelatedPullRequestsAction : DumbAwareAction(
         }
     }
 
-    private fun getRelatedPullRequests(repository: BitbucketRepository, revision: Revision): CompletableFuture<List<RelatedPullRequest>?> =
+    private fun getRelatedPullRequests(
+        repository: BitbucketRepository,
+        revision: Revision
+    ): CompletableFuture<List<RelatedPullRequest>?> =
         try {
             when (repository) {
                 is BitbucketRepository.Cloud -> fetchRelatedPullRequests(repository, revision)
@@ -77,34 +96,44 @@ open class FindCommitRelatedPullRequestsAction : DumbAwareAction(
         repository: BitbucketRepository,
         revision: Revision
     ) {
-        val prPanel = showRelatedPullRequestsToolWindow(repository.repository.project, revision)
-        prPanel.showPullRequests(pullRequests.sortedBy { it.id })
+        ApplicationManager.getApplication().invokeLater {
+            val prPanel = showRelatedPullRequestsToolWindow(repository.repository.project, revision)
+            prPanel.showPullRequests(pullRequests.sortedBy { it.id })
+        }
     }
 
-    private fun handleError(e: Throwable, repository: BitbucketRepository, revision: Revision) {
+    private fun handleError(error: BitbucketRestException, repository: BitbucketRepository, revision: Revision) {
         val project = repository.repository.project
-        val prPanel = showRelatedPullRequestsToolWindow(project, revision)
-        prPanel.showGenericError()
-        // TODO errors
-//        when (error) {
-//            is PullRequestLinksIndexingException -> prPanel.showPullRequestsAreBeingIndexed()
-//            is PullRequestLinksNotEnabledException -> prPanel.showPullRequestsNeedToBeIndexed(
-//                repository as BitbucketRepository.Cloud,
-//                revision
-//            )
-//            is OAuthNotConfiguredException -> {
-//                prPanel.showAuthenticationRequiredError()
-//                throw error
-//            }
-//            is IOException -> {
-//                log.warn("Failed to fetch related Pull Requests for $repository", error)
-//                prPanel.showNetworkError()
-//            }
-//            else -> {
-//                log.error("Failed to fetch related Pull Requests for $repository", error)
-//                prPanel.showGenericError()
-//            }
-//        }
+        ApplicationManager.getApplication().invokeLater {
+            val prPanel = showRelatedPullRequestsToolWindow(project, revision)
+            when (error) {
+                is PullRequestLinksIndexingException -> prPanel.showPullRequestsAreBeingIndexed()
+                is PullRequestLinksNotEnabledException -> prPanel.showPullRequestsNeedToBeIndexed(
+                    repository as BitbucketRepository.Cloud,
+                    revision
+                )
+                is OAuthException -> {
+                    val oAuthCause = error.cause ?: error
+                    if (oAuthCause is IOException) {
+                        prPanel.showNetworkError()
+                    } else {
+                        prPanel.showAuthenticationRequiredError()
+                    }
+                }
+                is IOException -> prPanel.showNetworkError().also {
+                    log.debug(
+                        "Failed to fetch related Pull Requests for $repository",
+                        error
+                    )
+                }
+                else -> prPanel.showGenericError().also {
+                    log.error(
+                        "Failed to fetch related Pull Requests for $repository",
+                        error
+                    )
+                }
+            }
+        }
     }
 
     private fun showRelatedPullRequestsToolWindow(project: Project, revision: Revision): CommitPullRequestsPanel {

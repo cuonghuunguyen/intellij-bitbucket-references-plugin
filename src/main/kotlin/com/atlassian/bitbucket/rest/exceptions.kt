@@ -39,11 +39,14 @@ fun Throwable.unwrap() = when (this) {
 }
 
 
-fun FuelError.mapException(endpointName: String) =
+fun FuelError.mapException(
+    endpointName: String,
+    customStatusCodeError: (Int) -> BitbucketRestException? = { null }
+) =
     when (val error = exception.unwrap()) {
         is HttpException ->
             with(response) {
-                when (statusCode) {
+                customStatusCodeError(statusCode) ?: when (statusCode) {
                     401 -> UnauthorizedException(endpointName, responseMessage)
                     403 -> ForbiddenException(endpointName, responseMessage)
                     404 -> NotFoundException(endpointName, responseMessage)

@@ -39,5 +39,6 @@ data class BitbucketServer(val baseUrl: URI) {
 }
 
 data class RepositoryId(val project: String, val slug: String) {
-    fun urlPresentation() = "$project/$slug"
+    val urlPresentation = "$project/$slug"
+    val displayPresentation = urlPresentation
 }

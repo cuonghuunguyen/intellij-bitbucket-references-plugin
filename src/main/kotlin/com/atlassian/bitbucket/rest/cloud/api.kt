@@ -1,6 +1,5 @@
 package com.atlassian.bitbucket.rest.cloud
 
-import com.atlassian.bitbucket.rest.PullRequest
 import com.atlassian.bitbucket.rest.auth.Authentication
 import com.atlassian.bitbucket.rest.auth.Authentication.Guest
 import com.atlassian.bitbucket.rest.cloud.BitbucketCloud.Production
@@ -17,10 +16,6 @@ interface BitbucketCloudApi {
 interface RepositoryApi {
     fun commit(commit: String): CommitApi
     fun pipelines(): PipelinesApi
-}
-
-interface CommitApi {
-    fun relatedPullRequests(pageNumber: Int = 1): CompletableFuture<Page<PullRequest>>
 }
 
 interface PipelinesApi {
@@ -47,14 +42,17 @@ sealed class BitbucketCloud(
 }
 
 sealed class RepositoryId {
-    abstract fun urlPresentation(): String
+    abstract val urlPresentation: String
+    abstract val displayPresentation: String
 
     data class WorkspaceAndSlug(val workspace: String, val slug: String) : RepositoryId() {
-        override fun urlPresentation() = "$workspace/$slug"
+        override val urlPresentation = "$workspace/$slug"
+        override val displayPresentation = urlPresentation
     }
 
     data class Uuid(val uuid: UUID) : RepositoryId() {
-        override fun urlPresentation() = "{}/{$uuid}"
+        override val urlPresentation = "{}/{$uuid}"
+        override val displayPresentation = "{$uuid}"
     }
 }
 

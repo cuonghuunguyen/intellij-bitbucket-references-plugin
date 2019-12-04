@@ -3,7 +3,6 @@ package com.atlassian.bitbucket.rest.cloud
 import com.atlassian.bitbucket.rest.mapException
 import com.github.kittinunf.fuel.core.BlobDataPart
 import com.github.kittinunf.fuel.core.FuelManager
-import com.github.kittinunf.fuel.core.HeaderName
 import com.github.kittinunf.fuel.core.Headers
 import com.github.kittinunf.fuel.gson.responseObject
 import com.google.gson.Gson
@@ -70,14 +69,10 @@ private fun BitbucketCloud.createSnippetForUserUrl(accountId: String): URI =
 
 private data class SnippetBean(
     val id: String,
-    val links: SnippetLinksBean
+    val links: HtmlLinksBean
 ) {
     fun toSnippet() = Snippet(
         id = id,
-        link = links.html.toLink().href
+        link = links.uri()
     )
 }
-
-private data class SnippetLinksBean(
-    val html: LinkBean
-)

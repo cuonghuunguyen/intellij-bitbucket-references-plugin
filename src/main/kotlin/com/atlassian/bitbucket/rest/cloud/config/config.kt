@@ -4,10 +4,10 @@ import com.atlassian.bitbucket.rest.auth.OAuthConsumer
 import com.atlassian.bitbucket.rest.cloud.BitbucketCloud
 import com.atlassian.bitbucket.rest.cloud.BitbucketCloud.Production
 import com.atlassian.bitbucket.rest.cloud.BitbucketCloud.Staging
-import com.google.gson.FieldNamingPolicy
-import com.google.gson.Gson
-import com.google.gson.GsonBuilder
+import com.google.gson.*
+import java.lang.reflect.Type
 import java.net.URI
+import java.time.ZonedDateTime
 
 val BitbucketCloud.oAuthConsumer: OAuthConsumer
     get() = when (this) {
@@ -20,4 +20,9 @@ fun BitbucketCloud.oAuthAuthorizationUrl(stateToken: String): URI =
 
 fun defaultGson(): Gson = GsonBuilder()
     .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
+    .registerTypeAdapter(ZonedDateTime::class.java, object : JsonDeserializer<ZonedDateTime> {
+        override fun deserialize(json: JsonElement, type: Type, ctx: JsonDeserializationContext): ZonedDateTime {
+            return ZonedDateTime.parse(json.asJsonPrimitive.asString)
+        }
+    })
     .create()

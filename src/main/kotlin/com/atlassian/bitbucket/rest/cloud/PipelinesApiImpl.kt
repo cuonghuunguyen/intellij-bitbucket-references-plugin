@@ -60,7 +60,7 @@ class PipelinesApiImpl(
 
 
 private fun BitbucketCloud.pipelinesPageUrl(repositoryId: RepositoryId) =
-    apiBaseUrl.resolve("2.0/repositories/${repositoryId.urlPresentation()}/pipelines/")
+    apiBaseUrl.resolve("2.0/repositories/${repositoryId.urlPresentation}/pipelines/")
 
 private data class PipelineBean(val uuid: String) {
     fun toPipeline() =
