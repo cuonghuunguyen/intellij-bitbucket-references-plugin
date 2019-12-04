@@ -1,8 +1,8 @@
 package com.atlassian.bitbucket.rest.cloud.config
 
+import com.atlassian.bitbucket.linky.logger
 import fi.iki.elonen.NanoHTTPD
-import fi.iki.elonen.NanoHTTPD.Response.Status.BAD_REQUEST
-import fi.iki.elonen.NanoHTTPD.Response.Status.METHOD_NOT_ALLOWED
+import fi.iki.elonen.NanoHTTPD.Response.Status.*
 import java.time.Duration
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -11,6 +11,8 @@ import java.util.concurrent.atomic.AtomicReference
 private const val oauth3LoCallbackPort = 23945
 private val oauth3LoCallbackTimeout = Duration.ofMinutes(15)
 private val httpServerShutdownTimeout = Duration.ofSeconds(20)
+
+private val log = logger()
 
 object OAuth3LOCallbackService {
     private val callbackRegistry = mutableMapOf<String, OAuth3LOCallback>()
@@ -37,7 +39,8 @@ object OAuth3LOCallbackService {
                     provideCallback(
                         it
                     )
-                })) {
+                })
+        ) {
             httpServer.get().start()
         }
     }
@@ -63,11 +66,13 @@ object OAuth3LOCallbackService {
                     delegate
                 )
             }
+
             override fun onDecline() = delegate.onDecline().also {
                 cancelCallback(
                     delegate
                 )
             }
+
             override fun onError(description: String?) = delegate.onError(description).also {
                 cancelCallback(
                     delegate
@@ -93,11 +98,7 @@ private class HttpServer(
 
     override fun serve(session: IHTTPSession): Response {
         if (session.uri.trimEnd('/') != "/linky/oauth") {
-            return newFixedLengthResponse(
-                Response.Status.NOT_FOUND,
-                MIME_PLAINTEXT,
-                "Not Found"
-            )
+            return replyWith(NOT_FOUND, "not_found")
         }
         if (session.method != Method.GET) {
             return newFixedLengthResponse(
@@ -110,41 +111,44 @@ private class HttpServer(
         val params = session.parameters
 
         val stateToken = params["state"]?.firstOrNull()
-            ?: return badRequest("Expected 'state' query parameter")
+            ?: return replyWith(BAD_REQUEST, "bad_request").also {
+                log.warn("OAuth 3LO callback service: expected 'state' query parameter")
+            }
 
         val callback = callbackProvider(stateToken)
-            ?: return badRequest("Unexpected OAuth callback")
+            ?: return replyWith(BAD_REQUEST, "bad_request").also {
+                log.warn("OAuth 3LO callback service: unexpected OAuth callback")
+            }
 
         val error = params["error"]?.firstOrNull()
         if (error != null) {
             when (error) {
-                "access_denied" -> callback.onDecline()
-                else -> callback.onError(params["error_description"]?.firstOrNull())
+                "access_denied" -> {
+                    callback.onDecline()
+                    return replyWith(OK, "authorization_declined")
+                }
+                else -> {
+                    callback.onError(params["error_description"]?.firstOrNull())
+                    return replyWith(BAD_REQUEST, "authorization_failed")
+                }
             }
         } else {
             val code = params["code"]?.firstOrNull()
-                ?: return badRequest("Expected 'code' query parameter")
+                ?: return replyWith(BAD_REQUEST, "bad_request").also {
+                    log.warn("OAuth 3LO callback service: expected 'code' query parameter")
+                }
+            // TODO analyze if code is valid
             callback.onSuccess(code)
         }
 
-//            TODO replace with something meaningful
-//            response.replyWith(HttpServletResponse.SC_BAD_REQUEST, "bad_request.html")
-//
-//            private fun HttpServletResponse.replyWith(status: Int, template: String) {
-//                this.contentType = "text/html; charset=utf-8"
-//                this.status = status
-//                javaClass.classLoader
-//                    .getResourceAsStream("/html/oauth/$template")
-//                    .copyTo(this.outputStream)
-//            }
-        return newFixedLengthResponse(
-            Response.Status.REDIRECT_SEE_OTHER,
-            MIME_PLAINTEXT,
-            "Success"
-        ).apply {
-            addHeader("Location", "https://ya.ru")
-        }
+        return replyWith(OK, "success")
     }
 
-    private fun badRequest(message: String) = newFixedLengthResponse(BAD_REQUEST, MIME_PLAINTEXT, message)
+    private fun replyWith(status: Response.Status, template: String) =
+        newChunkedResponse(
+            status,
+            MIME_HTML,
+            javaClass.classLoader
+                .getResourceAsStream("/html/oauth/$template.html")
+        )
 }
