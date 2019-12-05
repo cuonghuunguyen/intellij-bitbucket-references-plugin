@@ -114,5 +114,3 @@ class DefaultBitbucketRestClientProvider(
 }
 
 open class BitbucketAuthenticationException(message: String) : RuntimeException(message)
-// TODO unused?
-class NoOAuthConsumerException(message: String) : BitbucketAuthenticationException(message)

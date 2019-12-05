@@ -112,25 +112,23 @@ open class FindCommitRelatedPullRequestsAction : DumbAwareAction(
                     repository as BitbucketRepository.Cloud,
                     revision
                 )
-                is OAuthException -> {
-                    val oAuthCause = error.cause ?: error
-                    if (oAuthCause is IOException) {
-                        prPanel.showNetworkError()
-                    } else {
-                        prPanel.showAuthenticationRequiredError()
+                else -> {
+                    when (val cause = error.cause) {
+                        is OAuthException -> {
+                            val oAuthCause = cause.cause ?: cause
+                            if (oAuthCause is IOException) {
+                                prPanel.showNetworkError()
+                            } else {
+                                prPanel.showAuthenticationRequiredError()
+                            }
+                        }
+                        is IOException -> prPanel.showNetworkError().also {
+                            log.debug("Failed to fetch related Pull Requests for $repository", error)
+                        }
+                        else -> prPanel.showGenericError().also {
+                            log.error("Failed to fetch related Pull Requests for $repository", error)
+                        }
                     }
-                }
-                is IOException -> prPanel.showNetworkError().also {
-                    log.debug(
-                        "Failed to fetch related Pull Requests for $repository",
-                        error
-                    )
-                }
-                else -> prPanel.showGenericError().also {
-                    log.error(
-                        "Failed to fetch related Pull Requests for $repository",
-                        error
-                    )
                 }
             }
         }

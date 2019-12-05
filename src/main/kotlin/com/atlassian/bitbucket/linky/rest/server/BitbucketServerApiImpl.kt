@@ -11,7 +11,6 @@ import com.github.kittinunf.fuel.core.RequestTransformer
 import com.github.kittinunf.fuel.core.extensions.authentication
 import com.google.gson.Gson
 
-// TODO error mapping
 class BitbucketServerApiImpl(
     createFuel: () -> FuelManager = { FuelManager() },
     private val gson: Gson = defaultGson(),

@@ -129,7 +129,6 @@ class ServerLinky(private val server: BitbucketRepository.Server) : BitbucketLin
             Optional.ofNullable(it)
                 .map { currentBranch ->
                     val parameters = UrlParameterMultimap.newMultimap()
-                    // TODO check if this works
                     parameters.add("create", null)
                     parameters.add("sourceBranch", currentBranch)
                     server.repository.preferences().getProperty(pullRequestDefaultTargetBranchName)

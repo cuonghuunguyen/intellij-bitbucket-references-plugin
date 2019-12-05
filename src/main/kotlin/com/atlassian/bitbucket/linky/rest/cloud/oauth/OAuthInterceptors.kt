@@ -111,13 +111,6 @@ open class OAuthException(message: String, cause: Throwable? = null) : RuntimeEx
  */
 class OAuthNotConfiguredException : OAuthException("OAuth is not configured")
 
-// TODO never thrown
-/**
- * Bitbucket responded with unexpected status code to an OAuth request.
- */
-class OAuthRequestFailedException(status: Int, val body: String? = null) :
-    OAuthException("Failed to request OAuth access code, HTTP status $status")
-
 /**
  * Bitbucket responded with 401 (Unauthorized) to a request which was authenticated
  * with an access token that was supposed to be valid. It has been refreshed after

@@ -19,7 +19,7 @@ class ConnectivityTestApiImpl(
             .responseObject<InboxPullRequestsCountBean>(gson) { _, _, result ->
                 result.fold(
                     success = { future.complete(null) },
-                    failure = { future.completeExceptionally(it.exception) }
+                    failure = { future.completeExceptionally(it.mapException("inbox pull request count")) }
                 )
             }
         return future

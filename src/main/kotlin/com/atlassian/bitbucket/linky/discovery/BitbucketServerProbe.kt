@@ -21,7 +21,6 @@ import java.util.concurrent.CompletableFuture
 import javax.net.ssl.SSLException
 
 private val log = logger()
-// TODO private val probeTimeout = Duration.ofSeconds(10)
 private val probeRetryTimeout = Duration.ofHours(1)
 
 object BitbucketServerProbe {
@@ -83,12 +82,7 @@ object BitbucketServerProbe {
                 client.testConnectivity().unauthenticatedResource()
                     .thenApply { server }
                     .onBitbucketError { error ->
-                        // TODO add to blacklist in case of SSL exception or protocol exception
-                        // log.debug("Didn't find Bitbucket Server at candidate url '$url'", e)
-                        // TODO timeout -> return null
-                        // log.debug("Timeout [${probeTimeout.seconds}s] exceeded while trying Bitbucket Server candidate url '$url'")
                         val errorMessage = "No Bitbucket Server found at '$url'"
-
                         when {
                             error is MalformedResponseException || error.cause is SSLException ->
                                 blackList.add(url).also { log.debug(errorMessage, error) }
@@ -99,7 +93,7 @@ object BitbucketServerProbe {
                             else ->
                                 log.error("[unexpected case] $errorMessage", error)
                         }
-                    }
+                    }.exceptionally { null }
             }
         }
 

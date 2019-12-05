@@ -8,7 +8,6 @@ import com.atlassian.bitbucket.linky.rest.cloud.oauth.OAuthInterceptors
 import com.github.kittinunf.fuel.core.FuelManager
 import com.google.gson.Gson
 
-// TODO error mapping
 class BitbucketCloudApiImpl(
     private val createFuel: () -> FuelManager = { FuelManager() },
     private val gson: Gson = defaultGson(),

@@ -32,18 +32,8 @@ class LinkyAnalyticsService(private val amplitudeClient: AmplitudeClient) : Base
             REPORT_ANALYTICS_DELAY.toMillis(),
             REPORT_ANALYTICS_PERIOD.toMillis()
         ) {
-            sendAnalytics { reportInstalled() }
-            sendAnalytics { reportEvents() }
-        }
-    }
-
-    private fun sendAnalytics(send: () -> Unit) {
-        try {
-            send()
-        } catch (e: AmplitudeException) {
-            log.debug("Failed to send analytics", e)
-        } catch (e: Exception) {
-            log.warn("Failed to send analytics", e)
+            reportInstalled()
+            reportEvents()
         }
     }
 
@@ -52,7 +42,10 @@ class LinkyAnalyticsService(private val amplitudeClient: AmplitudeClient) : Base
         if (linkyVersion != instance.versionReported) {
             val installedEvent = createEvent("InstalledVersion")
             amplitudeClient.sendEvents(listOf(installedEvent))
-            instance.versionReported = linkyVersion
+                .thenAccept { instance.versionReported = linkyVersion }
+                .whenComplete { _, error ->
+                    error?.let { log.debug("Failed to report installed version", it) }
+                }
         }
     }
 
@@ -66,7 +59,10 @@ class LinkyAnalyticsService(private val amplitudeClient: AmplitudeClient) : Base
                     createEvent(it.event, it.timestamp, eventProperties = it.attributes + mapOf("place" to it.place))
                 }
                 amplitudeClient.sendEvents(amplitudeEvents)
-                statsService.removeEvents(eventsChunk)
+                    .thenAccept { statsService.removeEvents(eventsChunk) }
+                    .whenComplete { _, error ->
+                        error?.let { log.debug("Failed to report analytic events", it) }
+                    }
             }
     }
 

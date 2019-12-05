@@ -1,7 +1,7 @@
 package com.atlassian.bitbucket.linky.stats
 
 import com.atlassian.bitbucket.linky.rest.configureFuelHttpClient
-import com.github.kittinunf.fuel.core.isSuccessful
+import com.github.kittinunf.fuel.core.HttpException
 import com.google.gson.FieldNamingPolicy
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonPrimitive
@@ -52,19 +52,20 @@ class DefaultAmplitudeClient : AmplitudeClient {
                     postfix = "]",
                     transform = { gson.toJson(it) })
             )
-        ).response { _, response, _ ->
-            // TODO figure out what to do
-//            result.fold(
-//                success = { future.complete(null) },
-//                failure = { future.completeExceptionally(it.exception) }
-//            )
-            if (response.isSuccessful) {
-                future.complete(null)
-            } else {
-                future.completeExceptionally(
-                    AmplitudeException("Got ${response.statusCode} error response from Amplitude: ${response.responseMessage}")
-                )
-            }
+        ).response { _, _, result ->
+            result.fold(
+                success = { future.complete(null) },
+                failure = {
+                    future.completeExceptionally(
+                        when (val error = it.exception) {
+                            is HttpException ->
+                                AmplitudeException("Got ${it.response.statusCode} error response from Amplitude: ${it.response.responseMessage}")
+                            else ->
+                                AmplitudeException("Failed to request Amplitude", error)
+                        }
+                    )
+                }
+            )
         }
         return future
     }

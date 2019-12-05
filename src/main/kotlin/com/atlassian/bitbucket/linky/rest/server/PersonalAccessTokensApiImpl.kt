@@ -1,6 +1,7 @@
 package com.atlassian.bitbucket.linky.rest.server
 
 import com.atlassian.bitbucket.linky.rest.auth.PersonalAccessToken
+import com.atlassian.bitbucket.linky.rest.mapException
 import com.github.kittinunf.fuel.core.FuelManager
 import com.github.kittinunf.fuel.gson.jsonBody
 import com.github.kittinunf.fuel.gson.responseObject
@@ -21,7 +22,7 @@ class PersonalAccessTokensApiImpl(
             .responseObject<PersonalAccessTokenBean>(gson) { _, _, result ->
                 result.fold(
                     success = { future.complete(it.toPersonalAccessToken()) },
-                    failure = { future.completeExceptionally(it.exception) }
+                    failure = { future.completeExceptionally(it.mapException("create personal access token")) }
                 )
             }
         return future

@@ -1,5 +1,6 @@
 package com.atlassian.bitbucket.linky.rest.cloud
 
+import com.atlassian.bitbucket.linky.rest.mapException
 import com.atlassian.bitbucket.linky.rest.pagination.Page
 import com.github.kittinunf.fuel.core.FuelManager
 import com.github.kittinunf.fuel.gson.responseObject
@@ -27,7 +28,7 @@ class PipelinesApiImpl(
         ).responseObject<PagedBean<PipelineBean>>(gson) { _, _, result ->
             result.fold(
                 success = { future.complete(it.toPipelinesPage(PAGE_SIZE)) },
-                failure = { future.completeExceptionally(it.exception) }
+                failure = { future.completeExceptionally(it.mapException("pipelines")) }
             )
         }
         return future

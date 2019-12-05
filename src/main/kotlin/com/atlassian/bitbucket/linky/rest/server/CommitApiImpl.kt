@@ -61,7 +61,6 @@ private data class PullRequestBean(
     val toRef: RefInfoBean,
     val state: PullRequestState,
     val author: AuthorBean,
-    // TODO unix timestamp in BBS
     val createdDate: ZonedDateTime,
     val links: SelfLinksBean
 ) {
