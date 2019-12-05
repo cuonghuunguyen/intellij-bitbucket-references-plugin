@@ -20,7 +20,6 @@ import java.time.Duration
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicInteger
 
 interface BitbucketRepositoriesService {
     fun getBitbucketRepositories(repository: Repository): Map<RemoteUrl, BitbucketRepository>
@@ -40,12 +39,10 @@ class DefaultBitbucketRepositoriesService(
             .setDaemon(true)
             .build()
     )
-    private val discoveryFinished = AtomicInteger(0)
     private val discoveryTask: () -> Unit = {
         val traverser = project.service<ProjectRepositoriesTraverser>()
         traverser.traverseRepositories()
             .forEach { RepositoryAnalyzer.analyzeRepository(it) }
-        discoveryFinished.incrementAndGet()
     }
 
     private var discoveryTaskFuture: ScheduledFuture<*>? = null
@@ -67,7 +64,6 @@ class DefaultBitbucketRepositoriesService(
 
     override fun configurationChanged() {
         discoveryTaskFuture?.cancel(true)
-        val seenFinishedCount = discoveryFinished.get()
         discoveryTaskFuture = discoveryExecutor.scheduleAtFixedRate(
             discoveryTask, 0, discoveryDelay.toMinutes(), TimeUnit.MINUTES
         )

@@ -1,0 +1,5 @@
+<idea-plugin>
+    <extensions defaultExtensionNs="com.intellij">
+        <languageInjector implementation="com.atlassian.bitbucket.linky.pipelines.yaml.lang.ScriptLanguageInjector"/>
+    </extensions>
+</idea-plugin>

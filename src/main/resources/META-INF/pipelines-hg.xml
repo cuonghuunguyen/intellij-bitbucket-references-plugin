@@ -1,0 +1,6 @@
+<idea-plugin>
+    <extensions defaultExtensionNs="com.intellij">
+        <completion.contributor language="yaml"
+                                implementationClass="com.atlassian.bitbucket.linky.pipelines.yaml.completion.HgPipelineNameContributor"/>
+    </extensions>
+</idea-plugin>

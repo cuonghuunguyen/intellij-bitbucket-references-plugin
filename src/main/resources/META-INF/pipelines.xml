@@ -1,0 +1,101 @@
+<idea-plugin>
+    <depends>org.jetbrains.plugins.yaml</depends>
+    <depends optional="true" config-file="pipelines-shell.xml">com.jetbrains.sh</depends>
+    <depends optional="true" config-file="pipelines-git.xml">Git4Idea</depends>
+    <depends optional="true" config-file="pipelines-hg.xml">hg4idea</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <fileType name="BitbucketPipelines"
+                  implementationClass="com.atlassian.bitbucket.linky.pipelines.yaml.BitbucketPipelinesYamlFileType"
+                  fieldName="INSTANCE"
+                  language="yaml"
+                  fileNames="bitbucket-pipelines.yml;bitbucket-pipelines.yaml"/>
+
+        <completion.contributor language="yaml"
+                                implementationClass="com.atlassian.bitbucket.linky.pipelines.yaml.completion.DefinitionCompletionContributor"/>
+
+        <liveTemplateContext
+                implementation="com.atlassian.bitbucket.linky.pipelines.yaml.template.PipelinesListObjectContextType"/>
+        <defaultLiveTemplatesProvider
+                implementation="com.atlassian.bitbucket.linky.pipelines.yaml.template.PipelinesTemplatesProvider"/>
+
+        <localInspection language="yaml"
+                         shortName="InvalidFileLocation"
+                         bundle="messages.BitbucketLinkyBundle"
+                         key="inspections.file.location.name"
+                         groupKey="inspections.group.name"
+                         enabledByDefault="true"
+                         level="ERROR"
+                         implementationClass="com.atlassian.bitbucket.linky.pipelines.yaml.inspection.InvalidConfigurationFileLocation"/>
+
+        <localInspection language="yaml"
+                         shortName="InvalidCacheName"
+                         bundle="messages.BitbucketLinkyBundle"
+                         key="inspections.invalid.cache.name.name"
+                         groupKey="inspections.group.name"
+                         enabledByDefault="true"
+                         level="ERROR"
+                         implementationClass="com.atlassian.bitbucket.linky.pipelines.yaml.inspection.InvalidCacheDefinitionName"/>
+
+        <localInspection language="yaml"
+                         shortName="DuplicatePipelineVariable"
+                         bundle="messages.BitbucketLinkyBundle"
+                         key="inspections.duplicate.variable.name"
+                         groupKey="inspections.group.name"
+                         enabledByDefault="true"
+                         level="ERROR"
+                         implementationClass="com.atlassian.bitbucket.linky.pipelines.yaml.inspection.DuplicatePipelineVariableDefinition"/>
+
+        <localInspection language="yaml"
+                         shortName="UnusedDefinition"
+                         bundle="messages.BitbucketLinkyBundle"
+                         key="inspections.unused.definition.name"
+                         groupKey="inspections.group.name"
+                         enabledByDefault="true"
+                         level="WARNING"
+                         implementationClass="com.atlassian.bitbucket.linky.pipelines.yaml.inspection.UnusedDefinitionInspection"/>
+
+        <localInspection language="yaml"
+                         shortName="UnresolvedDefinition"
+                         bundle="messages.BitbucketLinkyBundle"
+                         key="inspections.unresolved.definition.name"
+                         groupKey="inspections.group.name"
+                         enabledByDefault="true"
+                         level="ERROR"
+                         implementationClass="com.atlassian.bitbucket.linky.pipelines.yaml.inspection.UnresolvedDefinitionReferenceInspection"/>
+
+        <localInspection language="yaml"
+                         shortName="DuplicateDefinitionReference"
+                         bundle="messages.BitbucketLinkyBundle"
+                         key="inspections.duplicate.step.definition.reference.name"
+                         groupKey="inspections.group.name"
+                         enabledByDefault="true"
+                         level="ERROR"
+                         implementationClass="com.atlassian.bitbucket.linky.pipelines.yaml.inspection.DuplicateDefinitionReferenceInspection"/>
+
+        <localInspection language="yaml"
+                         shortName="StepServicesCountLimit"
+                         bundle="messages.BitbucketLinkyBundle"
+                         key="inspections.step.services.count.name"
+                         groupKey="inspections.group.name"
+                         enabledByDefault="true"
+                         level="ERROR"
+                         implementationClass="com.atlassian.bitbucket.linky.pipelines.yaml.inspection.StepServicesCountLimitInspection"/>
+
+        <localInspection language="yaml"
+                         shortName="DockerUsage"
+                         bundle="messages.BitbucketLinkyBundle"
+                         key="inspections.docker.usage.name"
+                         groupKey="inspections.group.name"
+                         enabledByDefault="true"
+                         level="ERROR"
+                         implementationClass="com.atlassian.bitbucket.linky.pipelines.yaml.inspection.DockerUsageInspection"/>
+
+        <psi.referenceContributor
+                implementation="com.atlassian.bitbucket.linky.pipelines.yaml.reference.DefinitionReferenceContributor"/>
+    </extensions>
+
+    <extensions defaultExtensionNs="JavaScript.JsonSchema">
+        <ProviderFactory implementation="com.atlassian.bitbucket.linky.pipelines.yaml.schema.PipelinesJsonSchemaProviderFactory"/>
+    </extensions>
+</idea-plugin>
