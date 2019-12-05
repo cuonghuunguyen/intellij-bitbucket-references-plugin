@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "com.atlassian.bitbucket.pipelines"
-version = "1.0-SNAPSHOT"
+version = "7.6"
 
 repositories {
     mavenCentral()
@@ -48,10 +48,18 @@ intellij {
 }
 
 tasks.getByName<PatchPluginXmlTask>("patchPluginXml") {
-    changeNotes(
-        """
-      Add change notes here.<br>
-      <em>most HTML tags may be used</em>"""
+    untilBuild("193.*")
+    changeNotes("""
+                <h5>New</h5>
+                <ul>
+                  <li>Validation, completion and navigation for Bitbucket Pipelines YAML configuration file</li>
+                </ul>
+                <h5>Fixed</h5>
+                <ul>
+                  <li>Compatibility with 2019.3</li>
+                  <li>Performance issues</li>
+                </ul>
+                """.trimIndent()
     )
 }
 

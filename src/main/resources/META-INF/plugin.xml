@@ -1,7 +1,6 @@
 <idea-plugin xmlns:xi="http://www.w3.org/2001/XInclude">
     <id>com.atlassian.bitbucket.references</id>
     <name>Bitbucket Linky</name>
-    <version>7.5</version>
     <vendor email="dpenkin@atlassian.com"
             url="https://bitbucket.org/atlassianlabs/intellij-bitbucket-references-plugin">Atlassian Labs
     </vendor>
@@ -88,17 +87,6 @@ Authentication with Bitbucket Cloud is required. Linky will suggest to configure
 <p>Huge thanks to <strong>Brent Plump</strong>, <strong>Zaki Salleh</strong> , <strong>Piotr Wilczyński</strong> and <strong>Gerry Tan</strong>!</p>
 ]]>
     </description>
-
-    <change-notes><![CDATA[
-<h5>New</h5>
-<ul>
-    <li>Specify a workspace when creating a snippet</li>
-</ul>
-]]>
-    </change-notes>
-
-    <!-- http://www.jetbrains.org/intellij/sdk/docs/basics/getting_started/build_number_ranges.html -->
-    <idea-version since-build="192"/>
 
     <depends>com.intellij.modules.lang</depends>
     <depends optional="true" config-file="linky-git.xml">Git4Idea</depends>
