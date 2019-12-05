@@ -28,7 +28,7 @@ class BitbucketCloudApiImpl(
                         instance = this@with.instance
                         consumer = auth.consumer
                     }
-                    val interceptors = OAuthInterceptors(oAuthApi, instance, auth)
+                    val interceptors = OAuthInterceptors(oAuthApi, instance, auth.tokenManager)
                     fuel.addRequestInterceptor(interceptors.requestInterceptor())
                     fuel.addResponseInterceptor(interceptors.responseInterceptor())
                 }

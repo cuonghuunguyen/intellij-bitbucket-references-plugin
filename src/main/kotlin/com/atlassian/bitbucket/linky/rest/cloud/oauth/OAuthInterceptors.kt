@@ -1,7 +1,6 @@
 package com.atlassian.bitbucket.linky.rest.cloud.oauth
 
-import com.atlassian.bitbucket.linky.rest.auth.Authentication.OAuth
-import com.atlassian.bitbucket.linky.rest.auth.OAuthTokens
+import com.atlassian.bitbucket.linky.rest.auth.OAuthTokenManager
 import com.atlassian.bitbucket.linky.rest.auth.OAuthTokens.RefreshAndAccessTokens
 import com.atlassian.bitbucket.linky.rest.auth.OAuthTokens.RefreshTokenOnly
 import com.atlassian.bitbucket.linky.rest.auth.RefreshToken
@@ -13,7 +12,6 @@ import com.github.kittinunf.fuel.core.requests.RepeatableBody
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
-import java.util.concurrent.atomic.AtomicReference
 
 private const val bearerPrefix = "Bearer "
 private const val unauthorizedStatus = 401
@@ -21,10 +19,8 @@ private const val unauthorizedStatus = 401
 class OAuthInterceptors(
     private val oAuthApi: BitbucketCloudOAuthApi,
     private val cloud: BitbucketCloud,
-    private val auth: OAuth
+    private val tokenManager: OAuthTokenManager
 ) {
-    private val tokens = AtomicReference<OAuthTokens>(auth.tokens)
-
     fun requestInterceptor(): FoldableRequestInterceptor =
         object : RequestAuthenticationInterceptorBase(cloud) {
             override fun intercept(next: RequestTransformer, request: Request): Request {
@@ -66,8 +62,8 @@ class OAuthInterceptors(
         }
 
     private fun tokensForCall(previousCallAccessToken: String? = null): RefreshAndAccessTokens =
-        when (val currentTokens = tokens.get()) {
-            is RefreshTokenOnly, null -> refreshTokens(currentTokens.refreshToken)
+        when (val currentTokens = tokenManager.getOAuthTokens()) {
+            is RefreshTokenOnly -> refreshTokens(currentTokens.refreshToken)
             is RefreshAndAccessTokens -> {
                 val accessToken = currentTokens.accessToken
                 // Refresh tokens only if they haven't been already refreshed
@@ -83,17 +79,12 @@ class OAuthInterceptors(
         try {
             oAuthApi.refreshOAuthTokens(refreshToken)
                 .get(10, TimeUnit.SECONDS)
-                .also { updateTokens(it) }
+                .also { tokenManager.saveOAuthTokens(it) }
         } catch (e: ExecutionException) {
             throw OAuthException("Error when refreshing OAuth access code", e)
         } catch (e: TimeoutException) {
             throw OAuthException("Timeout when refreshing OAuth access code", e)
         }
-
-    private fun updateTokens(oAuthTokens: RefreshAndAccessTokens) {
-        tokens.set(oAuthTokens)
-        auth.onTokensUpdate(oAuthTokens)
-    }
 }
 
 

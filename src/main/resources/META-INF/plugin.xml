@@ -142,8 +142,8 @@ Authentication with Bitbucket Cloud is required. Linky will suggest to configure
                              nonDefaultProject="true"/>
 
 
-        <applicationService serviceInterface="com.atlassian.bitbucket.linky.rest.cloud.config.RefreshTokenHolder"
-                            serviceImplementation="com.atlassian.bitbucket.linky.rest.cloud.config.DefaultRefreshTokenHolder"/>
+        <applicationService serviceInterface="com.atlassian.bitbucket.linky.rest.cloud.config.OAuthTokensHolder"
+                            serviceImplementation="com.atlassian.bitbucket.linky.rest.cloud.config.DefaultOAuthTokensHolder"/>
         <applicationService serviceInterface="com.atlassian.bitbucket.linky.rest.server.config.PersonalAccessTokenHolder"
                             serviceImplementation="com.atlassian.bitbucket.linky.rest.server.config.DefaultPersonalAccessTokenHolder"/>
         <applicationService serviceInterface="com.atlassian.bitbucket.linky.discovery.ManualRepositoryLinker"

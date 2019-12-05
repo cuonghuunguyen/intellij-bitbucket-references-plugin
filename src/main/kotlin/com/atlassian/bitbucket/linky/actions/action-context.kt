@@ -67,12 +67,10 @@ interface LinkyActionContextProvider {
     fun getLinkyActionContext(event: AnActionEvent): LinkyActionContext
 }
 
-class CachingLinkyActionContextProvider(
-    val project: Project,
-    val vcsManager: ProjectLevelVcsManager,
-    val vcsRepositoryManager: VcsRepositoryManager,
-    private val bitbucketRepositoriesService: BitbucketRepositoriesService
-) : LinkyActionContextProvider {
+class CachingLinkyActionContextProvider(private val project: Project) : LinkyActionContextProvider {
+    private val vcsManager = ProjectLevelVcsManager.getInstance(project)
+    private val vcsRepositoryManager = VcsRepositoryManager.getInstance(project)
+    private val bitbucketRepositoriesService = project.getComponent(BitbucketRepositoriesService::class.java)
 
     override fun getLinkyActionContext(event: AnActionEvent): LinkyActionContext {
         val context = event.dataContext

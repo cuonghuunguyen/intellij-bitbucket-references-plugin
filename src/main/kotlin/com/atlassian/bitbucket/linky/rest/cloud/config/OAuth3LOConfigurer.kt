@@ -8,7 +8,6 @@ import com.atlassian.bitbucket.linky.rest.cloud.oauth.BitbucketCloudOAuthApiImpl
 import com.atlassian.bitbucket.linky.rest.configureFuelHttpClient
 import com.intellij.ide.BrowserUtil
 import com.intellij.openapi.application.ApplicationManager
-import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.MessageDialogBuilder
 import com.intellij.openapi.ui.Messages
@@ -37,8 +36,6 @@ class DefaultOAuth3LOConfigurer(private val project: Project) : OAuth3LOConfigur
                         if (authCode != null) {
                             requestOAuthTokens(cloud, authCode)
                                 .thenApply {
-                                    val refreshTokenHolder = service<RefreshTokenHolder>()
-                                    refreshTokenHolder.saveRefreshToken(cloud, it.refreshToken)
                                     future.complete(it)
                                 }
                         }

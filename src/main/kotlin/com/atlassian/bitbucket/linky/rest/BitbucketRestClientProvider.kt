@@ -1,12 +1,13 @@
 package com.atlassian.bitbucket.linky.rest
 
 import com.atlassian.bitbucket.linky.rest.auth.Authentication.*
-import com.atlassian.bitbucket.linky.rest.auth.OAuthTokens.RefreshTokenOnly
+import com.atlassian.bitbucket.linky.rest.auth.OAuthTokenManager
+import com.atlassian.bitbucket.linky.rest.auth.OAuthTokens
 import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud
 import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloudApi
 import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloudApiImpl
 import com.atlassian.bitbucket.linky.rest.cloud.config.OAuth3LOConfigurer
-import com.atlassian.bitbucket.linky.rest.cloud.config.RefreshTokenHolder
+import com.atlassian.bitbucket.linky.rest.cloud.config.OAuthTokensHolder
 import com.atlassian.bitbucket.linky.rest.cloud.config.oAuthConsumer
 import com.atlassian.bitbucket.linky.rest.server.BitbucketServer
 import com.atlassian.bitbucket.linky.rest.server.BitbucketServerApi
@@ -78,19 +79,27 @@ class DefaultBitbucketRestClientProvider(
     }
 
     private fun oAuthAuthentication(cloud: BitbucketCloud, actionDescription: String): CompletableFuture<OAuth?> {
-        val refreshTokenHolder = service<RefreshTokenHolder>()
-        val refreshToken = refreshTokenHolder.getRefreshToken(cloud)
-        val maybeTokens = if (refreshToken == null) {
-            val oAuth3LOConfigurer = project.service<OAuth3LOConfigurer>()
-            oAuth3LOConfigurer.configureOAuth3LO(cloud, actionDescription)
-        } else {
-            CompletableFuture.completedFuture(RefreshTokenOnly(refreshToken))
+        val oAuthTokensHolder = service<OAuthTokensHolder>()
+
+        val oAuthConfigured = when (oAuthTokensHolder.getOAuthTokens(cloud)) {
+            null -> project.service<OAuth3LOConfigurer>()
+                .configureOAuth3LO(cloud, actionDescription)
+                .thenApply { null != it?.also { tokens -> oAuthTokensHolder.saveOAuthTokens(cloud, tokens) } }
+            else -> CompletableFuture.completedFuture(true)
         }
-        return maybeTokens.thenApply { tokens ->
-            tokens?.let {
-                OAuth(cloud.oAuthConsumer, it) { newTokens ->
-                    refreshTokenHolder.saveRefreshToken(cloud, newTokens.refreshToken)
-                }
+
+        return oAuthConfigured.thenApply {
+            when (it) {
+                false -> null
+                true -> OAuth(cloud.oAuthConsumer, object : OAuthTokenManager {
+                    override fun getOAuthTokens(): OAuthTokens =
+                        oAuthTokensHolder.getOAuthTokens(cloud)
+                            ?: throw IllegalStateException("OAuth tokens not configured")
+
+                    override fun saveOAuthTokens(oAuthTokens: OAuthTokens.RefreshAndAccessTokens) {
+                        oAuthTokensHolder.saveOAuthTokens(cloud, oAuthTokens)
+                    }
+                })
             }
         }
     }
