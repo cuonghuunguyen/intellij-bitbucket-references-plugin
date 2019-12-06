@@ -219,5 +219,5 @@ Authentication with Bitbucket Cloud is required. Linky will suggest to configure
         </action>
     </actions>
 
-    <xi:include href="META-INF/pipelines.xml" xpointer="xpointer(/idea-plugin/*)"/>
+    <xi:include href="pipelines.xml" xpointer="xpointer(/idea-plugin/*)"/>
 </idea-plugin>
