@@ -15,6 +15,9 @@ definitions:
             - gradle
           script:
             - gradle --console plain build
+          after-script:
+            # Remove the largest file to fit into Pipelines limit for a cache
+            - find ~/.gradle/caches -type f -name 'ideaIC-*.zip' -delete
   deploy: &deploy
     trigger: manual
     caches:
