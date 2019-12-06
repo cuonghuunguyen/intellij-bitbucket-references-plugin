@@ -1,4 +1,5 @@
 import org.jetbrains.intellij.tasks.PatchPluginXmlTask
+import org.jetbrains.intellij.tasks.PublishTask
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 
@@ -8,7 +9,7 @@ plugins {
 }
 
 group = "com.atlassian.bitbucket.pipelines"
-version = "7.6"
+version = "8.0"
 
 repositories {
     mavenCentral()
@@ -42,31 +43,53 @@ dependencies {
     testRuntimeOnly("org.junit.jupiter", "junit-jupiter-engine", junitVersion)
 }
 
+val releaseChannel: String? = System.getenv("BITBUCKET_DEPLOYMENT_ENVIRONMENT") ?: "local"
+val prodRelease = "production".equals(releaseChannel, ignoreCase = true)
+
 intellij {
     version = "2019.2"
     setPlugins("yaml", "sh", "git4idea", "hg4idea")
+
+    sameSinceUntilBuild = prodRelease.not()
 }
 
-tasks.getByName<PatchPluginXmlTask>("patchPluginXml") {
-    untilBuild("193.*")
-    changeNotes("""
-                <h5>New</h5>
-                <ul>
-                  <li>Validation, completion and navigation for Bitbucket Pipelines YAML configuration file</li>
-                </ul>
-                <h5>Fixed</h5>
-                <ul>
-                  <li>Compatibility with 2019.3</li>
-                  <li>Performance issues</li>
-                </ul>
-                """.trimIndent()
-    )
-}
+tasks {
+    withType<KotlinCompile> {
+        kotlinOptions.apply {
+            jvmTarget = "1.8"
+            freeCompilerArgs = listOf("-Xinline-classes", "-Xuse-experimental=kotlin.Experimental")
+        }
+    }
 
-tasks.withType<KotlinCompile> {
-    kotlinOptions.apply {
-        jvmTarget = "1.8"
-        freeCompilerArgs = listOf("-Xinline-classes", "-Xuse-experimental=kotlin.Experimental")
+    withType<PatchPluginXmlTask> {
+        val buildNumber = System.getenv("BITBUCKET_BUILD_NUMBER") ?: "local"
+        version("${project.version}.$buildNumber")
+
+        // Any non-production release is open-ended, see intellij.sameSinceUntilBuild
+        if (prodRelease) {
+            untilBuild("193.*")
+        }
+
+        changeNotes(
+            """
+            <h5>New</h5>
+            <ul>
+              <li>Validation, completion and navigation for Bitbucket Pipelines YAML configuration file</li>
+            </ul>
+            <h5>Fixed</h5>
+            <ul>
+              <li>Compatibility with 2019.3</li>
+              <li>Performance issues</li>
+            </ul>
+            """.trimIndent()
+        )
+    }
+
+    withType<PublishTask> {
+        token(System.getenv("JB_API_TOKEN"))
+        if (prodRelease.not()) {
+            channels(releaseChannel)
+        }
     }
 }
 

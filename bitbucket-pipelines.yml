@@ -1,9 +1,43 @@
 image: gradle:5.5.1-jdk8
 
+definitions:
+  build: &build
+    parallel:
+      - step:
+          name: Verify plugin configuration
+          caches:
+            - gradle
+          script:
+            - gradle --console plain verifyPlugin
+      - step:
+          name: Build plugin
+          caches:
+            - gradle
+          script:
+            - gradle --console plain build
+  deploy: &deploy
+    trigger: manual
+    caches:
+      - gradle
+    script:
+      - gradle --console plain publishPlugin
+
 pipelines:
   default:
-    - step:
-        caches:
-          - gradle
-        script:
-          - gradle --console plain clean build
+    - <<: *build
+  branches:
+    master:
+      - <<: *build
+      - step:
+          <<: *deploy
+          name: Deploy nightly build
+          deployment: nightly
+          trigger: automatic
+      - step:
+          <<: *deploy
+          name: Deploy EAP build
+          deployment: eap
+      - step:
+          <<: *deploy
+          name: Deploy production build
+          deployment: production
