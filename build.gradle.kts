@@ -49,8 +49,6 @@ val prodRelease = "production".equals(releaseChannel, ignoreCase = true)
 intellij {
     version = "2019.2"
     setPlugins("yaml", "sh", "git4idea", "hg4idea")
-
-    sameSinceUntilBuild = prodRelease.not()
 }
 
 tasks {
@@ -70,9 +68,11 @@ tasks {
         }
         version("${project.version}.$buildNumber$buildType")
 
-        // Any non-production release is open-ended, see intellij.sameSinceUntilBuild
         if (prodRelease) {
             untilBuild("193.*")
+        } else {
+            // Any non-production release is open-ended
+            untilBuild(null)
         }
 
         changeNotes(
