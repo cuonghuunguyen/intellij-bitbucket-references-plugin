@@ -43,7 +43,7 @@ dependencies {
     testRuntimeOnly("org.junit.jupiter", "junit-jupiter-engine", junitVersion)
 }
 
-val releaseChannel: String? = System.getenv("BITBUCKET_DEPLOYMENT_ENVIRONMENT") ?: "local"
+val releaseChannel: String = System.getenv("BITBUCKET_DEPLOYMENT_ENVIRONMENT") ?: "local"
 val prodRelease = "production".equals(releaseChannel, ignoreCase = true)
 
 intellij {
@@ -63,7 +63,12 @@ tasks {
 
     withType<PatchPluginXmlTask> {
         val buildNumber = System.getenv("BITBUCKET_BUILD_NUMBER") ?: "local"
-        version("${project.version}.$buildNumber")
+        val buildType = when(releaseChannel) {
+            "production" -> ""
+            "eap" -> ".eap"
+            else -> ".${releaseChannel.substring(0, 1)}"
+        }
+        version("${project.version}.$buildNumber$buildType")
 
         // Any non-production release is open-ended, see intellij.sameSinceUntilBuild
         if (prodRelease) {
