@@ -1,4 +1,4 @@
-<idea-plugin>
+<idea-plugin xmlns:xi="http://www.w3.org/2001/XInclude">
     <extensions defaultExtensionNs="com.intellij">
         <projectService serviceImplementation="com.atlassian.bitbucket.linky.blame.HgLineBlamer"/>
 
@@ -16,4 +16,6 @@
             </implementation-class>
         </component>
     </project-components>
+
+    <xi:include href="pipelines-hg.xml" xpointer="xpointer(/idea-plugin/*)"/>
 </idea-plugin>

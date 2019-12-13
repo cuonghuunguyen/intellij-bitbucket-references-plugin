@@ -1,8 +1,6 @@
 <idea-plugin>
     <depends>org.jetbrains.plugins.yaml</depends>
     <depends optional="true" config-file="pipelines-shell.xml">com.jetbrains.sh</depends>
-    <depends optional="true" config-file="pipelines-git.xml">Git4Idea</depends>
-    <depends optional="true" config-file="pipelines-hg.xml">hg4idea</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <fileType name="BitbucketPipelines"
