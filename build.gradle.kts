@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "com.atlassian.bitbucket.pipelines"
-version = "8.0"
+version = "8.1"
 
 repositories {
     mavenCentral()
@@ -77,14 +77,9 @@ tasks {
 
         changeNotes(
             """
-            <h5>New</h5>
-            <ul>
-              <li>Validation, completion and navigation for Bitbucket Pipelines YAML configuration file</li>
-            </ul>
             <h5>Fixed</h5>
             <ul>
-              <li>Compatibility with 2019.3</li>
-              <li>Performance issues</li>
+              <li>Repository properties in heterogeneous multi-module projects</li>
             </ul>
             """.trimIndent()
         )
