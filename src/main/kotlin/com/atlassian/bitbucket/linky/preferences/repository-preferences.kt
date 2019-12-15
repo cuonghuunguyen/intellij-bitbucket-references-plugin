@@ -1,29 +1,11 @@
 package com.atlassian.bitbucket.linky.preferences
 
-import com.atlassian.bitbucket.linky.repository.getRelativePathInProject
-import com.intellij.dvcs.repo.Repository
 import com.intellij.openapi.components.PersistentStateComponent
 import com.intellij.openapi.components.State
 import com.intellij.openapi.components.Storage
-import com.intellij.openapi.components.service
 import com.intellij.openapi.util.text.StringUtil.escapeXmlEntities
 import com.intellij.openapi.util.text.StringUtil.unescapeXmlEntities
 import org.jdom.Element
-
-fun Repository.preferences() = object : Preferences {
-    private val preferencesState = project.service<RepositoryPreferencesState>()
-
-    override fun getProperty(key: String, defaultValue: String?): String? =
-        preferencesState.properties.getOrDefault(getRelativePathInProject() to key, defaultValue)
-
-    override fun setProperty(key: String, value: String) {
-        preferencesState.properties[getRelativePathInProject() to key] = value
-    }
-
-    override fun removeProperty(key: String) {
-        preferencesState.properties.remove(getRelativePathInProject() to key)
-    }
-}
 
 @State(name = "BitbucketRepositoryProperties", storages = arrayOf(Storage("bitbucket-repo-properties.xml")))
 class RepositoryPreferencesState : PersistentStateComponent<Element> {

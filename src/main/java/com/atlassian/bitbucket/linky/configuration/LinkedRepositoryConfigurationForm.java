@@ -3,7 +3,7 @@ package com.atlassian.bitbucket.linky.configuration;
 import com.atlassian.bitbucket.linky.BitbucketRepository;
 import com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesService;
 import com.atlassian.bitbucket.linky.discovery.RemoteUrl;
-import com.atlassian.bitbucket.linky.preferences.Repository_preferencesKt;
+import com.atlassian.bitbucket.linky.preferences.RepositoryPreferencesKt;
 import com.atlassian.bitbucket.linky.repository.RepositoriesKt;
 import com.intellij.dvcs.repo.Repository;
 import com.intellij.ide.BrowserUtil;
@@ -49,7 +49,7 @@ public class LinkedRepositoryConfigurationForm implements Configurable {
 
     LinkedRepositoryConfigurationForm(Repository repository,
                                       BitbucketRepositoriesService bitbucketRepositoriesService) {
-        this.preferences = new TwoStepPreferences(Repository_preferencesKt.preferences(repository));
+        this.preferences = new TwoStepPreferences(RepositoryPreferencesKt.preferences(repository));
         this.repository = repository;
         this.bitbucketRepositoriesService = bitbucketRepositoriesService;
 

@@ -6,8 +6,9 @@
     </extensions>
 
     <extensions defaultExtensionNs="com.atlassian.bitbucket.linky">
-        <vcsRevisionResolver implementation="com.atlassian.bitbucket.linky.revision.HgRevisionResolver"/>
+        <repositoryPreferences implementation="com.atlassian.bitbucket.linky.preferences.HgRepositoryPreferences"/>
         <repositoriesTraverser implementation="com.atlassian.bitbucket.linky.repository.HgRepositoriesTraverser"/>
+        <vcsRevisionResolver implementation="com.atlassian.bitbucket.linky.revision.HgRevisionResolver"/>
     </extensions>
 
     <project-components>

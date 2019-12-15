@@ -5,9 +5,7 @@ import com.atlassian.bitbucket.linky.discovery.RemoteUrl
 import com.intellij.dvcs.repo.Repository
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vcs.AbstractVcs
-import com.intellij.openapi.vfs.VfsUtil
 import git4idea.repo.GitRepository
-import org.apache.commons.lang.StringUtils
 import org.zmlx.hg4idea.repo.HgRepository
 
 class ProjectRepositoriesTraverser(private val project: Project) {
@@ -43,9 +41,6 @@ fun Repository.getOrderedRemoteUrls(): List<RemoteUrl> =
     getCurrentRemoteUrl()
         ?.let { current -> listOf(current) + getRemoteUrls().filterNot { it == current } }
         ?: getRemoteUrls()
-
-fun Repository.getRelativePathInProject(): String =
-    StringUtils.defaultIfEmpty(VfsUtil.getRelativePath(root, project.baseDir), "/")
 
 fun Repository.hasRevisionBeenPushed(revision: Revision): Boolean =
 // if push status is unknown, assume the happy case
