@@ -46,7 +46,7 @@ internal class CloudLinkyTest {
 
         every { lineBlamer.blameLine(linkyFile, 239) } returns null
 
-        mockkStatic("com.atlassian.bitbucket.linky.preferences.Repository_preferencesKt")
+        mockkStatic("com.atlassian.bitbucket.linky.preferences.RepositoryPreferencesKt")
         every { repository.preferences() } returns preferences
         every { preferences.getProperty(any(), any()) } returns null
     }

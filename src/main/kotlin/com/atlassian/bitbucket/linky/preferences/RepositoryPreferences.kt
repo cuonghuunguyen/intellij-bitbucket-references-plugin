@@ -25,20 +25,3 @@ fun String.parseKeyValue(): Pair<String, String>? {
         else -> null
     }
 }
-
-// TODO migrate from current storage, replace _ with -
-
-//fun Repository.preferences() = object : Preferences {
-//    private val preferencesState = project.service<RepositoryPreferencesState>()
-//
-//    override fun getProperty(key: String, defaultValue: String?): String? =
-//        preferencesState.properties.getOrDefault(getRelativePathInProject() to key, defaultValue)
-//
-//    override fun setProperty(key: String, value: String) {
-//        preferencesState.properties[getRelativePathInProject() to key] = value
-//    }
-//
-//    override fun removeProperty(key: String) {
-//        preferencesState.properties.remove(getRelativePathInProject() to key)
-//    }
-//}
