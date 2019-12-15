@@ -343,11 +343,7 @@ public class MainConfigurationForm implements SearchableConfigurable, Configurab
         }
 
         private void renderRepository(Repository repository) {
-            String relativePath = VfsUtil.getRelativePath(repository.getRoot(), project.getBaseDir());
-            if (StringUtils.isBlank(relativePath)) {
-                relativePath = "<Project Root>";
-            }
-            append(relativePath);
+            append(UiUtil.repositoryRelativePath(repository));
         }
     }
 
