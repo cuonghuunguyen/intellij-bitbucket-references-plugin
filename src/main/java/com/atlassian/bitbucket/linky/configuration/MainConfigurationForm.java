@@ -9,9 +9,7 @@ import com.intellij.dvcs.repo.Repository;
 import com.intellij.ide.BrowserUtil;
 import com.intellij.openapi.options.Configurable;
 import com.intellij.openapi.options.ConfigurationException;
-import com.intellij.openapi.options.SearchableConfigurable;
 import com.intellij.openapi.project.Project;
-import com.intellij.openapi.vfs.VfsUtil;
 import com.intellij.ui.ColoredTreeCellRenderer;
 import com.intellij.ui.JBColor;
 import com.intellij.ui.JBSplitter;
@@ -19,7 +17,6 @@ import com.intellij.ui.SimpleTextAttributes;
 import com.intellij.ui.treeStructure.SimpleTree;
 import com.intellij.util.ui.UIUtil;
 import com.intellij.util.ui.tree.TreeUtil;
-import org.apache.commons.lang.StringUtils;
 import org.jetbrains.annotations.Nls;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -41,11 +38,10 @@ import static com.atlassian.bitbucket.linky.configuration.UiUtil.repositoryRelat
 import static com.atlassian.bitbucket.linky.discovery.RemoteUrlKt.matchesCloudPattern;
 import static com.atlassian.bitbucket.linky.discovery.RemoteUrlKt.matchesServerPattern;
 
-public class MainConfigurationForm implements SearchableConfigurable, Configurable.NoScroll {
+public class MainConfigurationForm implements Configurable, Configurable.NoScroll {
     private static final String EMPTY = "empty";
     private static final String UNSUPPORTED = "unsupported";
 
-    private final Project project;
     private final ProjectRepositoriesTraverser repositoriesTraverser;
     private final BitbucketRepositoriesService bitbucketRepositoriesService;
 
@@ -72,10 +68,8 @@ public class MainConfigurationForm implements SearchableConfigurable, Configurab
     private JPanel emptyStatePanel;
     private JPanel unsupportedRepositoryPanel;
 
-    public MainConfigurationForm(Project project,
-                                 ProjectRepositoriesTraverser repositoriesTraverser,
+    public MainConfigurationForm(ProjectRepositoriesTraverser repositoriesTraverser,
                                  BitbucketRepositoriesService bitbucketRepositoriesService) {
-        this.project = project;
         this.repositoriesTraverser = repositoriesTraverser;
         this.bitbucketRepositoriesService = bitbucketRepositoriesService;
 
@@ -84,32 +78,10 @@ public class MainConfigurationForm implements SearchableConfigurable, Configurab
         reloadRepositoriesTree();
     }
 
-    @NotNull
-    @Override
-    public String getId() {
-        return "com.atlassian.bitbucket.linky";
-    }
-
     @Nls
     @Override
     public String getDisplayName() {
-        return "Bitbucket Linky";
-    }
-
-    @Nullable
-    @Override
-    public String getHelpTopic() {
-        return null;
-    }
-
-    @Nullable
-    @Override
-    public Runnable enableSearch(String option) {
-        return null;
-    }
-
-    @Override
-    public void disposeUIResources() {
+        return "Repositories";
     }
 
     @Nullable

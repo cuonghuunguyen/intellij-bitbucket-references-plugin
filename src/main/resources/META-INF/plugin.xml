@@ -138,9 +138,12 @@ Authentication with Bitbucket Cloud is required. Linky will suggest to configure
         <vcsAnnotationGutterActionProvider
                 implementation="com.atlassian.bitbucket.linky.actions.prlinks.FindCommitRelatedPullRequestsGutterActionProvider"/>
 
+        <applicationConfigurable instance="com.atlassian.bitbucket.linky.configuration.LinkyConfigurable"
+                                 id="com.atlassian.bitbucket.linky"/>
+
         <projectConfigurable instance="com.atlassian.bitbucket.linky.configuration.MainConfigurationForm"
-                             id="com.atlassian.bitbucket.linky"
-                             displayName="Bitbucket Linky"
+                             id="com.atlassian.bitbucket.linky.repositories"
+                             parentId="com.atlassian.bitbucket.linky"
                              nonDefaultProject="true"/>
 
 
