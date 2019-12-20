@@ -2,8 +2,6 @@ package com.atlassian.bitbucket.linky.pipelines.yaml.reference
 
 import com.atlassian.bitbucket.linky.pipelines.yaml.pattern.inPipelinesFilePattern
 import com.atlassian.bitbucket.linky.pipelines.yaml.pattern.yamlKeyValuePattern
-import com.atlassian.bitbucket.linky.pipelines.yaml.reference.CacheDefinitionReference
-import com.atlassian.bitbucket.linky.pipelines.yaml.reference.ServiceDefinitionReference
 import com.intellij.patterns.ElementPattern
 import com.intellij.patterns.PlatformPatterns
 import com.intellij.psi.*

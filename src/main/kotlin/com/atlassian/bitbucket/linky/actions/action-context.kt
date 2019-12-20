@@ -1,7 +1,7 @@
 package com.atlassian.bitbucket.linky.actions
 
 import com.atlassian.bitbucket.linky.*
-import com.atlassian.bitbucket.linky.blame.blameLineReferenceProvider
+import com.atlassian.bitbucket.linky.blame.lineBlamer
 import com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesService
 import com.intellij.diff.requests.ContentDiffRequest
 import com.intellij.diff.tools.util.DiffDataKeys
@@ -177,7 +177,7 @@ class CachingLinkyActionContextProvider(private val project: Project) : LinkyAct
                 repository,
                 fileRevision,
                 relativePath,
-                repository.blameLineReferenceProvider()
+                repository.lineBlamer()
             )
         )
     }

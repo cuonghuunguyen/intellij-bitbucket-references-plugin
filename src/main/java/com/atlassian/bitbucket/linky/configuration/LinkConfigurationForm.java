@@ -3,7 +3,7 @@ package com.atlassian.bitbucket.linky.configuration;
 import com.atlassian.bitbucket.linky.discovery.BitbucketCloudProbe;
 import com.atlassian.bitbucket.linky.discovery.ManualRepositoryLinker;
 import com.atlassian.bitbucket.linky.discovery.RemoteUrl;
-import com.atlassian.bitbucket.linky.repository.RepositoriesKt;
+import com.atlassian.bitbucket.linky.repository.RepositoryExtensionsKt;
 import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud;
 import com.atlassian.bitbucket.linky.rest.server.BitbucketServer;
 import com.intellij.dvcs.repo.Repository;
@@ -42,7 +42,7 @@ public class LinkConfigurationForm implements Configurable {
         }
         pathTextField.setText(relativePath);
 
-        List<RemoteUrl> remoteUrls = RepositoriesKt.getRemoteUrls(repository);
+        List<RemoteUrl> remoteUrls = RepositoryExtensionsKt.getRemoteUrls(repository);
         remoteComboBox.setModel(new CollectionComboBoxModel<>(remoteUrls));
         if (remoteUrls.size() <= 1) {
             remoteComboBox.setEnabled(false);

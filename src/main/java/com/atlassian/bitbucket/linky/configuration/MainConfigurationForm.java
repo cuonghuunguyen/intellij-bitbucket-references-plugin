@@ -3,8 +3,8 @@ package com.atlassian.bitbucket.linky.configuration;
 import com.atlassian.bitbucket.linky.BitbucketRepository;
 import com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesService;
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons;
-import com.atlassian.bitbucket.linky.repository.ProjectRepositoriesTraverser;
-import com.atlassian.bitbucket.linky.repository.RepositoriesKt;
+import com.atlassian.bitbucket.linky.repository.RepositoriesTraverserKt;
+import com.atlassian.bitbucket.linky.repository.RepositoryExtensionsKt;
 import com.intellij.dvcs.repo.Repository;
 import com.intellij.ide.BrowserUtil;
 import com.intellij.openapi.options.Configurable;
@@ -42,7 +42,8 @@ public class MainConfigurationForm implements Configurable, Configurable.NoScrol
     private static final String EMPTY = "empty";
     private static final String UNSUPPORTED = "unsupported";
 
-    private final ProjectRepositoriesTraverser repositoriesTraverser;
+    private final Project project;
+
     private final BitbucketRepositoriesService bitbucketRepositoriesService;
 
     private final Map<Repository, LinkConfigurationForm> linkableForms = new HashMap<>();
@@ -68,9 +69,8 @@ public class MainConfigurationForm implements Configurable, Configurable.NoScrol
     private JPanel emptyStatePanel;
     private JPanel unsupportedRepositoryPanel;
 
-    public MainConfigurationForm(ProjectRepositoriesTraverser repositoriesTraverser,
-                                 BitbucketRepositoriesService bitbucketRepositoriesService) {
-        this.repositoriesTraverser = repositoriesTraverser;
+    public MainConfigurationForm(Project project, BitbucketRepositoriesService bitbucketRepositoriesService) {
+        this.project = project;
         this.bitbucketRepositoriesService = bitbucketRepositoriesService;
 
         // reloadRepositoriesTree might change tree selection, so first set right pane to empty
@@ -204,7 +204,7 @@ public class MainConfigurationForm implements Configurable, Configurable.NoScrol
     }
 
     private void reloadRepositoriesTree() {
-        Collection<Repository> allRepositories = repositoriesTraverser.traverseRepositories();
+        Collection<Repository> allRepositories = RepositoriesTraverserKt.traverseRepositories(project);
 
         List<Repository> linkedRepositories = allRepositories.stream()
                 .filter(repo -> !bitbucketRepositoriesService.getBitbucketRepositories(repo).isEmpty())
@@ -212,7 +212,7 @@ public class MainConfigurationForm implements Configurable, Configurable.NoScrol
 
         List<Repository> linkableRepositories = allRepositories.stream()
                 .filter(repo -> !linkedRepositories.contains(repo))
-                .filter(repo -> RepositoriesKt.getRemoteUrls(repo).stream()
+                .filter(repo -> RepositoryExtensionsKt.getRemoteUrls(repo).stream()
                         .anyMatch(url -> matchesCloudPattern(url) || matchesServerPattern(url)))
                 .collect(Collectors.toList());
 

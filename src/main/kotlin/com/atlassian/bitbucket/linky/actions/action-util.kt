@@ -26,7 +26,7 @@ import java.time.Duration
 
 data class Link(val uri: URI, val text: String)
 
-fun copyToClipboard(project: Project?, link: Link, warn: Boolean = false) {
+fun copyToClipboard(project: Project, link: Link, warn: Boolean = false) {
     CopyPasteManager.getInstance().setContents(TransferableLink(link.uri, link.text))
     val messageType = if (warn) MessageType.WARNING else MessageType.INFO
     showStatusBarPopupMessage(project, messageType, "Link to <b>${link.text}</b> has been copied")
@@ -45,7 +45,7 @@ fun logActionUsage(
     service<UsageLog>().event(name, place, attributes + bitbucket)
 }
 
-fun openUriInBrowser(project: Project?, link: Link, warn: Boolean = false) {
+fun openUriInBrowser(project: Project, link: Link, warn: Boolean = false) {
     val messageType = if (warn) MessageType.WARNING else MessageType.INFO
     showStatusBarPopupMessage(project, messageType, "<b>${link.text}</b> is now being opened in browser")
 
@@ -53,7 +53,7 @@ fun openUriInBrowser(project: Project?, link: Link, warn: Boolean = false) {
     delayAction(delay) { BrowserUtil.browse(link.uri) }
 }
 
-fun showStatusBarPopupMessage(project: Project?, messageType: MessageType, message: String) {
+fun showStatusBarPopupMessage(project: Project, messageType: MessageType, message: String) {
     ApplicationManager.getApplication().invokeLater {
         WindowManager.getInstance().getStatusBar(project)?.let { statusBar ->
             JBPopupFactory.getInstance()

@@ -1,30 +1,14 @@
 package com.atlassian.bitbucket.linky.repository
 
-import com.atlassian.bitbucket.linky.Revision
 import com.atlassian.bitbucket.linky.UriScheme
 import com.atlassian.bitbucket.linky.discovery.RemoteUrl
 import com.atlassian.bitbucket.linky.logger
-import org.zmlx.hg4idea.repo.HgRepository
 import java.net.URI
 import java.net.URISyntaxException
 
 private val log = logger()
-private val remoteUrlParser: HgRemoteUrlParser = HgRemoteUrlParser()
 
-fun HgRepository.getCurrentRemoteUrl(): RemoteUrl? =
-    repositoryConfig.defaultPushPath?.let { remoteUrlParser.parseRemoteUrl(it) }
-
-fun HgRepository.getRemoteUrls(): List<RemoteUrl> =
-    repositoryConfig.paths
-        .distinct()
-        .map { remoteUrlParser.parseRemoteUrl(it) }
-        .filterNotNull()
-
-fun HgRepository.hasRevisionBeenPushed(revision: Revision) =
-    project.getComponent(HgRevisionPushStatusReporter::class.java).hasRevisionBeenPushed(this, revision)
-
-class HgRemoteUrlParser {
-
+object HgRemoteUrlParser {
     fun parseRemoteUrl(url: String): RemoteUrl? {
         val urlToParse = url.toLowerCase()
         try {

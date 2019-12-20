@@ -11,47 +11,61 @@ import com.atlassian.bitbucket.linky.UriScheme.*
 import com.atlassian.bitbucket.linky.discovery.RemoteUrl
 import org.junit.jupiter.api.Test
 
-
 internal class HgRemoteUrlParserTest {
-
-    private val parser = HgRemoteUrlParser()
-
     @Test
     fun `test Cloud remote URL`() {
-        assertUrlParsed("ssh://hg@bitbucket.org/atlas/test",
-                SSH, "bitbucket.org", -1, "/atlas/test")
-        assertUrlParsed("https://dpenkin@bitbucket.org/atlas/test",
-                HTTPS, "bitbucket.org", -1, "/atlas/test")
+        assertUrlParsed(
+            "ssh://hg@bitbucket.org/atlas/test",
+            SSH, "bitbucket.org", -1, "/atlas/test"
+        )
+        assertUrlParsed(
+            "https://dpenkin@bitbucket.org/atlas/test",
+            HTTPS, "bitbucket.org", -1, "/atlas/test"
+        )
     }
 
     @Test
     fun `test parse other remote URLs`() {
-        assertUrlParsed("http://example",
-                HTTP, "example", -1, "/")
-        assertUrlParsed("http://example.com",
-                HTTP, "example.com", -1, "/")
-        assertUrlParsed("http://example.com/",
-                HTTP, "example.com", -1, "/")
-        assertUrlParsed("http://example.com:239",
-                HTTP, "example.com", 239, "/")
-        assertUrlParsed("http://example.com:239/",
-                HTTP, "example.com", 239, "/")
-        assertUrlParsed("http://example.com:239/hello/world/",
-                HTTP, "example.com", 239, "/hello/world")
+        assertUrlParsed(
+            "http://example",
+            HTTP, "example", -1, "/"
+        )
+        assertUrlParsed(
+            "http://example.com",
+            HTTP, "example.com", -1, "/"
+        )
+        assertUrlParsed(
+            "http://example.com/",
+            HTTP, "example.com", -1, "/"
+        )
+        assertUrlParsed(
+            "http://example.com:239",
+            HTTP, "example.com", 239, "/"
+        )
+        assertUrlParsed(
+            "http://example.com:239/",
+            HTTP, "example.com", 239, "/"
+        )
+        assertUrlParsed(
+            "http://example.com:239/hello/world/",
+            HTTP, "example.com", 239, "/hello/world"
+        )
     }
 
     @Test
     fun `test parse other schemes returns null`() {
-        assertThat(parser.parseRemoteUrl("file://whatever")).isNull()
-        assertThat(parser.parseRemoteUrl("example")).isNull()
+        assertThat(HgRemoteUrlParser.parseRemoteUrl("file://whatever")).isNull()
+        assertThat(HgRemoteUrlParser.parseRemoteUrl("example")).isNull()
     }
 
-    private fun assertUrlParsed(urlToParse: String,
-                                expectedScheme: UriScheme,
-                                expectedHostname: String,
-                                expectedPort: Int,
-                                expectedPath: String) {
-        val url = parser.parseRemoteUrl(urlToParse)
+    private fun assertUrlParsed(
+        urlToParse: String,
+        expectedScheme: UriScheme,
+        expectedHostname: String,
+        expectedPort: Int,
+        expectedPath: String
+    ) {
+        val url = HgRemoteUrlParser.parseRemoteUrl(urlToParse)
         assertThat(url).isNotNull().all {
             prop(RemoteUrl::scheme).isEqualTo(expectedScheme)
             prop(RemoteUrl::hostname).isEqualTo(expectedHostname)

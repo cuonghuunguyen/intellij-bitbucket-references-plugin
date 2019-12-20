@@ -25,7 +25,7 @@ private class GitConfigPreferences(private val repository: GitRepository) : Pref
     private lateinit var properties: MutableMap<String, String>
 
     init {
-        val doLoadProperties = { properties = loadProperties()}
+        val doLoadProperties = { properties = loadProperties() }
         if (ApplicationManager.getApplication().isDispatchThread) {
             ProgressManager.getInstance().runProcessWithProgressSynchronously(
                 doLoadProperties,

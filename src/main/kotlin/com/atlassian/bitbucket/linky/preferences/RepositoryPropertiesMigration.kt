@@ -1,6 +1,6 @@
 package com.atlassian.bitbucket.linky.preferences
 
-import com.atlassian.bitbucket.linky.repository.ProjectRepositoriesTraverser
+import com.atlassian.bitbucket.linky.repository.traverseRepositories
 import com.intellij.dvcs.repo.Repository
 import com.intellij.openapi.components.PersistentStateComponent
 import com.intellij.openapi.components.State
@@ -19,7 +19,7 @@ class RepositoryPropertiesMigration : StartupActivity {
             return
         }
 
-        val repositories = project.service<ProjectRepositoriesTraverser>().traverseRepositories()
+        val repositories = project.traverseRepositories()
         legacyProperties.forEach { (keyPair, value) ->
             val (repoRelativePath, key) = keyPair
 

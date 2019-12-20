@@ -1,6 +1,5 @@
 package com.atlassian.bitbucket.linky.pipelines.yaml.inspection
 
-import com.atlassian.bitbucket.linky.pipelines.yaml.inspection.deleteAndPositionCaret
 import com.atlassian.bitbucket.linky.LinkyBundle.message
 import com.atlassian.bitbucket.linky.pipelines.yaml.pattern.cacheReferencesPattern
 import com.atlassian.bitbucket.linky.pipelines.yaml.pattern.serviceReferencesPattern

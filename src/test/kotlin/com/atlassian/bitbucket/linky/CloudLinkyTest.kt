@@ -8,8 +8,8 @@ import com.atlassian.bitbucket.linky.blame.LineBlamer
 import com.atlassian.bitbucket.linky.discovery.RemoteUrl
 import com.atlassian.bitbucket.linky.preferences.Preferences
 import com.atlassian.bitbucket.linky.preferences.preferences
-import com.atlassian.bitbucket.linky.selection.LinesSelection
 import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud
+import com.atlassian.bitbucket.linky.selection.LinesSelection
 import com.intellij.dvcs.repo.Repository
 import com.intellij.mock.MockVirtualFile
 import io.mockk.every
@@ -36,11 +36,11 @@ internal class CloudLinkyTest {
         val remoteUrl = RemoteUrl(UriScheme.HTTP, "example.com", 80, "/")
 
         val cloudRepo = BitbucketRepository.Cloud(
-                repository,
-                remoteUrl,
-                BitbucketCloud.Production,
-                "someOwner",
-                "someSlug"
+            repository,
+            remoteUrl,
+            BitbucketCloud.Production,
+            "someOwner",
+            "someSlug"
         )
         linky = CloudLinky(cloudRepo)
 
@@ -105,7 +105,7 @@ internal class CloudLinkyTest {
 
         assertThat(maybePullRequestUri.isPresent).isTrue()
         assertThat(maybePullRequestUri.get())
-                .hasToString("https://bitbucket.org/someOwner/someSlug/pull-requests/new?source=someBranch")
+            .hasToString("https://bitbucket.org/someOwner/someSlug/pull-requests/new?source=someBranch")
     }
 
     @Test
@@ -118,7 +118,7 @@ internal class CloudLinkyTest {
 
         assertThat(maybePullRequestUri.isPresent).isTrue()
         assertThat(maybePullRequestUri.get())
-                .hasToString("https://bitbucket.org/someOwner/someSlug/pull-requests/new?source=$encodedBranch")
+            .hasToString("https://bitbucket.org/someOwner/someSlug/pull-requests/new?source=$encodedBranch")
     }
 
 }

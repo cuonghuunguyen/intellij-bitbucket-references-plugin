@@ -1,11 +1,11 @@
 <idea-plugin xmlns:xi="http://www.w3.org/2001/XInclude">
     <extensions defaultExtensionNs="com.intellij">
-        <projectService serviceImplementation="com.atlassian.bitbucket.linky.blame.HgLineBlamer"/>
-
         <projectService serviceImplementation="com.atlassian.bitbucket.linky.repository.HgRevisionPushStatusReporter"/>
     </extensions>
 
     <extensions defaultExtensionNs="com.atlassian.bitbucket.linky">
+        <lineBlamer implementation="com.atlassian.bitbucket.linky.blame.HgLineBlamerProvider"/>
+        <repositoryExtensions implementation="com.atlassian.bitbucket.linky.repository.HgRepositoryExtensionsProvider"/>
         <repositoryPreferences implementation="com.atlassian.bitbucket.linky.preferences.HgRepositoryPreferences"/>
         <repositoriesTraverser implementation="com.atlassian.bitbucket.linky.repository.HgRepositoriesTraverser"/>
         <vcsRevisionResolver implementation="com.atlassian.bitbucket.linky.revision.HgRevisionResolver"/>

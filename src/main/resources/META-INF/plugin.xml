@@ -127,8 +127,6 @@ Authentication with Bitbucket Cloud is required. Linky will suggest to configure
         <projectService serviceInterface="com.atlassian.bitbucket.linky.BitbucketLinkyProvider"
                         serviceImplementation="com.atlassian.bitbucket.linky.DefaultBitbucketLinkyProvider"/>
 
-        <projectService serviceImplementation="com.atlassian.bitbucket.linky.repository.ProjectRepositoriesTraverser"/>
-
         <projectService serviceImplementation="com.atlassian.bitbucket.linky.preferences.RepositoryPreferencesState"/>
 
         <vcsAnnotationGutterActionProvider
@@ -164,12 +162,16 @@ Authentication with Bitbucket Cloud is required. Linky will suggest to configure
     </extensions>
 
     <extensionPoints>
+        <extensionPoint qualifiedName="com.atlassian.bitbucket.linky.lineBlamer"
+                        interface="com.atlassian.bitbucket.linky.blame.LineBlamerProvider"/>
+        <extensionPoint qualifiedName="com.atlassian.bitbucket.linky.repositoryExtensions"
+                        interface="com.atlassian.bitbucket.linky.repository.RepositoryExtensionsProvider"/>
+        <extensionPoint qualifiedName="com.atlassian.bitbucket.linky.repositoryPreferences"
+                        interface="com.atlassian.bitbucket.linky.preferences.RepositoryPreferences"/>
         <extensionPoint qualifiedName="com.atlassian.bitbucket.linky.repositoriesTraverser"
                         interface="com.atlassian.bitbucket.linky.repository.RepositoriesTraverser"/>
         <extensionPoint qualifiedName="com.atlassian.bitbucket.linky.vcsRevisionResolver"
                         interface="com.atlassian.bitbucket.linky.revision.VcsRevisionResolver"/>
-        <extensionPoint qualifiedName="com.atlassian.bitbucket.linky.repositoryPreferences"
-                        interface="com.atlassian.bitbucket.linky.preferences.RepositoryPreferences"/>
     </extensionPoints>
 
     <project-components>

@@ -8,8 +8,8 @@ import com.atlassian.bitbucket.linky.blame.LineBlamer
 import com.atlassian.bitbucket.linky.discovery.RemoteUrl
 import com.atlassian.bitbucket.linky.preferences.Preferences
 import com.atlassian.bitbucket.linky.preferences.preferences
-import com.atlassian.bitbucket.linky.selection.LinesSelection
 import com.atlassian.bitbucket.linky.rest.server.BitbucketServer
+import com.atlassian.bitbucket.linky.selection.LinesSelection
 import com.intellij.dvcs.repo.Repository
 import com.intellij.mock.MockVirtualFile
 import io.mockk.every
@@ -38,11 +38,11 @@ internal class ServerLinkyTest {
 
         val hosting = BitbucketServer(URI.create("http://example.com:1234/path/"))
         val serverRepo = BitbucketRepository.Server(
-                repository,
-                remoteUrl,
-                hosting,
-                "someProject",
-                "someSlug"
+            repository,
+            remoteUrl,
+            hosting,
+            "someProject",
+            "someSlug"
         )
         linky = ServerLinky(serverRepo)
 
@@ -107,7 +107,7 @@ internal class ServerLinkyTest {
 
         assertThat(maybePullRequestUri.isPresent).isTrue()
         assertThat(maybePullRequestUri.get())
-                .hasToString("http://example.com:1234/path/projects/someProject/repos/someSlug/pull-requests?create&sourceBranch=someBranch")
+            .hasToString("http://example.com:1234/path/projects/someProject/repos/someSlug/pull-requests?create&sourceBranch=someBranch")
     }
 
     @Test
@@ -120,7 +120,7 @@ internal class ServerLinkyTest {
 
         assertThat(maybePullRequestUri.isPresent).isTrue()
         assertThat(maybePullRequestUri.get())
-                .hasToString("http://example.com:1234/path/projects/someProject/repos/someSlug/pull-requests?create&sourceBranch=" + encodedBranch)
+            .hasToString("http://example.com:1234/path/projects/someProject/repos/someSlug/pull-requests?create&sourceBranch=" + encodedBranch)
     }
 
 }

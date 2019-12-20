@@ -6,9 +6,9 @@ import com.atlassian.bitbucket.linky.BitbucketRepository.Server
 import com.atlassian.bitbucket.linky.hosting.BitbucketCloudRegistry
 import com.atlassian.bitbucket.linky.hosting.BitbucketServerRegistry
 import com.atlassian.bitbucket.linky.preferences.preferences
-import com.atlassian.bitbucket.linky.repository.ProjectRepositoriesTraverser
 import com.atlassian.bitbucket.linky.repository.alwaysLinkToSelectedRemote
 import com.atlassian.bitbucket.linky.repository.getOrderedRemoteUrls
+import com.atlassian.bitbucket.linky.repository.traverseRepositories
 import com.google.common.util.concurrent.ThreadFactoryBuilder
 import com.intellij.dvcs.repo.Repository
 import com.intellij.openapi.components.ProjectComponent
@@ -40,8 +40,7 @@ class DefaultBitbucketRepositoriesService(
             .build()
     )
     private val discoveryTask: () -> Unit = {
-        val traverser = project.service<ProjectRepositoriesTraverser>()
-        traverser.traverseRepositories()
+        project.traverseRepositories()
             .forEach { RepositoryAnalyzer.analyzeRepository(it) }
     }
 

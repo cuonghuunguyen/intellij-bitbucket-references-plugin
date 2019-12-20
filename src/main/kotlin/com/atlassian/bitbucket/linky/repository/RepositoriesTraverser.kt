@@ -12,3 +12,8 @@ interface RepositoriesTraverser {
             ExtensionPointName.create<RepositoriesTraverser>("com.atlassian.bitbucket.linky.repositoriesTraverser")
     }
 }
+
+fun Project.traverseRepositories(): Collection<Repository> =
+    RepositoriesTraverser.EP_NAME.extensions
+        .map { it.traverseRepositories(this) }
+        .flatten()

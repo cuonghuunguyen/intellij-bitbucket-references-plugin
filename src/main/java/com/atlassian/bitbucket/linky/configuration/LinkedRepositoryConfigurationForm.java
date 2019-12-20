@@ -4,7 +4,7 @@ import com.atlassian.bitbucket.linky.BitbucketRepository;
 import com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesService;
 import com.atlassian.bitbucket.linky.discovery.RemoteUrl;
 import com.atlassian.bitbucket.linky.preferences.RepositoryPreferencesKt;
-import com.atlassian.bitbucket.linky.repository.RepositoriesKt;
+import com.atlassian.bitbucket.linky.repository.RepositoryExtensionsKt;
 import com.intellij.dvcs.repo.Repository;
 import com.intellij.ide.BrowserUtil;
 import com.intellij.openapi.options.Configurable;
@@ -139,7 +139,7 @@ public class LinkedRepositoryConfigurationForm implements Configurable {
         branchNameTextField.getEmptyText().setText("<default branch>");
         branchNameTextField.getDocument().addDocumentListener(new DocumentAdapter() {
             @Override
-            protected void textChanged(DocumentEvent documentEvent) {
+            protected void textChanged(@NotNull DocumentEvent documentEvent) {
                 String userInput = branchNameTextField.getText();
                 String oldBranchName = preferences.getProperty(pullRequestDefaultTargetBranchName, "");
                 if (!StringUtils.equals(userInput, oldBranchName)) {
@@ -163,14 +163,16 @@ public class LinkedRepositoryConfigurationForm implements Configurable {
             automaticSelectionEnabled();
         } else {
             BitbucketRepository bbRepo = (BitbucketRepository) bbReposComboBox.getSelectedItem();
-            preferences.setProperty(alwaysLinkToSelectedRemote, bbRepo.getRemoteUrl().serialize());
-            fixedBitbucketRepositoryEnabled(bbRepo);
+            if (bbRepo != null) {
+                preferences.setProperty(alwaysLinkToSelectedRemote, bbRepo.getRemoteUrl().serialize());
+                fixedBitbucketRepositoryEnabled(bbRepo);
+            }
         }
     }
 
     private void automaticSelectionEnabled() {
         Map<RemoteUrl, BitbucketRepository> bbRepos = bitbucketRepositoriesService.getBitbucketRepositories(repository);
-        RepositoriesKt.getOrderedRemoteUrls(repository).stream()
+        RepositoryExtensionsKt.getOrderedRemoteUrls(repository).stream()
                 .map(bbRepos::get)
                 .filter(Objects::nonNull)
                 .findFirst()

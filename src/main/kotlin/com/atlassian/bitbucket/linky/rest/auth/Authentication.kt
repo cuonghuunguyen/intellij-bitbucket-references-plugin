@@ -1,7 +1,6 @@
 package com.atlassian.bitbucket.linky.rest.auth
 
 import com.atlassian.bitbucket.linky.rest.auth.OAuthTokens.RefreshAndAccessTokens
-import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud
 
 
 sealed class Authentication {

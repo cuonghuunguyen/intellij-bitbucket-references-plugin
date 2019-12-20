@@ -14,7 +14,7 @@ class LinkyConfigurable : BoundConfigurable(message("preferences.display.name"))
     override fun createPanel(): DialogPanel =
         panel {
             titledRow(message("preferences.updates.title")) {
-                row(message("preferences.updates.channel.label")) {
+                titledRow(message("preferences.updates.channel.label")) {
                     comboBox(
                         model = EnumComboBoxModel(UpdateChannel::class.java),
                         getter = UpdateChannelSelector::getUpdateChannel,
