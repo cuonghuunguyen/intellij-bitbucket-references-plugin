@@ -10,80 +10,35 @@
 
 <h3><strong>Please note that Linky is not officially supported by Atlassian.</strong></h3>
 
-<p>Linky automatically detects repositories hosted on <strong>Bitbucket Cloud</strong> or <strong>Bitbucket Server</strong>. Both <strong>Git</strong> and <strong>Mercurial</strong> repositories are supported. <em>In most cases, no configuration is required.</em> However, if Linky can't detect your repository automatically, you can manually point it to the repository in the IDE settings.</p>
-<p>Linky uses <strong>Git integration</strong> and <strong>hg4idea</strong> plugins to integrate with Git and Mercurial, respectively. These plugins come with every JetBrains IDE, but you might need to enable them in order to use Bitbucket Linky actions. Both dependencies are optional though, so you can enable only one for the VCS you are using.</p>
+<p>Linky automatically detects repositories hosted on <strong>Bitbucket Cloud</strong> or <strong>Bitbucket Server</strong> and enables relevant actions in various places of the UI.</p>
 
-<h4>Copy the link / Open in the Browser</h4>
-<p>
-Copies or opens a link to the selected file or commit in Bitbucket. Provides an easy way to generate link to a specific place in the code or to navigate to your repository from the IDE.
-<h5>Shortcuts</h5>
 <ul>
-  <li>Copy link: <strong><tt>Ctrl+Shift+X,C</tt></strong> on Windows / <strong><tt>Cmd+Shift+X,C</tt></strong> on Mac</li>
-  <li>Open in Browser: <strong><tt>Ctrl+Shift+X,B</tt></strong> on Windows / <strong><tt>Cmd+Shift+X,B</tt></strong> on Mac</li>
+  <li><strong>Copy the link / Open in the Browser.</strong> Copies or opens a link to the selected lines, files or commit in Bitbucket.
+    <ul>
+      <li>Copy link: <strong><tt>Ctrl+Shift+X,C</tt></strong> on Windows / <strong><tt>Cmd+Shift+X,C</tt></strong> on Mac</li>
+      <li>Open in Browser: <strong><tt>Ctrl+Shift+X,B</tt></strong> on Windows / <strong><tt>Cmd+Shift+X,B</tt></strong> on Mac</li>
+    </ul>
+  </li>
+  <li><strong>Find related Pull Requests.</strong> Shows a list of all Pull Requests which include the selected commit.
+  <li><strong>Open Pull Request creation page in the Browser.</strong></li> Opens the Pull Request creation page in Bitbucket with pre-filled source and target branches.
+    <ul>
+      <li><strong><tt>Ctrl+Shift+X,P</tt></strong> on Windows / <strong><tt>Cmd+Shift+X,P</tt></strong> on Mac</li>
+    </ul>
+  </li>
+  <li><strong>Create a Snippet.</strong> Creates a snippet in Bitbucket Cloud from selected text or files.
+    <ul>
+      <li><strong><tt>Ctrl+Shift+X,S</tt></strong> on Windows / <strong><tt>Cmd+Shift+X,S</tt></strong> on Mac</li>
+    </ul>
+  </li>
 </ul>
-<h5>Places</h5>
-<ul>
-    <li>Files opened in the editor, including historical versions. Selected lines are included in the link</li>
-    <li>Editor tabs</li>
-    <li>Files in the Project tree tool window</li>
-    <li>Files in the commit details panel in the Version Control tool window</li>
-    <li>Files shown in the diff window</li>
-    <li>Commits in the annotation gutter</li>
-    <li>Commits in the VCS log shown in the Version Control tool window</li>
-    <li>Pull Requests in the Related Pull Requests tool window</li>
-</ul>
-<h5>Note</h5>
-Linky will show a warning if the link you created is pointing to a commit that has not been pushed yet.
-</p>
 
-<h4>Find related Pull Requests</h4>
-<p>
-Shows a list of all Pull Requests which include the selected commit.
-<h5>Places</h5>
-This action is available for Bitbucket Cloud repositories only.
-<ul>
-    <li>Commits in the annotation gutter</li>
-    <li>Commits in the VCS log shown in the Version Control tool window</li>
-</ul>
-<h5>Note</h5>
-Authentication with Bitbucket Cloud is required. Linky will suggest to configure OAuth when you trigger this action for the first time. OAuth refresh and access tokens will be saved in your IDE's preferred password storage.
-</p>
+<h3>Bitbucket Pipelines</h3>
+<p>Bitbucket Linky adds support for Bitbucket Pipelines configuration file <tt>bitbucket-pipelines.yml</tt> which includes auto-completion, navigation and validation.</p>
 
-<h4>Open Pull Request creation page in the Browser</h4>
-<p>
-Opens the Pull Request creation page in Bitbucket with pre-filled source and target branches. Source branch will be the branch your local repository is at, target branch will be either the default repository branch, or the branch you manually set for this repository in the Linky configuration.
-<h5>Shortcut</h5>
-<ul>
-    <li><strong><tt>Ctrl+Shift+X,P</tt></strong> on Windows / <strong><tt>Cmd+Shift+X,P</tt></strong> on Mac</li>
-</ul>
-<h5>Places</h5>
-<ul>
-    <li>Anywhere in the project via the shortcut if the project contains only one repository hosted on Bitbucket</li>
-    <li>Otherwise, only on current (non-historical) versions of the files in your repository, including editor tabs and Project tree</li>
-</ul>
-</p>
-
-<h4>Create a Snippet</h4>
-<p>
-Creates a Snippet on Bitbucket Cloud with selected files and/or lines within file.
-<h5>Shortcut</h5>
-<ul>
-    <li><strong><tt>Ctrl+Shift+X,S</tt></strong> on Windows / <strong><tt>Cmd+Shift+X,S</tt></strong> on Mac</li>
-</ul>
-<h5>Places</h5>
-<ul>
-    <li>Files opened in the editor, including historical versions. If some lines are selected, only they will be saved into the Snippet</li>
-    <li>Editor tabs</li>
-    <li>Files in the Project tree tool window</li>
-</ul>
-<h5>Note</h5>
-Authentication with Bitbucket Cloud is required. Linky will suggest to configure OAuth when you trigger this action for the first time. OAuth refresh and access tokens will be saved in your IDE's preferred password storage.
-</p>
-
-<h4>Usage stats</h4>
+<h3>Usage stats</h3>
 <p>Bitbucket Linky collects information about your usage of the features it provides and reports this information back to the author of the plugin via Amplitude. This information is used to get insights on how Linky is used so that it can be improved to provide better value in the future. This information is anonymous and doesn't contain any personal data.</p>
 
-<h4>Contributors</h4>
+<h3>Contributors</h3>
 <p>Huge thanks to <strong>Brent Plump</strong>, <strong>Zaki Salleh</strong> , <strong>Piotr Wilczyński</strong> and <strong>Gerry Tan</strong>!</p>
 ]]>
     </description>
