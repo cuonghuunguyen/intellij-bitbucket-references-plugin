@@ -47,7 +47,7 @@ val releaseChannel: String = System.getenv("BITBUCKET_DEPLOYMENT_ENVIRONMENT") ?
 val prodRelease = "production".equals(releaseChannel, ignoreCase = true)
 
 intellij {
-    version = "2019.2"
+    version = "2019.3"
     setPlugins("yaml", "sh", "git4idea", "hg4idea")
 }
 
