@@ -26,23 +26,25 @@ definitions:
       - gradle
     script:
       - gradle --console plain publishPlugin
+  deployPipeline: &deployPipeline
+    - <<: *build
+    - step:
+        <<: *deploy
+        name: Deploy nightly build
+        deployment: nightly
+        trigger: automatic
+    - step:
+        <<: *deploy
+        name: Deploy EAP build
+        deployment: eap
+    - step:
+        <<: *deploy
+        name: Deploy production build
+        deployment: production
 
 pipelines:
   default:
     - <<: *build
   branches:
-    master:
-      - <<: *build
-      - step:
-          <<: *deploy
-          name: Deploy nightly build
-          deployment: nightly
-          trigger: automatic
-      - step:
-          <<: *deploy
-          name: Deploy EAP build
-          deployment: eap
-      - step:
-          <<: *deploy
-          name: Deploy production build
-          deployment: production
+    master: *deployPipeline
+    2019.2: *deployPipeline

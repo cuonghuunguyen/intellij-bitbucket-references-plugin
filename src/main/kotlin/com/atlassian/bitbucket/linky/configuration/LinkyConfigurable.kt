@@ -1,7 +1,9 @@
 package com.atlassian.bitbucket.linky.configuration
 
+import com.atlassian.bitbucket.linky.LINKY_ISSUES_URL
 import com.atlassian.bitbucket.linky.LinkyBundle.message
 import com.atlassian.bitbucket.linky.configuration.UpdateChannel.*
+import com.intellij.ide.BrowserUtil
 import com.intellij.openapi.options.BoundConfigurable
 import com.intellij.openapi.ui.DialogPanel
 import com.intellij.ui.EnumComboBoxModel
@@ -19,7 +21,6 @@ class LinkyConfigurable : BoundConfigurable(message("preferences.display.name"))
                         model = EnumComboBoxModel(UpdateChannel::class.java),
                         getter = UpdateChannelSelector::getUpdateChannel,
                         setter = UpdateChannelSelector::setUpdateChannel,
-                        // TODO 2019.3+: use listCellRenderer { }
                         renderer = object : SimpleListCellRenderer<UpdateChannel>() {
                             override fun customize(
                                 list: JList<out UpdateChannel>,
@@ -37,6 +38,16 @@ class LinkyConfigurable : BoundConfigurable(message("preferences.display.name"))
                             }
                         }
                     )
+                }
+            }
+            titledRow(message("preferences.feedback.title")) {
+                noteRow(
+                    message(
+                        "preferences.feedback.text",
+                        "<a href=''>${message("preferences.feedback.link.text")}</a>"
+                    )
+                ) {
+                    BrowserUtil.browse(LINKY_ISSUES_URL)
                 }
             }
         }

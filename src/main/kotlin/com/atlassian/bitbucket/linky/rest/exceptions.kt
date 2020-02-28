@@ -3,6 +3,7 @@ package com.atlassian.bitbucket.linky.rest
 import com.atlassian.bitbucket.linky.logger
 import com.github.kittinunf.fuel.core.FuelError
 import com.github.kittinunf.fuel.core.HttpException
+import com.google.gson.JsonSyntaxException
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionException
 import javax.net.ssl.SSLException
@@ -54,7 +55,7 @@ fun FuelError.mapException(
                 }
             }
         is SSLException -> BitbucketRestException("SSL error", error)
-        is IllegalStateException -> MalformedResponseException()
+        is IllegalStateException, is JsonSyntaxException -> MalformedResponseException()
         else -> BitbucketRestException("Unrecognised Bitbucket client error", error)
     }
 
