@@ -97,7 +97,7 @@ class CachingLinkyActionContextProvider(private val project: Project) : LinkyAct
     private fun gatherFileActionContext(context: DataContext): LinkyFileActionContext? {
         val file = CommonDataKeys.VIRTUAL_FILE.getData(context) ?: return null
 
-        val filePath: FilePath?
+        val filePath: FilePath
         val repository: Repository?
         val fileRevision: String?
         if (file is VcsVirtualFile) {
@@ -115,7 +115,7 @@ class CachingLinkyActionContextProvider(private val project: Project) : LinkyAct
                 ?: repository?.let { it.currentRevision ?: it.currentBranchName }
         }
 
-        if (filePath == null || repository == null || fileRevision == null || !fileTrackedStatus(project, file)) {
+        if (repository == null || fileRevision == null || !fileTrackedStatus(project, file)) {
             return null
         }
 
@@ -196,7 +196,7 @@ class CachingLinkyActionContextProvider(private val project: Project) : LinkyAct
     }
 
     private fun repositoryForFile(filePath: FilePath) =
-        vcsRepositoryManager.getRepositoryForRoot(vcsManager.getVcsRootFor(filePath))
+        vcsRepositoryManager.getRepositoryForRootQuick(vcsManager.getVcsRootFor(filePath))
 
     private fun gatherRepositoryActionContext(): LinkyRepositoryActionContext? =
     // If there's only one recognized remote Bitbucket repository,
