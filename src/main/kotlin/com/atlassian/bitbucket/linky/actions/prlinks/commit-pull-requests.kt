@@ -22,7 +22,6 @@ import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.progress.ProgressIndicator
 import com.intellij.openapi.progress.Task
 import com.intellij.openapi.project.DumbAwareAction
-import com.intellij.openapi.project.Project
 import com.intellij.openapi.vcs.annotate.AnnotationGutterActionProvider
 import com.intellij.openapi.vcs.annotate.FileAnnotation
 import com.intellij.openapi.wm.ToolWindow
@@ -52,17 +51,18 @@ open class FindCommitRelatedPullRequestsAction : DumbAwareAction(
     override fun actionPerformed(event: AnActionEvent) {
         val (bitbucketRepository, revision) = getBitbucketRepositoryRevision(event) ?: return
         val project = bitbucketRepository.repository.project
+        val vcsToolWindow = ToolWindowManager.getInstance(project).getToolWindow(ToolWindowId.VCS) ?: return
 
         object : Task.Backgroundable(project, "Looking for related pull requests...") {
             override fun run(indicator: ProgressIndicator) {
                 getRelatedPullRequests(bitbucketRepository, revision)
                     .thenApply {
                         it?.let { list ->
-                            handleRelatedPullRequests(list, bitbucketRepository, revision)
+                            vcsToolWindow.handleRelatedPullRequests(list, revision)
                             logActionUsage("FindRelatedPullRequests", event.place, bitbucketRepository)
                         }
                     }
-                    .onBitbucketError { error -> handleError(error, bitbucketRepository, revision) }
+                    .onBitbucketError { error -> vcsToolWindow.handleError(error, bitbucketRepository, revision) }
                     .join()
             }
         }.queue()
@@ -91,21 +91,23 @@ open class FindCommitRelatedPullRequestsAction : DumbAwareAction(
             throw FetchRelatedPullRequestsException(e)
         }
 
-    private fun handleRelatedPullRequests(
+    private fun ToolWindow.handleRelatedPullRequests(
         pullRequests: List<RelatedPullRequest>,
-        repository: BitbucketRepository,
         revision: Revision
     ) {
         ApplicationManager.getApplication().invokeLater {
-            val prPanel = showRelatedPullRequestsToolWindow(repository.repository.project, revision)
+            val prPanel = showRelatedPullRequestsToolWindow(revision)
             prPanel.showPullRequests(pullRequests.sortedBy { it.id })
         }
     }
 
-    private fun handleError(error: BitbucketRestException, repository: BitbucketRepository, revision: Revision) {
-        val project = repository.repository.project
+    private fun ToolWindow.handleError(
+        error: BitbucketRestException,
+        repository: BitbucketRepository,
+        revision: Revision
+    ) {
         ApplicationManager.getApplication().invokeLater {
-            val prPanel = showRelatedPullRequestsToolWindow(project, revision)
+            val prPanel = showRelatedPullRequestsToolWindow(revision)
             when (error) {
                 is PullRequestLinksIndexingException -> prPanel.showPullRequestsAreBeingIndexed()
                 is PullRequestLinksNotEnabledException -> prPanel.showPullRequestsNeedToBeIndexed(
@@ -134,14 +136,13 @@ open class FindCommitRelatedPullRequestsAction : DumbAwareAction(
         }
     }
 
-    private fun showRelatedPullRequestsToolWindow(project: Project, revision: Revision): CommitPullRequestsPanel {
-        val vcsToolWindow = ToolWindowManager.getInstance(project).getToolWindow(ToolWindowId.VCS)
-        val (commitPullRequestsPanel, content) = vcsToolWindow.getOrCreatePullRequestsPanel(revision)
+    private fun ToolWindow.showRelatedPullRequestsToolWindow(revision: Revision): CommitPullRequestsPanel {
+        val (commitPullRequestsPanel, content) = getOrCreatePullRequestsPanel(revision)
 
         commitPullRequestsPanel.showLoading()
-        vcsToolWindow.contentManager.setSelectedContent(content, true)
-        if (vcsToolWindow.isActive.not()) {
-            vcsToolWindow.activate(null)
+        contentManager.setSelectedContent(content, true)
+        if (isActive.not()) {
+            activate(null)
         }
 
         return commitPullRequestsPanel

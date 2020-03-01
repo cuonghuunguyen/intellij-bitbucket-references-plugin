@@ -32,15 +32,17 @@ fun showLinkToLocalRevisionError(project: Project, repository: Repository) {
                     "#vcslog" -> {
                         val window = ToolWindowManager.getInstance(project)
                             .getToolWindow(ChangesViewContentManager.TOOLWINDOW_ID)
-                        val contentManager = window.contentManager
-                        for (content in contentManager.contents) {
-                            if (VcsLogContentProvider.TAB_NAME == content.displayName) {
-                                contentManager.setSelectedContent(content)
-                                break
+                        if (window != null) {
+                            val contentManager = window.contentManager
+                            for (content in contentManager.contents) {
+                                if (VcsLogContentProvider.TAB_NAME == content.displayName) {
+                                    contentManager.setSelectedContent(content)
+                                    break
+                                }
                             }
-                        }
-                        if (!window.isVisible) {
-                            window.activate(null, true)
+                            if (!window.isVisible) {
+                                window.activate(null, true)
+                            }
                         }
                     }
                 }
