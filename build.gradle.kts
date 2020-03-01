@@ -77,6 +77,10 @@ tasks {
 
         changeNotes(
             """
+            <h5>New</h5>
+            <ul>
+              <li>Skip repository cloning support for Bitbucket Pipelines</li>
+            </ul>
             <h5>Fixed</h5>
             <ul>
               <li>Repository properties in heterogeneous multi-module projects</li>
