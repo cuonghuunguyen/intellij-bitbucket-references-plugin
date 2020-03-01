@@ -132,6 +132,20 @@
               },
               "minItems": 1
             },
+            "clone": {
+              "type": "object",
+              "description": "Repository cloning properties",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "description": "Enables cloning of the repository before the step",
+                  "default": true
+                }
+              },
+              "required": [
+                "enabled"
+              ]
+            },
             "deployment": {
               "type": "string",
               "description": "Type of environment for the deployment step, used in the Deployments dashboard"
@@ -258,6 +272,11 @@
       "type": "object",
       "description": "Contains settings to clone the repository into a container",
       "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Enables cloning of the repository before every step in a pipeline",
+          "default": true
+        },
         "lfs": {
           "type": "boolean",
           "description": "Enables the download of LFS files in the clone (supported only for Git repositories)",
