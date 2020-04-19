@@ -103,6 +103,35 @@
       ],
       "default": "1x"
     },
+    "clone_properties": {
+      "type": "object",
+      "description": "Contains settings to clone the repository into a container",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Enables cloning of the repository before a step in a pipeline",
+          "default": true
+        },
+        "lfs": {
+          "type": "boolean",
+          "description": "Enables the download of LFS files in the clone (supported only for Git repositories)",
+          "default": false
+        },
+        "depth": {
+          "description": "Depth of Git clone (supported only for Git repositories)",
+          "oneOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "const": "full"
+            }
+          ],
+          "default": 50
+        }
+      }
+    },
     "step": {
       "type": "object",
       "properties": {
@@ -133,18 +162,7 @@
               "minItems": 1
             },
             "clone": {
-              "type": "object",
-              "description": "Repository cloning properties",
-              "properties": {
-                "enabled": {
-                  "type": "boolean",
-                  "description": "Enables cloning of the repository before the step",
-                  "default": true
-                }
-              },
-              "required": [
-                "enabled"
-              ]
+              "$ref": "#/definitions/clone_properties"
             },
             "deployment": {
               "type": "string",
@@ -269,33 +287,7 @@
   "type": "object",
   "properties": {
     "clone": {
-      "type": "object",
-      "description": "Contains settings to clone the repository into a container",
-      "properties": {
-        "enabled": {
-          "type": "boolean",
-          "description": "Enables cloning of the repository before every step in a pipeline",
-          "default": true
-        },
-        "lfs": {
-          "type": "boolean",
-          "description": "Enables the download of LFS files in the clone (supported only for Git repositories)",
-          "default": false
-        },
-        "depth": {
-          "description": "Depth of Git clones for all pipelines (supported only for Git repositories)",
-          "oneOf": [
-            {
-              "type": "number",
-              "exclusiveMinimum": 0
-            },
-            {
-              "const": "full"
-            }
-          ],
-          "default": 50
-        }
-      }
+      "$ref": "#/definitions/clone_properties"
     },
     "definitions": {
       "type": "object",

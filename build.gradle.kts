@@ -77,9 +77,9 @@ tasks {
 
         changeNotes(
             """
-            <h5>Fixed</h5>
+            <h5>New</h5>
             <ul>
-              <li>Performance issue when reading repository preferences</li>
+              <li>Support for more clone properties at the pipeline step level</li>
             </ul>
             """.trimIndent()
         )
