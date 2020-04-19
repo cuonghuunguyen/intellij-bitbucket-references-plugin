@@ -8,8 +8,10 @@ plugins {
     kotlin("jvm") version "1.3.61"
 }
 
+val intellijBuild = "2020.1"
+
 group = "com.atlassian.bitbucket.pipelines"
-version = "8.1"
+version = intellijBuild
 
 repositories {
     mavenCentral()
@@ -47,7 +49,7 @@ val releaseChannel: String = System.getenv("BITBUCKET_DEPLOYMENT_ENVIRONMENT") ?
 val prodRelease = "production".equals(releaseChannel, ignoreCase = true)
 
 intellij {
-    version = "2019.3"
+    version = intellijBuild
     setPlugins("yaml", "sh", "git4idea", "hg4idea")
 }
 
@@ -61,17 +63,15 @@ tasks {
 
     withType<PatchPluginXmlTask> {
         val buildNumber = System.getenv("BITBUCKET_BUILD_NUMBER") ?: "local"
-        val buildType = when(releaseChannel) {
+        val buildSuffix = when(releaseChannel) {
             "production" -> ""
             "eap" -> ".eap"
             else -> ".${releaseChannel.substring(0, 1)}"
         }
-        version("${project.version}.$buildNumber$buildType")
+        version("${project.version}.$buildNumber$buildSuffix")
 
-        if (prodRelease) {
-            untilBuild("193.*")
-        } else {
-            // Any non-production release is open-ended
+        // Only `master` non-production releases are open-ended
+        if (!prodRelease && System.getenv("BITBUCKET_BRANCH") == "master") {
             untilBuild(null)
         }
 

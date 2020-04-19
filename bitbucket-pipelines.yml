@@ -46,5 +46,5 @@ pipelines:
   default:
     - <<: *build
   branches:
+    20*: *deployPipeline
     master: *deployPipeline
-    2019.2: *deployPipeline
