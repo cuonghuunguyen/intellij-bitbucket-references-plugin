@@ -14,8 +14,7 @@
 
         <liveTemplateContext
                 implementation="com.atlassian.bitbucket.linky.pipelines.yaml.template.PipelinesListObjectContextType"/>
-        <defaultLiveTemplatesProvider
-                implementation="com.atlassian.bitbucket.linky.pipelines.yaml.template.PipelinesTemplatesProvider"/>
+        <defaultLiveTemplates file="/liveTemplates/BitbucketPipelines.xml"/>
 
         <localInspection language="yaml"
                          shortName="InvalidFileLocation"
