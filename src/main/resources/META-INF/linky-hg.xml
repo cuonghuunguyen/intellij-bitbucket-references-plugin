@@ -11,12 +11,10 @@
         <vcsRevisionResolver implementation="com.atlassian.bitbucket.linky.revision.HgRevisionResolver"/>
     </extensions>
 
-    <project-components>
-        <component>
-            <implementation-class>com.atlassian.bitbucket.linky.repository.HgRevisionPushStatusReporter
-            </implementation-class>
-        </component>
-    </project-components>
+    <projectListeners>
+        <listener class="com.atlassian.bitbucket.linky.repository.HgRevisionPushStatusReporter"
+                  topic="org.zmlx.hg4idea.HgUpdater"/>
+    </projectListeners>
 
     <xi:include href="pipelines-hg.xml" xpointer="xpointer(/idea-plugin/*)"/>
 </idea-plugin>
