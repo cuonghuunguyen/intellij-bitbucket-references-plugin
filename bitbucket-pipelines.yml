@@ -31,16 +31,16 @@ definitions:
     - step:
         <<: *deploy
         name: Deploy nightly build
-        deployment: nightly
+        deployment: nightly-201
         trigger: automatic
     - step:
         <<: *deploy
         name: Deploy EAP build
-        deployment: eap
+        deployment: eap-201
     - step:
         <<: *deploy
         name: Deploy production build
-        deployment: production
+        deployment: production-201
 
 pipelines:
   default:
