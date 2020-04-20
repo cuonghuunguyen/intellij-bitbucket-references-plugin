@@ -76,6 +76,9 @@
         <applicationService serviceInterface="com.atlassian.bitbucket.linky.revision.VcsRevisionResolver"
                             serviceImplementation="com.atlassian.bitbucket.linky.revision.DefaultVcsRevisionResolver"/>
 
+        <projectService serviceInterface="com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesService"
+                        serviceImplementation="com.atlassian.bitbucket.linky.discovery.DefaultBitbucketRepositoriesService"/>
+
         <projectService serviceInterface="com.atlassian.bitbucket.linky.actions.LinkyActionContextProvider"
                         serviceImplementation="com.atlassian.bitbucket.linky.actions.CachingLinkyActionContextProvider"/>
 
@@ -114,6 +117,9 @@
         <projectService
                 serviceInterface="com.atlassian.bitbucket.linky.rest.server.config.PersonalAccessTokenConfigurer"
                 serviceImplementation="com.atlassian.bitbucket.linky.rest.server.config.DefaultPersonalAccessTokenConfigurer"/>
+
+        <backgroundPostStartupActivity
+                implementation="com.atlassian.bitbucket.linky.discovery.DiscoveryStartupActivity"/>
     </extensions>
 
     <extensionPoints>
@@ -129,13 +135,11 @@
                         interface="com.atlassian.bitbucket.linky.revision.VcsRevisionResolver"/>
     </extensionPoints>
 
-    <project-components>
-        <component>
-            <interface-class>com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesService</interface-class>
-            <implementation-class>com.atlassian.bitbucket.linky.discovery.DefaultBitbucketRepositoriesService
-            </implementation-class>
-        </component>
-    </project-components>
+    <projectListeners>
+        <listener class="com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesMappingListener"
+                  topic="com.intellij.dvcs.repo.VcsRepositoryMappingListener"/>
+    </projectListeners>
+
     <actions>
         <action id="Bitbucket.CopyFileUrlInBitbucket"
                 class="com.atlassian.bitbucket.linky.actions.link.CopyFileUrlInBitbucketAction">

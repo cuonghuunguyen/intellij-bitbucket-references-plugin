@@ -8,18 +8,9 @@ import com.atlassian.bitbucket.linky.hosting.BitbucketServerRegistry
 import com.atlassian.bitbucket.linky.preferences.preferences
 import com.atlassian.bitbucket.linky.repository.alwaysLinkToSelectedRemote
 import com.atlassian.bitbucket.linky.repository.getOrderedRemoteUrls
-import com.atlassian.bitbucket.linky.repository.traverseRepositories
-import com.google.common.util.concurrent.ThreadFactoryBuilder
 import com.intellij.dvcs.repo.Repository
-import com.intellij.dvcs.repo.VcsRepositoryManager
-import com.intellij.dvcs.repo.VcsRepositoryMappingListener
-import com.intellij.openapi.components.ProjectComponent
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
-import java.time.Duration
-import java.util.concurrent.Executors
-import java.util.concurrent.ScheduledFuture
-import java.util.concurrent.TimeUnit
 
 interface BitbucketRepositoriesService {
     fun getBitbucketRepositories(repository: Repository): Map<RemoteUrl, BitbucketRepository>
@@ -28,28 +19,7 @@ interface BitbucketRepositoriesService {
     fun configurationChanged()
 }
 
-class DefaultBitbucketRepositoriesService(
-    private val project: Project
-) : ProjectComponent, BitbucketRepositoriesService, VcsRepositoryMappingListener {
-
-    private val discoveryDelay = Duration.ofMinutes(10)
-    private val discoveryExecutor = Executors.newSingleThreadScheduledExecutor(
-        ThreadFactoryBuilder()
-            .setNameFormat("bitbucket-reference-plugin-remote-discoverer-%d")
-            .setDaemon(true)
-            .build()
-    )
-    private val discoveryTask: () -> Unit = {
-        project.traverseRepositories()
-            .forEach { RepositoryAnalyzer.analyzeRepository(it) }
-    }
-
-    private var discoveryTaskFuture: ScheduledFuture<*>? = null
-
-    override fun initComponent() {
-        project.messageBus.connect()
-            .subscribe(VcsRepositoryManager.VCS_REPOSITORY_MAPPING_UPDATED, this)
-    }
+class DefaultBitbucketRepositoriesService(private val project: Project) : BitbucketRepositoriesService {
 
     override fun getBitbucketRepositories(repository: Repository): Map<RemoteUrl, BitbucketRepository> =
         repository.remoteUrlCandidates()
@@ -62,14 +32,7 @@ class DefaultBitbucketRepositoriesService(
             .firstOrNull()
 
     override fun configurationChanged() {
-        discoveryTaskFuture?.cancel(true)
-        discoveryTaskFuture = discoveryExecutor.scheduleAtFixedRate(
-            discoveryTask, 0, discoveryDelay.toMinutes(), TimeUnit.MINUTES
-        )
-    }
-
-    override fun mappingChanged() {
-        configurationChanged()
+        project.discoverRepositories()
     }
 
     private fun getBitbucketRepository(repository: Repository, remoteUrl: RemoteUrl): BitbucketRepository? {
