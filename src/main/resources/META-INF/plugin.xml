@@ -47,13 +47,6 @@
     <depends optional="true" config-file="linky-git.xml">Git4Idea</depends>
     <depends optional="true" config-file="linky-hg.xml">hg4idea</depends>
 
-    <application-components>
-        <component>
-            <implementation-class>com.atlassian.bitbucket.linky.stats.LinkyAnalyticsService</implementation-class>
-        </component>
-        <!-- Add your application components here -->
-    </application-components>
-
     <extensions defaultExtensionNs="com.intellij">
         <applicationService serviceInterface="com.atlassian.bitbucket.linky.hosting.BitbucketCloudRegistry"
                             serviceImplementation="com.atlassian.bitbucket.linky.hosting.DefaultBitbucketCloudRegistry"/>
@@ -120,6 +113,8 @@
 
         <backgroundPostStartupActivity
                 implementation="com.atlassian.bitbucket.linky.discovery.DiscoveryStartupActivity"/>
+        <backgroundPostStartupActivity
+                implementation="com.atlassian.bitbucket.linky.stats.LinkyAnalyticsStartupActivity"/>
     </extensions>
 
     <extensionPoints>

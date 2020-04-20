@@ -11,7 +11,7 @@ import com.intellij.openapi.startup.StartupActivity
 import com.intellij.openapi.util.text.StringUtil
 import org.jdom.Element
 
-class RepositoryPropertiesMigration : StartupActivity {
+class RepositoryPropertiesMigration : StartupActivity.Background {
 
     override fun runActivity(project: Project) {
         val legacyProperties = project.service<RepositoryPreferencesState>().properties

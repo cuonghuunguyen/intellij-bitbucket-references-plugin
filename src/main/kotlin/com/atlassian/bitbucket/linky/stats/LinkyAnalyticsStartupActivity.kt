@@ -5,42 +5,45 @@ import com.atlassian.bitbucket.linky.logger
 import com.atlassian.bitbucket.linky.utils.getString
 import com.intellij.openapi.application.ApplicationInfo
 import com.intellij.openapi.application.ApplicationNamesInfo
-import com.intellij.openapi.components.*
+import com.intellij.openapi.components.PersistentStateComponent
+import com.intellij.openapi.components.State
+import com.intellij.openapi.components.Storage
+import com.intellij.openapi.components.service
+import com.intellij.openapi.project.Project
+import com.intellij.openapi.startup.StartupActivity
 import com.intellij.openapi.util.SystemInfo
+import com.intellij.util.concurrency.AppExecutorUtil
 import org.jdom.Element
 import java.time.Duration
 import java.time.Instant
 import java.util.*
-import kotlin.concurrent.fixedRateTimer
+import java.util.concurrent.TimeUnit
 
 private val log = logger()
 
-// Slightly delay analytics after busy IDE startup time
-private val REPORT_ANALYTICS_DELAY = Duration.ofMinutes(1)
-// Stats are saved locally together with all configuration options,
-// so there's no need to report them frequently
-private val REPORT_ANALYTICS_PERIOD = Duration.ofHours(1)
+class LinkyAnalyticsStartupActivity : StartupActivity.Background {
 
-class LinkyAnalyticsService(private val amplitudeClient: AmplitudeClient) : BaseComponent {
-
-    override fun getComponentName(): String = "BitbucketLinkyAnalytics"
-
-    override fun initComponent() {
-        fixedRateTimer(
-            "analyticsSender",
-            true,
-            REPORT_ANALYTICS_DELAY.toMillis(),
-            REPORT_ANALYTICS_PERIOD.toMillis()
-        ) {
-            reportInstalled()
-            reportEvents()
-        }
+    override fun runActivity(project: Project) {
+        AppExecutorUtil.getAppScheduledExecutorService()
+            .scheduleWithFixedDelay(
+                {
+                    reportInstalled()
+                    reportEvents()
+                },
+                // Slightly delay analytics after busy IDE startup time
+                Duration.ofMinutes(1).toMinutes(),
+                // Stats are saved locally together with all configuration options,
+                // so there's no need to report them frequently
+                Duration.ofHours(1).toMinutes(),
+                TimeUnit.MINUTES
+            )
     }
 
     private fun reportInstalled() {
         val instance = service<LinkyInstanceState>()
         if (linkyVersion != instance.versionReported) {
             val installedEvent = createEvent("InstalledVersion")
+            val amplitudeClient = service<AmplitudeClient>()
             amplitudeClient.sendEvents(listOf(installedEvent))
                 .thenAccept { instance.versionReported = linkyVersion }
                 .whenComplete { _, error ->
@@ -58,6 +61,7 @@ class LinkyAnalyticsService(private val amplitudeClient: AmplitudeClient) : Base
                 val amplitudeEvents = eventsChunk.map {
                     createEvent(it.event, it.timestamp, eventProperties = it.attributes + mapOf("place" to it.place))
                 }
+                val amplitudeClient = service<AmplitudeClient>()
                 amplitudeClient.sendEvents(amplitudeEvents)
                     .thenAccept { statsService.removeEvents(eventsChunk) }
                     .whenComplete { _, error ->
