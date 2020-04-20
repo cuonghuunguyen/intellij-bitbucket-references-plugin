@@ -4,8 +4,8 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 
 plugins {
-    id("org.jetbrains.intellij") version "0.4.16"
-    kotlin("jvm") version "1.3.61"
+    id("org.jetbrains.intellij") version "0.4.18"
+    kotlin("jvm") version "1.3.72"
 }
 
 val intellijBuild = "2020.1"
@@ -20,8 +20,8 @@ repositories {
 dependencies {
     implementation(kotlin("stdlib-jdk8"))
 
-    val commonmarkVersion = "0.13.0"
-    val fuelVersion = "2.2.1"
+    val commonmarkVersion = "0.14.0"
+    val fuelVersion = "2.2.2"
     val nanoHttpdVersion = "2.3.1"
     val urlBuilderVersion = "2.0.9"
 
@@ -31,9 +31,9 @@ dependencies {
     implementation("com.github.kittinunf.fuel", "fuel-gson", fuelVersion)
     implementation("io.mikael", "urlbuilder", urlBuilderVersion)
 
-    val assertkVersion = "0.19"
+    val assertkVersion = "0.22"
     val jsonassertVersion = "1.5.0"
-    val junitVersion = "5.5.1"
+    val junitVersion = "5.6.2"
     val mockkVersion = "1.9.3"
 
     testImplementation("io.mockk", "mockk", mockkVersion)
