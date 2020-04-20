@@ -3,7 +3,9 @@ package com.atlassian.bitbucket.linky.preferences
 import com.atlassian.bitbucket.linky.logger
 import com.google.common.cache.CacheBuilder
 import com.intellij.dvcs.repo.Repository
+import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.progress.ProgressIndicator
+import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.progress.Task
 import git4idea.commands.Git
 import git4idea.repo.GitRepository
@@ -30,14 +32,29 @@ class GitRepositoryPreferences : RepositoryPreferences {
 
 private val log = logger()
 
+private typealias PropertiesMap = MutableMap<String, String>
+
 private class GitConfigHolder(repository: GitRepository) {
     private val prefix = "bitbucket-linky."
     private val properties: MutableMap<String, String>
 
     init {
+        properties = if (ApplicationManager.getApplication().isDispatchThread) {
+            ProgressManager.getInstance().runProcessWithProgressSynchronously<PropertiesMap, Exception>(
+                { loadProperties(repository) },
+                "Loading repository properties...",
+                false,
+                repository.project
+            )
+        } else {
+            loadProperties(repository)
+        }
+    }
+
+    private fun loadProperties(repository: GitRepository): MutableMap<String, String> {
         val result = Git.getInstance().config(repository, "--local", "--list")
-        if (result.success()) {
-            properties = result.output
+        return if (result.success()) {
+            result.output
                 .filter { it.startsWith(prefix) }
                 .map { it.removePrefix(prefix) }
                 .mapNotNull { it.parseKeyValue() }

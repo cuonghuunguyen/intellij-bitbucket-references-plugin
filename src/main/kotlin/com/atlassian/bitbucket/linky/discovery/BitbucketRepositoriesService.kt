@@ -11,11 +11,11 @@ import com.atlassian.bitbucket.linky.repository.getOrderedRemoteUrls
 import com.atlassian.bitbucket.linky.repository.traverseRepositories
 import com.google.common.util.concurrent.ThreadFactoryBuilder
 import com.intellij.dvcs.repo.Repository
+import com.intellij.dvcs.repo.VcsRepositoryManager
+import com.intellij.dvcs.repo.VcsRepositoryMappingListener
 import com.intellij.openapi.components.ProjectComponent
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.vcs.ProjectLevelVcsManager
-import com.intellij.openapi.vcs.VcsListener
 import java.time.Duration
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledFuture
@@ -30,7 +30,7 @@ interface BitbucketRepositoriesService {
 
 class DefaultBitbucketRepositoriesService(
     private val project: Project
-) : ProjectComponent, BitbucketRepositoriesService, VcsListener {
+) : ProjectComponent, BitbucketRepositoriesService, VcsRepositoryMappingListener {
 
     private val discoveryDelay = Duration.ofMinutes(10)
     private val discoveryExecutor = Executors.newSingleThreadScheduledExecutor(
@@ -48,7 +48,7 @@ class DefaultBitbucketRepositoriesService(
 
     override fun initComponent() {
         project.messageBus.connect()
-            .subscribe(ProjectLevelVcsManager.VCS_CONFIGURATION_CHANGED, this)
+            .subscribe(VcsRepositoryManager.VCS_REPOSITORY_MAPPING_UPDATED, this)
     }
 
     override fun getBitbucketRepositories(repository: Repository): Map<RemoteUrl, BitbucketRepository> =
@@ -68,7 +68,7 @@ class DefaultBitbucketRepositoriesService(
         )
     }
 
-    override fun directoryMappingChanged() {
+    override fun mappingChanged() {
         configurationChanged()
     }
 
