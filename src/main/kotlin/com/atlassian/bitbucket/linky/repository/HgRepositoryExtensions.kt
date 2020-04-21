@@ -1,6 +1,5 @@
 package com.atlassian.bitbucket.linky.repository
 
-import com.atlassian.bitbucket.linky.Revision
 import com.atlassian.bitbucket.linky.discovery.RemoteUrl
 import com.intellij.dvcs.repo.Repository
 import org.zmlx.hg4idea.repo.HgRepository
@@ -25,9 +24,4 @@ private class HgRepositoryExtensions(private val repository: HgRepository) : Rep
             .paths
             .distinct()
             .mapNotNull { HgRemoteUrlParser.parseRemoteUrl(it) }
-
-    override fun hasRevisionBeenPushed(revision: Revision): Boolean =
-        repository.project
-            .getComponent(HgRevisionPushStatusReporter::class.java)
-            .hasRevisionBeenPushed(repository, revision)
 }

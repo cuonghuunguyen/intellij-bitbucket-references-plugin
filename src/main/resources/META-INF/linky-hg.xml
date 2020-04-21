@@ -1,8 +1,4 @@
 <idea-plugin xmlns:xi="http://www.w3.org/2001/XInclude">
-    <extensions defaultExtensionNs="com.intellij">
-        <projectService serviceImplementation="com.atlassian.bitbucket.linky.repository.HgRevisionPushStatusReporter"/>
-    </extensions>
-
     <extensions defaultExtensionNs="com.atlassian.bitbucket.linky">
         <lineBlamer implementation="com.atlassian.bitbucket.linky.blame.HgLineBlamerProvider"/>
         <repositoryExtensions implementation="com.atlassian.bitbucket.linky.repository.HgRepositoryExtensionsProvider"/>
@@ -12,7 +8,7 @@
     </extensions>
 
     <projectListeners>
-        <listener class="com.atlassian.bitbucket.linky.repository.HgRevisionPushStatusReporter"
+        <listener class="com.atlassian.bitbucket.linky.repository.HgRevisionPushStatusListener"
                   topic="org.zmlx.hg4idea.HgUpdater"/>
     </projectListeners>
 

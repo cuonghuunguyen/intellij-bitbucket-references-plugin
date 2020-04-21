@@ -1,6 +1,5 @@
 package com.atlassian.bitbucket.linky.repository
 
-import com.atlassian.bitbucket.linky.Revision
 import com.atlassian.bitbucket.linky.discovery.RemoteUrl
 import com.intellij.dvcs.repo.Repository
 import git4idea.GitUtil
@@ -27,11 +26,6 @@ private class GitRepositoryExtensions(private val repository: GitRepository) : R
             .flatMap { it.pushUrls }
             .distinct()
             .mapNotNull { GitRemoteUrlParser.parseRemoteUrl(it) }
-
-    override fun hasRevisionBeenPushed(revision: Revision): Boolean =
-        repository.project
-            .getComponent(GitRevisionPushStatusReporter::class.java)
-            .hasRevisionBeenPushed(repository, revision)
 
     private fun getMainRemote(): GitRemote? {
         val trackInfo = GitUtil.getTrackInfoForCurrentBranch(repository)

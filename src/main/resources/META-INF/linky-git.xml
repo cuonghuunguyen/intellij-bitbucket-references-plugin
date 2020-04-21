@@ -1,8 +1,4 @@
 <idea-plugin xmlns:xi="http://www.w3.org/2001/XInclude">
-    <extensions defaultExtensionNs="com.intellij">
-        <projectService serviceImplementation="com.atlassian.bitbucket.linky.repository.GitRevisionPushStatusReporter"/>
-    </extensions>
-
     <extensions defaultExtensionNs="com.atlassian.bitbucket.linky">
         <lineBlamer implementation="com.atlassian.bitbucket.linky.blame.GitLineBlamerProvider"/>
         <repositoryExtensions
@@ -13,7 +9,7 @@
     </extensions>
 
     <projectListeners>
-        <listener class="com.atlassian.bitbucket.linky.repository.GitRevisionPushStatusReporter"
+        <listener class="com.atlassian.bitbucket.linky.repository.GitRevisionPushStatusListener"
                   topic="git4idea.repo.GitRepositoryChangeListener"/>
     </projectListeners>
 

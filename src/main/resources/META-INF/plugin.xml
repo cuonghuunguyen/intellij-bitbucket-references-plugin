@@ -80,6 +80,8 @@
 
         <projectService serviceImplementation="com.atlassian.bitbucket.linky.preferences.RepositoryPreferencesState"/>
 
+        <projectService serviceImplementation="com.atlassian.bitbucket.linky.repository.RevisionPushStatusService"/>
+
         <vcsAnnotationGutterActionProvider
                 implementation="com.atlassian.bitbucket.linky.actions.link.CopyCommitLinkGutterActionProvider"/>
         <vcsAnnotationGutterActionProvider

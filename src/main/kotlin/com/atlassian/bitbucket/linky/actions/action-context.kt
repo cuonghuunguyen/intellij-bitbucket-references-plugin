@@ -22,7 +22,6 @@ import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.vcs.log.VcsLogDataKeys
 import com.intellij.vcsUtil.VcsUtil
 
-
 private val log = logger()
 
 sealed class LinkyActionContext {
@@ -33,7 +32,7 @@ sealed class LinkyActionContext {
 data class LinkyFileActionContext(val linkyFile: LinkyFile) : LinkyActionContext() {
     val project = linkyFile.repository.project
     override fun getBitbucketRepository() =
-        project.getComponent(BitbucketRepositoriesService::class.java).getBitbucketRepository(linkyFile.repository)
+        project.service<BitbucketRepositoriesService>().getBitbucketRepository(linkyFile.repository)
 
     override fun getLinky() =
         linkyFile.repository.project.service<BitbucketLinkyProvider>().getBitbucketLinky(linkyFile.repository)
@@ -45,7 +44,7 @@ data class LinkyCommitActionContext(
 ) : LinkyActionContext() {
     val project = repository.project
     override fun getBitbucketRepository() =
-        project.getComponent(BitbucketRepositoriesService::class.java).getBitbucketRepository(repository)
+        project.service<BitbucketRepositoriesService>().getBitbucketRepository(repository)
 
     override fun getLinky() = repository.project.service<BitbucketLinkyProvider>().getBitbucketLinky(repository)
 }
@@ -53,7 +52,7 @@ data class LinkyCommitActionContext(
 data class LinkyRepositoryActionContext(val repository: Repository) : LinkyActionContext() {
     val project = repository.project
     override fun getBitbucketRepository() =
-        project.getComponent(BitbucketRepositoriesService::class.java).getBitbucketRepository(repository)
+        project.service<BitbucketRepositoriesService>().getBitbucketRepository(repository)
 
     override fun getLinky() = project.service<BitbucketLinkyProvider>().getBitbucketLinky(repository)
 }
@@ -68,10 +67,6 @@ interface LinkyActionContextProvider {
 }
 
 class CachingLinkyActionContextProvider(private val project: Project) : LinkyActionContextProvider {
-    private val vcsManager = ProjectLevelVcsManager.getInstance(project)
-    private val vcsRepositoryManager = VcsRepositoryManager.getInstance(project)
-    private val bitbucketRepositoriesService = project.getComponent(BitbucketRepositoriesService::class.java)
-
     override fun getLinkyActionContext(event: AnActionEvent): LinkyActionContext {
         val context = event.dataContext
         val contextProject = CommonDataKeys.PROJECT.getData(context) ?: return EmptyLinkyActionContext
@@ -196,13 +191,18 @@ class CachingLinkyActionContextProvider(private val project: Project) : LinkyAct
     }
 
     private fun repositoryForFile(filePath: FilePath) =
-        vcsRepositoryManager.getRepositoryForRootQuick(vcsManager.getVcsRootFor(filePath))
+        VcsRepositoryManager.getInstance(project).getRepositoryForRootQuick(
+            project.service<ProjectLevelVcsManager>().getVcsRootFor(filePath)
+        )
 
     private fun gatherRepositoryActionContext(): LinkyRepositoryActionContext? =
     // If there's only one recognized remote Bitbucket repository,
         // it is considered as a context for Linky actions
-        vcsRepositoryManager.repositories
-            .flatMap { repo -> bitbucketRepositoriesService.getBitbucketRepositories(repo).values }
+        VcsRepositoryManager.getInstance(project)
+            .repositories
+            .flatMap { repo ->
+                project.service<BitbucketRepositoriesService>().getBitbucketRepositories(repo).values
+            }
             .distinct()
             .singleOrNull()
             ?.let { bbRepo -> LinkyRepositoryActionContext(bbRepo.repository) }
