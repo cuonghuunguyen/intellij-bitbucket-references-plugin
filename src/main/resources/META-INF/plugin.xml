@@ -117,6 +117,9 @@
                 implementation="com.atlassian.bitbucket.linky.discovery.DiscoveryStartupActivity"/>
         <backgroundPostStartupActivity
                 implementation="com.atlassian.bitbucket.linky.stats.LinkyAnalyticsStartupActivity"/>
+
+        <registryKey key="bitbucket.linky.pipelines.tool.window.enabled" defaultValue="false" restartRequired="false"
+                     description="Toggles Bitbucket Pipelines tool window (experimental). Reopen project required if changed."/>
     </extensions>
 
     <extensionPoints>
@@ -132,6 +135,10 @@
                         interface="com.atlassian.bitbucket.linky.revision.VcsRevisionResolver"/>
     </extensionPoints>
 
+    <applicationListeners>
+        <listener class="com.atlassian.bitbucket.linky.pipelines.ui.BitbucketCloudRepositoryPresenceMonitor"
+                  topic="com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesDiscoveryListener"/>
+    </applicationListeners>
     <projectListeners>
         <listener class="com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesMappingListener"
                   topic="com.intellij.dvcs.repo.VcsRepositoryMappingListener"/>
