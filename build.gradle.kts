@@ -4,11 +4,11 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 
 plugins {
-    id("org.jetbrains.intellij") version "0.4.18"
+    id("org.jetbrains.intellij") version "0.4.21"
     kotlin("jvm") version "1.3.72"
 }
 
-val intellijBuild = "2020.1"
+val intellijBuild = "2020.2"
 
 group = "com.atlassian.bitbucket.pipelines"
 version = intellijBuild
@@ -49,7 +49,7 @@ val releaseChannel = System.getenv("BITBUCKET_DEPLOYMENT_ENVIRONMENT")?.substrin
 val prodRelease = "production".equals(releaseChannel, ignoreCase = true)
 
 intellij {
-    version = intellijBuild
+    version = "LATEST-EAP-SNAPSHOT"
     setPlugins("yaml", "sh", "git4idea", "hg4idea")
 }
 
