@@ -21,13 +21,10 @@ class GitLineBlamerProvider : LineBlamerProvider {
 }
 
 private object GitLineBlamer : LineBlamer {
-
-    private val git by lazy { service<Git>() }
-
     override fun blameLine(linkyFile: LinkyFile, lineNumber: Int): Pair<RelativePath, Int>? {
         val blameCommand = createBlameCommand(linkyFile, lineNumber)
         log.debug("Running command '$this'")
-        val result = git.runCommand(blameCommand)
+        val result = Git.getInstance().runCommand(blameCommand)
 
         return if (result.success()) {
             parseReferenceFromBlameOutput(result.outputAsJoinedString)

@@ -30,7 +30,7 @@ class HgRevisionPushStatusListener : HgUpdater {
                 ?.map { it.removePrefix(revisionPrefix) }
                 ?.toSet()
                 ?: emptySet()
-            service<RevisionPushStatusService>().registerOutgoingRevisions(repoRoot, outgoingRevisions)
+            project.service<RevisionPushStatusService>().registerOutgoingRevisions(repoRoot, outgoingRevisions)
         })
     }
 }

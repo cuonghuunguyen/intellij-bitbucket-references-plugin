@@ -9,12 +9,13 @@ import git4idea.repo.GitRepositoryChangeListener
 
 class GitRevisionPushStatusListener : GitRepositoryChangeListener {
     override fun repositoryChanged(repository: GitRepository) {
-        val lineHandler = GitLineHandler(repository.project, repository.root, GitCommand.LOG).apply {
+        val project = repository.project
+        val lineHandler = GitLineHandler(project, repository.root, GitCommand.LOG).apply {
             addParameters("--branches", "--not", "--remotes", "--pretty=format:%H")
         }
-        val result = service<Git>().runCommand(lineHandler)
+        val result = Git.getInstance().runCommand(lineHandler)
         if (result.success()) {
-            service<RevisionPushStatusService>()
+            project.service<RevisionPushStatusService>()
                 .registerOutgoingRevisions(repository.root, result.output.toSet())
         }
     }
