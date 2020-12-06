@@ -122,8 +122,7 @@ public class LinkConfigurationForm implements Configurable {
         int projectsIndex = pathSegments.lastIndexOf("projects");
         int reposIndex = pathSegments.lastIndexOf("repos");
         if (reposIndex == projectsIndex + 2) {
-            // TODO verify this
-            URI baseUrl = repoUrl.resolve("/" + String.join("/", pathSegments.subList(0, projectsIndex)) + "/");
+            URI baseUrl = repoUrl.resolve(String.join("/", pathSegments.subList(0, projectsIndex)) + "/");
             return Optional.of(new BitbucketServer(baseUrl));
         } else {
             return Optional.empty();
