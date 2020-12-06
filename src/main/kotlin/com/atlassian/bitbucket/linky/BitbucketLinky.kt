@@ -7,7 +7,7 @@ import com.atlassian.bitbucket.linky.selection.compileStringReference
 import io.mikael.urlbuilder.UrlBuilder
 import io.mikael.urlbuilder.util.UrlParameterMultimap
 import java.net.URI
-import java.util.*
+import java.util.Optional
 import kotlin.math.min
 
 typealias Revision = String
@@ -69,9 +69,10 @@ class CloudLinky(private val cloud: BitbucketRepository.Cloud) : BitbucketLinky 
 
     override fun getCommitViewUri(commitReference: Revision, linkyFile: LinkyFile, lineNumber: Int): URI =
         UrlBuilder.fromUri(cloud.baseUri.resolve("commits/$commitReference"))
-            .withFragment(linkyFile.blameLine(lineNumber)?.let { (file, line) ->
-                "L${file}T$line"
-            })
+            .withFragment(
+                linkyFile.blameLine(lineNumber)
+                    ?.let { (file, line) -> "L${file}T$line" }
+            )
             .toUri()
 
     override fun getSourceViewUri(): URI = cloud.baseUri.resolve(sourceViewRelativePath)
@@ -121,6 +122,13 @@ class ServerLinky(private val server: BitbucketRepository.Server) : BitbucketLin
     override fun getSourceViewUri(linkyFile: LinkyFile, linesSelections: List<LinesSelection>): URI =
         UrlBuilder.fromUri(server.baseUri.resolve("$sourceViewRelativePath/${linkyFile.relativePath}"))
             .addParameter("at", linkyFile.revision)
+            .run {
+                if (linesSelections.isNotEmpty() &&
+                    linkyFile.virtualFile.extension in listOf("md", "mkd", "mkdn", "mdown", "markdown")
+                ) {
+                    addParameter("useDefaultHandler", "true")
+                } else this
+            }
             .withFragment(linesSelections.compileStringReference("", ",", "-", ""))
             .toUri()
 

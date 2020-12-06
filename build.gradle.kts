@@ -43,6 +43,7 @@ dependencies {
     }
     testImplementation("org.junit.jupiter", "junit-jupiter-api", junitVersion)
     testRuntimeOnly("org.junit.jupiter", "junit-jupiter-engine", junitVersion)
+    testRuntimeOnly("org.junit.jupiter", "junit-jupiter-params", junitVersion)
 }
 
 val releaseChannel = System.getenv("BITBUCKET_DEPLOYMENT_ENVIRONMENT")?.substringBefore('-') ?: "local"
