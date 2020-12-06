@@ -2,7 +2,13 @@ package com.atlassian.bitbucket.linky.actions.link
 
 import com.atlassian.bitbucket.linky.BitbucketRepository
 import com.atlassian.bitbucket.linky.LinkyFile
-import com.atlassian.bitbucket.linky.actions.*
+import com.atlassian.bitbucket.linky.actions.Link
+import com.atlassian.bitbucket.linky.actions.LinkyFileActionContext
+import com.atlassian.bitbucket.linky.actions.copyToClipboard
+import com.atlassian.bitbucket.linky.actions.linkyActionContext
+import com.atlassian.bitbucket.linky.actions.logActionUsage
+import com.atlassian.bitbucket.linky.actions.openUriInBrowser
+import com.atlassian.bitbucket.linky.actions.showLinkToLocalRevisionError
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.FileCopyUrl
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.FileOpen
 import com.atlassian.bitbucket.linky.repository.hasRevisionBeenPushed
@@ -15,6 +21,7 @@ import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
 import org.apache.commons.lang.StringEscapeUtils.escapeHtml
 import javax.swing.Icon
+import kotlin.math.max
 
 private const val LINK_TEXT_MAX_LENGTH = 100
 
@@ -60,17 +67,18 @@ abstract class AbstractFileSourceViewAction(text: String, description: String, i
         selectionEndOffset: Int
     ): LinesSelection? {
         var startLineNumber = document.getLineNumber(selectionStartOffset)
-        val startLineEndOffset = document.getLineEndOffset(startLineNumber)
-        // exclude first line if selection starts from its very end
-        if (selectionStartOffset == startLineEndOffset) {
-            startLineNumber++
-        }
-
         var endLineNumber = document.getLineNumber(selectionEndOffset)
-        val endLineStartOffset = document.getLineStartOffset(endLineNumber)
-        // exclude last line if selection ends on its very beginning
-        if (selectionEndOffset == endLineStartOffset) {
-            endLineNumber--
+
+        if (startLineNumber != endLineNumber) {
+            // exclude first line if selection starts from its very end
+            if (selectionStartOffset == document.getLineEndOffset(startLineNumber)) {
+                startLineNumber++
+            }
+
+            // exclude last line if selection ends on its very beginning
+            if (selectionEndOffset == document.getLineStartOffset(endLineNumber)) {
+                endLineNumber = max(startLineNumber, endLineNumber - 1)
+            }
         }
 
         return if (startLineNumber <= endLineNumber) LinesSelection(startLineNumber + 1, endLineNumber + 1) else null
@@ -96,7 +104,7 @@ abstract class AbstractFileSourceViewAction(text: String, description: String, i
         linesSelections: List<LinesSelection>
     ): FileActionStats {
         val multipleLines = linesSelections.size > 1 ||
-                linesSelections.firstOrNull()?.let { it.lastLineNumber > it.firstLineNumber } ?: false
+            linesSelections.firstOrNull()?.let { it.lastLineNumber > it.firstLineNumber } ?: false
         val multipleCarets = editor?.caretModel?.caretCount ?: 0 > 1
         return FileActionStats(place, repository, editor != null, multipleLines, multipleCarets)
     }
