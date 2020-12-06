@@ -4,11 +4,11 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 
 plugins {
-    id("org.jetbrains.intellij") version "0.4.21"
-    kotlin("jvm") version "1.3.72"
+    id("org.jetbrains.intellij") version "0.6.5"
+    kotlin("jvm") version "1.4.20"
 }
 
-val intellijBuild = "2020.2"
+val intellijBuild = "2020.3"
 
 group = "com.atlassian.bitbucket.pipelines"
 version = intellijBuild
@@ -20,8 +20,8 @@ repositories {
 dependencies {
     implementation(kotlin("stdlib-jdk8"))
 
-    val commonmarkVersion = "0.14.0"
-    val fuelVersion = "2.2.2"
+    val commonmarkVersion = "0.15.2"
+    val fuelVersion = "2.3.0"
     val nanoHttpdVersion = "2.3.1"
     val urlBuilderVersion = "2.0.9"
 
@@ -31,10 +31,10 @@ dependencies {
     implementation("com.github.kittinunf.fuel", "fuel-gson", fuelVersion)
     implementation("io.mikael", "urlbuilder", urlBuilderVersion)
 
-    val assertkVersion = "0.22"
+    val assertkVersion = "0.23"
     val jsonassertVersion = "1.5.0"
-    val junitVersion = "5.6.2"
-    val mockkVersion = "1.9.3"
+    val junitVersion = "5.7.0"
+    val mockkVersion = "1.10.3"
 
     testImplementation("io.mockk", "mockk", mockkVersion)
     testImplementation("com.willowtreeapps.assertk", "assertk-jvm", assertkVersion)
@@ -56,7 +56,7 @@ intellij {
 tasks {
     withType<KotlinCompile> {
         kotlinOptions.apply {
-            jvmTarget = "1.8"
+            jvmTarget = "11"
             freeCompilerArgs = listOf("-Xinline-classes", "-Xuse-experimental=kotlin.Experimental")
         }
     }
@@ -79,7 +79,7 @@ tasks {
             """
             <h5>New</h5>
             <ul>
-              <li>Support for more clone properties at the pipeline step level</li>
+              <li>Compatibility with IntelliJ 2020.3</li>
             </ul>
             """.trimIndent()
         )

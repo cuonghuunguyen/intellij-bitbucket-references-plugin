@@ -120,6 +120,9 @@
 
         <registryKey key="bitbucket.linky.pipelines.tool.window.enabled" defaultValue="false" restartRequired="false"
                      description="Toggles Bitbucket Pipelines tool window (experimental). Reopen project required if changed."/>
+
+        <notificationGroup displayType="BALLOON" id="linky.balloon"/>
+        <notificationGroup displayType="STICKY_BALLOON" id="linky.sticky.balloon"/>
     </extensions>
 
     <extensionPoints>

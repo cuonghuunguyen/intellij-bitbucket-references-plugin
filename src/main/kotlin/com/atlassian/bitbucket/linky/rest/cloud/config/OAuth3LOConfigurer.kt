@@ -10,8 +10,7 @@ import com.intellij.ide.BrowserUtil
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.MessageDialogBuilder
-import com.intellij.openapi.ui.Messages
-import java.util.*
+import java.util.UUID
 import java.util.concurrent.CompletableFuture
 
 interface OAuth3LOConfigurer {
@@ -82,13 +81,12 @@ class DefaultOAuth3LOConfigurer(private val project: Project) : OAuth3LOConfigur
     }
 
     private fun userWantsToConfigureOAuth(actionDescription: String): Boolean =
-        Messages.YES == MessageDialogBuilder
+        MessageDialogBuilder
             .yesNo(
                 message("authentication.required.title"),
                 message("oauth.authentication.required.text", actionDescription)
             )
             .yesText(message("oauth.authentication.required.configure.button.label"))
             .noText(message("authentication.required.cancel.button.label"))
-            .project(project)
-            .show()
+            .ask(project)
 }

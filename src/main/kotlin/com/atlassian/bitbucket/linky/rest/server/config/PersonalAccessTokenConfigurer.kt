@@ -7,7 +7,6 @@ import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.MessageDialogBuilder
-import com.intellij.openapi.ui.Messages
 import java.util.concurrent.CompletableFuture
 
 interface PersonalAccessTokenConfigurer {
@@ -42,13 +41,12 @@ class DefaultPersonalAccessTokenConfigurer(private val project: Project) : Perso
     }
 
     private fun userWantsToConfigureAuth(actionDescription: String): Boolean =
-        Messages.YES == MessageDialogBuilder
+        MessageDialogBuilder
             .yesNo(
                 message("authentication.required.title"),
                 message("personal.access.token.authentication.required.text", actionDescription)
             )
             .yesText(message("personal.access.token.authentication.required.configure.button.label"))
             .noText(message("authentication.required.cancel.button.label"))
-            .project(project)
-            .show()
+            .ask(project)
 }
