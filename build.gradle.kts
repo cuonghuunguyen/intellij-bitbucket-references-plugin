@@ -81,6 +81,12 @@ tasks {
             <h5>New</h5>
             <ul>
               <li>Compatibility with IntelliJ 2020.3</li>
+              <li>Link to the source view for Markdown files in Bitbucket Server</li>
+            </ul>
+            <h5>Fixed</h5>
+            <ul>
+              <li>Line numbers in the URL when the caret is at the start/end of a line</li>
+              <li>Custom URL for Bitbucket Server</li>
             </ul>
             """.trimIndent()
         )
