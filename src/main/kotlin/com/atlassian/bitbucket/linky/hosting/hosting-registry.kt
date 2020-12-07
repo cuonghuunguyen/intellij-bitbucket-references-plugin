@@ -7,7 +7,11 @@ import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud
 import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud.Production
 import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud.Staging
 import com.atlassian.bitbucket.linky.rest.server.BitbucketServer
-import com.atlassian.bitbucket.linky.utils.*
+import com.atlassian.bitbucket.linky.utils.getInt
+import com.atlassian.bitbucket.linky.utils.getString
+import com.atlassian.bitbucket.linky.utils.getUriScheme
+import com.atlassian.bitbucket.linky.utils.getUrl
+import com.atlassian.bitbucket.linky.utils.getUuid
 import com.intellij.openapi.components.PersistentStateComponent
 import com.intellij.openapi.components.State
 import com.intellij.openapi.components.Storage
@@ -15,7 +19,8 @@ import org.jdom.Element
 import java.util.function.Function
 
 @State(
-    name = "BitbucketCloudRegistry", storages = [
+    name = "BitbucketCloudRegistry",
+    storages = [
         Storage("bitbucket-cloud-registry.xml", deprecated = true),
         Storage(SETTINGS_STORAGE_FILE)
     ]
@@ -34,17 +39,21 @@ class DefaultBitbucketCloudRegistry : BitbucketCloudRegistry, PersistentStateCom
 
     override fun getState() =
         Element("BitbucketCloudRegistry").apply {
-            addContent(Element("lookup").apply {
-                lookupMap.toSortedMap().forEach { e ->
-                    addContent(Element("record").apply {
-                        setAttribute("scheme", e.key.scheme.toString())
-                        setAttribute("hostname", e.key.hostname)
-                        // TODO do not save -1
-                        setAttribute("port", e.key.port.toString())
-                        setAttribute("instance", e.value.name)
-                    })
+            addContent(
+                Element("lookup").apply {
+                    lookupMap.toSortedMap().forEach { e ->
+                        addContent(
+                            Element("record").apply {
+                                setAttribute("scheme", e.key.scheme.toString())
+                                setAttribute("hostname", e.key.hostname)
+                                // TODO do not save -1
+                                setAttribute("port", e.key.port.toString())
+                                setAttribute("instance", e.value.name)
+                            }
+                        )
+                    }
                 }
-            })
+            )
         }
 
     override fun loadState(element: Element) {
@@ -77,7 +86,8 @@ class DefaultBitbucketCloudRegistry : BitbucketCloudRegistry, PersistentStateCom
 }
 
 @State(
-    name = "BitbucketServerRegistry", storages = [
+    name = "BitbucketServerRegistry",
+    storages = [
         Storage("bitbucket-server-registry.xml", deprecated = true),
         Storage(SETTINGS_STORAGE_FILE)
     ]
@@ -94,28 +104,37 @@ class DefaultBitbucketServerRegistry : BitbucketServerRegistry, PersistentStateC
 
     override fun getState() =
         Element("BitbucketServerRegistry").apply {
-            addContent(Element("instances").apply {
-                lookupMap.values
-                    .sortedBy { it.uuid }
-                    .forEach { server ->
-                        addContent(Element("instance").apply {
-                            setAttribute("uuid", server.uuid.toString())
-                            setAttribute("baseUri", server.baseUrl.toString())
-                        })
-                    }
-            })
-            addContent(Element("lookup").apply {
-                lookupMap.toSortedMap()
-                    .forEach { (coordinates, bitbucket) ->
-                        addContent(Element("record").apply {
-                            setAttribute("scheme", coordinates.scheme.toString())
-                            setAttribute("hostname", coordinates.hostname)
-                            setAttribute("port", coordinates.port.toString())
-                            setAttribute("path", coordinates.path)
-                            setAttribute("uuid", bitbucket.uuid.toString())
-                        })
-                    }
-            })
+            addContent(
+                Element("instances").apply {
+                    lookupMap.values
+                        .distinct()
+                        .sortedBy { it.uuid }
+                        .forEach { server ->
+                            addContent(
+                                Element("instance").apply {
+                                    setAttribute("uuid", server.uuid.toString())
+                                    setAttribute("baseUri", server.baseUrl.toString())
+                                }
+                            )
+                        }
+                }
+            )
+            addContent(
+                Element("lookup").apply {
+                    lookupMap.toSortedMap()
+                        .forEach { (coordinates, bitbucket) ->
+                            addContent(
+                                Element("record").apply {
+                                    setAttribute("scheme", coordinates.scheme.toString())
+                                    setAttribute("hostname", coordinates.hostname)
+                                    setAttribute("port", coordinates.port.toString())
+                                    setAttribute("path", coordinates.path)
+                                    setAttribute("uuid", bitbucket.uuid.toString())
+                                }
+                            )
+                        }
+                }
+            )
         }
 
     override fun loadState(element: Element) {
