@@ -99,6 +99,7 @@ object BitbucketServerProbe {
                         val errorMessage = "No Bitbucket Server found at '$url'"
                         error.blackListIfNecessary(url)
                         when {
+                            error is BitbucketRedirectException -> {}
                             error is MalformedResponseException ||
                                 error is BadResponseCodeException ||
                                 error.cause is IOException ->
