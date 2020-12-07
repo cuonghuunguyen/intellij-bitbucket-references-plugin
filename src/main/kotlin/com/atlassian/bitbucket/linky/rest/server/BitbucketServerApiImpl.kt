@@ -1,6 +1,8 @@
 package com.atlassian.bitbucket.linky.rest.server
 
-import com.atlassian.bitbucket.linky.rest.auth.Authentication.*
+import com.atlassian.bitbucket.linky.rest.auth.Authentication.AccessToken
+import com.atlassian.bitbucket.linky.rest.auth.Authentication.Basic
+import com.atlassian.bitbucket.linky.rest.auth.Authentication.OAuth
 import com.atlassian.bitbucket.linky.rest.auth.RequestAuthenticationInterceptorBase
 import com.atlassian.bitbucket.linky.rest.auth.basicAuthInterceptor
 import com.atlassian.bitbucket.linky.rest.server.config.defaultGson
@@ -40,6 +42,9 @@ class BitbucketServerApiImpl(
 
     override fun repository(repositoryId: RepositoryId): RepositoryApi =
         RepositoryApiImpl(fuel, gson, config.instance, repositoryId)
+
+    override fun mirror(): MirrorApi =
+        MirrorApiImpl(fuel, gson, config.instance)
 
     override fun testConnectivity(): ConnectivityTestApi =
         ConnectivityTestApiImpl(fuel, gson, config.instance)

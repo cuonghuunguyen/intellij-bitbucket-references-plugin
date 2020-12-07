@@ -2,6 +2,8 @@ package com.atlassian.bitbucket.linky.rest.server
 
 import com.atlassian.bitbucket.linky.rest.mapException
 import com.github.kittinunf.fuel.core.FuelManager
+import com.github.kittinunf.fuel.core.Headers
+import com.github.kittinunf.fuel.core.isStatusRedirection
 import com.github.kittinunf.fuel.gson.responseObject
 import com.google.gson.Gson
 import java.net.URI
@@ -28,11 +30,20 @@ class ConnectivityTestApiImpl(
     override fun unauthenticatedResource(): CompletableFuture<Void> {
         val future = CompletableFuture<Void>()
         fuel.get(instance.applicationPropertiesUrl.toString())
-            .responseObject<ApplicationPropertiesBean>(gson) { _, _, result ->
-                result.fold(
-                    success = { future.complete(null) },
-                    failure = { future.completeExceptionally(it.mapException("application properties")) }
-                )
+            .allowRedirects(false)
+            .responseObject<ApplicationPropertiesBean>(gson) { _, response, result ->
+                if (response.isStatusRedirection) {
+                    response[Headers.LOCATION]
+                        .ifEmpty { response[Headers.CONTENT_LOCATION] }
+                        .lastOrNull()
+                        ?.let { redirectUrl -> future.completeExceptionally(BitbucketRedirectException(redirectUrl)) }
+                }
+                if (!future.isDone) {
+                    result.fold(
+                        success = { future.complete(null) },
+                        failure = { future.completeExceptionally(it.mapException("application properties")) }
+                    )
+                }
             }
         return future
     }

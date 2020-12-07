@@ -8,6 +8,7 @@ import com.atlassian.bitbucket.linky.rest.BadResponseCodeException
 import com.atlassian.bitbucket.linky.rest.MalformedResponseException
 import com.atlassian.bitbucket.linky.rest.configureFuelHttpClient
 import com.atlassian.bitbucket.linky.rest.onBitbucketError
+import com.atlassian.bitbucket.linky.rest.server.BitbucketRedirectException
 import com.atlassian.bitbucket.linky.rest.server.BitbucketServer
 import com.atlassian.bitbucket.linky.rest.server.BitbucketServerApiImpl
 import com.atlassian.bitbucket.linky.utils.anyMatch
@@ -36,7 +37,7 @@ object BitbucketServerProbe {
         detectedPort: Int,
         detectedApplicationPath: String
     ): CompletableFuture<BitbucketServer?> {
-        val appPath = if (detectedApplicationPath.isEmpty()) "/" else detectedApplicationPath
+        val appPath = if (detectedApplicationPath.isEmpty()) "/" else detectedApplicationPath.appendTrailSlash()
         return candidates(detectedScheme, detectedHost, detectedPort, appPath)
             .map { probe(it) }
             .anyMatch { it != null }
@@ -61,7 +62,7 @@ object BitbucketServerProbe {
                         .withScheme(scheme.presentation)
                         .withHost(detectedHost)
                         .withPort(if (port > 0) port else null)
-                        .withPath(detectedPath.appendTrailSlash())
+                        .withPath(detectedPath)
                         .toUri()
                 }
         }
@@ -74,30 +75,57 @@ object BitbucketServerProbe {
                 log.debug("Probing for Bitbucket Server at '$url")
                 val server = BitbucketServer(url)
                 probeTimestamps[url] = Instant.now()
-                val client = BitbucketServerApiImpl(
-                    createFuel = { configureFuelHttpClient(server.baseUrl) }
-                ) {
-                    instance = server
-                }
-                client.testConnectivity().unauthenticatedResource()
-                    .thenApply { server }
+                client(server).testConnectivity().unauthenticatedResource()
+                    .thenApply { CompletableFuture.completedFuture(server) }
+                    .exceptionally { error ->
+                        error.blackListIfNecessary(url)
+
+                        val cause = error.cause
+                        if (cause is BitbucketRedirectException) {
+                            cause.location.substringBeforeLast("/mirror", "")
+                                .takeIf { it.isNotBlank() }
+                                ?.let { mirrorBaseUrl -> BitbucketServer(mirrorBaseUrl) }
+                                ?.let { mirrorServer ->
+                                    client(mirrorServer).mirror().upstreamServer()
+                                        .thenApply { BitbucketServer(it.baseUrl) }
+                                }
+                                ?: CompletableFuture.supplyAsync { throw error }
+                        } else {
+                            CompletableFuture.supplyAsync { throw error }
+                        }
+                    }
+                    .thenCompose { it }
                     .onBitbucketError { error ->
                         val errorMessage = "No Bitbucket Server found at '$url'"
+                        error.blackListIfNecessary(url)
                         when {
-                            error is MalformedResponseException || error.cause is SSLException ->
-                                blackList.add(url).also { log.debug(errorMessage, error) }
-                            error is BadResponseCodeException || error.cause is IOException ->
+                            error is MalformedResponseException ||
+                                error is BadResponseCodeException ||
+                                error.cause is IOException ->
                                 log.debug(errorMessage, error)
                             error.cause == null ->
                                 log.error("[unexpected null] $errorMessage", error)
                             else ->
                                 log.error("[unexpected case] $errorMessage", error)
                         }
-                    }.exceptionally { null }
+                    }
+                    .exceptionally { null }
             }
         }
+
+    private fun client(server: BitbucketServer) = BitbucketServerApiImpl(
+        createFuel = { configureFuelHttpClient(server.baseUrl) }
+    ) {
+        instance = server
+    }
 
     private fun triedRecently(url: URI) =
         probeTimestamps.getOrDefault(url, Instant.ofEpochMilli(0))
             .isAfter(Instant.now().minus(probeRetryTimeout))
+
+    private fun Throwable.blackListIfNecessary(url: URI) {
+        if (this is MalformedResponseException || cause is SSLException) {
+            blackList.add(url)
+        }
+    }
 }
