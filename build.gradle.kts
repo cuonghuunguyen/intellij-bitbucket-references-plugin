@@ -81,6 +81,7 @@ tasks {
             <ul>
               <li>Compatibility with IntelliJ 2020.3</li>
               <li>Link to the source view for Markdown files in Bitbucket Server</li>
+              <li>Automatically handle Bitbucket Server mirror instances</li>
             </ul>
             <h5>Fixed</h5>
             <ul>
