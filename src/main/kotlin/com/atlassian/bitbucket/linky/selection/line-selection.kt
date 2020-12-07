@@ -66,5 +66,4 @@ fun List<LinesSelection>.compileStringReference(
         serialized.length == prefix.length + suffix.length -> null
         else -> serialized
     }
-
 }

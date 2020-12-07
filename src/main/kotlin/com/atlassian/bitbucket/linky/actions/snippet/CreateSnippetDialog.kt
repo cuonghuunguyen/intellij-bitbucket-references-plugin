@@ -11,7 +11,12 @@ import java.awt.FlowLayout
 import java.awt.event.ItemEvent
 import java.awt.event.KeyAdapter
 import java.awt.event.KeyEvent
-import javax.swing.*
+import javax.swing.BoxLayout
+import javax.swing.ButtonGroup
+import javax.swing.JCheckBox
+import javax.swing.JLabel
+import javax.swing.JPanel
+import javax.swing.JRadioButton
 import javax.swing.border.EmptyBorder
 
 class CreateSnippetDialog(project: Project, allowBbInstanceSelection: Boolean = false) : DialogWrapper(project, true) {

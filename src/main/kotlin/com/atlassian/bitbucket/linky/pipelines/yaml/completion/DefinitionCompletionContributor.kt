@@ -2,7 +2,11 @@ package com.atlassian.bitbucket.linky.pipelines.yaml.completion
 
 import com.atlassian.bitbucket.linky.pipelines.yaml.pattern.serviceDefinitionsPattern
 import com.atlassian.bitbucket.linky.pipelines.yaml.reference.ServiceDefinitionReference
-import com.intellij.codeInsight.completion.*
+import com.intellij.codeInsight.completion.CompletionContributor
+import com.intellij.codeInsight.completion.CompletionParameters
+import com.intellij.codeInsight.completion.CompletionProvider
+import com.intellij.codeInsight.completion.CompletionResultSet
+import com.intellij.codeInsight.completion.CompletionType
 import com.intellij.codeInsight.lookup.LookupElementBuilder
 import com.intellij.icons.AllIcons
 import com.intellij.patterns.PlatformPatterns.psiElement

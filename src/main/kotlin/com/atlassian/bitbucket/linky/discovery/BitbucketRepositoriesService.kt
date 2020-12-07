@@ -57,6 +57,6 @@ class DefaultBitbucketRepositoriesService(private val project: Project) : Bitbuc
             // fallback to remote URL selected based on the repository
             ?.let { serializedRemote -> RemoteUrl.parse(serializedRemote) }
             ?.let { listOf(it) }
-        // same for the case when no specific remote URL is defined
+            // same for the case when no specific remote URL is defined
             ?: getOrderedRemoteUrls()
 }

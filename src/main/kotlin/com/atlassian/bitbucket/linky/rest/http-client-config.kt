@@ -2,7 +2,12 @@ package com.atlassian.bitbucket.linky.rest
 
 import com.atlassian.bitbucket.linky.logger
 import com.atlassian.bitbucket.linky.stats.linkyVersion
-import com.github.kittinunf.fuel.core.*
+import com.github.kittinunf.fuel.core.FoldableRequestInterceptor
+import com.github.kittinunf.fuel.core.FoldableResponseInterceptor
+import com.github.kittinunf.fuel.core.FuelManager
+import com.github.kittinunf.fuel.core.Headers
+import com.github.kittinunf.fuel.core.RequestTransformer
+import com.github.kittinunf.fuel.core.ResponseTransformer
 import com.intellij.util.net.HttpConfigurable
 import com.intellij.util.net.ssl.CertificateManager
 import java.net.InetSocketAddress

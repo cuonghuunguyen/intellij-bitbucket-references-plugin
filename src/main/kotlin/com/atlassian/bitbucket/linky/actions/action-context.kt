@@ -1,8 +1,14 @@
 package com.atlassian.bitbucket.linky.actions
 
-import com.atlassian.bitbucket.linky.*
+import com.atlassian.bitbucket.linky.BitbucketLinky
+import com.atlassian.bitbucket.linky.BitbucketLinkyProvider
+import com.atlassian.bitbucket.linky.BitbucketRepository
+import com.atlassian.bitbucket.linky.LinkyFile
+import com.atlassian.bitbucket.linky.Revision
 import com.atlassian.bitbucket.linky.blame.lineBlamer
 import com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesService
+import com.atlassian.bitbucket.linky.logger
+import com.atlassian.bitbucket.linky.revisionHash
 import com.intellij.diff.requests.ContentDiffRequest
 import com.intellij.diff.tools.util.DiffDataKeys
 import com.intellij.dvcs.repo.Repository
@@ -13,7 +19,11 @@ import com.intellij.openapi.actionSystem.DataContext
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.io.FileUtil
-import com.intellij.openapi.vcs.*
+import com.intellij.openapi.vcs.FilePath
+import com.intellij.openapi.vcs.FileStatus
+import com.intellij.openapi.vcs.FileStatusManager
+import com.intellij.openapi.vcs.ProjectLevelVcsManager
+import com.intellij.openapi.vcs.VcsDataKeys
 import com.intellij.openapi.vcs.changes.Change
 import com.intellij.openapi.vcs.changes.ContentRevision
 import com.intellij.openapi.vcs.vfs.ContentRevisionVirtualFile
@@ -76,17 +86,17 @@ class CachingLinkyActionContextProvider(private val project: Project) : LinkyAct
         }
 
         // Try to get specific Change list view context
-        return gatherChangeListViewFileActionContext(context) ?:
-        // Try to get specific Diff view context
-        gatherDiffViewFileActionContext(context) ?:
-        // Try to get commit context from VCS log tool window
-        gatherVcsLogActionContext(context) ?:
-        // Try to get normal file action context
-        gatherFileActionContext(context) ?:
-        // Finally, try to get global repository context
-        gatherRepositoryActionContext() ?:
-        // No suitable context for Linky
-        EmptyLinkyActionContext
+        return gatherChangeListViewFileActionContext(context)
+            // Try to get specific Diff view context
+            ?: gatherDiffViewFileActionContext(context)
+            // Try to get commit context from VCS log tool window
+            ?: gatherVcsLogActionContext(context)
+            // Try to get normal file action context
+            ?: gatherFileActionContext(context)
+            // Finally, try to get global repository context
+            ?: gatherRepositoryActionContext()
+            // No suitable context for Linky
+            ?: EmptyLinkyActionContext
     }
 
     private fun gatherFileActionContext(context: DataContext): LinkyFileActionContext? {
@@ -156,7 +166,6 @@ class CachingLinkyActionContextProvider(private val project: Project) : LinkyAct
         val fileRevision = contentRevision.revisionNumber.revisionHash ?: return null
 
         return createLinkyFileActionContext(repository, file, filePath, fileRevision)
-
     }
 
     private fun createLinkyFileActionContext(
@@ -196,7 +205,7 @@ class CachingLinkyActionContextProvider(private val project: Project) : LinkyAct
         )
 
     private fun gatherRepositoryActionContext(): LinkyRepositoryActionContext? =
-    // If there's only one recognized remote Bitbucket repository,
+        // If there's only one recognized remote Bitbucket repository,
         // it is considered as a context for Linky actions
         VcsRepositoryManager.getInstance(project)
             .repositories

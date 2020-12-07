@@ -120,5 +120,4 @@ internal class CloudLinkyTest {
         assertThat(maybePullRequestUri.get())
             .hasToString("https://bitbucket.org/someOwner/someSlug/pull-requests/new?source=$encodedBranch")
     }
-
 }

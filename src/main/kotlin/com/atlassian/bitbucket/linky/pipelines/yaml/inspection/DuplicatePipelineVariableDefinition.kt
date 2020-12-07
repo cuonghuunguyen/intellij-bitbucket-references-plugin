@@ -13,8 +13,11 @@ import com.intellij.patterns.ElementPattern
 import com.intellij.patterns.PlatformPatterns.psiElement
 import com.intellij.psi.PsiElementVisitor
 import com.intellij.util.containers.MultiMap
-import org.jetbrains.yaml.psi.*
-
+import org.jetbrains.yaml.psi.YAMLKeyValue
+import org.jetbrains.yaml.psi.YAMLMapping
+import org.jetbrains.yaml.psi.YAMLSequence
+import org.jetbrains.yaml.psi.YAMLSequenceItem
+import org.jetbrains.yaml.psi.YamlPsiElementVisitor
 
 class DuplicatePipelineVariableDefinition : LocalInspectionTool() {
 

@@ -1,6 +1,8 @@
 package com.atlassian.bitbucket.linky.rest
 
-import com.atlassian.bitbucket.linky.rest.auth.Authentication.*
+import com.atlassian.bitbucket.linky.rest.auth.Authentication.AccessToken
+import com.atlassian.bitbucket.linky.rest.auth.Authentication.Guest
+import com.atlassian.bitbucket.linky.rest.auth.Authentication.OAuth
 import com.atlassian.bitbucket.linky.rest.auth.OAuthTokenManager
 import com.atlassian.bitbucket.linky.rest.auth.OAuthTokens
 import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud
@@ -82,24 +84,28 @@ class DefaultBitbucketRestClientProvider(
         val oAuthTokensHolder = service<OAuthTokensHolder>()
 
         val oAuthConfigured = when (oAuthTokensHolder.getOAuthTokens(cloud)) {
-            null -> project.service<OAuth3LOConfigurer>()
-                .configureOAuth3LO(cloud, actionDescription)
-                .thenApply { null != it?.also { tokens -> oAuthTokensHolder.saveOAuthTokens(cloud, tokens) } }
+            null ->
+                project.service<OAuth3LOConfigurer>()
+                    .configureOAuth3LO(cloud, actionDescription)
+                    .thenApply { null != it?.also { tokens -> oAuthTokensHolder.saveOAuthTokens(cloud, tokens) } }
             else -> CompletableFuture.completedFuture(true)
         }
 
         return oAuthConfigured.thenApply {
             when (it) {
                 false -> null
-                true -> OAuth(cloud.oAuthConsumer, object : OAuthTokenManager {
-                    override fun getOAuthTokens(): OAuthTokens =
-                        oAuthTokensHolder.getOAuthTokens(cloud)
-                            ?: throw IllegalStateException("OAuth tokens not configured")
+                true -> OAuth(
+                    cloud.oAuthConsumer,
+                    object : OAuthTokenManager {
+                        override fun getOAuthTokens(): OAuthTokens =
+                            oAuthTokensHolder.getOAuthTokens(cloud)
+                                ?: throw IllegalStateException("OAuth tokens not configured")
 
-                    override fun saveOAuthTokens(oAuthTokens: OAuthTokens.RefreshAndAccessTokens) {
-                        oAuthTokensHolder.saveOAuthTokens(cloud, oAuthTokens)
+                        override fun saveOAuthTokens(oAuthTokens: OAuthTokens.RefreshAndAccessTokens) {
+                            oAuthTokensHolder.saveOAuthTokens(cloud, oAuthTokens)
+                        }
                     }
-                })
+                )
             }
         }
     }

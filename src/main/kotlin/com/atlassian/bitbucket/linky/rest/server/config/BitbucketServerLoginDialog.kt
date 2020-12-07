@@ -39,7 +39,11 @@ import com.intellij.util.ui.UIUtil
 import java.awt.Component
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
-import javax.swing.*
+import javax.swing.JComponent
+import javax.swing.JLabel
+import javax.swing.JPanel
+import javax.swing.JPasswordField
+import javax.swing.JTextField
 import javax.swing.event.DocumentEvent
 
 private const val DEFAULT_TOKEN_NAME = "Bitbucket Linky IntelliJ plugin"
@@ -83,25 +87,28 @@ class BitbucketServerLoginDialog(
         setBusy(true)
         tokenAcquisitionError = null
 
-        service<ProgressManager>().runProcessWithProgressAsynchronously(object :
-            Task.Backgroundable(project, "Not Visible") {
-            override fun run(indicator: ProgressIndicator) {
-                currentUi.acquireToken(server, indicator)
-                    .thenApply { token = it.value }
-                    .get(10, TimeUnit.SECONDS)
-            }
+        service<ProgressManager>().runProcessWithProgressAsynchronously(
+            object :
+                Task.Backgroundable(project, "Not Visible") {
+                override fun run(indicator: ProgressIndicator) {
+                    currentUi.acquireToken(server, indicator)
+                        .thenApply { token = it.value }
+                        .get(10, TimeUnit.SECONDS)
+                }
 
-            override fun onSuccess() {
-                close(OK_EXIT_CODE, true)
-                setBusy(false)
-            }
+                override fun onSuccess() {
+                    close(OK_EXIT_CODE, true)
+                    setBusy(false)
+                }
 
-            override fun onThrowable(error: Throwable) {
-                startTrackingValidation()
-                tokenAcquisitionError = currentUi.handleAcquireError(error)
-                setBusy(false)
-            }
-        }, progressIndicator!!)
+                override fun onThrowable(error: Throwable) {
+                    startTrackingValidation()
+                    tokenAcquisitionError = currentUi.handleAcquireError(error)
+                    setBusy(false)
+                }
+            },
+            progressIndicator!!
+        )
     }
 
     private fun setBusy(busy: Boolean) {
@@ -140,7 +147,6 @@ class BitbucketServerLoginDialog(
                 tokenAcquisitionError = null
             }
         })
-
 
     private inner class LoginPasswordCredentialsUI :
         CredentialsUI {

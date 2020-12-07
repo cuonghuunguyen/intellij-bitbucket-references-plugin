@@ -52,5 +52,4 @@ object RemoteUrlAnalyzer {
             val (appPath, _, _) = remoteUrl.serverPathProjectAndSlug()
             serverRegistry.lookup(remoteUrl.scheme, remoteUrl.hostname, remoteUrl.port, appPath)
         } else null
-
 }

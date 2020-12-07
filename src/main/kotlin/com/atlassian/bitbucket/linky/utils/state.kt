@@ -7,7 +7,7 @@ import java.net.URI
 import java.time.Instant
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
-import java.util.*
+import java.util.UUID
 
 private val log = logger()
 

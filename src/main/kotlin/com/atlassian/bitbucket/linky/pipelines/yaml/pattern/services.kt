@@ -13,7 +13,6 @@ val serviceDefinitionsPattern: ElementPattern<YAMLKeyValue> =
         .withSuperParent(2, yamlKeyValuePattern("definitions"))
         .withSuperParent(4, YAMLDocument::class.java)
 
-
 val serviceDefinitionPattern: ElementPattern<YAMLKeyValue> =
     psiElement(YAMLKeyValue::class.java)
         .withSuperParent(2, serviceDefinitionsPattern)

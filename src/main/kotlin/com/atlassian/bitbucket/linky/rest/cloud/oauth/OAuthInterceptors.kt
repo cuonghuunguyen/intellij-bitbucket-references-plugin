@@ -6,7 +6,13 @@ import com.atlassian.bitbucket.linky.rest.auth.OAuthTokens.RefreshTokenOnly
 import com.atlassian.bitbucket.linky.rest.auth.RefreshToken
 import com.atlassian.bitbucket.linky.rest.auth.RequestAuthenticationInterceptorBase
 import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud
-import com.github.kittinunf.fuel.core.*
+import com.github.kittinunf.fuel.core.FoldableRequestInterceptor
+import com.github.kittinunf.fuel.core.FoldableResponseInterceptor
+import com.github.kittinunf.fuel.core.Headers
+import com.github.kittinunf.fuel.core.Request
+import com.github.kittinunf.fuel.core.RequestTransformer
+import com.github.kittinunf.fuel.core.Response
+import com.github.kittinunf.fuel.core.ResponseTransformer
 import com.github.kittinunf.fuel.core.extensions.authentication
 import com.github.kittinunf.fuel.core.requests.RepeatableBody
 import java.util.concurrent.ExecutionException
@@ -86,7 +92,6 @@ class OAuthInterceptors(
             throw OAuthException("Timeout when refreshing OAuth access code", e)
         }
 }
-
 
 private fun String.bearerToken() =
     takeIf { it.startsWith(bearerPrefix) }?.substringAfter(bearerPrefix)

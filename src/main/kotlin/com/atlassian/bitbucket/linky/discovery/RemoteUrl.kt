@@ -33,7 +33,6 @@ private const val serverFullSlugPattern = "([^/]+)/([^/]+)"
 private val serverHttpPathPattern = "$serverAppPathPattern/scm/$serverFullSlugPattern".toPattern()
 private val serverSshPathPattern = "$serverAppPathPattern/$serverFullSlugPattern".toPattern()
 
-
 fun RemoteUrl.matchesCloudPattern() = cloudPathPattern.matcher(path).matches()
 fun RemoteUrl.cloudWorkspaceAndSlug(): Pair<String, String> {
     val matcher = cloudPathPattern.matcher(path)

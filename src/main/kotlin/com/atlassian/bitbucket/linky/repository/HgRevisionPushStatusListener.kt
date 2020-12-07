@@ -17,20 +17,23 @@ class HgRevisionPushStatusListener : HgUpdater {
         val repoRoot = root ?: return
 
         log.debug("Updating outgoing revisions for Mercurial repository at ${repoRoot.path}")
-        BackgroundTaskUtil.executeOnPooledThread(project, Runnable {
-            val executor = HgRemoteCommandExecutor(project, null, null, true)
-            val result = executor.executeInCurrentThread(
-                repoRoot,
-                "outgoing",
-                listOf("--template", "$revisionPrefix{node}\n")
-            )
-            val outgoingRevisions = result
-                ?.outputLines
-                ?.filter { it.startsWith(revisionPrefix) }
-                ?.map { it.removePrefix(revisionPrefix) }
-                ?.toSet()
-                ?: emptySet()
-            project.service<RevisionPushStatusService>().registerOutgoingRevisions(repoRoot, outgoingRevisions)
-        })
+        BackgroundTaskUtil.executeOnPooledThread(
+            project,
+            Runnable {
+                val executor = HgRemoteCommandExecutor(project, null, null, true)
+                val result = executor.executeInCurrentThread(
+                    repoRoot,
+                    "outgoing",
+                    listOf("--template", "$revisionPrefix{node}\n")
+                )
+                val outgoingRevisions = result
+                    ?.outputLines
+                    ?.filter { it.startsWith(revisionPrefix) }
+                    ?.map { it.removePrefix(revisionPrefix) }
+                    ?.toSet()
+                    ?: emptySet()
+                project.service<RevisionPushStatusService>().registerOutgoingRevisions(repoRoot, outgoingRevisions)
+            }
+        )
     }
 }

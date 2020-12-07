@@ -2,7 +2,9 @@ package com.atlassian.bitbucket.linky.configuration
 
 import com.atlassian.bitbucket.linky.LINKY_ISSUES_URL
 import com.atlassian.bitbucket.linky.LinkyBundle.message
-import com.atlassian.bitbucket.linky.configuration.UpdateChannel.*
+import com.atlassian.bitbucket.linky.configuration.UpdateChannel.EAP
+import com.atlassian.bitbucket.linky.configuration.UpdateChannel.NIGHTLY
+import com.atlassian.bitbucket.linky.configuration.UpdateChannel.STABLE
 import com.intellij.ide.BrowserUtil
 import com.intellij.openapi.options.BoundConfigurable
 import com.intellij.openapi.ui.DialogPanel

@@ -44,13 +44,15 @@ class DefaultAmplitudeClient : AmplitudeClient {
 
         val future = CompletableFuture<Void>()
         fuel.post(
-            AMPLITUDE_API_URL.toString(), listOf(
+            AMPLITUDE_API_URL.toString(),
+            listOf(
                 "api_key" to apiKey,
                 "event" to events.joinToString(
                     separator = ",",
                     prefix = "[",
                     postfix = "]",
-                    transform = { gson.toJson(it) })
+                    transform = { gson.toJson(it) }
+                )
             )
         ).response { _, _, result ->
             result.fold(
@@ -73,7 +75,10 @@ class DefaultAmplitudeClient : AmplitudeClient {
 
 private fun createGson() = GsonBuilder()
     .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
-    .registerTypeAdapter(Instant::class.java, JsonSerializer<Instant> { instant, _, _ ->
-        JsonPrimitive(instant.toEpochMilli())
-    })
+    .registerTypeAdapter(
+        Instant::class.java,
+        JsonSerializer<Instant> { instant, _, _ ->
+            JsonPrimitive(instant.toEpochMilli())
+        }
+    )
     .create()

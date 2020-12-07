@@ -10,7 +10,6 @@ import com.intellij.openapi.util.text.StringUtil.escapeXmlEntities
 import com.intellij.openapi.util.text.StringUtil.unescapeXmlEntities
 import org.jdom.Element
 
-
 fun BitbucketCloud.preferences() = object : Preferences {
     private val preferencesState = service<BitbucketInstancePreferencesState>()
 
@@ -35,11 +34,13 @@ class BitbucketInstancePreferencesState : PersistentStateComponent<Element> {
         Element("state").apply {
             properties.forEach { (keyPair, propertyValue) ->
                 val (bitbucketId, propertyKey) = keyPair
-                addContent(Element("property").apply {
-                    setAttribute("instance", bitbucketId)
-                    setAttribute("key", propertyKey)
-                    setAttribute("value", escapeXmlEntities(propertyValue))
-                })
+                addContent(
+                    Element("property").apply {
+                        setAttribute("instance", bitbucketId)
+                        setAttribute("key", propertyKey)
+                        setAttribute("value", escapeXmlEntities(propertyValue))
+                    }
+                )
             }
         }
 

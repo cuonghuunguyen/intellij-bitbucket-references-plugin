@@ -16,5 +16,4 @@ fun YAMLSequenceItem.deleteAndPositionCaret() {
         ?.let {
             EditorActionUtil.moveCaretToLineEnd(it, false)
         }
-
 }

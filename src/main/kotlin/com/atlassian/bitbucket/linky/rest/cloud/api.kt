@@ -5,7 +5,7 @@ import com.atlassian.bitbucket.linky.rest.auth.Authentication.Guest
 import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud.Production
 import com.atlassian.bitbucket.linky.rest.pagination.Page
 import java.net.URI
-import java.util.*
+import java.util.UUID
 import java.util.concurrent.CompletableFuture
 
 interface BitbucketCloudApi {
@@ -23,7 +23,6 @@ interface RepositoryApi {
 interface PipelinesApi {
     fun page(pageNumber: Int = 1): CompletableFuture<CloudPage<Pipeline>>
 }
-
 
 class BitbucketCloudApiConfig {
     var instance: BitbucketCloud = Production

@@ -113,5 +113,4 @@ internal class LineSelectionsTest {
 
     private fun collectWithDefaultDelimiters(linesSelections: List<LinesSelection>) =
         linesSelections.compileStringReference("", ",", ":", "")
-
 }

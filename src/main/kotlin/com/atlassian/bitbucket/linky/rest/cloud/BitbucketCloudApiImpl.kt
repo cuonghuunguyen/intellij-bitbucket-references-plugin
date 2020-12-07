@@ -1,6 +1,8 @@
 package com.atlassian.bitbucket.linky.rest.cloud
 
-import com.atlassian.bitbucket.linky.rest.auth.Authentication.*
+import com.atlassian.bitbucket.linky.rest.auth.Authentication.AccessToken
+import com.atlassian.bitbucket.linky.rest.auth.Authentication.Basic
+import com.atlassian.bitbucket.linky.rest.auth.Authentication.OAuth
 import com.atlassian.bitbucket.linky.rest.auth.basicAuthInterceptor
 import com.atlassian.bitbucket.linky.rest.cloud.config.defaultGson
 import com.atlassian.bitbucket.linky.rest.cloud.oauth.BitbucketCloudOAuthApiImpl

@@ -7,7 +7,6 @@ import com.intellij.dvcs.repo.Repository
 import org.zmlx.hg4idea.execution.HgCommandExecutor
 import org.zmlx.hg4idea.repo.HgRepository
 
-
 private val log = logger()
 
 class HgLineBlamerProvider : LineBlamerProvider {

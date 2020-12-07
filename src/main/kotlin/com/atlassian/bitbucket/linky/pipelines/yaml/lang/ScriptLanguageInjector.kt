@@ -31,7 +31,8 @@ private val taskOfScriptPattern: ElementPattern<YAMLScalar> =
         .and(inPipelinesFilePattern)
         .withParent(YAMLSequenceItem::class.java)
         .withSuperParent(
-            3, psiElement().andOr(
+            3,
+            psiElement().andOr(
                 yamlKeyValuePattern("script"),
                 yamlKeyValuePattern("after-script")
             )

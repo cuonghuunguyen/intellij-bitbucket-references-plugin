@@ -4,7 +4,6 @@ import com.atlassian.bitbucket.linky.LinkyFile
 import com.atlassian.bitbucket.linky.RelativePath
 import com.atlassian.bitbucket.linky.logger
 import com.intellij.dvcs.repo.Repository
-import com.intellij.openapi.components.service
 import git4idea.commands.Git
 import git4idea.commands.GitCommand
 import git4idea.commands.GitLineHandler

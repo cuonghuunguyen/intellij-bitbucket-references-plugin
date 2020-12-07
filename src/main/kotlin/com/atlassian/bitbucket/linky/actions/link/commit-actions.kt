@@ -2,7 +2,14 @@ package com.atlassian.bitbucket.linky.actions.link
 
 import com.atlassian.bitbucket.linky.BitbucketRepository
 import com.atlassian.bitbucket.linky.Revision
-import com.atlassian.bitbucket.linky.actions.*
+import com.atlassian.bitbucket.linky.actions.Link
+import com.atlassian.bitbucket.linky.actions.LinkyCommitActionContext
+import com.atlassian.bitbucket.linky.actions.LinkyFileActionContext
+import com.atlassian.bitbucket.linky.actions.copyToClipboard
+import com.atlassian.bitbucket.linky.actions.linkyActionContext
+import com.atlassian.bitbucket.linky.actions.logActionUsage
+import com.atlassian.bitbucket.linky.actions.openUriInBrowser
+import com.atlassian.bitbucket.linky.actions.showLinkToLocalRevisionError
 import com.atlassian.bitbucket.linky.gutter.DefaultGutterCommitDataProvider
 import com.atlassian.bitbucket.linky.gutter.GutterCommitData
 import com.atlassian.bitbucket.linky.gutter.GutterCommitDataProvider
@@ -109,7 +116,8 @@ open class OpenCommitInBitbucketAction : CommitLinkAction(
 
 class OpenCommitInBitbucketGutterActionProvider : AnnotationGutterActionProvider {
     override fun createAction(annotation: FileAnnotation): AnAction =
-        object : OpenCommitInBitbucketAction(),
+        object :
+            OpenCommitInBitbucketAction(),
             GutterCommitDataProvider by DefaultGutterCommitDataProvider(annotation) {
 
             override fun canPerformActionIfVisible(event: AnActionEvent): Boolean =
@@ -121,7 +129,8 @@ class OpenCommitInBitbucketGutterActionProvider : AnnotationGutterActionProvider
 
 class CopyCommitLinkGutterActionProvider : AnnotationGutterActionProvider {
     override fun createAction(annotation: FileAnnotation): AnAction =
-        object : CopyCommitLinkAction(),
+        object :
+            CopyCommitLinkAction(),
             GutterCommitDataProvider by DefaultGutterCommitDataProvider(annotation) {
 
             override fun canPerformActionIfVisible(event: AnActionEvent): Boolean =

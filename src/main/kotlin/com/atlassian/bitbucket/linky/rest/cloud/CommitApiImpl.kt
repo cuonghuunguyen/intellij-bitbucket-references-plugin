@@ -30,12 +30,14 @@ class CommitApiImpl(
                         }
                     },
                     failure = {
-                        future.completeExceptionally(it.mapException("commit pull requests") { code ->
-                            when (code) {
-                                400, 404 -> PullRequestLinksNotEnabledException(repositoryId)
-                                else -> null
+                        future.completeExceptionally(
+                            it.mapException("commit pull requests") { code ->
+                                when (code) {
+                                    400, 404 -> PullRequestLinksNotEnabledException(repositoryId)
+                                    else -> null
+                                }
                             }
-                        })
+                        )
                     }
                 )
             }

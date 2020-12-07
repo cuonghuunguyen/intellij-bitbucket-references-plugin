@@ -7,7 +7,6 @@ interface PersonalAccessTokensApi {
     fun create(name: String, permissions: Iterable<Permission>): CompletableFuture<PersonalAccessToken>
 }
 
-
 enum class AccessLevel {
     READ, WRITE, ADMIN
 }

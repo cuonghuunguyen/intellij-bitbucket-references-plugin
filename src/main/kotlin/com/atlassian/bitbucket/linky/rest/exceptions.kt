@@ -18,27 +18,22 @@ class UnauthorizedException(
     statusText: String = "Unauthorized"
 ) : BadResponseCodeException(401, statusText, endpointName)
 
-
 class ForbiddenException(
     endpointName: String,
     statusText: String = "Forbidden"
 ) : BadResponseCodeException(403, statusText, endpointName)
-
 
 class NotFoundException(
     endpointName: String,
     statusText: String = "Not Found"
 ) : BadResponseCodeException(404, statusText, endpointName)
 
-
 class MalformedResponseException : BitbucketRestException("Failed to parse response JSON")
-
 
 fun Throwable.unwrap() = when (this) {
     is CompletionException -> cause ?: this
     else -> this
 }
-
 
 fun FuelError.mapException(
     endpointName: String,
@@ -58,7 +53,6 @@ fun FuelError.mapException(
         is IllegalStateException, is JsonSyntaxException -> MalformedResponseException()
         else -> BitbucketRestException("Unrecognised Bitbucket client error", error)
     }
-
 
 private val log = logger()
 

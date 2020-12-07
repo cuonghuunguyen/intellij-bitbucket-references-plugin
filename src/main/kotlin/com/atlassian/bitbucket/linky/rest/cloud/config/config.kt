@@ -4,7 +4,12 @@ import com.atlassian.bitbucket.linky.rest.auth.OAuthConsumer
 import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud
 import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud.Production
 import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud.Staging
-import com.google.gson.*
+import com.google.gson.FieldNamingPolicy
+import com.google.gson.Gson
+import com.google.gson.GsonBuilder
+import com.google.gson.JsonDeserializationContext
+import com.google.gson.JsonDeserializer
+import com.google.gson.JsonElement
 import java.lang.reflect.Type
 import java.net.URI
 import java.time.ZonedDateTime
@@ -20,9 +25,12 @@ fun BitbucketCloud.oAuthAuthorizationUrl(stateToken: String): URI =
 
 fun defaultGson(): Gson = GsonBuilder()
     .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
-    .registerTypeAdapter(ZonedDateTime::class.java, object : JsonDeserializer<ZonedDateTime> {
-        override fun deserialize(json: JsonElement, type: Type, ctx: JsonDeserializationContext): ZonedDateTime {
-            return ZonedDateTime.parse(json.asJsonPrimitive.asString)
+    .registerTypeAdapter(
+        ZonedDateTime::class.java,
+        object : JsonDeserializer<ZonedDateTime> {
+            override fun deserialize(json: JsonElement, type: Type, ctx: JsonDeserializationContext): ZonedDateTime {
+                return ZonedDateTime.parse(json.asJsonPrimitive.asString)
+            }
         }
-    })
+    )
     .create()

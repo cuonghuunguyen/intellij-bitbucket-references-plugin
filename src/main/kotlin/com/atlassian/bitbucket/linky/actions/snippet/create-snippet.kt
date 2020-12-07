@@ -119,26 +119,27 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
         }
     }
 
-
     private fun snippetFiles(context: SnippetCreationContext): List<SnippetFile> =
         ReadAction.compute<List<SnippetFile>, Exception> {
             with(context) {
                 when {
                     editor != null -> {
                         val selectedText = selectedTextSnippet(editor)
-                        listOf(SnippetFile(file?.name ?: "file") {
-                            selectedText.byteInputStream()
-                        }
+                        listOf(
+                            SnippetFile(file?.name ?: "file") {
+                                selectedText.byteInputStream()
+                            }
                         )
                     }
-                    files.isNotEmpty() -> files
-                        .flatMap { f -> f.snippetHunks(project, "") }
-                        .map { (name, file) ->
-                            SnippetFile(
-                                name,
-                                file::getInputStream
-                            )
-                        }
+                    files.isNotEmpty() ->
+                        files
+                            .flatMap { f -> f.snippetHunks(project, "") }
+                            .map { (name, file) ->
+                                SnippetFile(
+                                    name,
+                                    file::getInputStream
+                                )
+                            }
                     file != null -> listOf(
                         SnippetFile(
                             file.name,
@@ -192,8 +193,7 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
 
     private fun isFileIgnored(project: Project, file: VirtualFile) =
         ChangeListManager.getInstance(project).isIgnoredFile(file) ||
-                FileTypeManager.getInstance().isFileIgnored(file)
-
+            FileTypeManager.getInstance().isFileIgnored(file)
 
     private data class SnippetCreationContext(
         val project: Project,

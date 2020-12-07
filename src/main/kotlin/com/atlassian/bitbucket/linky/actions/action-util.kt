@@ -7,7 +7,11 @@ import com.atlassian.bitbucket.linky.stats.cloudEventAttributes
 import com.atlassian.bitbucket.linky.stats.serverEventAttributes
 import com.intellij.ide.BrowserUtil
 import com.intellij.ide.DataManager
-import com.intellij.openapi.actionSystem.*
+import com.intellij.openapi.actionSystem.ActionManager
+import com.intellij.openapi.actionSystem.ActionPlaces
+import com.intellij.openapi.actionSystem.AnAction
+import com.intellij.openapi.actionSystem.AnActionEvent
+import com.intellij.openapi.actionSystem.Presentation
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.service
 import com.intellij.openapi.ide.CopyPasteManager

@@ -2,7 +2,10 @@ package com.atlassian.bitbucket.linky.rest.cloud.config
 
 import com.atlassian.bitbucket.linky.logger
 import fi.iki.elonen.NanoHTTPD
-import fi.iki.elonen.NanoHTTPD.Response.Status.*
+import fi.iki.elonen.NanoHTTPD.Response.Status.BAD_REQUEST
+import fi.iki.elonen.NanoHTTPD.Response.Status.METHOD_NOT_ALLOWED
+import fi.iki.elonen.NanoHTTPD.Response.Status.NOT_FOUND
+import fi.iki.elonen.NanoHTTPD.Response.Status.OK
 import java.time.Duration
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -34,12 +37,10 @@ object OAuth3LOCallbackService {
             TimeUnit.MILLISECONDS
         )
 
-        if (httpServer.compareAndSet(null,
-                HttpServer {
-                    provideCallback(
-                        it
-                    )
-                })
+        if (httpServer.compareAndSet(
+                null,
+                HttpServer { provideCallback(it) }
+            )
         ) {
             httpServer.get().start()
         }
@@ -90,7 +91,6 @@ object OAuth3LOCallbackService {
         }
     }
 }
-
 
 private class HttpServer(
     private val callbackProvider: (String) -> OAuth3LOCallback?

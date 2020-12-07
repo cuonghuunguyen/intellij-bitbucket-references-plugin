@@ -52,7 +52,6 @@ private fun BitbucketServer.relatedPullRequestsUrl(
 ): URI =
     apiBaseUrl.resolve("rest/api/1.0/${repositoryId.urlPresentation}/commits/$commitHash/pull-requests?start=$start")
 
-
 private data class PullRequestBean(
     val id: Long,
     val title: String,

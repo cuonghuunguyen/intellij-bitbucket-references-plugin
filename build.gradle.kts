@@ -2,7 +2,6 @@ import org.jetbrains.intellij.tasks.PatchPluginXmlTask
 import org.jetbrains.intellij.tasks.PublishTask
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
-
 plugins {
     id("org.jetbrains.intellij") version "0.6.5"
     kotlin("jvm") version "1.4.20"
@@ -64,7 +63,7 @@ tasks {
 
     withType<PatchPluginXmlTask> {
         val buildNumber = System.getenv("BITBUCKET_BUILD_NUMBER") ?: "local"
-        val buildSuffix = when(releaseChannel) {
+        val buildSuffix = when (releaseChannel) {
             "production" -> ""
             "eap" -> ".eap"
             else -> ".${releaseChannel.substring(0, 1)}"

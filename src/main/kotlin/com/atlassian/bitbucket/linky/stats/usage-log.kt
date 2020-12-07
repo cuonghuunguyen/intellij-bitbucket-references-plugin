@@ -44,17 +44,21 @@ class UsageLogState : UsageLog, MutableUsageLog, PersistentStateComponent<Elemen
     override fun getState() =
         Element("state").apply {
             events.forEach { event ->
-                addContent(Element("event").apply {
-                    setAttribute("name", event.event)
-                    setAttribute("place", event.place)
-                    setAttribute("timestamp", ISO_INSTANT.format(event.timestamp))
-                    event.attributes.forEach { attribute ->
-                        addContent(Element("attribute").apply {
-                            setAttribute("name", attribute.key)
-                            text = attribute.value
-                        })
+                addContent(
+                    Element("event").apply {
+                        setAttribute("name", event.event)
+                        setAttribute("place", event.place)
+                        setAttribute("timestamp", ISO_INSTANT.format(event.timestamp))
+                        event.attributes.forEach { attribute ->
+                            addContent(
+                                Element("attribute").apply {
+                                    setAttribute("name", attribute.key)
+                                    text = attribute.value
+                                }
+                            )
+                        }
                     }
-                })
+                )
             }
         }
 

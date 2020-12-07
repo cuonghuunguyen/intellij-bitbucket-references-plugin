@@ -3,7 +3,11 @@ package com.atlassian.bitbucket.linky.actions.prlinks
 import com.atlassian.bitbucket.linky.BitbucketRepository
 import com.atlassian.bitbucket.linky.LINKY_ISSUES_URL
 import com.atlassian.bitbucket.linky.Revision
-import com.atlassian.bitbucket.linky.actions.*
+import com.atlassian.bitbucket.linky.actions.Link
+import com.atlassian.bitbucket.linky.actions.copyToClipboard
+import com.atlassian.bitbucket.linky.actions.openUriInBrowser
+import com.atlassian.bitbucket.linky.actions.showLogInFileManager
+import com.atlassian.bitbucket.linky.actions.triggerAction
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.PullRequestCopyUrl
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.PullRequestOpen
 import com.atlassian.bitbucket.linky.logger
@@ -11,7 +15,11 @@ import com.atlassian.bitbucket.linky.rest.PullRequest
 import com.atlassian.bitbucket.linky.stats.UsageLog
 import com.atlassian.bitbucket.linky.stats.cloudEventAttributes
 import com.intellij.ide.BrowserUtil
-import com.intellij.openapi.actionSystem.*
+import com.intellij.openapi.actionSystem.ActionManager
+import com.intellij.openapi.actionSystem.AnActionEvent
+import com.intellij.openapi.actionSystem.CommonDataKeys
+import com.intellij.openapi.actionSystem.DefaultActionGroup
+import com.intellij.openapi.actionSystem.IdeActions
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
@@ -29,7 +37,13 @@ import java.awt.event.MouseEvent
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
-import javax.swing.*
+import javax.swing.Icon
+import javax.swing.JEditorPane
+import javax.swing.JLabel
+import javax.swing.JPanel
+import javax.swing.JTable
+import javax.swing.ListSelectionModel
+import javax.swing.SwingUtilities
 import javax.swing.table.AbstractTableModel
 import javax.swing.table.DefaultTableCellRenderer
 import javax.swing.table.TableColumn
@@ -80,7 +94,6 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
     }
 
     private val prTablePanel = JPanel(BorderLayout()).apply { add(JBScrollPane(prTable), BorderLayout.CENTER) }
-
 
     private val tableDetailsSplitter =
         JBSplitter("bitbucketlinky.prlinks.toolwindow.splitter", 0.7f)
@@ -225,10 +238,12 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
         pre {background: #f5f5f5;}
         code {background: #f5f5f5; border-radius: 3px; font-size: 85%; padding-top: 0.2em; padding-bottom: 0.2em;}
         </style>
-        """.trimIndent()
+    """.trimIndent()
 
     private abstract class SelectedPullRequestAction(
-        text: String, description: String, icon: Icon,
+        text: String,
+        description: String,
+        icon: Icon,
         private val pullRequestProvider: () -> RelatedPullRequest?
     ) : DumbAwareAction(text, description, icon) {
 
@@ -291,4 +306,4 @@ private fun RelatedPullRequest.html(): String = """
         </div>
         <hr/>
         ${description?.let { commonmarkHtmlRenderer.render(commonmarkParser.parse(it)) } ?: ""}
-        """.trimIndent()
+""".trimIndent()

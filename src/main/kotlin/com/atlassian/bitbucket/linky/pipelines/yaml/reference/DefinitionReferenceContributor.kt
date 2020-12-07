@@ -4,7 +4,11 @@ import com.atlassian.bitbucket.linky.pipelines.yaml.pattern.inPipelinesFilePatte
 import com.atlassian.bitbucket.linky.pipelines.yaml.pattern.yamlKeyValuePattern
 import com.intellij.patterns.ElementPattern
 import com.intellij.patterns.PlatformPatterns
-import com.intellij.psi.*
+import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiReference
+import com.intellij.psi.PsiReferenceContributor
+import com.intellij.psi.PsiReferenceProvider
+import com.intellij.psi.PsiReferenceRegistrar
 import com.intellij.util.ProcessingContext
 import org.jetbrains.yaml.psi.YAMLScalar
 import org.jetbrains.yaml.psi.YAMLSequenceItem
@@ -14,10 +18,12 @@ class DefinitionReferenceContributor : PsiReferenceContributor() {
     override fun registerReferenceProviders(registrar: PsiReferenceRegistrar) {
         registrar.registerReferenceProvider(
             definitionUsageInStepPattern("caches"),
-            DefinitionReferenceProvider { CacheDefinitionReference(it) })
+            DefinitionReferenceProvider { CacheDefinitionReference(it) }
+        )
         registrar.registerReferenceProvider(
             definitionUsageInStepPattern("services"),
-            DefinitionReferenceProvider { ServiceDefinitionReference(it) })
+            DefinitionReferenceProvider { ServiceDefinitionReference(it) }
+        )
     }
 
     private fun definitionUsageInStepPattern(type: String): ElementPattern<YAMLScalar> =

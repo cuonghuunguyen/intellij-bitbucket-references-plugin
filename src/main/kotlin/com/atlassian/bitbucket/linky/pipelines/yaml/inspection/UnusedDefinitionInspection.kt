@@ -3,7 +3,11 @@ package com.atlassian.bitbucket.linky.pipelines.yaml.inspection
 import com.atlassian.bitbucket.linky.LinkyBundle.message
 import com.atlassian.bitbucket.linky.pipelines.yaml.pattern.cacheDefinitionPattern
 import com.atlassian.bitbucket.linky.pipelines.yaml.pattern.serviceDefinitionPattern
-import com.intellij.codeInspection.*
+import com.intellij.codeInspection.LocalInspectionTool
+import com.intellij.codeInspection.LocalQuickFix
+import com.intellij.codeInspection.ProblemDescriptor
+import com.intellij.codeInspection.ProblemHighlightType
+import com.intellij.codeInspection.ProblemsHolder
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElementVisitor
 import com.intellij.psi.search.GlobalSearchScope

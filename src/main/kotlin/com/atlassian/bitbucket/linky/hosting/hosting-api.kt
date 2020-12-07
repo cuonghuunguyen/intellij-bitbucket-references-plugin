@@ -5,7 +5,7 @@ package com.atlassian.bitbucket.linky.hosting
 import com.atlassian.bitbucket.linky.UriScheme
 import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud
 import com.atlassian.bitbucket.linky.rest.server.BitbucketServer
-import java.util.*
+import java.util.UUID
 
 val BitbucketServer.uuid: UUID
     get() = UUID.nameUUIDFromBytes(baseUrl.toString().toByteArray())

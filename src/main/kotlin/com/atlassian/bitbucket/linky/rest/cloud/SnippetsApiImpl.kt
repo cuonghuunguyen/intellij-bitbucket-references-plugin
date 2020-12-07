@@ -7,7 +7,7 @@ import com.github.kittinunf.fuel.core.Headers
 import com.github.kittinunf.fuel.gson.responseObject
 import com.google.gson.Gson
 import java.net.URI
-import java.util.*
+import java.util.Locale
 import java.util.concurrent.CompletableFuture
 
 class SnippetsApiImpl(

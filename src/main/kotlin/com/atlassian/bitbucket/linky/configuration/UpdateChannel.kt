@@ -15,7 +15,6 @@ enum class UpdateChannel {
     }
 }
 
-
 object UpdateChannelSelector {
     fun getUpdateChannel() =
         UpdateChannel.values().find { it.isInHosts() } ?: STABLE

@@ -10,7 +10,6 @@ import com.intellij.util.containers.MultiMap
 import org.jetbrains.yaml.psi.YAMLKeyValue
 import org.jetbrains.yaml.psi.YAMLScalar
 
-
 sealed class DefinitionReference(scalar: YAMLScalar) : PsiReferenceBase<YAMLScalar>(scalar) {
     abstract val predefinedNames: List<String>
 
@@ -22,7 +21,7 @@ sealed class DefinitionReference(scalar: YAMLScalar) : PsiReferenceBase<YAMLScal
 
         val options =
             userDefinedDefinitions.map { lookupElementBuilder(it, true) } +
-                    missingPredefinedDefinitions.map { lookupElementBuilder(it, false) }
+                missingPredefinedDefinitions.map { lookupElementBuilder(it, false) }
 
         return options.toTypedArray()
     }

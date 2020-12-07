@@ -5,7 +5,7 @@ import com.atlassian.bitbucket.linky.rest.pagination.Page
 import com.github.kittinunf.fuel.core.FuelManager
 import com.github.kittinunf.fuel.gson.responseObject
 import com.google.gson.Gson
-import java.util.*
+import java.util.UUID
 import java.util.concurrent.CompletableFuture
 
 private const val PAGE_SIZE = 10
@@ -56,7 +56,6 @@ class PipelinesApiImpl(
         )
     }
 }
-
 
 private fun BitbucketCloud.pipelinesPageUrl(repositoryId: RepositoryId) =
     apiBaseUrl.resolve("2.0/repositories/${repositoryId.urlPresentation}/pipelines/")

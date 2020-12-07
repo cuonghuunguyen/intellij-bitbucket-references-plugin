@@ -7,7 +7,10 @@ import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.prop
 import com.atlassian.bitbucket.linky.UriScheme
-import com.atlassian.bitbucket.linky.UriScheme.*
+import com.atlassian.bitbucket.linky.UriScheme.GIT
+import com.atlassian.bitbucket.linky.UriScheme.HTTP
+import com.atlassian.bitbucket.linky.UriScheme.HTTPS
+import com.atlassian.bitbucket.linky.UriScheme.SSH
 import com.atlassian.bitbucket.linky.discovery.RemoteUrl
 import org.junit.jupiter.api.Test
 

@@ -49,20 +49,26 @@ class RepositoryPreferencesState : PersistentStateComponent<Element> {
             // Properties are stored under repository element, so regroup them here TODO refactor storage?
             properties.keys.groupBy { (relativePath, _) -> relativePath }
                 .forEach { (relativePath, keys) ->
-                    addContent(Element("repository").apply {
-                        setAttribute("relativeRootPath", relativePath)
-                        addContent(Element("properties").apply {
-                            keys.forEach { key ->
-                                val value = properties[key]
-                                if (value != null) {
-                                    addContent(Element("property").apply {
-                                        setAttribute("name", key.second)
-                                        addContent(StringUtil.escapeXmlEntities(value))
-                                    })
+                    addContent(
+                        Element("repository").apply {
+                            setAttribute("relativeRootPath", relativePath)
+                            addContent(
+                                Element("properties").apply {
+                                    keys.forEach { key ->
+                                        val value = properties[key]
+                                        if (value != null) {
+                                            addContent(
+                                                Element("property").apply {
+                                                    setAttribute("name", key.second)
+                                                    addContent(StringUtil.escapeXmlEntities(value))
+                                                }
+                                            )
+                                        }
+                                    }
                                 }
-                            }
-                        })
-                    })
+                            )
+                        }
+                    )
                 }
         }
     }

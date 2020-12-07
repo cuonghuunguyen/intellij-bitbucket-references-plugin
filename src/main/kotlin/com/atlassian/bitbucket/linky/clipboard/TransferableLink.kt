@@ -1,7 +1,10 @@
 package com.atlassian.bitbucket.linky.clipboard
 
 import java.awt.datatransfer.DataFlavor
-import java.awt.datatransfer.DataFlavor.*
+import java.awt.datatransfer.DataFlavor.allHtmlFlavor
+import java.awt.datatransfer.DataFlavor.fragmentHtmlFlavor
+import java.awt.datatransfer.DataFlavor.selectionHtmlFlavor
+import java.awt.datatransfer.DataFlavor.stringFlavor
 import java.awt.datatransfer.Transferable
 import java.awt.datatransfer.UnsupportedFlavorException
 import java.net.URI

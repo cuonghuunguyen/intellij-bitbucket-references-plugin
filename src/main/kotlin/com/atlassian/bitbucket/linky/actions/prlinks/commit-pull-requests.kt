@@ -167,7 +167,8 @@ open class FindCommitRelatedPullRequestsAction : DumbAwareAction(
 
 class FindCommitRelatedPullRequestsGutterActionProvider : AnnotationGutterActionProvider {
     override fun createAction(annotation: FileAnnotation): AnAction =
-        object : FindCommitRelatedPullRequestsAction(),
+        object :
+            FindCommitRelatedPullRequestsAction(),
             GutterCommitDataProvider by DefaultGutterCommitDataProvider(annotation) {
 
             override fun getBitbucketRepositoryRevision(event: AnActionEvent): Pair<BitbucketRepository, Revision>? {
