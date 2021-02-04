@@ -132,6 +132,33 @@
         }
       }
     },
+    "step_condition": {
+      "type": "object",
+      "description": "Condition to execute a step",
+      "properties": {
+        "changesets": {
+          "type": "object",
+          "description": "Condition on the changesets involved in a pipeline",
+          "properties": {
+            "includePaths": {
+              "type": "array",
+              "description": "Condition which executes a step only if any of the modified files matches any of the defined patterns",
+              "items": {
+                "type": "string",
+                "description": "Glob pattern to match the file path"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "includePaths"
+          ]
+        }
+      },
+      "required": [
+        "changesets"
+      ]
+    },
     "step": {
       "type": "object",
       "properties": {
@@ -163,6 +190,9 @@
             },
             "clone": {
               "$ref": "#/definitions/clone_properties"
+            },
+            "condition": {
+              "$ref": "#/definitions/step_condition"
             },
             "deployment": {
               "type": "string",
