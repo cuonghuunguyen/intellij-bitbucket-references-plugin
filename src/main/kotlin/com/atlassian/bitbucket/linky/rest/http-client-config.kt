@@ -1,7 +1,7 @@
 package com.atlassian.bitbucket.linky.rest
 
 import com.atlassian.bitbucket.linky.logger
-import com.atlassian.bitbucket.linky.stats.linkyVersion
+import com.atlassian.bitbucket.linky.stats.LinkyVersion
 import com.github.kittinunf.fuel.core.FoldableRequestInterceptor
 import com.github.kittinunf.fuel.core.FoldableResponseInterceptor
 import com.github.kittinunf.fuel.core.FuelManager
@@ -34,7 +34,7 @@ fun configureFuelHttpClient(baseUrl: URI): FuelManager =
         }
 
         baseHeaders = mapOf(
-            Headers.USER_AGENT to "BitbucketLinky/$linkyVersion"
+            Headers.USER_AGENT to "BitbucketLinky/${LinkyVersion.version}"
         )
     }
 

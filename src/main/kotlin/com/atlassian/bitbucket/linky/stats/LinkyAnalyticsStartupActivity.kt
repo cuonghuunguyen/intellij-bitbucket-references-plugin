@@ -41,11 +41,11 @@ class LinkyAnalyticsStartupActivity : StartupActivity.Background {
 
     private fun reportInstalled() {
         val instance = service<LinkyInstanceState>()
-        if (linkyVersion != instance.versionReported) {
+        if (LinkyVersion.version != instance.versionReported) {
             val installedEvent = createEvent("InstalledVersion")
             val amplitudeClient = service<AmplitudeClient>()
             amplitudeClient.sendEvents(listOf(installedEvent))
-                .thenAccept { instance.versionReported = linkyVersion }
+                .thenAccept { instance.versionReported = LinkyVersion.version }
                 .whenComplete { _, error ->
                     error?.let { log.debug("Failed to report installed version", it) }
                 }
@@ -82,7 +82,7 @@ class LinkyAnalyticsStartupActivity : StartupActivity.Background {
                 eventType = eventType,
                 time = timestamp,
                 platform = ApplicationNamesInfo.getInstance().fullProductName,
-                appVersion = linkyVersion,
+                appVersion = LinkyVersion.version,
                 osName = SystemInfo.OS_NAME,
                 osVersion = SystemInfo.OS_VERSION,
                 eventProperties = eventProperties + Pair("platform_version", "$fullVersion ${build.asString()}"),
