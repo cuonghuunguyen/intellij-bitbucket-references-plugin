@@ -13,7 +13,7 @@ import com.atlassian.bitbucket.linky.rest.server.BitbucketServer
 import com.atlassian.bitbucket.linky.rest.server.BitbucketServerApiImpl
 import com.atlassian.bitbucket.linky.utils.anyMatch
 import com.atlassian.bitbucket.linky.utils.appendTrailSlash
-import io.mikael.urlbuilder.UrlBuilder
+import org.apache.http.client.utils.URIBuilder
 import java.io.IOException
 import java.net.URI
 import java.time.Duration
@@ -58,12 +58,12 @@ object BitbucketServerProbe {
             listOf(-1, detectedPort)
                 .distinct()
                 .map { port ->
-                    UrlBuilder.empty()
-                        .withScheme(scheme.presentation)
-                        .withHost(detectedHost)
-                        .withPort(if (port > 0) port else null)
-                        .withPath(detectedPath)
-                        .toUri()
+                    URIBuilder()
+                        .setScheme(scheme.presentation)
+                        .setHost(detectedHost)
+                        .setPort(port)
+                        .setPath(detectedPath)
+                        .build()
                 }
         }
     }
@@ -99,7 +99,8 @@ object BitbucketServerProbe {
                         val errorMessage = "No Bitbucket Server found at '$url'"
                         error.blackListIfNecessary(url)
                         when {
-                            error is BitbucketRedirectException -> {}
+                            error is BitbucketRedirectException -> {
+                            }
                             error is MalformedResponseException ||
                                 error is BadResponseCodeException ||
                                 error.cause is IOException ->

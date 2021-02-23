@@ -2,10 +2,11 @@ package com.atlassian.bitbucket.linky.rest.cloud
 
 import com.atlassian.bitbucket.linky.rest.PullRequest
 import com.atlassian.bitbucket.linky.rest.mapException
+import com.atlassian.bitbucket.linky.utils.appendPathSegments
 import com.github.kittinunf.fuel.core.FuelManager
 import com.github.kittinunf.fuel.gson.responseObject
 import com.google.gson.Gson
-import io.mikael.urlbuilder.UrlBuilder
+import org.apache.http.client.utils.URIBuilder
 import java.net.URI
 import java.time.ZonedDateTime
 import java.util.concurrent.CompletableFuture
@@ -84,11 +85,13 @@ private fun BitbucketCloud.relatedPullRequestsUrl(
         "links.html.href",
         "author.type"
     ).map { "values.$it" }
-    return UrlBuilder
-        .fromUri(apiBaseUrl.resolve("2.0/repositories/${repositoryId.urlPresentation}/commit/$commitHash/pullrequests"))
+    return URIBuilder(apiBaseUrl)
+        .setPathSegments("2.0", "repositories")
+        .appendPathSegments(repositoryId.urlPresentation)
+        .appendPathSegments("commit", commitHash, "pullrequests")
         .addParameter("fields", (paginationFields + pullRequestFields).joinToString(separator = ","))
         .addParameter("page", "$pageNumber")
-        .toUri()
+        .build()
 }
 
 private data class PullRequestBean(

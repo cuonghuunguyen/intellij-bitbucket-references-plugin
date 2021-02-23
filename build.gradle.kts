@@ -22,13 +22,11 @@ dependencies {
     val commonmarkVersion = "0.15.2"
     val fuelVersion = "2.3.0"
     val nanoHttpdVersion = "2.3.1"
-    val urlBuilderVersion = "2.0.9"
 
     implementation("com.atlassian.commonmark", "commonmark", commonmarkVersion)
     implementation("org.nanohttpd", "nanohttpd", nanoHttpdVersion)
     implementation("com.github.kittinunf.fuel", "fuel", fuelVersion)
     implementation("com.github.kittinunf.fuel", "fuel-gson", fuelVersion)
-    implementation("io.mikael", "urlbuilder", urlBuilderVersion)
 
     val assertkVersion = "0.23"
     val jsonassertVersion = "1.5.0"
