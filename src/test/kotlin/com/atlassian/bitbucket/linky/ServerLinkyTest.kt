@@ -4,17 +4,10 @@ import assertk.assertThat
 import assertk.assertions.hasToString
 import assertk.assertions.isFalse
 import assertk.assertions.isTrue
-import com.atlassian.bitbucket.linky.blame.LineBlamer
 import com.atlassian.bitbucket.linky.discovery.RemoteUrl
-import com.atlassian.bitbucket.linky.preferences.Preferences
-import com.atlassian.bitbucket.linky.preferences.preferences
 import com.atlassian.bitbucket.linky.rest.server.BitbucketServer
 import com.atlassian.bitbucket.linky.selection.LinesSelection
-import com.intellij.dvcs.repo.Repository
-import com.intellij.mock.MockVirtualFile
 import io.mockk.every
-import io.mockk.mockk
-import io.mockk.mockkStatic
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
@@ -22,16 +15,14 @@ import org.junit.jupiter.params.provider.ValueSource
 import java.net.URI
 import java.net.URLEncoder
 
-internal class ServerLinkyTest {
-
-    private val lineBlamer = mockk<LineBlamer>()
-    private val repository = mockk<Repository>()
-    private val preferences = mockk<Preferences>()
+internal class ServerLinkyTest : AbstractLinkyTest() {
 
     private lateinit var linky: ServerLinky
 
     @BeforeEach
-    internal fun setUp() {
+    override fun setUp() {
+        super.setUp()
+
         val remoteUrl = RemoteUrl(UriScheme.HTTP, "example.com", 80, "/")
 
         val hosting = BitbucketServer(URI.create("http://example.com:1234/path/"))
@@ -43,10 +34,6 @@ internal class ServerLinkyTest {
             "someSlug"
         )
         linky = ServerLinky(serverRepo)
-
-        mockkStatic("com.atlassian.bitbucket.linky.preferences.RepositoryPreferencesKt")
-        every { repository.preferences() } returns preferences
-        every { preferences.getProperty(any(), any()) } returns null
     }
 
     @Test
@@ -83,11 +70,12 @@ internal class ServerLinkyTest {
     @ParameterizedTest
     @ValueSource(strings = ["md", "mkd", "mkdn", "mdown", "markdown"])
     fun `test getSourceViewUri for markdown file`(extension: String) {
-        val linkyFile = linkyFile("file.$extension")
+        val filename = "file.$extension"
+        val linkyFile = linkyFile(filename = filename)
 
         val sourceUri = linky.getSourceViewUri(linkyFile, listOf())
 
-        assertThat(sourceUri).hasToString("http://example.com:1234/path/projects/someProject/repos/someSlug/browse/dir/file?at=someRevision")
+        assertThat(sourceUri).hasToString("http://example.com:1234/path/projects/someProject/repos/someSlug/browse/dir/$filename?at=someRevision")
     }
 
     @Test
@@ -100,11 +88,19 @@ internal class ServerLinkyTest {
     @ParameterizedTest
     @ValueSource(strings = ["md", "mkd", "mkdn", "mdown", "markdown"])
     fun `test getSourceViewUri for markdown file with lines selected`(extension: String) {
-        val linkyFile = linkyFile("file.$extension")
+        val filename = "file.$extension"
+        val linkyFile = linkyFile(filename = filename)
 
         val sourceUri = linky.getSourceViewUri(linkyFile, listOf(LinesSelection(1, 7), LinesSelection(239, 405)))
 
-        assertThat(sourceUri).hasToString("http://example.com:1234/path/projects/someProject/repos/someSlug/browse/dir/file?at=someRevision&useDefaultHandler=true#1-7,239-405")
+        assertThat(sourceUri).hasToString("http://example.com:1234/path/projects/someProject/repos/someSlug/browse/dir/$filename?at=someRevision&useDefaultHandler=true#1-7,239-405")
+    }
+
+    @Test
+    fun `test getSourceViewUri for path with spaces`() {
+        val sourceUri = linky.getSourceViewUri(linkyFile("dir name", "file name"), listOf())
+
+        assertThat(sourceUri).hasToString("http://example.com:1234/path/projects/someProject/repos/someSlug/browse/dir%20name/file%20name?at=someRevision")
     }
 
     @Test
@@ -138,14 +134,5 @@ internal class ServerLinkyTest {
         assertThat(maybePullRequestUri.isPresent).isTrue()
         assertThat(maybePullRequestUri.get())
             .hasToString("http://example.com:1234/path/projects/someProject/repos/someSlug/pull-requests?create&sourceBranch=$encodedBranch")
-    }
-
-    private fun linkyFile(filename: String = "file"): LinkyFile {
-        val virtualFile = MockVirtualFile(filename)
-        val linkyFile = LinkyFile(virtualFile, repository, "someRevision", "dir/file", lineBlamer)
-
-        every { lineBlamer.blameLine(linkyFile, 239) } returns null
-
-        return linkyFile
     }
 }

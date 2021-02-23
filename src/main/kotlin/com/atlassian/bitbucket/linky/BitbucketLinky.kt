@@ -4,8 +4,9 @@ import com.atlassian.bitbucket.linky.preferences.preferences
 import com.atlassian.bitbucket.linky.repository.pullRequestDefaultTargetBranchName
 import com.atlassian.bitbucket.linky.selection.LinesSelection
 import com.atlassian.bitbucket.linky.selection.compileStringReference
-import io.mikael.urlbuilder.UrlBuilder
-import io.mikael.urlbuilder.util.UrlParameterMultimap
+import com.atlassian.bitbucket.linky.utils.appendPathSegments
+import com.atlassian.bitbucket.linky.utils.stripEmptyPathSegments
+import org.apache.http.client.utils.URIBuilder
 import java.net.URI
 import java.util.Optional
 import kotlin.math.min
@@ -68,12 +69,14 @@ class CloudLinky(private val cloud: BitbucketRepository.Cloud) : BitbucketLinky 
         cloud.baseUri.resolve("commits/$commitReference")
 
     override fun getCommitViewUri(commitReference: Revision, linkyFile: LinkyFile, lineNumber: Int): URI =
-        UrlBuilder.fromUri(cloud.baseUri.resolve("commits/$commitReference"))
-            .withFragment(
+        URIBuilder(cloud.baseUri)
+            .stripEmptyPathSegments()
+            .appendPathSegments("commits", commitReference)
+            .setFragment(
                 linkyFile.blameLine(lineNumber)
                     ?.let { (file, line) -> "L${file}T$line" }
             )
-            .toUri()
+            .build()
 
     override fun getSourceViewUri(): URI = cloud.baseUri.resolve(sourceViewRelativePath)
 
@@ -81,22 +84,28 @@ class CloudLinky(private val cloud: BitbucketRepository.Cloud) : BitbucketLinky 
         linkyFile: LinkyFile,
         linesSelections: List<LinesSelection>
     ): URI =
-        UrlBuilder.fromUri(cloud.baseUri.resolve("$sourceViewRelativePath/${linkyFile.revision}/${linkyFile.relativePath}"))
-            .withFragment(linesSelections.compileStringReference(linkyFile.name + "-", ",", ":", ""))
-            .toUri()
+        URIBuilder(cloud.baseUri)
+            .stripEmptyPathSegments()
+            .appendPathSegments(sourceViewRelativePath)
+            .appendPathSegments(linkyFile.revision)
+            .appendPathSegments(linkyFile.relativePath)
+            .setFragment(linesSelections.compileStringReference(linkyFile.name + "-", ",", ":", ""))
+            .build()
 
     override fun getPullRequestUri(): Optional<URI> =
         cloud.repository.currentBranchName.let {
             Optional.ofNullable(it)
                 .map { currentBranch ->
-                    val parameters = UrlParameterMultimap.newMultimap()
-                    parameters.add("source", currentBranch)
-                    cloud.repository.preferences().getProperty(pullRequestDefaultTargetBranchName)
-                        ?.let { dest -> parameters.add("dest", dest) }
-
-                    UrlBuilder.fromUri(cloud.baseUri.resolve("pull-requests/new"))
-                        .withParameters(parameters)
-                        .toUri()
+                    URIBuilder(cloud.baseUri)
+                        .stripEmptyPathSegments()
+                        .appendPathSegments("pull-requests", "new")
+                        .addParameter("source", currentBranch)
+                        .apply {
+                            cloud.repository.preferences()
+                                .getProperty(pullRequestDefaultTargetBranchName)
+                                ?.let { dest -> addParameter("dest", dest) }
+                        }
+                        .build()
                 }
         }
 }
@@ -112,15 +121,20 @@ class ServerLinky(private val server: BitbucketRepository.Server) : BitbucketLin
         server.baseUri.resolve("commits/$commitReference")
 
     override fun getCommitViewUri(commitReference: Revision, linkyFile: LinkyFile, lineNumber: Int): URI =
-        UrlBuilder.fromUri(server.baseUri.resolve("commits/$commitReference"))
+        URIBuilder(server.baseUri)
+            .stripEmptyPathSegments()
+            .appendPathSegments("commits", commitReference)
             // Bitbucket Server doesn't support line selection in the commit view, so just jump on the file
-            .withFragment(linkyFile.blameLine(lineNumber)?.first)
-            .toUri()
+            .setFragment(linkyFile.blameLine(lineNumber)?.first)
+            .build()
 
     override fun getSourceViewUri(): URI = server.baseUri.resolve(sourceViewRelativePath)
 
     override fun getSourceViewUri(linkyFile: LinkyFile, linesSelections: List<LinesSelection>): URI =
-        UrlBuilder.fromUri(server.baseUri.resolve("$sourceViewRelativePath/${linkyFile.relativePath}"))
+        URIBuilder(server.baseUri)
+            .stripEmptyPathSegments()
+            .appendPathSegments(sourceViewRelativePath)
+            .appendPathSegments(linkyFile.relativePath)
             .addParameter("at", linkyFile.revision)
             .run {
                 if (linesSelections.isNotEmpty() &&
@@ -129,22 +143,24 @@ class ServerLinky(private val server: BitbucketRepository.Server) : BitbucketLin
                     addParameter("useDefaultHandler", "true")
                 } else this
             }
-            .withFragment(linesSelections.compileStringReference("", ",", "-", ""))
-            .toUri()
+            .setFragment(linesSelections.compileStringReference("", ",", "-", ""))
+            .build()
 
     override fun getPullRequestUri(): Optional<URI> =
         server.repository.currentBranchName.let {
             Optional.ofNullable(it)
                 .map { currentBranch ->
-                    val parameters = UrlParameterMultimap.newMultimap()
-                    parameters.add("create", null)
-                    parameters.add("sourceBranch", currentBranch)
-                    server.repository.preferences().getProperty(pullRequestDefaultTargetBranchName)
-                        ?.let { dest -> parameters.add("targetBranch", dest) }
-
-                    UrlBuilder.fromUri(server.baseUri.resolve("pull-requests"))
-                        .withParameters(parameters)
-                        .toUri()
+                    URIBuilder(server.baseUri)
+                        .stripEmptyPathSegments()
+                        .appendPathSegments("pull-requests")
+                        .addParameter("create", null)
+                        .addParameter("sourceBranch", currentBranch)
+                        .apply {
+                            server.repository.preferences()
+                                .getProperty(pullRequestDefaultTargetBranchName)
+                                ?.let { dest -> addParameter("targetBranch", dest) }
+                        }
+                        .build()
                 }
         }
 }

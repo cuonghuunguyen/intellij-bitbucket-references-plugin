@@ -4,34 +4,21 @@ import assertk.assertThat
 import assertk.assertions.hasToString
 import assertk.assertions.isFalse
 import assertk.assertions.isTrue
-import com.atlassian.bitbucket.linky.blame.LineBlamer
 import com.atlassian.bitbucket.linky.discovery.RemoteUrl
-import com.atlassian.bitbucket.linky.preferences.Preferences
-import com.atlassian.bitbucket.linky.preferences.preferences
 import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud
 import com.atlassian.bitbucket.linky.selection.LinesSelection
-import com.intellij.dvcs.repo.Repository
-import com.intellij.mock.MockVirtualFile
 import io.mockk.every
-import io.mockk.mockk
-import io.mockk.mockkStatic
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.net.URLEncoder
 
-internal class CloudLinkyTest {
+internal class CloudLinkyTest : AbstractLinkyTest() {
 
-    private val lineBlamer = mockk<LineBlamer>()
-    private val repository = mockk<Repository>()
-    private val preferences = mockk<Preferences>()
-
-    private lateinit var linkyFile: LinkyFile
     private lateinit var linky: CloudLinky
 
     @BeforeEach
-    internal fun setUp() {
-        val virtualFile = MockVirtualFile("file")
-        linkyFile = LinkyFile(virtualFile, repository, "someRevision", "dir/file", lineBlamer)
+    override fun setUp() {
+        super.setUp()
 
         val remoteUrl = RemoteUrl(UriScheme.HTTP, "example.com", 80, "/")
 
@@ -43,16 +30,11 @@ internal class CloudLinkyTest {
             "someSlug"
         )
         linky = CloudLinky(cloudRepo)
-
-        every { lineBlamer.blameLine(linkyFile, 239) } returns null
-
-        mockkStatic("com.atlassian.bitbucket.linky.preferences.RepositoryPreferencesKt")
-        every { repository.preferences() } returns preferences
-        every { preferences.getProperty(any(), any()) } returns null
     }
 
     @Test
     fun `test getCommitViewUri with lines selected`() {
+        val linkyFile = linkyFile()
         every { lineBlamer.blameLine(linkyFile, 239) } returns Pair("some/File", 405)
 
         val commitUri = linky.getCommitViewUri("sha", linkyFile, 239)
@@ -62,7 +44,7 @@ internal class CloudLinkyTest {
 
     @Test
     fun `test getCommitViewUri with SHA reference`() {
-        val commitUri = linky.getCommitViewUri("abcdef", linkyFile, 239)
+        val commitUri = linky.getCommitViewUri("abcdef", linkyFile(), 239)
 
         assertThat(commitUri).hasToString("https://bitbucket.org/someOwner/someSlug/commits/abcdef")
     }
@@ -76,16 +58,23 @@ internal class CloudLinkyTest {
 
     @Test
     fun `test getSourceViewUri for file`() {
-        val sourceUri = linky.getSourceViewUri(linkyFile, listOf())
+        val sourceUri = linky.getSourceViewUri(linkyFile(), listOf())
 
         assertThat(sourceUri).hasToString("https://bitbucket.org/someOwner/someSlug/src/someRevision/dir/file")
     }
 
     @Test
     fun `test getSourceViewUri for file with lines selected`() {
-        val sourceUri = linky.getSourceViewUri(linkyFile, listOf(LinesSelection(1, 7), LinesSelection(239, 405)))
+        val sourceUri = linky.getSourceViewUri(linkyFile(), listOf(LinesSelection(1, 7), LinesSelection(239, 405)))
 
         assertThat(sourceUri).hasToString("https://bitbucket.org/someOwner/someSlug/src/someRevision/dir/file#file-1:7,239:405")
+    }
+
+    @Test
+    fun `test getSourceViewUri for path with spaces`() {
+        val sourceUri = linky.getSourceViewUri(linkyFile("dir name", "file name"), listOf())
+
+        assertThat(sourceUri).hasToString("https://bitbucket.org/someOwner/someSlug/src/someRevision/dir%20name/file%20name")
     }
 
     @Test
