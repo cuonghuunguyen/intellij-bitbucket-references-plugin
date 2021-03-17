@@ -14,8 +14,8 @@ import com.intellij.ui.ColoredTreeCellRenderer;
 import com.intellij.ui.JBColor;
 import com.intellij.ui.JBSplitter;
 import com.intellij.ui.SimpleTextAttributes;
+import com.intellij.ui.components.JBScrollPane;
 import com.intellij.ui.treeStructure.SimpleTree;
-import com.intellij.util.ui.UIUtil;
 import com.intellij.util.ui.tree.TreeUtil;
 import org.jetbrains.annotations.Nls;
 import org.jetbrains.annotations.NotNull;
@@ -152,9 +152,8 @@ public class MainConfigurationForm implements Configurable, Configurable.NoScrol
         repositoryTree.setExpandableItemsEnabled(false);
         repositoryTree.setCellRenderer(new RepositoryTreeCellRenderer());
         repositoryTree.addTreeSelectionListener(new RepositoryTreeSelectionListener());
-        UIUtil.setLineStyleAngled(repositoryTree);
         TreeUtil.installActions(repositoryTree);
-        JScrollPane treeScrollPane = new JScrollPane(repositoryTree);
+        JScrollPane treeScrollPane = new JBScrollPane(repositoryTree);
         treeScrollPane.setMinimumSize(new Dimension(150, 150));
         leftPanel.add(treeScrollPane);
 
