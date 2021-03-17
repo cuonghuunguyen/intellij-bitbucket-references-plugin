@@ -47,7 +47,7 @@ val releaseChannel = System.getenv("BITBUCKET_DEPLOYMENT_ENVIRONMENT")?.substrin
 val prodRelease = "production".equals(releaseChannel, ignoreCase = true)
 
 intellij {
-    version = "LATEST-EAP-SNAPSHOT"
+    version = intellijBuild
     setPlugins("yaml", "sh", "git4idea", "hg4idea")
 }
 
