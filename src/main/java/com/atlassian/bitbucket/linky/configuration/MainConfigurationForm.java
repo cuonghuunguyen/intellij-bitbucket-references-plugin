@@ -44,8 +44,6 @@ public class MainConfigurationForm implements Configurable, Configurable.NoScrol
 
     private final Project project;
 
-    private final BitbucketRepositoriesService bitbucketRepositoriesService;
-
     private final Map<Repository, LinkConfigurationForm> linkableForms = new HashMap<>();
     private final Map<Repository, LinkedRepositoryConfigurationForm> linkedForms = new HashMap<>();
 
@@ -69,9 +67,8 @@ public class MainConfigurationForm implements Configurable, Configurable.NoScrol
     private JPanel emptyStatePanel;
     private JPanel unsupportedRepositoryPanel;
 
-    public MainConfigurationForm(Project project, BitbucketRepositoriesService bitbucketRepositoriesService) {
+    public MainConfigurationForm(Project project) {
         this.project = project;
-        this.bitbucketRepositoriesService = bitbucketRepositoriesService;
 
         // reloadRepositoriesTree might change tree selection, so first set right pane to empty
         switchRightPane(EMPTY);
@@ -106,7 +103,7 @@ public class MainConfigurationForm implements Configurable, Configurable.NoScrol
         if (atLeastOneLinkableFormModified) {
             SwingUtilities.invokeLater(() -> {
                 repositoryTree.setEnabled(false);
-                bitbucketRepositoriesService.configurationChanged();
+                getBitbucketRepositoriesService().configurationChanged();
                 reloadRepositoriesTree();
                 repositoryTree.setEnabled(true);
             });
@@ -183,6 +180,10 @@ public class MainConfigurationForm implements Configurable, Configurable.NoScrol
         });
     }
 
+    private BitbucketRepositoriesService getBitbucketRepositoriesService() {
+        return project.getService(BitbucketRepositoriesService.class);
+    }
+
     private Optional<DefaultMutableTreeNode> findRepositoryNode(Repository repository) {
         if (repository != null) {
             Enumeration nodes = repositoryTreeRoot.preorderEnumeration();
@@ -204,6 +205,7 @@ public class MainConfigurationForm implements Configurable, Configurable.NoScrol
     }
 
     private void reloadRepositoriesTree() {
+        BitbucketRepositoriesService bitbucketRepositoriesService = getBitbucketRepositoriesService();
         Collection<Repository> allRepositories = RepositoriesTraverserKt.traverseRepositories(project);
 
         List<Repository> linkedRepositories = allRepositories.stream()
@@ -250,7 +252,7 @@ public class MainConfigurationForm implements Configurable, Configurable.NoScrol
             repositoryTreeRoot.add(linkedRepositoriesNode);
             linkedRepositories.forEach(repo -> {
                 linkedRepositoriesNode.add(new DefaultMutableTreeNode(repo));
-                LinkedRepositoryConfigurationForm form = new LinkedRepositoryConfigurationForm(repo, bitbucketRepositoriesService);
+                LinkedRepositoryConfigurationForm form = new LinkedRepositoryConfigurationForm(project, repo);
                 rightPanel.add(form.createComponent(), repositoryRelativePath(repo));
                 linkedForms.put(repo, form);
             });

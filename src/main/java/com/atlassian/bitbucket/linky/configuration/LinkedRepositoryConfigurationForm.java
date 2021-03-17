@@ -9,6 +9,7 @@ import com.intellij.dvcs.repo.Repository;
 import com.intellij.ide.BrowserUtil;
 import com.intellij.openapi.options.Configurable;
 import com.intellij.openapi.options.ConfigurationException;
+import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.ComboBox;
 import com.intellij.ui.CollectionComboBoxModel;
 import com.intellij.ui.DocumentAdapter;
@@ -32,9 +33,9 @@ import static com.atlassian.bitbucket.linky.repository.PreferencesKt.alwaysLinkT
 import static com.atlassian.bitbucket.linky.repository.PreferencesKt.pullRequestDefaultTargetBranchName;
 
 public class LinkedRepositoryConfigurationForm implements Configurable {
+    private final Project project;
     private final TwoStepPreferences preferences;
     private final Repository repository;
-    private final BitbucketRepositoriesService bitbucketRepositoriesService;
 
     private JBTextField branchNameTextField;
     private JPanel mainPanel;
@@ -47,13 +48,13 @@ public class LinkedRepositoryConfigurationForm implements Configurable {
 
     private AtomicBoolean updatingState = new AtomicBoolean(false);
 
-    LinkedRepositoryConfigurationForm(Repository repository,
-                                      BitbucketRepositoriesService bitbucketRepositoriesService) {
+    LinkedRepositoryConfigurationForm(Project project, Repository repository) {
+        this.project = project;
         this.preferences = new TwoStepPreferences(RepositoryPreferencesKt.preferences(repository));
         this.repository = repository;
-        this.bitbucketRepositoriesService = bitbucketRepositoriesService;
 
-        List<BitbucketRepository> bbRepos = new ArrayList<>(bitbucketRepositoriesService.getBitbucketRepositories(repository).values());
+        List<BitbucketRepository> bbRepos =
+                new ArrayList<>(getBitbucketRepositoriesService().getBitbucketRepositories(repository).values());
         bbReposComboBox.setModel(new CollectionComboBoxModel<>(bbRepos));
 
         automaticRadioButton.addActionListener(event -> remoteSelectionChanged());
@@ -101,7 +102,8 @@ public class LinkedRepositoryConfigurationForm implements Configurable {
 
         Optional<RemoteUrl> fixedRemoteUrl = getFixedRemoteUrl();
         if (fixedRemoteUrl.isPresent()) {
-            BitbucketRepository bbRepo = bitbucketRepositoriesService.getBitbucketRepositories(repository).get(fixedRemoteUrl.get());
+            BitbucketRepository bbRepo =
+                    getBitbucketRepositoriesService().getBitbucketRepositories(repository).get(fixedRemoteUrl.get());
             bbReposComboBox.setSelectedItem(bbRepo);
             fixedBitbucketRepositoryEnabled(bbRepo);
         } else {
@@ -114,6 +116,10 @@ public class LinkedRepositoryConfigurationForm implements Configurable {
     private Optional<RemoteUrl> getFixedRemoteUrl() {
         return Optional.ofNullable(preferences.getProperty(alwaysLinkToSelectedRemote, null))
                 .flatMap(fixedRemote -> Optional.ofNullable(RemoteUrl.Companion.parse(fixedRemote)));
+    }
+
+    private BitbucketRepositoriesService getBitbucketRepositoriesService() {
+        return project.getService(BitbucketRepositoriesService.class);
     }
 
     private void createUIComponents() {
@@ -171,7 +177,7 @@ public class LinkedRepositoryConfigurationForm implements Configurable {
     }
 
     private void automaticSelectionEnabled() {
-        Map<RemoteUrl, BitbucketRepository> bbRepos = bitbucketRepositoriesService.getBitbucketRepositories(repository);
+        Map<RemoteUrl, BitbucketRepository> bbRepos = getBitbucketRepositoriesService().getBitbucketRepositories(repository);
         RepositoryExtensionsKt.getOrderedRemoteUrls(repository).stream()
                 .map(bbRepos::get)
                 .filter(Objects::nonNull)
