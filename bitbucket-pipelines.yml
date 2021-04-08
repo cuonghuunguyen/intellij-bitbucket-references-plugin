@@ -11,6 +11,7 @@ definitions:
             - gradle --console plain verifyPlugin
       - step:
           name: Build plugin
+          size: 2x
           caches:
             - gradle
           script:
