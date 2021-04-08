@@ -27,10 +27,10 @@ import com.intellij.openapi.util.Disposer
 import com.intellij.ui.AnimatedIcon
 import com.intellij.ui.DocumentAdapter
 import com.intellij.ui.JBColor
+import com.intellij.ui.components.ActionLink
 import com.intellij.ui.components.JBTextField
 import com.intellij.ui.components.fields.ExtendableTextComponent
 import com.intellij.ui.components.fields.ExtendableTextField
-import com.intellij.ui.components.labels.LinkLabel
 import com.intellij.ui.components.panels.Wrapper
 import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UI.PanelFactory.grid
@@ -155,7 +155,7 @@ class BitbucketServerLoginDialog(
         private val tokenNameField = JBTextField()
         private val contextHelp = JLabel()
 
-        private val switchUiLink = LinkLabel.create("Have access token handy?") { applyUi(tokenUi) }
+        private val switchUiLink = ActionLink("Have access token handy?") { applyUi(tokenUi) }
 
         init {
             contextHelp.apply {
@@ -227,7 +227,7 @@ class BitbucketServerLoginDialog(
         CredentialsUI {
         private val tokenField = JBTextField().apply { resetTokenAcquisitionErrorOnChange() }
 
-        private val switchUiLink = LinkLabel.create("Log in with username and password") { applyUi(passwordUi) }
+        private val switchUiLink = ActionLink("Log in with username and password") { applyUi(passwordUi) }
 
         override fun getPanel() = grid()
             .add(panel(serverTextField).withLabel("Server:"))

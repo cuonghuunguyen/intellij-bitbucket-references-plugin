@@ -3,11 +3,11 @@ import org.jetbrains.intellij.tasks.PublishTask
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
-    id("org.jetbrains.intellij") version "0.6.5"
-    kotlin("jvm") version "1.4.20"
+    id("org.jetbrains.intellij") version "0.7.2"
+    kotlin("jvm") version "1.4.32"
 }
 
-val intellijBuild = "2020.3"
+val intellijBuild = "2021.1"
 
 group = "com.atlassian.bitbucket.pipelines"
 version = intellijBuild
@@ -19,19 +19,19 @@ repositories {
 dependencies {
     implementation(kotlin("stdlib-jdk8"))
 
-    val commonmarkVersion = "0.15.2"
-    val fuelVersion = "2.3.0"
+    val commonmarkVersion = "0.17.1"
+    val fuelVersion = "2.3.1"
     val nanoHttpdVersion = "2.3.1"
 
-    implementation("com.atlassian.commonmark", "commonmark", commonmarkVersion)
+    implementation("org.commonmark", "commonmark", commonmarkVersion)
     implementation("org.nanohttpd", "nanohttpd", nanoHttpdVersion)
     implementation("com.github.kittinunf.fuel", "fuel", fuelVersion)
     implementation("com.github.kittinunf.fuel", "fuel-gson", fuelVersion)
 
-    val assertkVersion = "0.23"
+    val assertkVersion = "0.23.1"
     val jsonassertVersion = "1.5.0"
-    val junitVersion = "5.7.0"
-    val mockkVersion = "1.10.3"
+    val junitVersion = "5.7.1"
+    val mockkVersion = "1.11.0"
 
     testImplementation("io.mockk", "mockk", mockkVersion)
     testImplementation("com.willowtreeapps.assertk", "assertk-jvm", assertkVersion)
@@ -77,14 +77,7 @@ tasks {
             """
             <h5>New</h5>
             <ul>
-              <li>Compatibility with IntelliJ 2020.3</li>
-              <li>Link to the source view for Markdown files in Bitbucket Server</li>
-              <li>Automatically handle Bitbucket Server mirror instances</li>
-            </ul>
-            <h5>Fixed</h5>
-            <ul>
-              <li>Line numbers in the URL when the caret is at the start/end of a line</li>
-              <li>Custom URL for Bitbucket Server</li>
+              <li>Compatibility with IntelliJ 2021.1</li>
             </ul>
             """.trimIndent()
         )
