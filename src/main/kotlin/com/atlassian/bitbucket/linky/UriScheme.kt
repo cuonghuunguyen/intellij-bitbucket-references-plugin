@@ -1,6 +1,7 @@
 package com.atlassian.bitbucket.linky
 
 enum class UriScheme constructor(val presentation: String) {
+    FILE("file"),
     GIT("git"),
     HTTP("http"),
     HTTPS("https"),

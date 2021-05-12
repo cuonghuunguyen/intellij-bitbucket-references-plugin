@@ -26,6 +26,10 @@ object HgRemoteUrlParser {
             log.warn("Unknown scheme '${uri.scheme}' in the URI '$uri'")
             return null
         }
+        if (scheme == UriScheme.FILE) {
+            // Definitely no Bitbucket at this remote
+            return null
+        }
 
         val host = uri.host
         val port = uri.port
