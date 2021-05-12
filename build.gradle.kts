@@ -75,9 +75,9 @@ tasks {
 
         changeNotes(
             """
-            <h5>New</h5>
+            <h5>Fix</h5>
             <ul>
-              <li>Compatibility with IntelliJ 2021.1</li>
+              <li>Do not warn for <tt>file://</tt> remote URL scheme</li>
             </ul>
             """.trimIndent()
         )
