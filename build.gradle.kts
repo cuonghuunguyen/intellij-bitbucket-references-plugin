@@ -7,7 +7,7 @@ plugins {
     kotlin("jvm") version "1.4.32"
 }
 
-val intellijBuild = "2021.1"
+val intellijBuild = "2021.2"
 
 group = "com.atlassian.bitbucket.pipelines"
 version = intellijBuild
@@ -47,7 +47,7 @@ val releaseChannel = System.getenv("BITBUCKET_DEPLOYMENT_ENVIRONMENT")?.substrin
 val prodRelease = "production".equals(releaseChannel, ignoreCase = true)
 
 intellij {
-    version = intellijBuild
+    version = "LATEST-EAP-SNAPSHOT"
     setPlugins("yaml", "sh", "git4idea", "hg4idea")
 }
 
