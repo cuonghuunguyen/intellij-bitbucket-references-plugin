@@ -1,10 +1,6 @@
-import org.jetbrains.intellij.tasks.PatchPluginXmlTask
-import org.jetbrains.intellij.tasks.PublishTask
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
-
 plugins {
-    id("org.jetbrains.intellij") version "0.7.2"
-    kotlin("jvm") version "1.4.32"
+    id("org.jetbrains.intellij") version "1.1.5"
+    kotlin("jvm") version "1.5.30"
 }
 
 val intellijBuild = "2021.2"
@@ -47,33 +43,33 @@ val releaseChannel = System.getenv("BITBUCKET_DEPLOYMENT_ENVIRONMENT")?.substrin
 val prodRelease = "production".equals(releaseChannel, ignoreCase = true)
 
 intellij {
-    version = "LATEST-EAP-SNAPSHOT"
-    setPlugins("yaml", "sh", "git4idea", "hg4idea")
+    version.set(intellijBuild)
+    plugins.set(listOf("yaml", "sh", "git4idea", "hg4idea"))
 }
 
 tasks {
-    withType<KotlinCompile> {
+    compileKotlin {
         kotlinOptions.apply {
             jvmTarget = "11"
             freeCompilerArgs = listOf("-Xinline-classes", "-Xuse-experimental=kotlin.Experimental")
         }
     }
 
-    withType<PatchPluginXmlTask> {
+    patchPluginXml {
         val buildNumber = System.getenv("BITBUCKET_BUILD_NUMBER") ?: "local"
         val buildSuffix = when (releaseChannel) {
             "production" -> ""
             "eap" -> ".eap"
             else -> ".${releaseChannel.substring(0, 1)}"
         }
-        version("${project.version}.$buildNumber$buildSuffix")
+        version.set("${project.version}.$buildNumber$buildSuffix")
 
         // Only `master` non-production releases are open-ended
         if (!prodRelease && System.getenv("BITBUCKET_BRANCH") == "master") {
-            untilBuild(null)
+            untilBuild.set(null as String?)
         }
 
-        changeNotes(
+        changeNotes.set(
             """
             <h5>Fix</h5>
             <ul>
@@ -83,21 +79,17 @@ tasks {
         )
     }
 
-    withType<PublishTask> {
-        token(System.getenv("JB_API_TOKEN"))
+    publishPlugin {
+        token.set(System.getenv("JB_API_TOKEN"))
         if (prodRelease.not()) {
-            channels(releaseChannel)
+            channels.set(listOf(releaseChannel))
         }
     }
-}
 
-repositories {
-    jcenter()
-}
-
-tasks.test {
-    useJUnitPlatform()
-    testLogging {
-        events("passed", "skipped", "failed")
+    test {
+        useJUnitPlatform()
+        testLogging {
+            events("passed", "skipped", "failed")
+        }
     }
 }

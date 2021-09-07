@@ -127,15 +127,20 @@
 
     <extensionPoints>
         <extensionPoint qualifiedName="com.atlassian.bitbucket.linky.lineBlamer"
-                        interface="com.atlassian.bitbucket.linky.blame.LineBlamerProvider"/>
+                        interface="com.atlassian.bitbucket.linky.blame.LineBlamerProvider"
+                        dynamic="true" />
         <extensionPoint qualifiedName="com.atlassian.bitbucket.linky.repositoryExtensions"
-                        interface="com.atlassian.bitbucket.linky.repository.RepositoryExtensionsProvider"/>
+                        interface="com.atlassian.bitbucket.linky.repository.RepositoryExtensionsProvider"
+                        dynamic="true" />
         <extensionPoint qualifiedName="com.atlassian.bitbucket.linky.repositoryPreferences"
-                        interface="com.atlassian.bitbucket.linky.preferences.RepositoryPreferences"/>
+                        interface="com.atlassian.bitbucket.linky.preferences.RepositoryPreferences"
+                        dynamic="true" />
         <extensionPoint qualifiedName="com.atlassian.bitbucket.linky.repositoriesTraverser"
-                        interface="com.atlassian.bitbucket.linky.repository.RepositoriesTraverser"/>
+                        interface="com.atlassian.bitbucket.linky.repository.RepositoriesTraverser"
+                        dynamic="true" />
         <extensionPoint qualifiedName="com.atlassian.bitbucket.linky.vcsRevisionResolver"
-                        interface="com.atlassian.bitbucket.linky.revision.VcsRevisionResolver"/>
+                        interface="com.atlassian.bitbucket.linky.revision.VcsRevisionResolver"
+                        dynamic="true" />
     </extensionPoints>
 
     <applicationListeners>
