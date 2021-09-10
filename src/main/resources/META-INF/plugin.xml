@@ -144,7 +144,7 @@
     </extensionPoints>
 
     <applicationListeners>
-        <listener class="com.atlassian.bitbucket.linky.pipelines.ui.BitbucketCloudRepositoryPresenceMonitor"
+        <listener class="com.atlassian.bitbucket.linky.pipelines.ui.PipelinesToolWindowRegistrar"
                   topic="com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesDiscoveryListener"/>
     </applicationListeners>
     <projectListeners>
