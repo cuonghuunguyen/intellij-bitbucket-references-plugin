@@ -15,7 +15,7 @@ repositories {
 dependencies {
     implementation(kotlin("stdlib-jdk8"))
 
-    val commonmarkVersion = "0.17.1"
+    val commonmarkVersion = "0.18.0"
     val fuelVersion = "2.3.1"
     val nanoHttpdVersion = "2.3.1"
 
