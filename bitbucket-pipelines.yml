@@ -23,6 +23,7 @@ definitions:
             - find ~/.gradle/caches -type f -name 'ideaIC-*.zip' -delete
   deploy: &deploy
     trigger: manual
+    size: 2x
     caches:
       - gradle
     script:
