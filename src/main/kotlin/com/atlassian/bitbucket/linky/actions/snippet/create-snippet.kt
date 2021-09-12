@@ -211,8 +211,8 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
             message("action.create.snippet.error.notification.title"),
             message("action.create.snippet.error.notification.text", text),
             NotificationType.ERROR,
-            null
-        ).setIcon(BitbucketLinkyIcons.Bitbucket)
+        )
+            .setIcon(BitbucketLinkyIcons.Bitbucket)
             .setImportant(true)
             .notify(project)
     }

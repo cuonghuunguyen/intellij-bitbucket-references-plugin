@@ -1,3 +1,4 @@
 package com.atlassian.bitbucket.linky.rest.auth
 
-inline class PersonalAccessToken(val value: String)
+@JvmInline
+value class PersonalAccessToken(val value: String)

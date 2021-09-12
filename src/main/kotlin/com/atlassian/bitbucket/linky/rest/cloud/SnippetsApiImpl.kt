@@ -30,8 +30,8 @@ class SnippetsApiImpl(
         }
 
         val parameters = mutableListOf<Pair<String, Any?>>(
-            "scm" to scm.name.toLowerCase(Locale.ENGLISH),
-            "is_private" to (access == Access.PRIVATE)
+            "scm" to scm.name.lowercase(Locale.ENGLISH),
+            "is_private" to (access == Access.PRIVATE),
         )
         title?.let { parameters.add("title" to it) }
 

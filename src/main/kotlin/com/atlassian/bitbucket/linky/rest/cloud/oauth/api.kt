@@ -17,4 +17,5 @@ class BitbucketCloudOAuthApiConfig {
     lateinit var consumer: OAuthConsumer
 }
 
-inline class AuthorizationCode(val value: String)
+@JvmInline
+value class AuthorizationCode(val value: String)

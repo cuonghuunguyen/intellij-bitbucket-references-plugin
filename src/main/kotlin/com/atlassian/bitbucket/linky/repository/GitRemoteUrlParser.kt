@@ -8,7 +8,7 @@ private val log = logger()
 
 object GitRemoteUrlParser {
     fun parseRemoteUrl(url: String): RemoteUrl? {
-        var urlToParse = url.toLowerCase()
+        var urlToParse = url.lowercase()
         if (!urlToParse.contains("://")) {
             urlToParse = "ssh://$urlToParse"
         }

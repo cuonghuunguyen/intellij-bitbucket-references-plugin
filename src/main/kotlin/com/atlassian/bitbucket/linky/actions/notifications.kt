@@ -29,30 +29,32 @@ fun showLinkToLocalRevisionError(project: Project, repository: Repository) {
             "<br>" +
             "<a href=\"#vcslog\">Create a link for another commit in the VCS log</a>",
         NotificationType.WARNING,
-        object : NotificationListener.Adapter() {
-            override fun hyperlinkActivated(notification: Notification, event: HyperlinkEvent) {
-                when (event.description) {
-                    "#push" -> VcsPushDialog(project, listOf(repository), repository).show()
-                    "#vcslog" -> {
-                        val window = ToolWindowManager.getInstance(project)
-                            .getToolWindow(ChangesViewContentManager.TOOLWINDOW_ID)
-                        if (window != null) {
-                            val contentManager = window.contentManager
-                            for (content in contentManager.contents) {
-                                if (VcsLogContentProvider.TAB_NAME == content.displayName) {
-                                    contentManager.setSelectedContent(content)
-                                    break
+    )
+        .setListener(
+            object : NotificationListener.Adapter() {
+                override fun hyperlinkActivated(notification: Notification, event: HyperlinkEvent) {
+                    when (event.description) {
+                        "#push" -> VcsPushDialog(project, listOf(repository), repository).show()
+                        "#vcslog" -> {
+                            val window = ToolWindowManager.getInstance(project)
+                                .getToolWindow(ChangesViewContentManager.TOOLWINDOW_ID)
+                            if (window != null) {
+                                val contentManager = window.contentManager
+                                for (content in contentManager.contents) {
+                                    if (VcsLogContentProvider.TAB_NAME == content.displayName) {
+                                        contentManager.setSelectedContent(content)
+                                        break
+                                    }
                                 }
-                            }
-                            if (!window.isVisible) {
-                                window.activate(null, true)
+                                if (!window.isVisible) {
+                                    window.activate(null, true)
+                                }
                             }
                         }
                     }
                 }
             }
-        }
-    )
+        )
         .setIcon(BitbucketLinkyIcons.Bitbucket)
         .setImportant(true)
         .notify(project)

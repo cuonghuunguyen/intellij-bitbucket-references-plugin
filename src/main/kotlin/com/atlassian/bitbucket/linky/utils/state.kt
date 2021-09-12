@@ -33,7 +33,7 @@ fun Element.getUrl(attributeName: String) = this.getAttributeValue(attributeName
 
 fun Element.getUriScheme(attributeName: String) = this.getAttributeValue(attributeName)?.let {
     try {
-        UriScheme.valueOf(it.toUpperCase())
+        UriScheme.valueOf(it.uppercase())
     } catch (e: IllegalArgumentException) {
         log.warn("Unknown URI scheme '$it' in the saved state")
         return null

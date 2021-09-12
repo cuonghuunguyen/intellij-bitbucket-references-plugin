@@ -7,7 +7,7 @@ import com.intellij.openapi.updateSettings.impl.UpdateSettings
 enum class UpdateChannel {
     STABLE, EAP, NIGHTLY;
 
-    val url = "https://plugins.jetbrains.com/plugins/${name.toLowerCase()}/8015"
+    val url = "https://plugins.jetbrains.com/plugins/${name.lowercase()}/8015"
 
     fun isInHosts() = when (this) {
         STABLE -> false

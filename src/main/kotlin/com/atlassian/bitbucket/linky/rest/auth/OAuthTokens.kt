@@ -2,7 +2,8 @@ package com.atlassian.bitbucket.linky.rest.auth
 
 import java.time.Instant
 
-inline class RefreshToken(val value: String)
+@JvmInline
+value class RefreshToken(val value: String)
 
 class AccessToken(val value: String, val expiresAt: Instant) {
     fun isExpired() = Instant.now().isAfter(expiresAt)

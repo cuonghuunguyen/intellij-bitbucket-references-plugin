@@ -55,13 +55,18 @@ intellij {
     plugins.set(listOf("yaml", "sh", "git4idea", "hg4idea"))
 }
 
-tasks {
-    compileKotlin {
-        kotlinOptions.apply {
-            jvmTarget = "11"
+kotlin {
+    target {
+        compilations.all {
+            kotlinOptions {
+                allWarningsAsErrors = true
+                jvmTarget = "11"
+            }
         }
     }
+}
 
+tasks {
     patchPluginXml {
         val buildNumber = System.getenv("BITBUCKET_BUILD_NUMBER") ?: "local"
         val buildSuffix = when (releaseChannel) {

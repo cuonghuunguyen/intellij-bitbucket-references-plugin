@@ -10,7 +10,7 @@ private val log = logger()
 
 object HgRemoteUrlParser {
     fun parseRemoteUrl(url: String): RemoteUrl? {
-        val urlToParse = url.toLowerCase()
+        val urlToParse = url.lowercase()
         try {
             return parseRemoteCoordinates(URI(urlToParse))
         } catch (e: URISyntaxException) {
