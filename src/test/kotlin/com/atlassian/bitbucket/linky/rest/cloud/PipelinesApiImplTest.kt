@@ -3,6 +3,7 @@ package com.atlassian.bitbucket.linky.rest.cloud
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import com.atlassian.bitbucket.linky.rest.cloud.PipelineStatus.Failed
+import com.atlassian.bitbucket.linky.rest.cloud.PipelineStatus.Halted
 import com.atlassian.bitbucket.linky.rest.cloud.PipelineStatus.Paused
 import com.atlassian.bitbucket.linky.rest.cloud.PipelineStatus.Pending
 import com.atlassian.bitbucket.linky.rest.cloud.PipelineStatus.Running
@@ -51,6 +52,30 @@ class PipelinesApiImplTest {
                     completedOn = null,
                     Branch(Commit("5ca2cd5505faca9f934669c77a876561bed651ac", null), "master"),
                     MANUAL,
+                ),
+            )
+        )
+    }
+
+    @Test
+    fun `BRANCH pipeline in HALTED state triggered by PUSH`(@Wiremock server: WireMockServer) {
+        val items = server.fetchPipelinesPage("pipeline-push-branch-halted.json")
+
+        assertThat(items).isEqualTo(
+            listOf(
+                Pipeline(
+                    UUID.fromString("e5fbf929-3f82-473d-96c7-4eb990089f4d"),
+                    Halted,
+                    User(
+                        UUID.fromString("c28ad334-3dd3-48cc-b19b-ee0427cf3754"),
+                        "Daniil Penkin",
+                        URI.create("https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/557057:06df8788-7666-49b6-85cb-5eefc362e243/b168a2b1-8b7f-4bbe-afb2-85da1092cef6/128"),
+                    ),
+                    buildNumber = 177,
+                    ZonedDateTime.of(2021, 9, 12, 15, 44, 26, 546067000, ZoneOffset.UTC.normalized()),
+                    completedOn = null,
+                    Branch(Commit("f24b8e9afbf397d1d27e86d17733f50aaaf0d532", null), "master"),
+                    PUSH,
                 ),
             )
         )

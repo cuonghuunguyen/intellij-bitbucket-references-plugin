@@ -1,0 +1,95 @@
+{
+  "page": 1,
+  "pagelen": 1,
+  "values": [
+    {
+      "type": "pipeline",
+      "uuid": "{e5fbf929-3f82-473d-96c7-4eb990089f4d}",
+      "repository": {
+        "name": "intellij-bitbucket-references-plugin",
+        "type": "repository",
+        "full_name": "atlassianlabs/intellij-bitbucket-references-plugin",
+        "links": {
+          "self": {
+            "href": "https://bitbucket.org/!api/2.0/repositories/atlassianlabs/intellij-bitbucket-references-plugin"
+          },
+          "html": {
+            "href": "https://bitbucket.org/atlassianlabs/intellij-bitbucket-references-plugin"
+          },
+          "avatar": {
+            "href": "https://bytebucket.org/ravatar/%7B13682f34-651b-4206-99b2-f1dc8cb0e9a2%7D?ts=1651599"
+          }
+        },
+        "uuid": "{13682f34-651b-4206-99b2-f1dc8cb0e9a2}"
+      },
+      "state": {
+        "name": "IN_PROGRESS",
+        "type": "pipeline_state_in_progress",
+        "stage": {
+          "name": "HALTED",
+          "type": "pipeline_state_in_progress_halted"
+        }
+      },
+      "build_number": 177,
+      "creator": {
+        "display_name": "Daniil Penkin",
+        "account_id": "557057:06df8788-7666-49b6-85cb-5eefc362e243",
+        "links": {
+          "self": {
+            "href": "https://bitbucket.org/!api/2.0/users/%7Bc28ad334-3dd3-48cc-b19b-ee0427cf3754%7D"
+          },
+          "html": {
+            "href": "https://bitbucket.org/%7Bc28ad334-3dd3-48cc-b19b-ee0427cf3754%7D/"
+          },
+          "avatar": {
+            "href": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/557057:06df8788-7666-49b6-85cb-5eefc362e243/b168a2b1-8b7f-4bbe-afb2-85da1092cef6/128"
+          }
+        },
+        "nickname": "Daniil Penkin",
+        "type": "user",
+        "uuid": "{c28ad334-3dd3-48cc-b19b-ee0427cf3754}"
+      },
+      "created_on": "2021-09-12T15:44:26.546067Z",
+      "target": {
+        "type": "pipeline_ref_target",
+        "ref_type": "branch",
+        "ref_name": "master",
+        "selector": {
+          "type": "branches",
+          "pattern": "master"
+        },
+        "commit": {
+          "type": "commit",
+          "hash": "f24b8e9afbf397d1d27e86d17733f50aaaf0d532",
+          "links": {
+            "self": {
+              "href": "https://bitbucket.org/!api/2.0/repositories/atlassianlabs/intellij-bitbucket-references-plugin/commit/f24b8e9afbf397d1d27e86d17733f50aaaf0d532"
+            },
+            "html": {
+              "href": "https://bitbucket.org/atlassianlabs/intellij-bitbucket-references-plugin/commits/f24b8e9afbf397d1d27e86d17733f50aaaf0d532"
+            }
+          }
+        }
+      },
+      "trigger": {
+        "name": "PUSH",
+        "type": "pipeline_trigger_push"
+      },
+      "run_number": 1,
+      "duration_in_seconds": 457,
+      "build_seconds_used": 1299,
+      "first_successful": false,
+      "expired": false,
+      "links": {
+        "self": {
+          "href": "https://bitbucket-pipelines.prod.public.atl-paas.net//rest/1.0/accounts/{6f461d1e-a3dd-433b-a0e3-7a69daf6ea47}/repositories/{13682f34-651b-4206-99b2-f1dc8cb0e9a2}/pipelines/{e5fbf929-3f82-473d-96c7-4eb990089f4d}"
+        },
+        "steps": {
+          "href": "https://bitbucket-pipelines.prod.public.atl-paas.net//rest/1.0/accounts/{6f461d1e-a3dd-433b-a0e3-7a69daf6ea47}/repositories/{13682f34-651b-4206-99b2-f1dc8cb0e9a2}/pipelines/{e5fbf929-3f82-473d-96c7-4eb990089f4d}/steps"
+        }
+      },
+      "has_variables": false
+    }
+  ],
+  "size": 1
+}
