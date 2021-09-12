@@ -5,7 +5,6 @@ import com.atlassian.bitbucket.linky.rest.auth.Authentication.Guest
 import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud.Production
 import com.atlassian.bitbucket.linky.rest.pagination.Page
 import java.net.URI
-import java.util.UUID
 import java.util.concurrent.CompletableFuture
 
 interface BitbucketCloudApi {
@@ -34,29 +33,17 @@ sealed class BitbucketCloud(
     val apiHostname: String
 ) {
     val name: String = javaClass.simpleName
-    val baseUrl: URI = URI.create("https://$hostname/")
-    val apiBaseUrl: URI = URI.create("https://$apiHostname/")
+    val baseUrl: URI = hostname.toUrl()
+    val apiBaseUrl: URI = apiHostname.toUrl()
 
     object Production : BitbucketCloud("bitbucket.org", "api.bitbucket.org")
 
     object Staging : BitbucketCloud("staging.bb-inf.net", "api-staging.bb-inf.net")
+
+    // Used in tests
+    internal class Custom(url: String) : BitbucketCloud(url, url)
+
+    private fun String.toUrl() = URI.create(if (this.startsWith("http")) this else "https://$this/")
 }
 
-sealed class RepositoryId {
-    abstract val urlPresentation: String
-    abstract val displayPresentation: String
-
-    data class WorkspaceAndSlug(val workspace: String, val slug: String) : RepositoryId() {
-        override val urlPresentation = "$workspace/$slug"
-        override val displayPresentation = urlPresentation
-    }
-
-    data class Uuid(val uuid: UUID) : RepositoryId() {
-        override val urlPresentation = "{}/{$uuid}"
-        override val displayPresentation = "{$uuid}"
-    }
-}
-
-inline class Link(val href: URI)
-
-data class Pipeline(val uuid: UUID)
+data class RepositoryId(val workspace: String, val slug: String)

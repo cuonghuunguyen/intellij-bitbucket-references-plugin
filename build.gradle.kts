@@ -24,10 +24,13 @@ dependencies {
     implementation("com.github.kittinunf.fuel", "fuel", fuelVersion)
     implementation("com.github.kittinunf.fuel", "fuel-gson", fuelVersion)
 
-    val assertkVersion = "0.23.1"
+    val assertkVersion = "0.24"
     val jsonassertVersion = "1.5.0"
-    val junitVersion = "5.7.1"
-    val mockkVersion = "1.11.0"
+    val junitVersion = "5.7.2"
+    val mockkVersion = "1.12.0"
+    val slf4jVersion = "1.7.32"
+    val wiremockVersion = "2.27.2"
+    val wiremockJunitVersion = "1.3.1"
 
     testImplementation("io.mockk", "mockk", mockkVersion)
     testImplementation("com.willowtreeapps.assertk", "assertk-jvm", assertkVersion)
@@ -37,6 +40,11 @@ dependencies {
     testImplementation("org.junit.jupiter", "junit-jupiter-api", junitVersion)
     testImplementation("org.junit.jupiter", "junit-jupiter-params", junitVersion)
     testRuntimeOnly("org.junit.jupiter", "junit-jupiter-engine", junitVersion)
+    testImplementation("com.github.tomakehurst", "wiremock", wiremockVersion) {
+        exclude("junit", "junit")
+    }
+    testImplementation("ru.lanwen.wiremock", "wiremock-junit5", wiremockJunitVersion)
+    testRuntimeOnly("org.slf4j", "slf4j-simple", slf4jVersion)
 }
 
 val releaseChannel = System.getenv("BITBUCKET_DEPLOYMENT_ENVIRONMENT")?.substringBefore('-') ?: "local"
@@ -51,7 +59,6 @@ tasks {
     compileKotlin {
         kotlinOptions.apply {
             jvmTarget = "11"
-            freeCompilerArgs = listOf("-Xinline-classes", "-Xuse-experimental=kotlin.Experimental")
         }
     }
 

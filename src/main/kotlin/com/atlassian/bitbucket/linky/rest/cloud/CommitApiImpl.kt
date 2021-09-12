@@ -2,7 +2,6 @@ package com.atlassian.bitbucket.linky.rest.cloud
 
 import com.atlassian.bitbucket.linky.rest.PullRequest
 import com.atlassian.bitbucket.linky.rest.mapException
-import com.atlassian.bitbucket.linky.utils.appendPathSegments
 import com.github.kittinunf.fuel.core.FuelManager
 import com.github.kittinunf.fuel.gson.responseObject
 import com.google.gson.Gson
@@ -86,9 +85,15 @@ private fun BitbucketCloud.relatedPullRequestsUrl(
         "author.type"
     ).map { "values.$it" }
     return URIBuilder(apiBaseUrl)
-        .setPathSegments("2.0", "repositories")
-        .appendPathSegments(repositoryId.urlPresentation)
-        .appendPathSegments("commit", commitHash, "pullrequests")
+        .setPathSegments(
+            "2.0",
+            "repositories",
+            repositoryId.workspace,
+            repositoryId.slug,
+            "commit",
+            commitHash,
+            "pullrequests",
+        )
         .addParameter("fields", (paginationFields + pullRequestFields).joinToString(separator = ","))
         .addParameter("page", "$pageNumber")
         .build()

@@ -37,7 +37,4 @@ data class BitbucketServer(val baseUrl: URI) {
     }
 }
 
-data class RepositoryId(val project: String, val slug: String) {
-    val urlPresentation = "projects/$project/repos/$slug"
-    val displayPresentation = "$project/$slug"
-}
+data class RepositoryId(val project: String, val slug: String)

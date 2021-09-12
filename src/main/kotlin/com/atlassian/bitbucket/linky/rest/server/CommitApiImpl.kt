@@ -2,9 +2,11 @@ package com.atlassian.bitbucket.linky.rest.server
 
 import com.atlassian.bitbucket.linky.rest.PullRequest
 import com.atlassian.bitbucket.linky.rest.mapException
+import com.atlassian.bitbucket.linky.utils.appendPathSegments
 import com.github.kittinunf.fuel.core.FuelManager
 import com.github.kittinunf.fuel.gson.responseObject
 import com.google.gson.Gson
+import org.apache.http.client.utils.URIBuilder
 import java.net.URI
 import java.time.ZonedDateTime
 import java.util.concurrent.CompletableFuture
@@ -50,7 +52,21 @@ private fun BitbucketServer.relatedPullRequestsUrl(
     commitHash: String,
     start: Int
 ): URI =
-    apiBaseUrl.resolve("rest/api/1.0/${repositoryId.urlPresentation}/commits/$commitHash/pull-requests?start=$start")
+    URIBuilder(apiBaseUrl)
+        .appendPathSegments(
+            "rest",
+            "api",
+            "1.0",
+            "projects",
+            repositoryId.project,
+            "repos",
+            repositoryId.slug,
+            "commits",
+            commitHash,
+            "pull-requests",
+        )
+        .addParameter("start", "$start")
+        .build()
 
 private data class PullRequestBean(
     val id: Long,

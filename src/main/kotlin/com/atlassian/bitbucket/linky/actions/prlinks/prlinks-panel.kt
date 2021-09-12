@@ -37,6 +37,7 @@ import java.awt.event.MouseEvent
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 import javax.swing.Icon
 import javax.swing.JEditorPane
 import javax.swing.JLabel
@@ -216,7 +217,7 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
                 idColumn -> pullRequest.id
                 titleColumn -> pullRequest.title
                 authorColumn -> pullRequest.authorName ?: "Unknown"
-                stateColumn -> pullRequest.state.toLowerCase().capitalize()
+                stateColumn -> pullRequest.state.lowercase().replaceFirstChar { it.titlecase(Locale.getDefault()) }
                 createdDateColumn -> pullRequest.createdDate.displayValue()
                 else -> "".also { log.error("Unexpected column index '$columnIndex' in the pull requests table") }
             }

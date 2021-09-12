@@ -13,7 +13,7 @@ enum class PullRequestState {
 }
 
 class PullRequestLinksNotEnabledException(val repositoryId: RepositoryId) :
-    BitbucketRestException("Pull Request commit links are not indexed in '${repositoryId.displayPresentation}' repository")
+    BitbucketRestException("Pull Request commit links are not indexed in $repositoryId repository")
 
 class PullRequestLinksIndexingException(val repositoryId: RepositoryId) :
-    BitbucketRestException("Pull Request commit links are being indexed in '${repositoryId.displayPresentation}' repository")
+    BitbucketRestException("Pull Request commit links are being indexed in $repositoryId repository")
