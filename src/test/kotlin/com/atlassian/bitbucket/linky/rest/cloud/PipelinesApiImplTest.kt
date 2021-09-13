@@ -18,6 +18,7 @@ import com.atlassian.bitbucket.linky.rest.cloud.PipelineTrigger.SCHEDULE
 import com.github.tomakehurst.wiremock.WireMockServer
 import com.github.tomakehurst.wiremock.client.WireMock.equalTo
 import com.github.tomakehurst.wiremock.client.WireMock.get
+import com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor
 import com.github.tomakehurst.wiremock.client.WireMock.okJson
 import com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo
 import org.junit.jupiter.api.Test
@@ -50,7 +51,7 @@ class PipelinesApiImplTest {
                     buildNumber = 6,
                     ZonedDateTime.of(2021, 9, 12, 12, 21, 1, 691531000, ZoneOffset.UTC.normalized()),
                     completedOn = null,
-                    Branch(Commit("5ca2cd5505faca9f934669c77a876561bed651ac", null), "master"),
+                    Branch(Commit("5ca2cd5505faca9f934669c77a876561bed651ac", ""), "master"),
                     MANUAL,
                 ),
             )
@@ -74,7 +75,7 @@ class PipelinesApiImplTest {
                     buildNumber = 177,
                     ZonedDateTime.of(2021, 9, 12, 15, 44, 26, 546067000, ZoneOffset.UTC.normalized()),
                     completedOn = null,
-                    Branch(Commit("f24b8e9afbf397d1d27e86d17733f50aaaf0d532", null), "master"),
+                    Branch(Commit("f24b8e9afbf397d1d27e86d17733f50aaaf0d532", ""), "master"),
                     PUSH,
                 ),
             )
@@ -289,17 +290,25 @@ class PipelinesApiImplTest {
         val repositoryId = uniqueRepositoryId()
         stubFor(
             get(urlPathEqualTo(repositoryId.pipelinesPageUrlPath()))
-                .withQueryParam("pagelen", equalTo("10"))
-                .withQueryParam("page", equalTo("1"))
                 .willReturn(okJson(readResourceFile(filename)))
         )
 
-        return testBitbucketCloudApi(this.baseUrl())
+        val pipelines = testBitbucketCloudApi(this.baseUrl())
             .repository(repositoryId)
             .pipelines()
             .page()
             .get()
             .items
+
+        verify(
+            getRequestedFor(urlPathEqualTo(repositoryId.pipelinesPageUrlPath()))
+                .withQueryParam("pagelen", equalTo("10"))
+                .withQueryParam("page", equalTo("1"))
+                .withQueryParam("fields", equalTo("+values.target.commit.message"))
+                .withQueryParam("sort", equalTo("-created_on"))
+        )
+
+        return pipelines
     }
 
     private fun RepositoryId.pipelinesPageUrlPath(): String = "/2.0/repositories/$workspace/$slug/pipelines/"

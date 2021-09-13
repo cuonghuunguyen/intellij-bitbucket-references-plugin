@@ -27,10 +27,15 @@ class PipelinesApiImpl(
     override fun page(pageNumber: Int): CompletableFuture<CloudPage<Pipeline>> {
         val future = CompletableFuture<CloudPage<Pipeline>>()
         fuel.get(
-            instance.pipelinesPageUrl(repositoryId),
+            URIBuilder(instance.apiBaseUrl)
+                .setPathSegments("2.0", "repositories", repositoryId.workspace, repositoryId.slug, "pipelines")
+                // Trailing slash is required for Bitbucket to accept this request
+                .build().toString() + "/",
             listOf(
                 "pagelen" to PAGE_SIZE,
-                "page" to pageNumber
+                "page" to pageNumber,
+                "fields" to "+values.target.commit.message",
+                "sort" to "-created_on",
             )
         ).responseObject<PagedBean<PipelineBean>>(gson) { _, _, result ->
             result.fold(
@@ -79,12 +84,6 @@ fun GsonBuilder.registerPipelinesAdapters(): GsonBuilder =
                 }
         }
     )
-
-private fun BitbucketCloud.pipelinesPageUrl(repositoryId: RepositoryId) =
-    URIBuilder(apiBaseUrl)
-        .setPathSegments("2.0", "repositories", repositoryId.workspace, repositoryId.slug, "pipelines")
-        // Trailing slash is required for Bitbucket to accept this request
-        .build().toString() + "/"
 
 private class PipelineBean(
     val uuid: String,
@@ -194,7 +193,7 @@ private class CommitBean(
     val hash: String,
     val message: String?,
 ) {
-    fun toCommit() = Commit(hash, message)
+    fun toCommit() = Commit(hash, message ?: "")
 }
 
 private class PullRequestInfoBean(

@@ -48,4 +48,4 @@ sealed class PipelineTarget {
     object Unknown : PipelineTarget()
 }
 
-data class Commit(val hash: String, val message: String?)
+data class Commit(val hash: String, val message: String)
