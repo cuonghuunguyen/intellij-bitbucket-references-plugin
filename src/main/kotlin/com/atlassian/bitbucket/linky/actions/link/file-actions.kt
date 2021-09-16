@@ -17,10 +17,14 @@ import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.CommonDataKeys
 import com.intellij.openapi.editor.Document
 import com.intellij.openapi.editor.Editor
+import com.intellij.openapi.editor.impl.EditorImpl
 import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
+import com.intellij.ui.components.JBLabel
+import com.intellij.util.ui.codereview.diff.EditorComponentInlaysManager
 import org.apache.commons.lang.StringEscapeUtils.escapeHtml
 import javax.swing.Icon
+import javax.swing.JPanel
 import kotlin.math.max
 
 private const val LINK_TEXT_MAX_LENGTH = 100
@@ -44,6 +48,11 @@ abstract class AbstractFileSourceViewAction(text: String, description: String, i
             val link = Link(url, getLinkText(linkyFile, editor))
             val actionStats = actionStats(event.place, linky.getRepository(), editor, lineSelections)
             actionPerformed(ctx.project, link, revisionNotPushed, actionStats)
+
+            if (editor is EditorImpl) {
+                val inlaysManager = EditorComponentInlaysManager(editor)
+                inlaysManager.insertAfter(3, JPanel().apply { add(JBLabel("Did it!")) })
+            }
         }
     }
 
