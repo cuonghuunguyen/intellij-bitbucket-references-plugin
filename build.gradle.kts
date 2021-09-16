@@ -18,11 +18,13 @@ dependencies {
     val commonmarkVersion = "0.18.0"
     val fuelVersion = "2.3.1"
     val nanoHttpdVersion = "2.3.1"
+    val javaWebsocketVersion = "1.5.2"
 
     implementation("org.commonmark", "commonmark", commonmarkVersion)
     implementation("org.nanohttpd", "nanohttpd", nanoHttpdVersion)
     implementation("com.github.kittinunf.fuel", "fuel", fuelVersion)
     implementation("com.github.kittinunf.fuel", "fuel-gson", fuelVersion)
+    implementation("org.java-websocket", "Java-WebSocket", javaWebsocketVersion)
 
     val assertkVersion = "0.24"
     val jsonassertVersion = "1.5.0"

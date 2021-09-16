@@ -12,7 +12,6 @@ import com.google.gson.JsonElement
 import org.apache.http.client.utils.URIBuilder
 import java.lang.reflect.Type
 import java.time.ZonedDateTime
-import java.util.UUID
 import java.util.concurrent.CompletableFuture
 
 private const val PAGE_SIZE = 10
@@ -148,14 +147,6 @@ private class ErrorBean(
     val message: String?,
 )
 
-private class UserBean(
-    val uuid: String,
-    val displayName: String,
-    val links: AvatarLinksBean,
-) {
-    fun toUser(): User = User(parseBitbucketUuid(uuid), displayName, links.uri())
-}
-
 interface TargetBean {
     fun toTarget(): PipelineTarget
 }
@@ -206,5 +197,3 @@ private class TriggerBean(
 ) {
     fun toTrigger() = PipelineTrigger.valueOf(name)
 }
-
-private fun parseBitbucketUuid(uuid: String): UUID = UUID.fromString(uuid.trim('{', '}'))

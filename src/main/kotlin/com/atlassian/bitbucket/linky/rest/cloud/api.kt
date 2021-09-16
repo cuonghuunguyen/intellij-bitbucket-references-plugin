@@ -10,6 +10,7 @@ import java.util.concurrent.CompletableFuture
 interface BitbucketCloudApi {
     fun repository(repositoryId: RepositoryId): RepositoryApi
     fun snippets(workspaceId: String? = null): SnippetsApi
+    fun ownUser(): OwnUserApi
 }
 
 typealias CloudPage<T> = Page<BitbucketCloudApi, T>
