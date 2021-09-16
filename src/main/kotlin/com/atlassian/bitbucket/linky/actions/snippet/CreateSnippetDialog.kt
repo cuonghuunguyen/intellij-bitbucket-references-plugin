@@ -2,7 +2,6 @@ package com.atlassian.bitbucket.linky.actions.snippet
 
 import com.atlassian.bitbucket.linky.preferences.preferences
 import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud
-import com.atlassian.bitbucket.linky.rest.cloud.Scm
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.DialogWrapper
 import com.intellij.openapi.util.text.StringUtil
@@ -65,28 +64,11 @@ class CreateSnippetDialog(project: Project, allowBbInstanceSelection: Boolean = 
         add(workspaceTextField)
     }
 
-    private val gitRadioButton = JRadioButton("Git").apply {
-        border = EmptyBorder(1, 1, 1, 1)
-    }
-    private val hgRadioButton = JRadioButton("Mercurial").apply {
-        border = EmptyBorder(1, 1, 1, 1)
-    }
-    private val scmButtonGroup = ButtonGroup().apply {
-        add(gitRadioButton)
-        add(hgRadioButton)
-    }
-    private val scmPanel = JPanel().apply {
-        layout = FlowLayout()
-        add(JLabel("Repository type: "))
-        scmButtonGroup.elements.asSequence().forEach { add(it) }
-    }
-
     private val mainPanel = JPanel().apply {
         layout = BoxLayout(this, BoxLayout.Y_AXIS)
         add(titleAccessPanel)
         add(bbInstancePanel)
         add(workspacePanel)
-        add(scmPanel)
     }
 
     init {
@@ -95,7 +77,6 @@ class CreateSnippetDialog(project: Project, allowBbInstanceSelection: Boolean = 
             bbInstancePanel.isEnabled = false
             bbInstancePanel.isVisible = false
         }
-        gitRadioButton.isSelected = true
         privateCheckbox.isSelected = true
 
         title = "Create Snippet"
@@ -118,8 +99,6 @@ class CreateSnippetDialog(project: Project, allowBbInstanceSelection: Boolean = 
     }
 
     fun isPrivate() = privateCheckbox.isSelected
-
-    fun getScm() = if (gitRadioButton.isSelected) Scm.GIT else Scm.HG
 
     fun workspace(): String? = workspaceTextField.text
 

@@ -7,7 +7,6 @@ import com.github.kittinunf.fuel.core.Headers
 import com.github.kittinunf.fuel.gson.responseObject
 import com.google.gson.Gson
 import java.net.URI
-import java.util.Locale
 import java.util.concurrent.CompletableFuture
 
 class SnippetsApiImpl(
@@ -21,7 +20,6 @@ class SnippetsApiImpl(
         files: List<SnippetFile>,
         title: String?,
         access: Access,
-        scm: Scm
     ): CompletableFuture<Snippet> {
         val future = CompletableFuture<Snippet>()
         val createSnippetUrl = when (workspaceId) {
@@ -29,8 +27,8 @@ class SnippetsApiImpl(
             else -> instance.createSnippetForUserUrl(workspaceId)
         }
 
-        val parameters = mutableListOf<Pair<String, Any?>>(
-            "scm" to scm.name.lowercase(Locale.ENGLISH),
+        val parameters = mutableListOf(
+            "scm" to "git",
             "is_private" to (access == Access.PRIVATE),
         )
         title?.let { parameters.add("title" to it) }

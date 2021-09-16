@@ -61,8 +61,7 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
                                 .create(
                                     access = if (dialog.isPrivate()) Access.PRIVATE else Access.PUBLIC,
                                     files = snippetFiles(context),
-                                    scm = dialog.getScm(),
-                                    title = dialog.getSnippetTitle()
+                                    title = dialog.getSnippetTitle(),
                                 )
                                 .thenAccept { snippet -> openUriInBrowser(project, Link(snippet.link, "Snippet")) }
                                 .thenAccept {

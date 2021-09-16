@@ -52,7 +52,7 @@ val prodRelease = "production".equals(releaseChannel, ignoreCase = true)
 
 intellij {
     version.set(intellijBuild)
-    plugins.set(listOf("yaml", "sh", "git4idea", "hg4idea"))
+    plugins.set(listOf("yaml", "sh", "git4idea"))
 }
 
 kotlin {

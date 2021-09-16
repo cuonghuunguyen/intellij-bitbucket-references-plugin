@@ -396,10 +396,6 @@
         "default": {
           "$ref": "#/definitions/steps_or_parallel"
         },
-        "bookmarks": {
-          "$ref": "#/definitions/named_pipelines",
-          "description": "Bookmark-specific build pipelines (to be used in Mercurial repositories)"
-        },
         "branches": {
           "$ref": "#/definitions/named_pipelines",
           "description": "Branch-specific build pipelines"
