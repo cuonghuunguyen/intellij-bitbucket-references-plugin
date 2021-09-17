@@ -1,3 +1,5 @@
+import org.apache.tools.ant.filters.ReplaceTokens
+
 plugins {
     id("org.jetbrains.intellij") version "1.1.5"
     kotlin("jvm") version "1.5.30"
@@ -102,6 +104,20 @@ tasks {
         useJUnitPlatform()
         testLogging {
             events("passed", "skipped", "failed")
+        }
+    }
+
+    processResources {
+        from("src/main/resources/schemas") {
+            rename("([^.]+)(.+)", "$1-internal$2")
+            filter(ReplaceTokens::class, "tokens" to mapOf("supported_sizes" to """1x", "2x", "4x"""))
+            into("schemas")
+        }
+
+        from("src/main/resources/schemas") {
+            filter(ReplaceTokens::class, "tokens" to mapOf("supported_sizes" to """1x", "2x"""))
+            into("schemas")
+            duplicatesStrategy = DuplicatesStrategy.INCLUDE
         }
     }
 }

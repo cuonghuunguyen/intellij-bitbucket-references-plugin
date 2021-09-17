@@ -88,6 +88,15 @@
                          level="ERROR"
                          implementationClass="com.atlassian.bitbucket.linky.pipelines.yaml.inspection.DockerUsageInspection"/>
 
+        <localInspection language="yaml"
+                         shortName="InternalStepSize"
+                         bundle="messages.BitbucketLinkyBundle"
+                         key="inspections.internal.step.size.name"
+                         groupKey="inspections.group.name"
+                         enabledByDefault="true"
+                         level="ERROR"
+                         implementationClass="com.atlassian.bitbucket.linky.pipelines.yaml.inspection.InternalStepSizeInspection"/>
+
         <psi.referenceContributor
                 implementation="com.atlassian.bitbucket.linky.pipelines.yaml.reference.DefinitionReferenceContributor"/>
     </extensions>

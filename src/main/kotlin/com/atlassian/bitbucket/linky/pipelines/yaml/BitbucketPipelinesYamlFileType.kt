@@ -6,8 +6,6 @@ import org.jetbrains.yaml.YAMLLanguage
 
 object BitbucketPipelinesYamlFileType : LanguageFileType(YAMLLanguage.INSTANCE) {
 
-    val filenames = arrayOf("bitbucket-pipelines.yml", "bitbucket-pipelines.yaml")
-
     override fun getIcon() = BitbucketLinkyIcons.Bitbucket
 
     override fun getName() = "BitbucketPipelines"
