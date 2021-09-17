@@ -85,9 +85,9 @@ tasks {
 
         changeNotes.set(
             """
-            <h5>Fix</h5>
+            <h5>Changed</h5>
             <ul>
-              <li>Do not warn for <tt>file://</tt> remote URL scheme</li>
+              <li>Drop support for Mercurial repositories which are not supported in Bitbucket anymore</li>
             </ul>
             """.trimIndent()
         )
