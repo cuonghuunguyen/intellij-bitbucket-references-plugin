@@ -23,14 +23,13 @@ class BitbucketCloudApiImpl(
         with(config) {
             when (val auth = authentication) {
                 is Basic -> {
-                    fuel.addRequestInterceptor(basicAuthInterceptor(instance, auth))
+                    fuel.addRequestInterceptor(basicAuthInterceptor(BitbucketCloud, auth))
                 }
                 is OAuth -> {
                     val oAuthApi = BitbucketCloudOAuthApiImpl(createFuel, gson) {
-                        instance = this@with.instance
                         consumer = auth.consumer
                     }
-                    val interceptors = OAuthInterceptors(oAuthApi, instance, auth.tokenManager)
+                    val interceptors = OAuthInterceptors(oAuthApi, auth.tokenManager)
                     fuel.addRequestInterceptor(interceptors.requestInterceptor())
                     fuel.addResponseInterceptor(interceptors.responseInterceptor())
                 }
@@ -41,7 +40,7 @@ class BitbucketCloudApiImpl(
     }
 
     override fun repository(repositoryId: RepositoryId): RepositoryApi =
-        RepositoryApiImpl(fuel, gson, config.instance, repositoryId)
+        RepositoryApiImpl(fuel, gson, repositoryId)
 
-    override fun snippets(workspaceId: String?): SnippetsApi = SnippetsApiImpl(fuel, gson, config.instance, workspaceId)
+    override fun snippets(workspaceId: String?): SnippetsApi = SnippetsApiImpl(fuel, gson, workspaceId)
 }

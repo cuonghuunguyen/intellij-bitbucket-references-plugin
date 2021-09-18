@@ -10,7 +10,7 @@ import com.github.kittinunf.fuel.core.RequestTransformer
 private const val FEATURE = "NO_AUTO_AUTHENTICATION"
 
 abstract class RequestAuthenticationInterceptorBase(private vararg val hostnames: String) : FoldableRequestInterceptor {
-    constructor(cloud: BitbucketCloud) : this(cloud.hostname, cloud.apiHostname)
+    constructor(cloud: BitbucketCloud) : this(cloud.baseUrl.host, cloud.apiBaseUrl.host)
     constructor(server: BitbucketServer) : this(server.hostname)
 
     override fun invoke(next: RequestTransformer): RequestTransformer =

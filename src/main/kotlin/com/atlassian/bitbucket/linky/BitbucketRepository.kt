@@ -18,12 +18,11 @@ sealed class BitbucketRepository(
     class Cloud(
         repository: Repository,
         remoteUrl: RemoteUrl,
-        val hosting: BitbucketCloud,
         val workspaceId: String,
         slug: String
     ) : BitbucketRepository(repository, remoteUrl, slug) {
         override val baseUri: URI
-            get() = hosting.baseUrl.resolve("$fullSlug/")
+            get() = BitbucketCloud.baseUrl.resolve("$fullSlug/")
         override val fullSlug: String
             get() = "$workspaceId/$slug"
 

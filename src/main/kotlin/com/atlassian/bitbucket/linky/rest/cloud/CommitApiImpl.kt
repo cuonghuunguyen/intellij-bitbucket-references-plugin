@@ -13,14 +13,13 @@ import java.util.concurrent.CompletableFuture
 class CommitApiImpl(
     private val fuel: FuelManager,
     private val gson: Gson,
-    private val instance: BitbucketCloud,
     private val repositoryId: RepositoryId,
     private val commit: String
 ) : CommitApi {
     override fun relatedPullRequests(pageNumber: Int): CompletableFuture<CloudPage<PullRequest>> {
         val future = CompletableFuture<CloudPage<PullRequest>>()
 
-        fuel.get(instance.relatedPullRequestsUrl(repositoryId, commit, pageNumber).toString())
+        fuel.get(BitbucketCloud.relatedPullRequestsUrl(repositoryId, commit, pageNumber).toString())
             .responseObject<PagedBean<PullRequestBean>>(gson) { _, response, result ->
                 result.fold(
                     success = {

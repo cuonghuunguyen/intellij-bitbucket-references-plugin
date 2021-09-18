@@ -32,7 +32,6 @@ dependencies {
     val mockkVersion = "1.12.0"
     val slf4jVersion = "1.7.32"
     val wiremockVersion = "2.27.2"
-    val wiremockJunitVersion = "1.3.1"
 
     testImplementation("io.mockk", "mockk", mockkVersion)
     testImplementation("com.willowtreeapps.assertk", "assertk-jvm", assertkVersion)
@@ -45,7 +44,6 @@ dependencies {
     testImplementation("com.github.tomakehurst", "wiremock", wiremockVersion) {
         exclude("junit", "junit")
     }
-    testImplementation("ru.lanwen.wiremock", "wiremock-junit5", wiremockJunitVersion)
     testRuntimeOnly("org.slf4j", "slf4j-simple", slf4jVersion)
 }
 

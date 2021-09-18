@@ -12,8 +12,7 @@ import java.util.concurrent.CompletableFuture
 class SnippetsApiImpl(
     private val fuel: FuelManager,
     private val gson: Gson,
-    private val instance: BitbucketCloud,
-    private val workspaceId: String?
+    private val workspaceId: String?,
 ) : SnippetsApi {
 
     override fun create(
@@ -23,8 +22,8 @@ class SnippetsApiImpl(
     ): CompletableFuture<Snippet> {
         val future = CompletableFuture<Snippet>()
         val createSnippetUrl = when (workspaceId) {
-            null -> instance.createSnippetUrl
-            else -> instance.createSnippetForUserUrl(workspaceId)
+            null -> BitbucketCloud.createSnippetUrl
+            else -> BitbucketCloud.createSnippetForUserUrl(workspaceId)
         }
 
         val parameters = mutableListOf(
@@ -57,7 +56,7 @@ class SnippetsApiImpl(
     }
 }
 
-private val query = "?fields=id,links.html"
+private const val query = "?fields=id,links.html"
 
 private val BitbucketCloud.createSnippetUrl: URI
     get() = apiBaseUrl.resolve("2.0/snippets$query")

@@ -2,7 +2,6 @@ package com.atlassian.bitbucket.linky.rest.cloud
 
 import com.atlassian.bitbucket.linky.rest.auth.Authentication
 import com.atlassian.bitbucket.linky.rest.auth.Authentication.Guest
-import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud.Production
 import com.atlassian.bitbucket.linky.rest.pagination.Page
 import java.net.URI
 import java.util.concurrent.CompletableFuture
@@ -24,26 +23,22 @@ interface PipelinesApi {
 }
 
 class BitbucketCloudApiConfig {
-    var instance: BitbucketCloud = Production
     var authentication: Authentication = Guest
 }
 
-sealed class BitbucketCloud(
-    val hostname: String,
-    val apiHostname: String
-) {
-    val name: String = javaClass.simpleName
-    val baseUrl: URI = hostname.toUrl()
-    val apiBaseUrl: URI = apiHostname.toUrl()
+private const val PROPERTY_PREFIX = "BitbucketLinky-BitbucketCloud"
+const val HOSTNAME_PROPERTY = "$PROPERTY_PREFIX-hostname"
+const val API_HOSTNAME_PROPERTY = "$PROPERTY_PREFIX-api-hostname"
 
-    object Production : BitbucketCloud("bitbucket.org", "api.bitbucket.org")
-
-    object Staging : BitbucketCloud("staging.bb-inf.net", "api-staging.bb-inf.net")
-
-    // Used in tests
-    internal class Custom(url: String) : BitbucketCloud(url, url)
-
-    private fun String.toUrl() = URI.create(if (this.startsWith("http")) this else "https://$this/")
+object BitbucketCloud {
+    val baseUrl: URI by lazy {
+        URI.create(System.getProperty(HOSTNAME_PROPERTY) ?: "https://bitbucket.org/")
+    }
+    val apiBaseUrl: URI by lazy {
+        URI.create(System.getProperty(API_HOSTNAME_PROPERTY) ?: "https://api.bitbucket.org/")
+    }
+    // Kept for backward dependency, used to store state
+    const val name = "Production"
 }
 
 data class RepositoryId(val workspace: String, val slug: String)

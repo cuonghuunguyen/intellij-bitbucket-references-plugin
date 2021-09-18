@@ -42,7 +42,7 @@ class BitbucketCloudOAuthApiImpl(
         val future = CompletableFuture<RefreshAndAccessTokens>()
         val requestTimestamp = Instant.now()
         with(config) {
-            fuel.post(instance.accessTokenUrl, parameters)
+            fuel.post(BitbucketCloud.accessTokenUrl, parameters)
                 .authentication()
                 .basic(consumer.id, consumer.secret)
                 .responseObject<OAuthTokensBean>(gson) { _, _, result ->

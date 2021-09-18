@@ -5,7 +5,6 @@ import assertk.assertions.hasToString
 import assertk.assertions.isFalse
 import assertk.assertions.isTrue
 import com.atlassian.bitbucket.linky.discovery.RemoteUrl
-import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud
 import com.atlassian.bitbucket.linky.selection.LinesSelection
 import io.mockk.every
 import org.junit.jupiter.api.BeforeEach
@@ -25,7 +24,6 @@ internal class CloudLinkyTest : AbstractLinkyTest() {
         val cloudRepo = BitbucketRepository.Cloud(
             repository,
             remoteUrl,
-            BitbucketCloud.Production,
             "someOwner",
             "someSlug"
         )

@@ -23,19 +23,15 @@ import com.github.tomakehurst.wiremock.client.WireMock.okJson
 import com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
-import ru.lanwen.wiremock.ext.WiremockResolver
-import ru.lanwen.wiremock.ext.WiremockResolver.Wiremock
-import ru.lanwen.wiremock.ext.WiremockUriResolver
 import java.net.URI
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import java.util.UUID
 
-@ExtendWith(WiremockResolver::class, WiremockUriResolver::class)
+@ExtendWith(BitbucketCloudMockExtension::class)
 class PipelinesApiImplTest {
-
     @Test
-    fun `BRANCH pipeline in PENDING state triggered MANUALLY`(@Wiremock server: WireMockServer) {
+    fun `BRANCH pipeline in PENDING state triggered MANUALLY`(server: WireMockServer) {
         val items = server.fetchPipelinesPage("pipeline-manual-branch-pending.json")
 
         assertThat(items).isEqualTo(
@@ -59,7 +55,7 @@ class PipelinesApiImplTest {
     }
 
     @Test
-    fun `BRANCH pipeline in HALTED state triggered by PUSH`(@Wiremock server: WireMockServer) {
+    fun `BRANCH pipeline in HALTED state triggered by PUSH`(server: WireMockServer) {
         val items = server.fetchPipelinesPage("pipeline-push-branch-halted.json")
 
         assertThat(items).isEqualTo(
@@ -83,7 +79,7 @@ class PipelinesApiImplTest {
     }
 
     @Test
-    fun `BRANCH pipeline in PAUSED state triggered by PUSH`(@Wiremock server: WireMockServer) {
+    fun `BRANCH pipeline in PAUSED state triggered by PUSH`(server: WireMockServer) {
         val items = server.fetchPipelinesPage("pipeline-push-branch-paused.json")
 
         assertThat(items).isEqualTo(
@@ -113,7 +109,7 @@ class PipelinesApiImplTest {
     }
 
     @Test
-    fun `BRANCH pipeline in RUNNING state triggered by SCHEDULE`(@Wiremock server: WireMockServer) {
+    fun `BRANCH pipeline in RUNNING state triggered by SCHEDULE`(server: WireMockServer) {
         val items = server.fetchPipelinesPage("pipeline-schedule-branch-running.json")
 
         assertThat(items).isEqualTo(
@@ -139,7 +135,7 @@ class PipelinesApiImplTest {
     }
 
     @Test
-    fun `pipelines in FAILED state are deserialized`(@Wiremock server: WireMockServer) {
+    fun `pipelines in FAILED state are deserialized`(server: WireMockServer) {
         val items = server.fetchPipelinesPage("pipeline-failed.json")
 
         assertThat(items).isEqualTo(
@@ -188,7 +184,7 @@ class PipelinesApiImplTest {
     }
 
     @Test
-    fun `BRANCH pipeline in STOPPED state triggered MANUALLY`(@Wiremock server: WireMockServer) {
+    fun `BRANCH pipeline in STOPPED state triggered MANUALLY`(server: WireMockServer) {
         val items = server.fetchPipelinesPage("pipeline-manual-branch-stopped.json")
 
         assertThat(items).isEqualTo(
@@ -224,7 +220,7 @@ class PipelinesApiImplTest {
     }
 
     @Test
-    fun `PULL REQUEST pipeline in SUCCESSFUL state triggered by PUSH`(@Wiremock server: WireMockServer) {
+    fun `PULL REQUEST pipeline in SUCCESSFUL state triggered by PUSH`(server: WireMockServer) {
         val items = server.fetchPipelinesPage("pipeline-push-pullrequest-successful.json")
 
         assertThat(items).isEqualTo(
@@ -257,7 +253,7 @@ class PipelinesApiImplTest {
     }
 
     @Test
-    fun `TAG pipeline in SUCCESSFUL state triggered by PUSH`(@Wiremock server: WireMockServer) {
+    fun `TAG pipeline in SUCCESSFUL state triggered by PUSH`(server: WireMockServer) {
         val items = server.fetchPipelinesPage("pipeline-push-tag-successful.json")
 
         assertThat(items).isEqualTo(
@@ -293,7 +289,7 @@ class PipelinesApiImplTest {
                 .willReturn(okJson(readResourceFile(filename)))
         )
 
-        val pipelines = testBitbucketCloudApi(this.baseUrl())
+        val pipelines = BitbucketCloudApiImpl()
             .repository(repositoryId)
             .pipelines()
             .page()

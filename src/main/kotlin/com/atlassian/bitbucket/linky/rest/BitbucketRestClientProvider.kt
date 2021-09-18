@@ -22,13 +22,12 @@ import java.util.concurrent.CompletableFuture
 
 interface BitbucketRestClientProvider {
     fun bitbucketCloudRestClient(
-        cloud: BitbucketCloud,
-        authenticatedActionDescription: String? = null
+        authenticatedActionDescription: String? = null,
     ): CompletableFuture<BitbucketCloudApi?>
 
     fun bitbucketServerRestClient(
         server: BitbucketServer,
-        authenticatedActionDescription: String? = null
+        authenticatedActionDescription: String? = null,
     ): CompletableFuture<BitbucketServerApi?>
 }
 
@@ -37,11 +36,10 @@ class DefaultBitbucketRestClientProvider(
 ) : BitbucketRestClientProvider {
 
     override fun bitbucketCloudRestClient(
-        cloud: BitbucketCloud,
-        authenticatedActionDescription: String?
+        authenticatedActionDescription: String?,
     ): CompletableFuture<BitbucketCloudApi?> {
         val maybeAuth = if (authenticatedActionDescription != null) {
-            oAuthAuthentication(cloud, authenticatedActionDescription)
+            oAuthAuthentication(authenticatedActionDescription)
         } else {
             CompletableFuture.completedFuture(Guest)
         }
@@ -49,9 +47,8 @@ class DefaultBitbucketRestClientProvider(
         return maybeAuth.thenApply {
             it?.let { auth ->
                 BitbucketCloudApiImpl(
-                    createFuel = { configureFuelHttpClient(cloud.baseUrl) }
+                    createFuel = { configureFuelHttpClient(BitbucketCloud.baseUrl) }
                 ) {
-                    instance = cloud
                     authentication = auth
                 }
             }
@@ -80,14 +77,14 @@ class DefaultBitbucketRestClientProvider(
         }
     }
 
-    private fun oAuthAuthentication(cloud: BitbucketCloud, actionDescription: String): CompletableFuture<OAuth?> {
+    private fun oAuthAuthentication(actionDescription: String): CompletableFuture<OAuth?> {
         val oAuthTokensHolder = service<OAuthTokensHolder>()
 
-        val oAuthConfigured = when (oAuthTokensHolder.getOAuthTokens(cloud)) {
+        val oAuthConfigured = when (oAuthTokensHolder.getOAuthTokens()) {
             null ->
                 project.service<OAuth3LOConfigurer>()
-                    .configureOAuth3LO(cloud, actionDescription)
-                    .thenApply { null != it?.also { tokens -> oAuthTokensHolder.saveOAuthTokens(cloud, tokens) } }
+                    .configureOAuth3LO(actionDescription)
+                    .thenApply { null != it?.also { tokens -> oAuthTokensHolder.saveOAuthTokens(tokens) } }
             else -> CompletableFuture.completedFuture(true)
         }
 
@@ -95,14 +92,14 @@ class DefaultBitbucketRestClientProvider(
             when (it) {
                 false -> null
                 true -> OAuth(
-                    cloud.oAuthConsumer,
+                    BitbucketCloud.oAuthConsumer,
                     object : OAuthTokenManager {
                         override fun getOAuthTokens(): OAuthTokens =
-                            oAuthTokensHolder.getOAuthTokens(cloud)
+                            oAuthTokensHolder.getOAuthTokens()
                                 ?: throw IllegalStateException("OAuth tokens not configured")
 
                         override fun saveOAuthTokens(oAuthTokens: OAuthTokens.RefreshAndAccessTokens) {
-                            oAuthTokensHolder.saveOAuthTokens(cloud, oAuthTokens)
+                            oAuthTokensHolder.saveOAuthTokens(oAuthTokens)
                         }
                     }
                 )

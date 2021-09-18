@@ -1,24 +1,16 @@
 package com.atlassian.bitbucket.linky.actions.snippet
 
-import com.atlassian.bitbucket.linky.preferences.preferences
-import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.DialogWrapper
 import com.intellij.openapi.util.text.StringUtil
 import com.intellij.ui.components.JBTextField
-import java.awt.FlowLayout
-import java.awt.event.ItemEvent
 import java.awt.event.KeyAdapter
 import java.awt.event.KeyEvent
 import javax.swing.BoxLayout
-import javax.swing.ButtonGroup
 import javax.swing.JCheckBox
-import javax.swing.JLabel
 import javax.swing.JPanel
-import javax.swing.JRadioButton
-import javax.swing.border.EmptyBorder
 
-class CreateSnippetDialog(project: Project, allowBbInstanceSelection: Boolean = false) : DialogWrapper(project, true) {
+class CreateSnippetDialog(project: Project) : DialogWrapper(project, true) {
     private var workspaceModified = false
 
     private val titleTextField = JBTextField().apply {
@@ -31,24 +23,6 @@ class CreateSnippetDialog(project: Project, allowBbInstanceSelection: Boolean = 
         layout = BoxLayout(this, BoxLayout.X_AXIS)
         add(titleTextField)
         add(privateCheckbox)
-    }
-
-    private val productionRadioButton = JRadioButton("Production").apply {
-        border = EmptyBorder(1, 1, 1, 1)
-        addItemListener { onInstanceUpdate() }
-    }
-    private val stagingRadioButton = JRadioButton("Staging").apply {
-        border = EmptyBorder(1, 1, 1, 1)
-        addItemListener { if (it.stateChange == ItemEvent.SELECTED) onInstanceUpdate() }
-    }
-    private val bbInstanceButtonGroup = ButtonGroup().apply {
-        add(productionRadioButton)
-        add(stagingRadioButton)
-    }
-    private val bbInstancePanel = JPanel().apply {
-        layout = FlowLayout()
-        add(JLabel("Bitbucket: "))
-        bbInstanceButtonGroup.elements.asSequence().forEach { add(it) }
     }
 
     private val workspaceTextField = JBTextField().apply {
@@ -67,22 +41,14 @@ class CreateSnippetDialog(project: Project, allowBbInstanceSelection: Boolean = 
     private val mainPanel = JPanel().apply {
         layout = BoxLayout(this, BoxLayout.Y_AXIS)
         add(titleAccessPanel)
-        add(bbInstancePanel)
         add(workspacePanel)
     }
 
     init {
-        productionRadioButton.isSelected = true
-        if (!allowBbInstanceSelection) {
-            bbInstancePanel.isEnabled = false
-            bbInstancePanel.isVisible = false
-        }
         privateCheckbox.isSelected = true
 
         title = "Create Snippet"
         setResizable(false)
-
-        onInstanceUpdate()
 
         super.init()
     }
@@ -93,19 +59,7 @@ class CreateSnippetDialog(project: Project, allowBbInstanceSelection: Boolean = 
 
     fun getSnippetTitle(): String? = StringUtil.nullize(titleTextField.text)
 
-    fun getBitbucketInstance() = when {
-        productionRadioButton.isSelected -> BitbucketCloud.Production
-        else -> BitbucketCloud.Staging
-    }
-
     fun isPrivate() = privateCheckbox.isSelected
 
     fun workspace(): String? = workspaceTextField.text
-
-    private fun onInstanceUpdate() {
-        if (!workspaceModified) {
-            val cloud = getBitbucketInstance()
-            workspaceTextField.text = cloud.preferences().getProperty(createSnippetWorkspace)
-        }
-    }
 }

@@ -13,9 +13,9 @@ import com.intellij.openapi.components.service
 import java.util.concurrent.atomic.AtomicReference
 
 interface OAuthTokensHolder {
-    fun getOAuthTokens(instance: BitbucketCloud): OAuthTokens?
+    fun getOAuthTokens(): OAuthTokens?
 
-    fun saveOAuthTokens(instance: BitbucketCloud, oAuthTokens: RefreshAndAccessTokens)
+    fun saveOAuthTokens(oAuthTokens: RefreshAndAccessTokens)
 }
 
 private const val TOKENS_DELIMITER = " : "
@@ -24,32 +24,32 @@ class DefaultOAuthTokensHolder : OAuthTokensHolder {
 
     private val tokens = AtomicReference<OAuthTokens?>()
 
-    override fun getOAuthTokens(instance: BitbucketCloud): OAuthTokens? {
+    override fun getOAuthTokens(): OAuthTokens? {
         val maybeTokens = tokens.get()
-        return maybeTokens ?: loadRefreshToken(instance).also {
+        return maybeTokens ?: loadRefreshToken().also {
             tokens.compareAndSet(maybeTokens, it)
         }
     }
 
-    override fun saveOAuthTokens(instance: BitbucketCloud, oAuthTokens: RefreshAndAccessTokens) {
+    override fun saveOAuthTokens(oAuthTokens: RefreshAndAccessTokens) {
         tokens.set(oAuthTokens)
-        saveRefreshToken(instance, oAuthTokens.refreshToken)
+        saveRefreshToken(oAuthTokens.refreshToken)
     }
 
-    private fun loadRefreshToken(instance: BitbucketCloud): RefreshTokenOnly? {
+    private fun loadRefreshToken(): RefreshTokenOnly? {
         val passwordSafe = service<PasswordSafe>()
-        val tokenString = passwordSafe.getPassword(credentialsAttributes(instance)) ?: return null
+        val tokenString = passwordSafe.getPassword(credentialsAttributes()) ?: return null
         val refreshToken = tokenString.substringBefore(TOKENS_DELIMITER)
         return RefreshTokenOnly(RefreshToken(refreshToken))
     }
 
-    private fun saveRefreshToken(instance: BitbucketCloud, refreshToken: RefreshToken) {
+    private fun saveRefreshToken(refreshToken: RefreshToken) {
         val passwordSafe = service<PasswordSafe>()
-        passwordSafe.set(credentialsAttributes(instance), Credentials(instance.name, refreshToken.value))
+        passwordSafe.set(credentialsAttributes(), Credentials(BitbucketCloud.name, refreshToken.value))
     }
 
-    private fun credentialsAttributes(cloud: BitbucketCloud): CredentialAttributes {
-        val name = cloud.name
+    private fun credentialsAttributes(): CredentialAttributes {
+        val name = BitbucketCloud.name
         return CredentialAttributes(generateServiceName("Bitbucket Cloud $name"), name, null, false)
     }
 }

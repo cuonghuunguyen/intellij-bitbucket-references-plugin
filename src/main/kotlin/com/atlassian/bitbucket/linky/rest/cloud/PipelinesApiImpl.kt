@@ -20,14 +20,13 @@ private const val PAGE_SIZE = 10
 class PipelinesApiImpl(
     private val fuel: FuelManager,
     private val gson: Gson,
-    private val instance: BitbucketCloud,
-    private val repositoryId: RepositoryId
+    private val repositoryId: RepositoryId,
 ) : PipelinesApi {
 
     override fun page(pageNumber: Int): CompletableFuture<CloudPage<Pipeline>> {
         val future = CompletableFuture<CloudPage<Pipeline>>()
         fuel.get(
-            URIBuilder(instance.apiBaseUrl)
+            URIBuilder(BitbucketCloud.apiBaseUrl)
                 .setPathSegments("2.0", "repositories", repositoryId.workspace, repositoryId.slug, "pipelines")
                 // Trailing slash is required for Bitbucket to accept this request
                 .build().toString() + "/",
