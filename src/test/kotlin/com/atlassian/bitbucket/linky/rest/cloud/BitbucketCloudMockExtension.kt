@@ -12,8 +12,7 @@ import kotlin.random.Random
 class BitbucketCloudMockExtension : BeforeAllCallback, ParameterResolver, AfterEachCallback, AfterAllCallback {
     override fun beforeAll(context: ExtensionContext?) {
         ServerHolder.bitbucketCloudMock.start()
-        System.setProperty(HOSTNAME_PROPERTY, ServerHolder.bitbucketCloudMock.baseUrl())
-        System.setProperty(API_HOSTNAME_PROPERTY, ServerHolder.bitbucketCloudMock.baseUrl())
+        System.setProperty(BBC_MOCK_URL, ServerHolder.bitbucketCloudMock.baseUrl())
     }
 
     override fun supportsParameter(
@@ -33,8 +32,7 @@ class BitbucketCloudMockExtension : BeforeAllCallback, ParameterResolver, AfterE
 
     override fun afterAll(context: ExtensionContext?) {
         ServerHolder.bitbucketCloudMock.stop()
-        System.clearProperty(HOSTNAME_PROPERTY)
-        System.clearProperty(API_HOSTNAME_PROPERTY)
+        System.clearProperty(BBC_MOCK_URL)
     }
 }
 
