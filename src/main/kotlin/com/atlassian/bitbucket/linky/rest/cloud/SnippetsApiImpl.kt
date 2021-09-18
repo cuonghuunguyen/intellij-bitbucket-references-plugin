@@ -7,30 +7,27 @@ import com.github.kittinunf.fuel.core.Headers
 import com.github.kittinunf.fuel.gson.responseObject
 import com.google.gson.Gson
 import java.net.URI
-import java.util.Locale
 import java.util.concurrent.CompletableFuture
 
 class SnippetsApiImpl(
     private val fuel: FuelManager,
     private val gson: Gson,
-    private val instance: BitbucketCloud,
-    private val workspaceId: String?
+    private val workspaceId: String?,
 ) : SnippetsApi {
 
     override fun create(
         files: List<SnippetFile>,
         title: String?,
         access: Access,
-        scm: Scm
     ): CompletableFuture<Snippet> {
         val future = CompletableFuture<Snippet>()
         val createSnippetUrl = when (workspaceId) {
-            null -> instance.createSnippetUrl
-            else -> instance.createSnippetForUserUrl(workspaceId)
+            null -> BitbucketCloud.createSnippetUrl
+            else -> BitbucketCloud.createSnippetForUserUrl(workspaceId)
         }
 
-        val parameters = mutableListOf<Pair<String, Any?>>(
-            "scm" to scm.name.lowercase(Locale.ENGLISH),
+        val parameters = mutableListOf(
+            "scm" to "git",
             "is_private" to (access == Access.PRIVATE),
         )
         title?.let { parameters.add("title" to it) }
@@ -59,7 +56,7 @@ class SnippetsApiImpl(
     }
 }
 
-private val query = "?fields=id,links.html"
+private const val query = "?fields=id,links.html"
 
 private val BitbucketCloud.createSnippetUrl: URI
     get() = apiBaseUrl.resolve("2.0/snippets$query")

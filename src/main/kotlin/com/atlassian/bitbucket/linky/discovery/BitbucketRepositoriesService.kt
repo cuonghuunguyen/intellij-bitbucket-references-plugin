@@ -40,7 +40,7 @@ class DefaultBitbucketRepositoriesService(private val project: Project) : Bitbuc
             val (workspace, slug) = remoteUrl.cloudWorkspaceAndSlug()
             val cloudRegistry = service<BitbucketCloudRegistry>()
             cloudRegistry.lookup(remoteUrl.scheme, remoteUrl.hostname, remoteUrl.port)
-                ?.let { return Cloud(repository, remoteUrl, it, workspace, slug) }
+                ?.let { return Cloud(repository, remoteUrl, workspace, slug) }
         }
         if (remoteUrl.matchesServerPattern()) {
             val (appPath, project, slug) = remoteUrl.serverPathProjectAndSlug()

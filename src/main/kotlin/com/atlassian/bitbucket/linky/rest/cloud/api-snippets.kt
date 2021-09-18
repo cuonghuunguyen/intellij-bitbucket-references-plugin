@@ -9,14 +9,12 @@ interface SnippetsApi {
         files: List<SnippetFile>,
         title: String? = null,
         access: Access = Access.PRIVATE,
-        scm: Scm = Scm.GIT
     ): CompletableFuture<Snippet>
 }
 
 data class SnippetFile(val name: String, val contentProvider: () -> InputStream)
 
 enum class Access { PRIVATE, PUBLIC }
-enum class Scm { GIT, HG }
 
 data class Snippet(
     val id: String,

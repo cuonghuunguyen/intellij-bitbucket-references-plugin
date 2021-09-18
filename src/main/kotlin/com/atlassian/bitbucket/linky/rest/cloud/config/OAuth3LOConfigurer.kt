@@ -14,26 +14,20 @@ import java.util.UUID
 import java.util.concurrent.CompletableFuture
 
 interface OAuth3LOConfigurer {
-    fun configureOAuth3LO(
-        cloud: BitbucketCloud,
-        actionDescription: String
-    ): CompletableFuture<RefreshAndAccessTokens?>
+    fun configureOAuth3LO(actionDescription: String): CompletableFuture<RefreshAndAccessTokens?>
 }
 
 class DefaultOAuth3LOConfigurer(private val project: Project) : OAuth3LOConfigurer {
 
-    override fun configureOAuth3LO(
-        cloud: BitbucketCloud,
-        actionDescription: String
-    ): CompletableFuture<RefreshAndAccessTokens?> {
+    override fun configureOAuth3LO(actionDescription: String): CompletableFuture<RefreshAndAccessTokens?> {
         val future = CompletableFuture<RefreshAndAccessTokens?>()
 
         ApplicationManager.getApplication().invokeLater {
             if (userWantsToConfigureOAuth(actionDescription)) {
-                getAuthorizationCode(cloud)
+                getAuthorizationCode()
                     .thenApply { authCode ->
                         if (authCode != null) {
-                            requestOAuthTokens(cloud, authCode)
+                            requestOAuthTokens(authCode)
                                 .thenApply {
                                     future.complete(it)
                                 }
@@ -46,7 +40,7 @@ class DefaultOAuth3LOConfigurer(private val project: Project) : OAuth3LOConfigur
         return future
     }
 
-    private fun getAuthorizationCode(cloud: BitbucketCloud): CompletableFuture<String?> {
+    private fun getAuthorizationCode(): CompletableFuture<String?> {
         val codeFuture = CompletableFuture<String?>()
         val stateToken = UUID.randomUUID().toString()
         val callback = object : OAuth3LOCallback {
@@ -65,17 +59,16 @@ class DefaultOAuth3LOConfigurer(private val project: Project) : OAuth3LOConfigur
             }
         }
         OAuth3LOCallbackService.expectCallback(callback)
-        BrowserUtil.browse(cloud.oAuthAuthorizationUrl(stateToken))
+        BrowserUtil.browse(BitbucketCloud.oAuthAuthorizationUrl(stateToken))
 
         return codeFuture
     }
 
-    private fun requestOAuthTokens(cloud: BitbucketCloud, authCode: String): CompletableFuture<RefreshAndAccessTokens> {
+    private fun requestOAuthTokens(authCode: String): CompletableFuture<RefreshAndAccessTokens> {
         val oAuthApi = BitbucketCloudOAuthApiImpl(
-            createFuel = { configureFuelHttpClient(cloud.baseUrl) }
+            createFuel = { configureFuelHttpClient(BitbucketCloud.baseUrl) }
         ) {
-            instance = cloud
-            consumer = cloud.oAuthConsumer
+            consumer = BitbucketCloud.oAuthConsumer
         }
         return oAuthApi.requestOAuthTokens(AuthorizationCode(authCode))
     }

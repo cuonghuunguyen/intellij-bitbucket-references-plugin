@@ -98,8 +98,7 @@
       "type": "string",
       "description": "Multiplier of the resources allocated to a pipeline step",
       "enum": [
-        "1x",
-        "2x"
+        "@supported_sizes@"
       ],
       "default": "1x"
     },
@@ -395,10 +394,6 @@
       "properties": {
         "default": {
           "$ref": "#/definitions/steps_or_parallel"
-        },
-        "bookmarks": {
-          "$ref": "#/definitions/named_pipelines",
-          "description": "Bookmark-specific build pipelines (to be used in Mercurial repositories)"
         },
         "branches": {
           "$ref": "#/definitions/named_pipelines",

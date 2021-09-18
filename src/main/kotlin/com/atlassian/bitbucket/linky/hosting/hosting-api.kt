@@ -13,7 +13,6 @@ val BitbucketServer.uuid: UUID
 interface BitbucketCloudRegistry {
     fun add(scheme: UriScheme, hostname: String, port: Int, cloud: BitbucketCloud)
     fun lookup(scheme: UriScheme, hostname: String, port: Int): BitbucketCloud?
-    fun isStagingDiscovered(): Boolean
 }
 
 interface BitbucketServerRegistry {

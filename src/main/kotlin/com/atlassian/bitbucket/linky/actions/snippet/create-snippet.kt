@@ -4,13 +4,13 @@ import com.atlassian.bitbucket.linky.LinkyBundle.message
 import com.atlassian.bitbucket.linky.actions.Link
 import com.atlassian.bitbucket.linky.actions.notificationGroup
 import com.atlassian.bitbucket.linky.actions.openUriInBrowser
-import com.atlassian.bitbucket.linky.hosting.BitbucketCloudRegistry
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.SnippetCreate
 import com.atlassian.bitbucket.linky.logger
 import com.atlassian.bitbucket.linky.preferences.preferences
 import com.atlassian.bitbucket.linky.rest.BitbucketRestClientProvider
 import com.atlassian.bitbucket.linky.rest.cloud.Access
+import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud
 import com.atlassian.bitbucket.linky.rest.cloud.SnippetFile
 import com.atlassian.bitbucket.linky.rest.cloud.oauth.OAuthAccessTokenLateRefreshException
 import com.atlassian.bitbucket.linky.rest.cloud.oauth.OAuthException
@@ -45,13 +45,12 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
         val context = snippetCreationContext(e) ?: return
         val project = context.project
 
-        val dialog = CreateSnippetDialog(project, service<BitbucketCloudRegistry>().isStagingDiscovered())
+        val dialog = CreateSnippetDialog(project)
         if (dialog.showAndGet()) {
-            val cloud = dialog.getBitbucketInstance()
             val workspace = dialog.workspace()
 
             val client = project.service<BitbucketRestClientProvider>()
-                .bitbucketCloudRestClient(cloud, message("action.create.snippet.authentication.required.label"))
+                .bitbucketCloudRestClient(message("action.create.snippet.authentication.required.label"))
 
             client.thenApply {
                 it?.let { api ->
@@ -61,8 +60,7 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
                                 .create(
                                     access = if (dialog.isPrivate()) Access.PRIVATE else Access.PUBLIC,
                                     files = snippetFiles(context),
-                                    scm = dialog.getScm(),
-                                    title = dialog.getSnippetTitle()
+                                    title = dialog.getSnippetTitle(),
                                 )
                                 .thenAccept { snippet -> openUriInBrowser(project, Link(snippet.link, "Snippet")) }
                                 .thenAccept {
@@ -73,9 +71,11 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
                                     )
                                 }
                                 .thenAccept {
-                                    when (workspace) {
-                                        null -> cloud.preferences().removeProperty(createSnippetWorkspace)
-                                        else -> cloud.preferences().setProperty(createSnippetWorkspace, workspace)
+                                    with(BitbucketCloud.preferences()) {
+                                        when (workspace) {
+                                            null -> removeProperty(createSnippetWorkspace)
+                                            else -> setProperty(createSnippetWorkspace, workspace)
+                                        }
                                     }
                                 }
                                 .onBitbucketError { error ->

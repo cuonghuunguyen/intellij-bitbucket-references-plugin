@@ -12,11 +12,19 @@ interface RepositoryPreferences {
     }
 }
 
+private object EmptyPreferences : Preferences {
+    override fun getProperty(key: String, defaultValue: String?): String? = null
+
+    override fun setProperty(key: String, value: String) {}
+
+    override fun removeProperty(key: String) {}
+}
+
 fun Repository.preferences(): Preferences =
     RepositoryPreferences.EP_NAME.extensions
         .mapNotNull { it.preferences(this) }
         .firstOrNull()
-        ?: throw IllegalStateException("No preferences for repository ${this.toLogString()}")
+        ?: EmptyPreferences
 
 fun String.parseKeyValue(): Pair<String, String>? {
     val kv = split('=', limit = 2)

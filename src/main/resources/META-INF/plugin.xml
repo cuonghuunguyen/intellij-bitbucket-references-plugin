@@ -45,7 +45,6 @@
 
     <depends>com.intellij.modules.lang</depends>
     <depends optional="true" config-file="linky-git.xml">Git4Idea</depends>
-    <depends optional="true" config-file="linky-hg.xml">hg4idea</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <applicationService serviceInterface="com.atlassian.bitbucket.linky.hosting.BitbucketCloudRegistry"

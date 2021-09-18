@@ -16,10 +16,10 @@ It adds following IDE actions for projects hosted on Bitbucket:
 * look up Pull Requests which included the given commit
 
 Bitbucket Linky supports both **Bitbucket Cloud** and **Bitbucket Server** (formerly known as **Stash**).
-                
-The plugin uses your project's VCS settings (supports both Git and Mercurial) to build links 
-to the repository in Bitbucket, and in most cases doesn't require configuration. However, if
-Bitbucket hosting is not automatically recognized, it can be configured via IDE preferences.
+
+The plugin uses your project's VCS settings to build links to the repository in Bitbucket,
+and in most cases doesn't require configuration. However, if Bitbucket hosting is not automatically
+recognized, it can be configured via IDE preferences.
 
 #### Please note that this plugin is not officially supported by Atlassian.
 

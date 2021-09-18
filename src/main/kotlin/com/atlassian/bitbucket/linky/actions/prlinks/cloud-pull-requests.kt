@@ -14,11 +14,10 @@ internal fun fetchRelatedPullRequests(
     revision: Revision
 ): CompletableFuture<List<RelatedPullRequest>?> {
     val project = repository.repository.project
-    val cloud = repository.hosting
 
     val client = project.service<BitbucketRestClientProvider>()
         .bitbucketCloudRestClient(
-            cloud, message("action.list.related.pull.requests.authentication.required.label")
+            message("action.list.related.pull.requests.authentication.required.label")
         )
 
     return client.thenCompose {

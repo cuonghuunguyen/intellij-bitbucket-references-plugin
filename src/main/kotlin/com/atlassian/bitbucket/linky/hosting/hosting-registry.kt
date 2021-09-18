@@ -4,8 +4,6 @@ import com.atlassian.bitbucket.linky.SETTINGS_STORAGE_FILE
 import com.atlassian.bitbucket.linky.UriScheme
 import com.atlassian.bitbucket.linky.UriScheme.HTTP
 import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud
-import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud.Production
-import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud.Staging
 import com.atlassian.bitbucket.linky.rest.server.BitbucketServer
 import com.atlassian.bitbucket.linky.utils.getInt
 import com.atlassian.bitbucket.linky.utils.getString
@@ -35,8 +33,6 @@ class DefaultBitbucketCloudRegistry : BitbucketCloudRegistry, PersistentStateCom
     override fun lookup(scheme: UriScheme, hostname: String, port: Int) =
         lookupMap[BitbucketCloudCoordinates(scheme, hostname, port)]
 
-    override fun isStagingDiscovered() = lookupMap.values.contains(Staging)
-
     override fun getState() =
         Element("BitbucketCloudRegistry").apply {
             addContent(
@@ -64,8 +60,7 @@ class DefaultBitbucketCloudRegistry : BitbucketCloudRegistry, PersistentStateCom
                 val hostname = e.getString("hostname")
                 val port = e.getInt("port")
                 val instance = when (e.getString("instance")) {
-                    Production.name -> Production
-                    Staging.name -> Staging
+                    BitbucketCloud.name -> BitbucketCloud
                     else -> null
                 }
 

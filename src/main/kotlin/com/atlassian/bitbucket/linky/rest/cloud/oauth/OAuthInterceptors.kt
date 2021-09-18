@@ -24,11 +24,10 @@ private const val unauthorizedStatus = 401
 
 class OAuthInterceptors(
     private val oAuthApi: BitbucketCloudOAuthApi,
-    private val cloud: BitbucketCloud,
     private val tokenManager: OAuthTokenManager
 ) {
     fun requestInterceptor(): FoldableRequestInterceptor =
-        object : RequestAuthenticationInterceptorBase(cloud) {
+        object : RequestAuthenticationInterceptorBase(BitbucketCloud) {
             override fun intercept(next: RequestTransformer, request: Request): Request {
                 val tokens = tokensForCall()
                 request.authentication().bearer(tokens.accessToken.value)

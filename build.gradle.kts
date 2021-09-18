@@ -1,3 +1,5 @@
+import org.apache.tools.ant.filters.ReplaceTokens
+
 plugins {
     id("org.jetbrains.intellij") version "1.1.5"
     kotlin("jvm") version "1.5.30"
@@ -32,7 +34,6 @@ dependencies {
     val mockkVersion = "1.12.0"
     val slf4jVersion = "1.7.32"
     val wiremockVersion = "2.27.2"
-    val wiremockJunitVersion = "1.3.1"
 
     testImplementation("io.mockk", "mockk", mockkVersion)
     testImplementation("com.willowtreeapps.assertk", "assertk-jvm", assertkVersion)
@@ -45,7 +46,6 @@ dependencies {
     testImplementation("com.github.tomakehurst", "wiremock", wiremockVersion) {
         exclude("junit", "junit")
     }
-    testImplementation("ru.lanwen.wiremock", "wiremock-junit5", wiremockJunitVersion)
     testRuntimeOnly("org.slf4j", "slf4j-simple", slf4jVersion)
 }
 
@@ -54,7 +54,7 @@ val prodRelease = "production".equals(releaseChannel, ignoreCase = true)
 
 intellij {
     version.set(intellijBuild)
-    plugins.set(listOf("yaml", "sh", "git4idea", "hg4idea"))
+    plugins.set(listOf("yaml", "sh", "git4idea"))
 }
 
 kotlin {
@@ -85,9 +85,9 @@ tasks {
 
         changeNotes.set(
             """
-            <h5>Fix</h5>
+            <h5>Changed</h5>
             <ul>
-              <li>Do not warn for <tt>file://</tt> remote URL scheme</li>
+              <li>Drop support for Mercurial repositories which are not supported in Bitbucket anymore</li>
             </ul>
             """.trimIndent()
         )
@@ -104,6 +104,20 @@ tasks {
         useJUnitPlatform()
         testLogging {
             events("passed", "skipped", "failed")
+        }
+    }
+
+    processResources {
+        from("src/main/resources/schemas") {
+            rename("([^.]+)(.+)", "$1-internal$2")
+            filter(ReplaceTokens::class, "tokens" to mapOf("supported_sizes" to """1x", "2x", "4x"""))
+            into("schemas")
+        }
+
+        from("src/main/resources/schemas") {
+            filter(ReplaceTokens::class, "tokens" to mapOf("supported_sizes" to """1x", "2x"""))
+            into("schemas")
+            duplicatesStrategy = DuplicatesStrategy.INCLUDE
         }
     }
 }
