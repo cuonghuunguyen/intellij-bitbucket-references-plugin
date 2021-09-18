@@ -14,11 +14,10 @@ interface OwnUserApi {
 class DefaultOwnUserApi(
     private val fuel: FuelManager,
     private val gson: Gson,
-    private val instance: BitbucketCloud,
 ) : OwnUserApi {
     override fun getUser(): CompletableFuture<User> {
         val future = CompletableFuture<User>()
-        val userUrl = URIBuilder(instance.apiBaseUrl).setPathSegments("2.0", "user").build()
+        val userUrl = URIBuilder(BitbucketCloud.apiBaseUrl).setPathSegments("2.0", "user").build()
 
         fuel.get(userUrl.toString())
             .responseObject<UserBean>(gson) { _, _, result ->

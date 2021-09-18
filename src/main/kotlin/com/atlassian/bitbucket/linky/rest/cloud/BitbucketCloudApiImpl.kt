@@ -39,7 +39,7 @@ class BitbucketCloudApiImpl(
         }
     }
 
-    override fun ownUser(): OwnUserApi = DefaultOwnUserApi(fuel, gson, config.instance)
+    override fun ownUser(): OwnUserApi = DefaultOwnUserApi(fuel, gson)
 
     override fun repository(repositoryId: RepositoryId): RepositoryApi =
         RepositoryApiImpl(fuel, gson, repositoryId)
