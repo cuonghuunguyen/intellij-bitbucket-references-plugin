@@ -8,14 +8,14 @@ import org.apache.http.client.utils.URIBuilder
 import java.util.concurrent.CompletableFuture
 
 interface OwnUserApi {
-    fun getUser(): CompletableFuture<User>
+    fun fetchUser(): CompletableFuture<User>
 }
 
 class DefaultOwnUserApi(
     private val fuel: FuelManager,
     private val gson: Gson,
 ) : OwnUserApi {
-    override fun getUser(): CompletableFuture<User> {
+    override fun fetchUser(): CompletableFuture<User> {
         val future = CompletableFuture<User>()
         val userUrl = URIBuilder(BitbucketCloud.apiBaseUrl).setPathSegments("2.0", "user").build()
 

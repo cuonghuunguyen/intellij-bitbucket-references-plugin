@@ -1,0 +1,10 @@
+{
+  "workspace": {
+    "uuid": "{6f461d1e-a3dd-433b-a0e3-7a69daf6ea47}",
+    "name": "Atlassian Labs",
+    "slug": "atlassianlabs"
+  },
+  "uuid": "{13682f34-651b-4206-99b2-f1dc8cb0e9a2}",
+  "name": "intellij-bitbucket-references-plugin",
+  "slug": "intellij-bitbucket-references-plugin"
+}

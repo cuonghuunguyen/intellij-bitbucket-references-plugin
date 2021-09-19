@@ -12,6 +12,7 @@ data class Pipeline(
     val completedOn: ZonedDateTime?,
     val target: PipelineTarget,
     val trigger: PipelineTrigger,
+    // TODO link to browser?
 )
 
 sealed class PipelineStatus {

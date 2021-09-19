@@ -21,7 +21,7 @@ class OwnUserProvider(private val project: Project) {
         } else {
             project.service<BitbucketRestClientProvider>()
                 .bitbucketCloudRestClient(authenticatedActionDescription)
-                .thenCompose { it?.ownUser()?.getUser() }
+                .thenCompose { it?.ownUser()?.fetchUser() }
                 .thenAccept { fetchedUser ->
                     user = fetchedUser
                     future.complete(fetchedUser)

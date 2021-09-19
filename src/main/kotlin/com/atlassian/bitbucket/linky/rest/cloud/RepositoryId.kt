@@ -2,17 +2,20 @@ package com.atlassian.bitbucket.linky.rest.cloud
 
 import java.util.UUID
 
-sealed class RepositoryId(
-    open val workspace: String,
-    open val slug: String,
-) {
+sealed class RepositoryId {
+    abstract val workspace: String
+    abstract val slug: String
+
     data class WorkspaceAndSlug(
         override val workspace: String,
         override val slug: String,
-    ) : RepositoryId(workspace, slug)
+    ) : RepositoryId()
 
     data class Uuids(
         val workspaceUuid: UUID,
         val repositoryUuid: UUID,
-    ) : RepositoryId(workspaceUuid.toBitbucketUuid(), repositoryUuid.toBitbucketUuid())
+    ) : RepositoryId() {
+        override val workspace: String = workspaceUuid.toBitbucketUuid()
+        override val slug: String = repositoryUuid.toBitbucketUuid()
+    }
 }
