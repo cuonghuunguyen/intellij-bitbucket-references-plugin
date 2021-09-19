@@ -3,6 +3,11 @@ package com.atlassian.bitbucket.linky.rest.cloud
 import com.github.kittinunf.fuel.core.FuelManager
 import com.google.gson.Gson
 
+interface RepositoryApi {
+    fun commit(commit: String): CommitApi
+    fun pipelines(): PipelinesApi
+}
+
 class RepositoryApiImpl(
     private val fuel: FuelManager,
     private val gson: Gson,

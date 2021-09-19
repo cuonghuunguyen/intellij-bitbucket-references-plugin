@@ -1,14 +1,29 @@
 package com.atlassian.bitbucket.linky.rest.cloud
 
+import com.atlassian.bitbucket.linky.rest.auth.Authentication
 import com.atlassian.bitbucket.linky.rest.auth.Authentication.AccessToken
 import com.atlassian.bitbucket.linky.rest.auth.Authentication.Basic
+import com.atlassian.bitbucket.linky.rest.auth.Authentication.Guest
 import com.atlassian.bitbucket.linky.rest.auth.Authentication.OAuth
 import com.atlassian.bitbucket.linky.rest.auth.basicAuthInterceptor
 import com.atlassian.bitbucket.linky.rest.cloud.config.defaultGson
 import com.atlassian.bitbucket.linky.rest.cloud.oauth.BitbucketCloudOAuthApiImpl
 import com.atlassian.bitbucket.linky.rest.cloud.oauth.OAuthInterceptors
+import com.atlassian.bitbucket.linky.rest.pagination.Page
 import com.github.kittinunf.fuel.core.FuelManager
 import com.google.gson.Gson
+
+interface BitbucketCloudApi {
+    fun repository(repositoryId: RepositoryId): RepositoryApi
+    fun snippets(workspaceId: String? = null): SnippetsApi
+    fun ownUser(): OwnUserApi
+}
+
+typealias CloudPage<T> = Page<BitbucketCloudApi, T>
+
+class BitbucketCloudApiConfig {
+    var authentication: Authentication = Guest
+}
 
 class BitbucketCloudApiImpl(
     private val createFuel: () -> FuelManager = { FuelManager() },

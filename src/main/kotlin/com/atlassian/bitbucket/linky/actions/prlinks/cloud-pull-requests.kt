@@ -4,7 +4,7 @@ import com.atlassian.bitbucket.linky.BitbucketRepository
 import com.atlassian.bitbucket.linky.LinkyBundle.message
 import com.atlassian.bitbucket.linky.Revision
 import com.atlassian.bitbucket.linky.rest.BitbucketRestClientProvider
-import com.atlassian.bitbucket.linky.rest.cloud.RepositoryId
+import com.atlassian.bitbucket.linky.rest.cloud.RepositoryId.WorkspaceAndSlug
 import com.atlassian.bitbucket.linky.rest.pagination.fetchRemaining
 import com.intellij.openapi.components.service
 import java.util.concurrent.CompletableFuture
@@ -23,7 +23,7 @@ internal fun fetchRelatedPullRequests(
     return client.thenCompose {
         it?.let { api ->
             val pullRequests = mutableListOf<RelatedPullRequest>()
-            val repoId = RepositoryId(repository.workspaceId, repository.slug)
+            val repoId = WorkspaceAndSlug(repository.workspaceId, repository.slug)
 
             api.repository(repoId)
                 .commit(revision)

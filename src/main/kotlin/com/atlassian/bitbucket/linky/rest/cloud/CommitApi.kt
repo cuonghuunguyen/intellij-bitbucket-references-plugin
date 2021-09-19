@@ -1,5 +1,6 @@
 package com.atlassian.bitbucket.linky.rest.cloud
 
+import com.atlassian.bitbucket.linky.rest.BitbucketRestException
 import com.atlassian.bitbucket.linky.rest.PullRequest
 import com.atlassian.bitbucket.linky.rest.mapException
 import com.github.kittinunf.fuel.core.FuelManager
@@ -9,6 +10,21 @@ import org.apache.http.client.utils.URIBuilder
 import java.net.URI
 import java.time.ZonedDateTime
 import java.util.concurrent.CompletableFuture
+
+interface CommitApi {
+    fun relatedPullRequests(pageNumber: Int = 1): CompletableFuture<CloudPage<PullRequest>>
+}
+
+@Suppress("unused")
+enum class PullRequestState {
+    MERGED, SUPERSEDED, OPEN, DECLINED
+}
+
+class PullRequestLinksNotEnabledException(val repositoryId: RepositoryId) :
+    BitbucketRestException("Pull Request commit links are not indexed in $repositoryId repository")
+
+class PullRequestLinksIndexingException(val repositoryId: RepositoryId) :
+    BitbucketRestException("Pull Request commit links are being indexed in $repositoryId repository")
 
 class CommitApiImpl(
     private val fuel: FuelManager,

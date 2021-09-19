@@ -6,8 +6,26 @@ import com.github.kittinunf.fuel.core.FuelManager
 import com.github.kittinunf.fuel.core.Headers
 import com.github.kittinunf.fuel.gson.responseObject
 import com.google.gson.Gson
+import java.io.InputStream
 import java.net.URI
 import java.util.concurrent.CompletableFuture
+
+interface SnippetsApi {
+    fun create(
+        files: List<SnippetFile>,
+        title: String? = null,
+        access: Access = Access.PRIVATE,
+    ): CompletableFuture<Snippet>
+}
+
+data class SnippetFile(val name: String, val contentProvider: () -> InputStream)
+
+enum class Access { PRIVATE, PUBLIC }
+
+data class Snippet(
+    val id: String,
+    val link: URI
+)
 
 class SnippetsApiImpl(
     private val fuel: FuelManager,

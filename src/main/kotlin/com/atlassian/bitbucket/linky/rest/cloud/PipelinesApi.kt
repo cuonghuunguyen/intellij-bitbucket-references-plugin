@@ -16,6 +16,10 @@ import java.util.concurrent.CompletableFuture
 
 private const val PAGE_SIZE = 10
 
+interface PipelinesApi {
+    fun page(pageNumber: Int = 1): CompletableFuture<CloudPage<Pipeline>>
+}
+
 class PipelinesApiImpl(
     private val fuel: FuelManager,
     private val gson: Gson,
