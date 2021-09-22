@@ -1,7 +1,9 @@
 package com.atlassian.bitbucket.linky.pipelines.ui
 
 import com.atlassian.bitbucket.linky.LinkyBundle.message
+import com.atlassian.bitbucket.linky.pipelines.ui.wss.EventType
 import com.atlassian.bitbucket.linky.pipelines.ui.wss.PipelinesEventListener
+import com.atlassian.bitbucket.linky.pipelines.ui.wss.PipelinesEventProducer
 import com.atlassian.bitbucket.linky.rest.cloud.Pipeline
 import com.atlassian.bitbucket.linky.rest.cloud.RepositoryId
 import com.intellij.openapi.application.ApplicationManager

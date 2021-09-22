@@ -3,7 +3,6 @@ package com.atlassian.bitbucket.linky.pipelines.ui.wss
 import com.atlassian.bitbucket.linky.LinkyBundle.message
 import com.atlassian.bitbucket.linky.logger
 import com.atlassian.bitbucket.linky.pipelines.ui.OwnUserProvider
-import com.atlassian.bitbucket.linky.pipelines.ui.Subscription
 import com.atlassian.bitbucket.linky.pipelines.ui.wss.PipelinesWebSocketEvent.PipelineUpdated
 import com.atlassian.bitbucket.linky.rest.cloud.RepositoryId
 import com.atlassian.bitbucket.linky.rest.cloud.parseBitbucketUuid
@@ -21,10 +20,6 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ForkJoinPool
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
-
-fun interface PipelinesWebSocketEventHandler {
-    fun handleEvent(event: PipelinesWebSocketEvent)
-}
 
 sealed class PipelinesWebSocketEvent {
     abstract val repository: RepositoryId.Uuids
