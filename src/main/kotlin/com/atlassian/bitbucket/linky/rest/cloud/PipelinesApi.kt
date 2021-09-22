@@ -12,12 +12,17 @@ import com.google.gson.JsonElement
 import org.apache.http.client.utils.URIBuilder
 import java.lang.reflect.Type
 import java.time.ZonedDateTime
+import java.util.UUID
 import java.util.concurrent.CompletableFuture
 
 private const val PAGE_SIZE = 10
 
 interface PipelinesApi {
     fun page(pageNumber: Int = 1): CompletableFuture<CloudPage<Pipeline>>
+}
+
+interface PipelineApi {
+    fun fetch(): CompletableFuture<Pipeline>
 }
 
 class PipelinesApiImpl(
@@ -68,6 +73,37 @@ class PipelinesApiImpl(
             totalSize = size,
             nextPage = if (hasNextPage) pageFetcher(page + 1) else null
         )
+    }
+}
+
+class PipelineApiImpl(
+    private val fuel: FuelManager,
+    private val gson: Gson,
+    private val repositoryId: RepositoryId,
+    private val pipelineUuid: UUID,
+) : PipelineApi {
+
+    override fun fetch(): CompletableFuture<Pipeline> {
+        val future = CompletableFuture<Pipeline>()
+        fuel.get(
+            URIBuilder(BitbucketCloud.apiBaseUrl)
+                .setPathSegments(
+                    "2.0",
+                    "repositories",
+                    repositoryId.workspace,
+                    repositoryId.slug,
+                    "pipelines",
+                    pipelineUuid.toBitbucketUuid(),
+                )
+                .build().toString(),
+            listOf("fields" to "+target.commit.message"),
+        ).responseObject<PipelineBean>(gson) { _, _, result ->
+            result.fold(
+                success = { future.complete(it.toPipeline()) },
+                failure = { future.completeExceptionally(it.mapException("pipeline")) },
+            )
+        }
+        return future
     }
 }
 

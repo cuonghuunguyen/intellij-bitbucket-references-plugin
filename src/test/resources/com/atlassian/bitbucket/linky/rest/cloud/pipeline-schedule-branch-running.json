@@ -1,78 +1,71 @@
 {
-  "page": 1,
-  "pagelen": 1,
-  "values": [
-    {
-      "type": "pipeline",
-      "uuid": "{0a0527d3-2aad-4572-8ca8-7a09b2e8275b}",
-      "repository": {
-        "name": "test-repo",
-        "type": "repository",
-        "full_name": "dpenkin/test-repo",
-        "links": {
-          "self": {
-            "href": "https://bitbucket.org/!api/2.0/repositories/dpenkin/test-repo"
-          },
-          "html": {
-            "href": "https://bitbucket.org/dpenkin/test-repo"
-          },
-          "avatar": {
-            "href": "https://bytebucket.org/ravatar/%7B359856d9-2caa-4f20-a7d0-0261b5b2e58e%7D?ts=2685134"
-          }
-        },
-        "uuid": "{359856d9-2caa-4f20-a7d0-0261b5b2e58e}"
+  "type": "pipeline",
+  "uuid": "{0a0527d3-2aad-4572-8ca8-7a09b2e8275b}",
+  "repository": {
+    "name": "test-repo",
+    "type": "repository",
+    "full_name": "dpenkin/test-repo",
+    "links": {
+      "self": {
+        "href": "https://bitbucket.org/!api/2.0/repositories/dpenkin/test-repo"
       },
-      "state": {
-        "name": "IN_PROGRESS",
-        "type": "pipeline_state_in_progress",
-        "stage": {
-          "name": "RUNNING",
-          "type": "pipeline_state_in_progress_running"
-        }
+      "html": {
+        "href": "https://bitbucket.org/dpenkin/test-repo"
       },
-      "build_number": 8754,
-      "created_on": "2021-09-10T12:54:03.238066Z",
-      "target": {
-        "type": "pipeline_ref_target",
-        "ref_type": "branch",
-        "ref_name": "main",
-        "selector": {
-          "type": "custom",
-          "pattern": "housekeeping"
-        },
-        "commit": {
-          "type": "commit",
-          "message": "Merged in dpenkin/NONE-cleanup (pull request #913)\nApproved-by: Vasya Pupkin",
-          "hash": "6bba23105ed6150d0168874ac371b2844ad94f1d",
-          "links": {
-            "self": {
-              "href": "https://bitbucket.org/!api/2.0/repositories/dpenkin/test-repo/commit/6bba23105ed6150d0168874ac371b2844ad94f1d"
-            },
-            "html": {
-              "href": "https://bitbucket.org/dpenkin/test-repo/commits/6bba23105ed6150d0168874ac371b2844ad94f1d"
-            }
-          }
-        }
-      },
-      "trigger": {
-        "name": "SCHEDULE",
-        "type": "pipeline_trigger_schedule"
-      },
-      "run_number": 1,
-      "duration_in_seconds": 241,
-      "build_seconds_used": 571,
-      "first_successful": false,
-      "expired": false,
+      "avatar": {
+        "href": "https://bytebucket.org/ravatar/%7B359856d9-2caa-4f20-a7d0-0261b5b2e58e%7D?ts=2685134"
+      }
+    },
+    "uuid": "{359856d9-2caa-4f20-a7d0-0261b5b2e58e}"
+  },
+  "state": {
+    "name": "IN_PROGRESS",
+    "type": "pipeline_state_in_progress",
+    "stage": {
+      "name": "RUNNING",
+      "type": "pipeline_state_in_progress_running"
+    }
+  },
+  "build_number": 8754,
+  "created_on": "2021-09-10T12:54:03.238066Z",
+  "target": {
+    "type": "pipeline_ref_target",
+    "ref_type": "branch",
+    "ref_name": "main",
+    "selector": {
+      "type": "custom",
+      "pattern": "housekeeping"
+    },
+    "commit": {
+      "type": "commit",
+      "message": "Merged in dpenkin/NONE-cleanup (pull request #913)\nApproved-by: Vasya Pupkin",
+      "hash": "6bba23105ed6150d0168874ac371b2844ad94f1d",
       "links": {
         "self": {
-          "href": "https://bitbucket-pipelines.prod.public.atl-paas.net//rest/1.0/accounts/{02b941e3-cfaa-40f9-9a58-cec53e20bdc3}/repositories/{359856d9-2caa-4f20-a7d0-0261b5b2e58e}/pipelines/{0a0527d3-2aad-4572-8ca8-7a09b2e8275b}"
+          "href": "https://bitbucket.org/!api/2.0/repositories/dpenkin/test-repo/commit/6bba23105ed6150d0168874ac371b2844ad94f1d"
         },
-        "steps": {
-          "href": "https://bitbucket-pipelines.prod.public.atl-paas.net//rest/1.0/accounts/{02b941e3-cfaa-40f9-9a58-cec53e20bdc3}/repositories/{359856d9-2caa-4f20-a7d0-0261b5b2e58e}/pipelines/{0a0527d3-2aad-4572-8ca8-7a09b2e8275b}/steps"
+        "html": {
+          "href": "https://bitbucket.org/dpenkin/test-repo/commits/6bba23105ed6150d0168874ac371b2844ad94f1d"
         }
-      },
-      "has_variables": false
+      }
     }
-  ],
-  "size": 1
+  },
+  "trigger": {
+    "name": "SCHEDULE",
+    "type": "pipeline_trigger_schedule"
+  },
+  "run_number": 1,
+  "duration_in_seconds": 241,
+  "build_seconds_used": 571,
+  "first_successful": false,
+  "expired": false,
+  "links": {
+    "self": {
+      "href": "https://bitbucket-pipelines.prod.public.atl-paas.net//rest/1.0/accounts/{02b941e3-cfaa-40f9-9a58-cec53e20bdc3}/repositories/{359856d9-2caa-4f20-a7d0-0261b5b2e58e}/pipelines/{0a0527d3-2aad-4572-8ca8-7a09b2e8275b}"
+    },
+    "steps": {
+      "href": "https://bitbucket-pipelines.prod.public.atl-paas.net//rest/1.0/accounts/{02b941e3-cfaa-40f9-9a58-cec53e20bdc3}/repositories/{359856d9-2caa-4f20-a7d0-0261b5b2e58e}/pipelines/{0a0527d3-2aad-4572-8ca8-7a09b2e8275b}/steps"
+    }
+  },
+  "has_variables": false
 }

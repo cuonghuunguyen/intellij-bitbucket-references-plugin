@@ -142,13 +142,11 @@
                         dynamic="true" />
     </extensionPoints>
 
-    <applicationListeners>
-        <listener class="com.atlassian.bitbucket.linky.pipelines.ui.PipelinesToolWindowRegistrar"
-                  topic="com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesDiscoveryListener"/>
-    </applicationListeners>
     <projectListeners>
         <listener class="com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesMappingListener"
                   topic="com.intellij.dvcs.repo.VcsRepositoryMappingListener"/>
+        <listener class="com.atlassian.bitbucket.linky.pipelines.ui.PipelinesToolWindowRegistrar"
+                  topic="com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesDiscoveryListener"/>
     </projectListeners>
 
     <actions>

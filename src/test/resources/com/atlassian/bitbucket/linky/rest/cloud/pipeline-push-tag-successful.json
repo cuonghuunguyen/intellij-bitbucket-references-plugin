@@ -1,97 +1,90 @@
 {
-  "page": 1,
-  "pagelen": 1,
-  "values": [
-    {
-      "type": "pipeline",
-      "uuid": "{f511b06b-03f6-4433-9137-3a15e7ea67cc}",
-      "repository": {
-        "name": "test-repo",
-        "type": "repository",
-        "full_name": "dpenkin/test-repo",
-        "links": {
-          "self": {
-            "href": "https://api.bitbucket.org/2.0/repositories/dpenkin/test-repo"
-          },
-          "html": {
-            "href": "https://bitbucket.org/dpenkin/test-repo"
-          },
-          "avatar": {
-            "href": "https://bytebucket.org/ravatar/%7B92ea34bf-7340-4b56-85d8-b50d1f0a9ea0%7D?ts=go"
-          }
-        },
-        "uuid": "{92ea34bf-7340-4b56-85d8-b50d1f0a9ea0}"
+  "type": "pipeline",
+  "uuid": "{f511b06b-03f6-4433-9137-3a15e7ea67cc}",
+  "repository": {
+    "name": "test-repo",
+    "type": "repository",
+    "full_name": "dpenkin/test-repo",
+    "links": {
+      "self": {
+        "href": "https://api.bitbucket.org/2.0/repositories/dpenkin/test-repo"
       },
-      "state": {
-        "name": "COMPLETED",
-        "type": "pipeline_state_completed",
-        "result": {
-          "name": "SUCCESSFUL",
-          "type": "pipeline_state_completed_successful"
-        }
+      "html": {
+        "href": "https://bitbucket.org/dpenkin/test-repo"
       },
-      "build_number": 70,
-      "creator": {
-        "display_name": "Daniil Penkin",
-        "account_id": "557057:06df8788-7666-49b6-85cb-5eefc362e243",
-        "links": {
-          "self": {
-            "href": "https://bitbucket.org/!api/2.0/users/%7Bc28ad334-3dd3-48cc-b19b-ee0427cf3754%7D"
-          },
-          "html": {
-            "href": "https://bitbucket.org/%7Bc28ad334-3dd3-48cc-b19b-ee0427cf3754%7D/"
-          },
-          "avatar": {
-            "href": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/557057:06df8788-7666-49b6-85cb-5eefc362e243/b168a2b1-8b7f-4bbe-afb2-85da1092cef6/128"
-          }
-        },
-        "nickname": "Daniil Penkin",
-        "type": "user",
-        "uuid": "{c28ad334-3dd3-48cc-b19b-ee0427cf3754}"
+      "avatar": {
+        "href": "https://bytebucket.org/ravatar/%7B92ea34bf-7340-4b56-85d8-b50d1f0a9ea0%7D?ts=go"
+      }
+    },
+    "uuid": "{92ea34bf-7340-4b56-85d8-b50d1f0a9ea0}"
+  },
+  "state": {
+    "name": "COMPLETED",
+    "type": "pipeline_state_completed",
+    "result": {
+      "name": "SUCCESSFUL",
+      "type": "pipeline_state_completed_successful"
+    }
+  },
+  "build_number": 70,
+  "creator": {
+    "display_name": "Daniil Penkin",
+    "account_id": "557057:06df8788-7666-49b6-85cb-5eefc362e243",
+    "links": {
+      "self": {
+        "href": "https://bitbucket.org/!api/2.0/users/%7Bc28ad334-3dd3-48cc-b19b-ee0427cf3754%7D"
       },
-      "created_on": "2018-10-08T03:47:53.55Z",
-      "completed_on": "2018-10-08T03:48:52.57Z",
-      "target": {
-        "type": "pipeline_ref_target",
-        "ref_type": "tag",
-        "ref_name": "v0.6.1",
-        "selector": {
-          "type": "tags",
-          "pattern": "*"
-        },
-        "commit": {
-          "type": "commit",
-          "message": "Merged in version-bump (pull request #7)",
-          "hash": "187bcf15cfac16dfe71f2097a255b21d12689376",
-          "links": {
-            "self": {
-              "href": "https://api.bitbucket.org/2.0/repositories/dpenkin/test-repo/commit/187bcf15cfac16dfe71f2097a255b21d12689376"
-            },
-            "html": {
-              "href": "https://bitbucket.org/dpenkin/test-repo/commits/187bcf15cfac16dfe71f2097a255b21d12689376"
-            }
-          }
-        }
+      "html": {
+        "href": "https://bitbucket.org/%7Bc28ad334-3dd3-48cc-b19b-ee0427cf3754%7D/"
       },
-      "trigger": {
-        "name": "PUSH",
-        "type": "pipeline_trigger_push"
-      },
-      "run_number": 1,
-      "duration_in_seconds": 51,
-      "build_seconds_used": 50,
-      "first_successful": false,
-      "expired": false,
+      "avatar": {
+        "href": "https://avatar-management--avatars.us-west-2.prod.public.atl-paas.net/557057:06df8788-7666-49b6-85cb-5eefc362e243/b168a2b1-8b7f-4bbe-afb2-85da1092cef6/128"
+      }
+    },
+    "nickname": "Daniil Penkin",
+    "type": "user",
+    "uuid": "{c28ad334-3dd3-48cc-b19b-ee0427cf3754}"
+  },
+  "created_on": "2018-10-08T03:47:53.55Z",
+  "completed_on": "2018-10-08T03:48:52.57Z",
+  "target": {
+    "type": "pipeline_ref_target",
+    "ref_type": "tag",
+    "ref_name": "v0.6.1",
+    "selector": {
+      "type": "tags",
+      "pattern": "*"
+    },
+    "commit": {
+      "type": "commit",
+      "message": "Merged in version-bump (pull request #7)",
+      "hash": "187bcf15cfac16dfe71f2097a255b21d12689376",
       "links": {
         "self": {
-          "href": "https://bitbucket-pipelines.prod.public.atl-paas.net//rest/1.0/accounts/{02b941e3-cfaa-40f9-9a58-cec53e20bdc3}/repositories/{92ea34bf-7340-4b56-85d8-b50d1f0a9ea0}/pipelines/{f511b06b-03f6-4433-9137-3a15e7ea67cc}"
+          "href": "https://api.bitbucket.org/2.0/repositories/dpenkin/test-repo/commit/187bcf15cfac16dfe71f2097a255b21d12689376"
         },
-        "steps": {
-          "href": "https://bitbucket-pipelines.prod.public.atl-paas.net//rest/1.0/accounts/{02b941e3-cfaa-40f9-9a58-cec53e20bdc3}/repositories/{92ea34bf-7340-4b56-85d8-b50d1f0a9ea0}/pipelines/{f511b06b-03f6-4433-9137-3a15e7ea67cc}/steps"
+        "html": {
+          "href": "https://bitbucket.org/dpenkin/test-repo/commits/187bcf15cfac16dfe71f2097a255b21d12689376"
         }
-      },
-      "has_variables": false
+      }
     }
-  ],
-  "size": 1
+  },
+  "trigger": {
+    "name": "PUSH",
+    "type": "pipeline_trigger_push"
+  },
+  "run_number": 1,
+  "duration_in_seconds": 51,
+  "build_seconds_used": 50,
+  "first_successful": false,
+  "expired": false,
+  "links": {
+    "self": {
+      "href": "https://bitbucket-pipelines.prod.public.atl-paas.net//rest/1.0/accounts/{02b941e3-cfaa-40f9-9a58-cec53e20bdc3}/repositories/{92ea34bf-7340-4b56-85d8-b50d1f0a9ea0}/pipelines/{f511b06b-03f6-4433-9137-3a15e7ea67cc}"
+    },
+    "steps": {
+      "href": "https://bitbucket-pipelines.prod.public.atl-paas.net//rest/1.0/accounts/{02b941e3-cfaa-40f9-9a58-cec53e20bdc3}/repositories/{92ea34bf-7340-4b56-85d8-b50d1f0a9ea0}/pipelines/{f511b06b-03f6-4433-9137-3a15e7ea67cc}/steps"
+    }
+  },
+  "has_variables": false
 }

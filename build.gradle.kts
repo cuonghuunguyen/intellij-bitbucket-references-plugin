@@ -26,14 +26,16 @@ dependencies {
     implementation("org.nanohttpd", "nanohttpd", nanoHttpdVersion)
     implementation("com.github.kittinunf.fuel", "fuel", fuelVersion)
     implementation("com.github.kittinunf.fuel", "fuel-gson", fuelVersion)
-    implementation("org.java-websocket", "Java-WebSocket", javaWebsocketVersion)
+    implementation("org.java-websocket", "Java-WebSocket", javaWebsocketVersion) {
+        exclude("org.slf4j", "slf4j-api")
+    }
 
     val assertkVersion = "0.24"
     val jsonassertVersion = "1.5.0"
     val junitVersion = "5.7.2"
     val mockkVersion = "1.12.0"
     val slf4jVersion = "1.7.32"
-    val wiremockVersion = "2.27.2"
+    val wiremockVersion = "2.31.0"
 
     testImplementation("io.mockk", "mockk", mockkVersion)
     testImplementation("com.willowtreeapps.assertk", "assertk-jvm", assertkVersion)
@@ -43,7 +45,7 @@ dependencies {
     testImplementation("org.junit.jupiter", "junit-jupiter-api", junitVersion)
     testImplementation("org.junit.jupiter", "junit-jupiter-params", junitVersion)
     testRuntimeOnly("org.junit.jupiter", "junit-jupiter-engine", junitVersion)
-    testImplementation("com.github.tomakehurst", "wiremock", wiremockVersion) {
+    testImplementation("com.github.tomakehurst", "wiremock-jre8", wiremockVersion) {
         exclude("junit", "junit")
     }
     testRuntimeOnly("org.slf4j", "slf4j-simple", slf4jVersion)

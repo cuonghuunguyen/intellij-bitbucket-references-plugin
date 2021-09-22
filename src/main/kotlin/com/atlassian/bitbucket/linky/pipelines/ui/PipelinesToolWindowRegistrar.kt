@@ -1,7 +1,7 @@
 package com.atlassian.bitbucket.linky.pipelines.ui
 
 import com.atlassian.bitbucket.linky.BitbucketRepository
-import com.atlassian.bitbucket.linky.LinkyBundle
+import com.atlassian.bitbucket.linky.LinkyBundle.message
 import com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesDiscoveryListener
 import com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesService
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons
@@ -15,9 +15,11 @@ import com.intellij.openapi.wm.RegisterToolWindowTask
 import com.intellij.openapi.wm.ToolWindowAnchor
 import com.intellij.openapi.wm.ToolWindowManager
 
-class PipelinesToolWindowRegistrar : BitbucketRepositoriesDiscoveryListener {
+class PipelinesToolWindowRegistrar(
+    private val project: Project,
+) : BitbucketRepositoriesDiscoveryListener {
 
-    override fun repositoriesDiscoveryCompleted(project: Project) {
+    override fun repositoriesDiscoveryCompleted() {
         if (!Registry.get("bitbucket.linky.pipelines.tool.window.enabled").asBoolean()) return
 
         val bitbucketRepositoriesService = project.service<BitbucketRepositoriesService>()
@@ -48,7 +50,7 @@ class PipelinesToolWindowRegistrar : BitbucketRepositoriesDiscoveryListener {
                 contentFactory = PipelinesToolWindowFactory(),
                 icon = BitbucketLinkyIcons.Bitbucket,
                 shouldBeAvailable = false,
-                stripeTitle = LinkyBundle.getLazyMessage("toolwindow.pipelines.name"),
+                stripeTitle = { message("pipelines.toolwindow.name") },
             )
         )
 }

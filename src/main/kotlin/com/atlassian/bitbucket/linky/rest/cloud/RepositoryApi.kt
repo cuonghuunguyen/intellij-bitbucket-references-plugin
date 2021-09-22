@@ -5,12 +5,14 @@ import com.github.kittinunf.fuel.core.FuelManager
 import com.github.kittinunf.fuel.gson.responseObject
 import com.google.gson.Gson
 import org.apache.http.client.utils.URIBuilder
+import java.util.UUID
 import java.util.concurrent.CompletableFuture
 
 interface RepositoryApi {
     fun fetch(): CompletableFuture<Repository>
     fun commit(commit: String): CommitApi
     fun pipelines(): PipelinesApi
+    fun pipeline(pipelineUuid: UUID): PipelineApi
 }
 
 class RepositoryApiImpl(
@@ -23,6 +25,9 @@ class RepositoryApiImpl(
 
     override fun pipelines(): PipelinesApi =
         PipelinesApiImpl(fuel, gson, repositoryId)
+
+    override fun pipeline(pipelineUuid: UUID): PipelineApi =
+        PipelineApiImpl(fuel, gson, repositoryId, pipelineUuid)
 
     override fun fetch(): CompletableFuture<Repository> {
         val future = CompletableFuture<Repository>()
