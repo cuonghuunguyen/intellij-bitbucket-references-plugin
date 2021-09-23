@@ -30,6 +30,7 @@ pipelines:
     - <<: *build
   branches:
     master:
+      - <<: *build
       - parallel:
           - step:
               name: Nightly 2020.1
