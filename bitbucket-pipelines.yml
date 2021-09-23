@@ -59,11 +59,15 @@ pipelines:
               script:
                 - IDE_BUILD=2021.2
                 - *deploy
+      - step:
+          name: Release EAP versions
+          trigger: manual
+          script:
+            - echo "EAP versions will now be released"
       - parallel:
           - step:
               name: EAP 2020.3
               deployment: eap-203
-              trigger: manual
               size: 2x
               caches:
                 - gradle
@@ -73,7 +77,6 @@ pipelines:
           - step:
               name: EAP 2021.1
               deployment: eap-211
-              trigger: manual
               size: 2x
               caches:
                 - gradle
@@ -83,7 +86,39 @@ pipelines:
           - step:
               name: EAP 2021.2
               deployment: eap-212
-              trigger: manual
+              size: 2x
+              caches:
+                - gradle
+              script:
+                - IDE_BUILD=2021.2
+                - *deploy
+      - step:
+          name: Release stable versions
+          trigger: manual
+          script:
+            - echo "Stable versions will now be released"
+      - parallel:
+          - step:
+              name: Stable 2020.3
+              deployment: production-203
+              size: 2x
+              caches:
+                - gradle
+              script:
+                - IDE_BUILD=2020.3
+                - *deploy
+          - step:
+              name: Stable 2021.1
+              deployment: production-211
+              size: 2x
+              caches:
+                - gradle
+              script:
+                - IDE_BUILD=2021.1
+                - *deploy
+          - step:
+              name: Stable 2021.2
+              deployment: production-212
               size: 2x
               caches:
                 - gradle
