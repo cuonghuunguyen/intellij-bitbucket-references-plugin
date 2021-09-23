@@ -1,11 +1,11 @@
 import org.apache.tools.ant.filters.ReplaceTokens
 
 plugins {
-    id("org.jetbrains.intellij") version "1.1.5"
-    kotlin("jvm") version "1.5.30"
+    id("org.jetbrains.intellij") version "1.1.6"
+    kotlin("jvm") version "1.5.31"
 }
 
-val intellijBuild = "2021.2"
+val intellijBuild: String by project
 
 group = "com.atlassian.bitbucket.pipelines"
 version = intellijBuild
@@ -15,7 +15,7 @@ repositories {
 }
 
 dependencies {
-    implementation(kotlin("stdlib-jdk8"))
+    implementation(kotlin("stdlib"))
 
     val commonmarkVersion = "0.18.0"
     val fuelVersion = "2.3.1"
@@ -76,8 +76,8 @@ tasks {
         }
         version.set("${project.version}.$buildNumber$buildSuffix")
 
-        // Only `master` non-production releases are open-ended
-        if (!prodRelease && System.getenv("BITBUCKET_BRANCH") == "master") {
+        // Only non-production releases are open-ended
+        if (prodRelease.not()) {
             untilBuild.set(null as String?)
         }
 

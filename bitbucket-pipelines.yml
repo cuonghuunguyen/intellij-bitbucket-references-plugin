@@ -21,32 +21,109 @@ definitions:
           after-script:
             # Remove the largest file to fit into Pipelines limit for a cache
             - find ~/.gradle/caches -type f -name 'ideaIC-*.zip' -delete
-  deploy: &deploy
-    trigger: manual
-    size: 2x
-    caches:
-      - gradle
-    script:
-      - gradle --console plain publishPlugin
-  deployPipeline: &deployPipeline
-    - <<: *build
-    - step:
-        <<: *deploy
-        name: Deploy nightly build
-        deployment: nightly
-        trigger: automatic
-    - step:
-        <<: *deploy
-        name: Deploy EAP build
-        deployment: eap
-    - step:
-        <<: *deploy
-        name: Deploy production build
-        deployment: production
+  deploy:
+    - &deploy
+        gradle --console plain -PintellijBuild=$IDE_BUILD publishPlugin
 
 pipelines:
   default:
     - <<: *build
   branches:
-    2*: *deployPipeline
-    master: *deployPipeline
+    master:
+      - parallel:
+          - step:
+              name: Nightly 2020.1
+              deployment: nightly-201
+              size: 2x
+              caches:
+                - gradle
+              script:
+                - IDE_BUILD=2020.1
+                - *deploy
+          - step:
+              name: Nightly 2020.2
+              deployment: nightly-202
+              size: 2x
+              caches:
+                - gradle
+              script:
+                - IDE_BUILD=2020.2
+                - *deploy
+          - step:
+              name: Nightly 2020.3
+              deployment: nightly-203
+              size: 2x
+              caches:
+                - gradle
+              script:
+                - IDE_BUILD=2020.3
+                - *deploy
+          - step:
+              name: Nightly 2021.1
+              deployment: nightly-211
+              size: 2x
+              caches:
+                - gradle
+              script:
+                - IDE_BUILD=2021.1
+                - *deploy
+          - step:
+              name: Nightly 2021.2
+              deployment: nightly-212
+              size: 2x
+              caches:
+                - gradle
+              script:
+                - IDE_BUILD=2021.2
+                - *deploy
+      - parallel:
+          - step:
+              name: EAP 2020.1
+              deployment: eap-201
+              trigger: manual
+              size: 2x
+              caches:
+                - gradle
+              script:
+                - IDE_BUILD=2020.1
+                - *deploy
+          - step:
+              name: EAP 2020.2
+              deployment: eap-202
+              trigger: manual
+              size: 2x
+              caches:
+                - gradle
+              script:
+                - IDE_BUILD=2020.2
+                - *deploy
+          - step:
+              name: EAP 2020.3
+              deployment: eap-203
+              trigger: manual
+              size: 2x
+              caches:
+                - gradle
+              script:
+                - IDE_BUILD=2020.3
+                - *deploy
+          - step:
+              name: EAP 2021.1
+              deployment: eap-211
+              trigger: manual
+              size: 2x
+              caches:
+                - gradle
+              script:
+                - IDE_BUILD=2021.1
+                - *deploy
+          - step:
+              name: EAP 2021.2
+              deployment: eap-212
+              trigger: manual
+              size: 2x
+              caches:
+                - gradle
+              script:
+                - IDE_BUILD=2021.2
+                - *deploy
