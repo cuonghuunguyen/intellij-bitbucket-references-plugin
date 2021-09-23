@@ -16,14 +16,10 @@ abstract class RequestAuthenticationInterceptorBase(private vararg val hostnames
     override fun invoke(next: RequestTransformer): RequestTransformer =
         { request ->
             when {
-                request.header(Headers.AUTHORIZATION).isNotEmpty() ->
-                    next(request)
-                request.url.host !in hostnames ->
-                    next(request)
-                request.enabledFeatures.getOrDefault(FEATURE, null) != null ->
-                    next(request)
-                else ->
-                    intercept(next, request)
+                request.header(Headers.AUTHORIZATION).isNotEmpty() -> next(request)
+                request.url.host !in hostnames -> next(request)
+                request.enabledFeatures[FEATURE] != null -> next(request)
+                else -> intercept(next, request)
             }
         }
 

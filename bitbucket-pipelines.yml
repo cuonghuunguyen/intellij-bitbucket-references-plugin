@@ -33,24 +33,6 @@ pipelines:
       - <<: *build
       - parallel:
           - step:
-              name: Nightly 2020.1
-              deployment: nightly-201
-              size: 2x
-              caches:
-                - gradle
-              script:
-                - IDE_BUILD=2020.1
-                - *deploy
-          - step:
-              name: Nightly 2020.2
-              deployment: nightly-202
-              size: 2x
-              caches:
-                - gradle
-              script:
-                - IDE_BUILD=2020.2
-                - *deploy
-          - step:
               name: Nightly 2020.3
               deployment: nightly-203
               size: 2x
@@ -78,26 +60,6 @@ pipelines:
                 - IDE_BUILD=2021.2
                 - *deploy
       - parallel:
-          - step:
-              name: EAP 2020.1
-              deployment: eap-201
-              trigger: manual
-              size: 2x
-              caches:
-                - gradle
-              script:
-                - IDE_BUILD=2020.1
-                - *deploy
-          - step:
-              name: EAP 2020.2
-              deployment: eap-202
-              trigger: manual
-              size: 2x
-              caches:
-                - gradle
-              script:
-                - IDE_BUILD=2020.2
-                - *deploy
           - step:
               name: EAP 2020.3
               deployment: eap-203

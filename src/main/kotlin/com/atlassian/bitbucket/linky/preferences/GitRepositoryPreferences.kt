@@ -45,7 +45,7 @@ private class GitConfigPreferences(private val repository: GitRepository) : Pref
     }
 
     override fun getProperty(key: String, defaultValue: String?): String? =
-        properties.getOrDefault(key, defaultValue)
+        properties[key] ?: defaultValue
 
     override fun setProperty(key: String, value: String) {
         properties[key] = value

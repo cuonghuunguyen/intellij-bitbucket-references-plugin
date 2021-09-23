@@ -16,6 +16,8 @@ repositories {
 
 dependencies {
     implementation(kotlin("stdlib"))
+    implementation(kotlin("stdlib-jdk8"))
+    implementation(kotlin("stdlib-common"))
 
     val commonmarkVersion = "0.18.0"
     val fuelVersion = "2.3.1"

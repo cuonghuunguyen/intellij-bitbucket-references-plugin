@@ -14,7 +14,7 @@ fun BitbucketCloud.preferences() = object : Preferences {
     private val preferencesState = service<BitbucketInstancePreferencesState>()
 
     override fun getProperty(key: String, defaultValue: String?): String? =
-        preferencesState.properties.getOrDefault(name to key, defaultValue)
+        preferencesState.properties[name to key] ?: defaultValue
 
     override fun setProperty(key: String, value: String) {
         preferencesState.properties[name to key] = value
