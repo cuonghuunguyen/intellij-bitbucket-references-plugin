@@ -14,6 +14,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Disposer
 import org.java_websocket.client.WebSocketClient
 import org.java_websocket.handshake.ServerHandshake
+import java.net.SocketException
 import java.net.URI
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -101,7 +102,11 @@ internal class PipelinesWebSocketClient(
     }
 
     override fun onError(e: Exception) {
-        log.error("Error on connection with Pipelines WSS", e)
+        if (e.cause is SocketException) {
+            log.debug("Error observed on connection with Pipelines WSS", e)
+        } else {
+            log.error("Error observed on connection with Pipelines WSS", e)
+        }
         reconnectIfNeeded()
     }
 

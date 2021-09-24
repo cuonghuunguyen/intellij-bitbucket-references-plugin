@@ -7,16 +7,22 @@ import com.atlassian.bitbucket.linky.pipelines.ui.wss.PipelinesEventProducer
 import com.atlassian.bitbucket.linky.rest.BitbucketRestClientProvider
 import com.atlassian.bitbucket.linky.rest.cloud.Pipeline
 import com.atlassian.bitbucket.linky.rest.cloud.RepositoryId
+import com.intellij.ide.DataManager
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import com.intellij.ui.CollectionListModel
+import com.intellij.ui.ListSpeedSearch
+import com.intellij.ui.ListUtil
 import com.intellij.ui.ScrollPaneFactory
+import com.intellij.ui.ScrollingUtil
 import com.intellij.ui.components.JBList
 import com.intellij.util.ui.JBUI
+import com.intellij.util.ui.ListUiUtil
 import javax.swing.JComponent
 import javax.swing.JLabel
 import javax.swing.ListCellRenderer
+import javax.swing.ListSelectionModel
 
 object PipelinesListComponent {
 
@@ -29,6 +35,21 @@ object PipelinesListComponent {
                 ListCellRenderer { _, value, _, _, _ ->
                     JLabel("${value.buildNumber}: ${value.status}")
                 }
+
+            selectionModel.selectionMode = ListSelectionModel.SINGLE_SELECTION
+        }.also {
+            ScrollingUtil.installActions(it)
+            ListUtil.installAutoSelectOnMouseMove(it)
+            ListUiUtil.Selection.installSelectionOnFocus(it)
+            ListUiUtil.Selection.installSelectionOnRightClick(it)
+            DataManager.registerDataProvider(it) { dataId ->
+                if (PipelinesActionKeys.SELECTED_PIPELINE.`is`(dataId)) it.selectedValue else null
+            }
+//            val groupId = "Github.PullRequest.ToolWindow.List.Popup"
+//            PopupHandler.installSelectionListPopup(it, actionManager.getAction(groupId) as ActionGroup, groupId)
+//            val shortcuts = CompositeShortcutSet(CommonShortcuts.ENTER, CommonShortcuts.DOUBLE_CLICK_1)
+//            EmptyAction.registerWithShortcutSet("Github.PullRequest.Show", shortcuts, it)
+            ListSpeedSearch(it) { item -> item.buildNumber.toString() }
         }
         val scrollPane = ScrollPaneFactory.createScrollPane(list, true)
         return JBUI.Panels.simplePanel(scrollPane)

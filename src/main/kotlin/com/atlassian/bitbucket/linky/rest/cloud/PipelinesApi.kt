@@ -15,7 +15,7 @@ import java.time.ZonedDateTime
 import java.util.UUID
 import java.util.concurrent.CompletableFuture
 
-private const val PAGE_SIZE = 10
+private const val PAGE_SIZE = 25
 
 interface PipelinesApi {
     fun page(pageNumber: Int = 1): CompletableFuture<CloudPage<Pipeline>>
