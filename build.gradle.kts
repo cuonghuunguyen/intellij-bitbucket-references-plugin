@@ -55,6 +55,9 @@ val prodRelease = "production".equals(releaseChannel, ignoreCase = true)
 intellij {
     version.set(intellijBuild)
     plugins.set(listOf("yaml", "sh", "git4idea"))
+
+    // Only non-production releases are open-ended
+    sameSinceUntilBuild.set(prodRelease.not())
 }
 
 kotlin {
@@ -77,11 +80,6 @@ tasks {
             else -> ".${releaseChannel.substring(0, 1)}"
         }
         version.set("${project.version}.$buildNumber$buildSuffix")
-
-        // Only non-production releases are open-ended
-        if (prodRelease.not()) {
-            untilBuild.set(null as String?)
-        }
 
         changeNotes.set(
             """
