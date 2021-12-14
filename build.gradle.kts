@@ -1,8 +1,8 @@
 import org.apache.tools.ant.filters.ReplaceTokens
 
 plugins {
-    id("org.jetbrains.intellij") version "1.1.6"
-    kotlin("jvm") version "1.5.31"
+    id("org.jetbrains.intellij") version "1.3.0"
+    kotlin("jvm") version "1.6.10"
 }
 
 val intellijBuild: String by project
@@ -19,7 +19,7 @@ dependencies {
     implementation(kotlin("stdlib-jdk8"))
     implementation(kotlin("stdlib-common"))
 
-    val commonmarkVersion = "0.18.0"
+    val commonmarkVersion = "0.18.1"
     val fuelVersion = "2.3.1"
     val nanoHttpdVersion = "2.3.1"
 
@@ -30,10 +30,10 @@ dependencies {
 
     val assertkVersion = "0.24"
     val jsonassertVersion = "1.5.0"
-    val junitVersion = "5.7.2"
-    val mockkVersion = "1.12.0"
+    val junitVersion = "5.8.2"
+    val mockkVersion = "1.12.1"
     val slf4jVersion = "1.7.32"
-    val wiremockVersion = "2.27.2"
+    val wiremockVersion = "2.32.0"
 
     testImplementation("io.mockk", "mockk", mockkVersion)
     testImplementation("com.willowtreeapps.assertk", "assertk-jvm", assertkVersion)
@@ -43,7 +43,7 @@ dependencies {
     testImplementation("org.junit.jupiter", "junit-jupiter-api", junitVersion)
     testImplementation("org.junit.jupiter", "junit-jupiter-params", junitVersion)
     testRuntimeOnly("org.junit.jupiter", "junit-jupiter-engine", junitVersion)
-    testImplementation("com.github.tomakehurst", "wiremock", wiremockVersion) {
+    testImplementation("com.github.tomakehurst", "wiremock-jre8", wiremockVersion) {
         exclude("junit", "junit")
     }
     testRuntimeOnly("org.slf4j", "slf4j-simple", slf4jVersion)
@@ -85,7 +85,7 @@ tasks {
             """
             <h5>Changed</h5>
             <ul>
-              <li>Drop support for Mercurial repositories which are not supported in Bitbucket anymore</li>
+              <li>Support for IntelliJ 2021.3 IDEs</li>
             </ul>
             """.trimIndent()
         )
