@@ -98,7 +98,8 @@
       "type": "string",
       "description": "Multiplier of the resources allocated to a pipeline step",
       "enum": [
-        "@supported_sizes@"
+        "1x",
+        "2x"
       ],
       "default": "1x"
     },

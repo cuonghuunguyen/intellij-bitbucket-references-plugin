@@ -1,8 +1,15 @@
-import org.apache.tools.ant.filters.ReplaceTokens
+import com.jayway.jsonpath.JsonPath
+import java.nio.file.Files
 
 plugins {
     id("org.jetbrains.intellij") version "1.3.0"
     kotlin("jvm") version "1.6.10"
+}
+
+buildscript {
+    dependencies {
+        classpath("com.jayway.jsonpath", "json-path", "2.7.0")
+    }
 }
 
 val intellijBuild: String by project
@@ -106,16 +113,19 @@ tasks {
     }
 
     processResources {
-        from("src/main/resources/schemas") {
-            rename("([^.]+)(.+)", "$1-internal$2")
-            filter(ReplaceTokens::class, "tokens" to mapOf("supported_sizes" to """1x", "2x", "4x"""))
-            into("schemas")
-        }
+        doLast {
+            val schemasDir = sourceSets.main.get().output.resourcesDir
+                ?.resolve("schemas")
+                ?: throw IllegalStateException("No resources output directory")
+            val schemaFilename = "bitbucket-pipelines.schema.json"
+            val internalSchemaFilename = "bitbucket-pipelines-internal.schema.json"
 
-        from("src/main/resources/schemas") {
-            filter(ReplaceTokens::class, "tokens" to mapOf("supported_sizes" to """1x", "2x"""))
-            into("schemas")
-            duplicatesStrategy = DuplicatesStrategy.INCLUDE
+            val schema = JsonPath.parse(File(schemasDir, schemaFilename))
+            schema.set("$.definitions.size.enum", listOf("1x", "2x", "4x"))
+            Files.writeString(
+                schemasDir.toPath().resolve(internalSchemaFilename),
+                schema.jsonString(),
+            )
         }
     }
 }
