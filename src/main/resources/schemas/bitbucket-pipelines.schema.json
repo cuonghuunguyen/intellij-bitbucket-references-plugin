@@ -132,6 +132,28 @@
         }
       }
     },
+    "artifact_list": {
+      "type": "array",
+      "description": "Files produced by a step to share with a following step",
+      "items": {
+        "type": "string",
+        "description": "Glob pattern for the path to the artifacts"
+      },
+      "minItems": 1
+    },
+    "complex_artifacts": {
+      "type": "object",
+      "properties": {
+        "download": {
+          "type": "boolean",
+          "description": "Enables downloading of all available artifacts at the start of a step",
+          "default": true
+        },
+        "paths": {
+          "$ref": "#/definitions/artifact_list"
+        }
+      }
+    },
     "step_condition": {
       "type": "object",
       "description": "Condition to execute a step",
@@ -171,13 +193,14 @@
               "description": "Commands to execute after the step succeeds or fails"
             },
             "artifacts": {
-              "type": "array",
-              "description": "Files produced by a step to share with a following step",
-              "items": {
-                "type": "string",
-                "description": "Glob pattern for the path to the artifacts"
-              },
-              "minItems": 1
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/artifact_list"
+                },
+                {
+                  "$ref": "#/definitions/complex_artifacts"
+                }
+              ]
             },
             "caches": {
               "type": "array",
