@@ -10,7 +10,9 @@ object GitRemoteUrlParser {
     fun parseRemoteUrl(url: String): RemoteUrl? {
         var urlToParse = url.lowercase()
         if (!urlToParse.contains("://")) {
-            urlToParse = "ssh://$urlToParse"
+            // Convert bare Git URL into SSH by prepending scheme and dividing path
+            // from the colon symbol to avoid confusing it with the port.
+            urlToParse = "ssh://${urlToParse.replace(":([^/])".toRegex(), ":/$1")}"
         }
         try {
             return parseRemoteCoordinates(java.net.URI(urlToParse))

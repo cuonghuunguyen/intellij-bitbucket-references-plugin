@@ -61,6 +61,14 @@ internal class GitRemoteUrlParserTest {
             "git-staging@staging.bb-inf.net:bitbucket/test.git",
             SSH, "staging.bb-inf.net", -1, "/bitbucket/test"
         )
+        assertUrlParsed(
+            "git@bitbucket.org:1234/5678",
+            SSH, "bitbucket.org", -1, "/1234/5678",
+        )
+        assertUrlParsed(
+            "git@bitbucket.org:/5678/1234",
+            SSH, "bitbucket.org", -1, "/5678/1234",
+        )
     }
 
     @Test
@@ -119,10 +127,6 @@ internal class GitRemoteUrlParserTest {
         )
         assertUrlParsed(
             "ssh://git@some-host.com:1234/some/path/atlas/some-project.git",
-            SSH, "some-host.com", 1234, "/some/path/atlas/some-project"
-        )
-        assertUrlParsed(
-            "git@some-host.com:1234/some/path/atlas/some-project",
             SSH, "some-host.com", 1234, "/some/path/atlas/some-project"
         )
         assertUrlParsed(
