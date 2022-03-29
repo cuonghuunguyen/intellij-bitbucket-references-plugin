@@ -3,6 +3,7 @@ package com.atlassian.bitbucket.linky.rest.server
 import com.atlassian.bitbucket.linky.rest.PullRequest
 import com.atlassian.bitbucket.linky.rest.mapException
 import com.atlassian.bitbucket.linky.utils.appendPathSegments
+import com.atlassian.bitbucket.linky.utils.stripEmptyPathSegments
 import com.github.kittinunf.fuel.core.FuelManager
 import com.github.kittinunf.fuel.gson.responseObject
 import com.google.gson.Gson
@@ -53,6 +54,7 @@ private fun BitbucketServer.relatedPullRequestsUrl(
     start: Int
 ): URI =
     URIBuilder(apiBaseUrl)
+        .stripEmptyPathSegments()
         .appendPathSegments(
             "rest",
             "api",
