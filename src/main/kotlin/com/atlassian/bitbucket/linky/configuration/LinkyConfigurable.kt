@@ -15,6 +15,7 @@ import javax.swing.JList
 
 class LinkyConfigurable : BoundConfigurable(message("preferences.display.name")) {
 
+    @Suppress("DEPRECATION")
     override fun createPanel(): DialogPanel =
         panel {
             titledRow(message("preferences.updates.title")) {

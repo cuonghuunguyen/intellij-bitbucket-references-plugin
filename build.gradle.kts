@@ -92,7 +92,7 @@ tasks {
             """
             <h5>Changed</h5>
             <ul>
-              <li>Support for IntelliJ 2021.3 IDEs</li>
+              <li>Support for IntelliJ 2022.1 IDEs</li>
             </ul>
             """.trimIndent()
         )

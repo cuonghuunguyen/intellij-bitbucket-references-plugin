@@ -68,6 +68,15 @@ pipelines:
               script:
                 - IDE_BUILD=2021.3
                 - *deploy
+          - step:
+              name: Nightly 2022.1
+              deployment: nightly-221
+              size: 2x
+              caches:
+                - gradle
+              script:
+                - IDE_BUILD=2022.1
+                - *deploy
       - step:
           name: Release EAP versions
           trigger: manual
@@ -110,6 +119,15 @@ pipelines:
               script:
                 - IDE_BUILD=2021.3
                 - *deploy
+          - step:
+              name: EAP 2022.1
+              deployment: eap-221
+              size: 2x
+              caches:
+                - gradle
+              script:
+                - IDE_BUILD=2022.1
+                - *deploy
       - step:
           name: Release stable versions
           trigger: manual
@@ -151,4 +169,13 @@ pipelines:
                 - gradle
               script:
                 - IDE_BUILD=2021.3
+                - *deploy
+          - step:
+              name: Stable 2022.1
+              deployment: production-221
+              size: 2x
+              caches:
+                - gradle
+              script:
+                - IDE_BUILD=2022.1
                 - *deploy

@@ -20,6 +20,7 @@ val stickyNotificationGroup: NotificationGroup =
     NotificationGroupManager.getInstance().getNotificationGroup("linky.sticky.balloon")
 
 fun showLinkToLocalRevisionError(project: Project, repository: Repository) {
+    @Suppress("DEPRECATION")
     stickyNotificationGroup.createNotification(
         "Bitbucket Linky: link to a local commit",
         "<p>You created a link for a commit that exists only in your local repository and has not been pushed to the remote repository.</p>" +
