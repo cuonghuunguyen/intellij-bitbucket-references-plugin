@@ -2,7 +2,7 @@ import com.jayway.jsonpath.JsonPath
 import java.nio.file.Files
 
 plugins {
-    id("org.jetbrains.intellij") version "1.5.2"
+    id("org.jetbrains.intellij") version "1.5.3"
     kotlin("jvm") version "1.6.20"
 }
 
@@ -12,7 +12,13 @@ buildscript {
     }
 }
 
-val intellijBuild: String by project
+val sinceIntellijBuild: String by project
+val baseIntellijBuild: String by project
+val useSinceIntellijBuild: String by project
+
+val intellijBuild = if (useSinceIntellijBuild.toBoolean()) sinceIntellijBuild else baseIntellijBuild
+
+println("Hello there $intellijBuild")
 
 group = "com.atlassian.bitbucket.pipelines"
 version = intellijBuild
@@ -57,14 +63,11 @@ dependencies {
 }
 
 val releaseChannel = System.getenv("BITBUCKET_DEPLOYMENT_ENVIRONMENT")?.substringBefore('-') ?: "local"
-val prodRelease = "production".equals(releaseChannel, ignoreCase = true)
+val stableRelease = "stable".equals(releaseChannel, ignoreCase = true)
 
 intellij {
     version.set(intellijBuild)
     plugins.set(listOf("yaml", "sh", "git4idea"))
-
-    // Only non-production releases are open-ended
-    sameSinceUntilBuild.set(prodRelease.not())
 }
 
 kotlin {
@@ -82,11 +85,13 @@ tasks {
     patchPluginXml {
         val buildNumber = System.getenv("BITBUCKET_BUILD_NUMBER") ?: "local"
         val buildSuffix = when (releaseChannel) {
-            "production" -> ""
+            "stable" -> ""
             "eap" -> ".eap"
             else -> ".${releaseChannel.substring(0, 1)}"
         }
         version.set("${project.version}.$buildNumber$buildSuffix")
+        sinceBuild.set(sinceIntellijBuild)
+        untilBuild.set("")
 
         changeNotes.set(
             """
@@ -98,9 +103,13 @@ tasks {
         )
     }
 
+    runPluginVerifier {
+        ideVersions.set(listOf(sinceIntellijBuild, intellijBuild))
+    }
+
     publishPlugin {
         token.set(System.getenv("JB_API_TOKEN"))
-        if (prodRelease.not()) {
+        if (stableRelease.not()) {
             channels.set(listOf(releaseChannel))
         }
     }
