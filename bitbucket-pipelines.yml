@@ -10,12 +10,7 @@ definitions:
           script:
             - gradle --console plain verifyPlugin
       - step:
-          name: Build against oldest IntelliJ
-          size: 2x
-          script:
-            - gradle --console plain -PuseSinceIntellijBuild=true build
-      - step:
-          name: Build against latest IntelliJ
+          name: Build against oldest IntelliJ version
           size: 2x
           caches:
             - gradle
@@ -26,6 +21,11 @@ definitions:
           after-script:
             # Remove the largest file to fit into Pipelines limit for a cache
             - find ~/.gradle/caches -type f -name 'ideaIC-*.zip' -delete
+      - step:
+          name: Build against latest IntelliJ version
+          size: 2x
+          script:
+            - gradle --console plain -PintellijBuild=LATEST-EAP-SNAPSHOT build
   deploy:
     - &deploy
       trigger: manual

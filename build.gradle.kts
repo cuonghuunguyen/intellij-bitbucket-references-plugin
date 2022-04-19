@@ -12,13 +12,7 @@ buildscript {
     }
 }
 
-val sinceIntellijBuild: String by project
-val baseIntellijBuild: String by project
-val useSinceIntellijBuild: String by project
-
-val intellijBuild = if (useSinceIntellijBuild.toBoolean()) sinceIntellijBuild else baseIntellijBuild
-
-println("Hello there $intellijBuild")
+val intellijBuild: String by project
 
 group = "com.atlassian.bitbucket.pipelines"
 version = intellijBuild
@@ -90,7 +84,6 @@ tasks {
             else -> ".${releaseChannel.substring(0, 1)}"
         }
         version.set("${project.version}.$buildNumber$buildSuffix")
-        sinceBuild.set(sinceIntellijBuild)
         untilBuild.set("")
 
         changeNotes.set(
@@ -104,7 +97,7 @@ tasks {
     }
 
     runPluginVerifier {
-        ideVersions.set(listOf(sinceIntellijBuild, intellijBuild))
+        ideVersions.set(listOf(intellijBuild, "LATEST-EAP-SNAPSHOT"))
     }
 
     publishPlugin {
