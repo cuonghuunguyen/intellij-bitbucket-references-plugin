@@ -1,5 +1,6 @@
 package com.atlassian.bitbucket.linky.pipelines.ui
 
+import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.wm.ToolWindow
 import com.intellij.openapi.wm.ToolWindowFactory
@@ -13,7 +14,7 @@ class PipelinesToolWindowFactory : ToolWindowFactory {
 
     override fun createToolWindowContent(project: Project, toolWindow: ToolWindow) {
         toolWindow.contentManager.addContent(
-            ContentFactory.SERVICE.getInstance()
+            service<ContentFactory>()
                 .createContent(JLabel("Pipelines"), "Pipelines", true)
                 .apply {
                     isCloseable = false

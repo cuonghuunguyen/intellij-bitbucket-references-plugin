@@ -19,6 +19,7 @@ import com.atlassian.bitbucket.linky.rest.onBitbucketError
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.components.service
 import com.intellij.openapi.progress.ProgressIndicator
 import com.intellij.openapi.progress.Task
 import com.intellij.openapi.project.DumbAwareAction
@@ -157,7 +158,7 @@ open class FindCommitRelatedPullRequestsAction : DumbAwareAction(
             existingContent.component as CommitPullRequestsPanel to existingContent
         } else {
             val commitPullRequestsPanel = CommitPullRequestsPanel(contentManager)
-            val content = ContentFactory.SERVICE.getInstance()
+            val content = service<ContentFactory>()
                 .createContent(commitPullRequestsPanel, tabTitle, true)
             contentManager.addContent(content)
             commitPullRequestsPanel to content
