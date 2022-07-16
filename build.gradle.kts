@@ -2,8 +2,8 @@ import com.jayway.jsonpath.JsonPath
 import java.nio.file.Files
 
 plugins {
-    id("org.jetbrains.intellij") version "1.5.3"
-    kotlin("jvm") version "1.6.20"
+    id("org.jetbrains.intellij") version "1.7.0"
+    kotlin("jvm") version "1.7.10"
 }
 
 buildscript {

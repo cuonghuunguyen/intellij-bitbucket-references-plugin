@@ -1,4 +1,4 @@
-image: gradle:jdk11
+image: openjdk:11.0-jdk
 
 definitions:
   build: &build
@@ -8,14 +8,14 @@ definitions:
           caches:
             - gradle
           script:
-            - gradle --console plain verifyPlugin
+            - ./gradlew --console plain verifyPlugin
       - step:
           name: Build against oldest IntelliJ version
           size: 2x
           caches:
             - gradle
           script:
-            - gradle --console plain build
+            - ./gradlew --console plain build
           artifacts:
             - build/**
           after-script:
@@ -25,7 +25,7 @@ definitions:
           name: Build against latest IntelliJ version
           size: 2x
           script:
-            - gradle --console plain -PintellijBuild=LATEST-EAP-SNAPSHOT build
+            - ./gradlew --console plain -PintellijBuild=LATEST-EAP-SNAPSHOT build
   deploy:
     - &deploy
       trigger: manual
@@ -33,7 +33,7 @@ definitions:
       caches:
         - gradle
       script:
-        - gradle --console plain publishPlugin
+        - ./gradlew --console plain publishPlugin
 
 pipelines:
   default:
