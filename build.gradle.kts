@@ -26,7 +26,7 @@ dependencies {
     implementation(kotlin("stdlib-jdk8"))
     implementation(kotlin("stdlib-common"))
 
-    val commonmarkVersion = "0.18.1"
+    val commonmarkVersion = "0.19.0"
     val fuelVersion = "2.3.1"
     val nanoHttpdVersion = "2.3.1"
 
@@ -35,12 +35,12 @@ dependencies {
     implementation("com.github.kittinunf.fuel", "fuel", fuelVersion)
     implementation("com.github.kittinunf.fuel", "fuel-gson", fuelVersion)
 
-    val assertkVersion = "0.24"
-    val jsonassertVersion = "1.5.0"
-    val junitVersion = "5.8.2"
-    val mockkVersion = "1.12.1"
-    val slf4jVersion = "1.7.32"
-    val wiremockVersion = "2.32.0"
+    val assertkVersion = "0.25"
+    val jsonassertVersion = "1.5.1"
+    val junitVersion = "5.9.1"
+    val mockkVersion = "1.13.2"
+    val slf4jVersion = "1.7.36"
+    val wiremockVersion = "2.34.0"
 
     testImplementation("io.mockk", "mockk", mockkVersion)
     testImplementation("com.willowtreeapps.assertk", "assertk-jvm", assertkVersion)
