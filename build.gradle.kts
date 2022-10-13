@@ -61,7 +61,7 @@ val stableRelease = "stable".equals(releaseChannel, ignoreCase = true)
 
 intellij {
     version.set(intellijBuild)
-    plugins.set(listOf("yaml", "sh", "git4idea"))
+    plugins.set(listOf("yaml", "sh", "Git4Idea"))
 }
 
 kotlin {
