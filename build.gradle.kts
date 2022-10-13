@@ -68,8 +68,14 @@ kotlin {
     target {
         compilations.all {
             kotlinOptions {
-                allWarningsAsErrors = true
-                jvmTarget = "11"
+                // Do not treat warnings as errors when building against the latest version
+                allWarningsAsErrors = intellijBuild != "LATEST-EAP-SNAPSHOT"
+                jvmTarget =
+                    if (intellijBuild == "LATEST-EAP-SNAPSHOT" || intellijBuild > "2022.3") {
+                        "17"
+                    } else {
+                        "11"
+                    }
             }
         }
     }

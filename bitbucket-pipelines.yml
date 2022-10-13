@@ -22,6 +22,7 @@ definitions:
             # Remove the largest file to fit into Pipelines limit for a cache
             - find ~/.gradle/caches -type f -name 'ideaIC-*.zip' -delete
       - step:
+          image: openjdk:17.0-jdk
           name: Build against latest IntelliJ version
           size: 2x
           script:
