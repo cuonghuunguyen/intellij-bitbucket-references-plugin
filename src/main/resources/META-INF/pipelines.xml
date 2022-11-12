@@ -12,8 +12,11 @@
         <completion.contributor language="yaml"
                                 implementationClass="com.atlassian.bitbucket.linky.pipelines.yaml.completion.DefinitionCompletionContributor"/>
 
-        <liveTemplateContext
-                implementation="com.atlassian.bitbucket.linky.pipelines.yaml.template.PipelinesListObjectContextType"/>
+        <liveTemplateContext contextId="BITBUCKET_PIPELINES"
+                             implementation="com.atlassian.bitbucket.linky.pipelines.yaml.template.PipelinesContextType"/>
+        <liveTemplateContext contextId="PIPELINES_LIST_OBJECT"
+                             baseContextId="BITBUCKET_PIPELINES"
+                             implementation="com.atlassian.bitbucket.linky.pipelines.yaml.template.PipelinesListObjectContextType"/>
         <defaultLiveTemplates file="/liveTemplates/BitbucketPipelines.xml"/>
 
         <localInspection language="yaml"

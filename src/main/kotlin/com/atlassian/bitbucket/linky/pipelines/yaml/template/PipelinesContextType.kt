@@ -2,27 +2,21 @@ package com.atlassian.bitbucket.linky.pipelines.yaml.template
 
 import com.atlassian.bitbucket.linky.pipelines.yaml.pattern.inPipelinesFilePattern
 import com.atlassian.bitbucket.linky.pipelines.yaml.pattern.pipelinesListObjectPattern
+import com.intellij.codeInsight.template.TemplateActionContext
 import com.intellij.codeInsight.template.TemplateContextType
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiUtilCore
 import org.jetbrains.yaml.YAMLLanguage
 
-class PipelinesContextType : TemplateContextType(
-    "BITBUCKET_PIPELINES",
-    "Bitbucket Pipelines"
-) {
-    override fun isInContext(file: PsiFile, offset: Int) =
-        pipelinesElement(file, offset) != null
+class PipelinesContextType : TemplateContextType("Bitbucket Pipelines") {
+    override fun isInContext(context: TemplateActionContext): Boolean =
+        pipelinesElement(context.file, context.startOffset) != null
 }
 
-class PipelinesListObjectContextType : TemplateContextType(
-    "PIPELINES_LIST_OBJECT",
-    "Pipelines list object",
-    PipelinesContextType::class.java
-) {
-    override fun isInContext(file: PsiFile, offset: Int) =
-        pipelinesElement(file, offset)
+class PipelinesListObjectContextType : TemplateContextType("Pipelines list object") {
+    override fun isInContext(context: TemplateActionContext): Boolean =
+        pipelinesElement(context.file, context.startOffset)
             ?.let { pipelinesListObjectPattern.accepts(it) }
             ?: false
 }
