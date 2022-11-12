@@ -7,15 +7,13 @@ import com.atlassian.bitbucket.linky.repository.RepositoryExtensionsKt;
 import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud;
 import com.atlassian.bitbucket.linky.rest.server.BitbucketServer;
 import com.intellij.dvcs.repo.Repository;
-import com.intellij.openapi.components.ServiceManager;
+import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.options.Configurable;
 import com.intellij.openapi.ui.ComboBox;
 import com.intellij.openapi.util.text.StringUtil;
-import com.intellij.openapi.vfs.VfsUtil;
 import com.intellij.ui.CollectionComboBoxModel;
 import com.intellij.ui.ListCellRendererWrapper;
 import com.intellij.ui.components.JBTextField;
-import org.apache.commons.lang.StringUtils;
 import org.jetbrains.annotations.Nls;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -26,6 +24,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
+import static com.atlassian.bitbucket.linky.configuration.UiUtil.repositoryRelativePath;
+
 public class LinkConfigurationForm implements Configurable {
     private ManualRepositoryLinker repositoryLinker;
     private JPanel mainPanel;
@@ -34,13 +34,9 @@ public class LinkConfigurationForm implements Configurable {
     private JTextField pathTextField;
 
     LinkConfigurationForm(Repository repository) {
-        this.repositoryLinker = ServiceManager.getService(ManualRepositoryLinker.class);
+        this.repositoryLinker = ApplicationManager.getApplication().getService(ManualRepositoryLinker.class);
 
-        String relativePath = VfsUtil.getRelativePath(repository.getRoot(), repository.getProject().getBaseDir());
-        if (StringUtils.isBlank(relativePath)) {
-            relativePath = "<Project Root>";
-        }
-        pathTextField.setText(relativePath);
+        pathTextField.setText(repositoryRelativePath(repository));
 
         List<RemoteUrl> remoteUrls = RepositoryExtensionsKt.getRemoteUrls(repository);
         remoteComboBox.setModel(new CollectionComboBoxModel<>(remoteUrls));
