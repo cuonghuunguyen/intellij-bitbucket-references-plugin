@@ -11,7 +11,6 @@ import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.registry.Registry
-import com.intellij.openapi.wm.RegisterToolWindowTask
 import com.intellij.openapi.wm.ToolWindowAnchor
 import com.intellij.openapi.wm.ToolWindowManager
 
@@ -40,15 +39,12 @@ class PipelinesToolWindowRegistrar : BitbucketRepositoriesDiscoveryListener {
     }
 
     private fun ToolWindowManager.createPipelinesToolWindow() =
-        registerToolWindow(
-            RegisterToolWindowTask(
-                id = PIPELINES_TOOL_WINDOW_ID,
-                anchor = ToolWindowAnchor.BOTTOM,
-                canCloseContent = true,
-                contentFactory = PipelinesToolWindowFactory(),
-                icon = BitbucketLinkyIcons.Bitbucket,
-                shouldBeAvailable = false,
-                stripeTitle = LinkyBundle.getLazyMessage("toolwindow.pipelines.name"),
-            )
-        )
+        registerToolWindow(PIPELINES_TOOL_WINDOW_ID) {
+            anchor = ToolWindowAnchor.BOTTOM
+            canCloseContent = true
+            contentFactory = PipelinesToolWindowFactory()
+            icon = BitbucketLinkyIcons.Bitbucket
+            shouldBeAvailable = false
+            stripeTitle = LinkyBundle.getLazyMessage("toolwindow.pipelines.name")
+        }
 }
