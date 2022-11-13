@@ -9,12 +9,16 @@ import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiUtilCore
 import org.jetbrains.yaml.YAMLLanguage
 
-class PipelinesContextType : TemplateContextType("Bitbucket Pipelines") {
+class PipelinesContextType : TemplateContextType("BITBUCKET_PIPELINES", "Bitbucket Pipelines") {
     override fun isInContext(context: TemplateActionContext): Boolean =
         pipelinesElement(context.file, context.startOffset) != null
 }
 
-class PipelinesListObjectContextType : TemplateContextType("Pipelines list object") {
+class PipelinesListObjectContextType : TemplateContextType(
+    "PIPELINES_LIST_OBJECT",
+    "Pipelines list object",
+    PipelinesContextType::class.java
+) {
     override fun isInContext(context: TemplateActionContext): Boolean =
         pipelinesElement(context.file, context.startOffset)
             ?.let { pipelinesListObjectPattern.accepts(it) }
