@@ -13,7 +13,7 @@ import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.ComboBox;
 import com.intellij.ui.CollectionComboBoxModel;
 import com.intellij.ui.DocumentAdapter;
-import com.intellij.ui.ListCellRendererWrapper;
+import com.intellij.ui.SimpleListCellRenderer;
 import com.intellij.ui.components.JBTextField;
 import org.apache.commons.lang.StringUtils;
 import org.jetbrains.annotations.Nls;
@@ -37,16 +37,16 @@ public class LinkedRepositoryConfigurationForm implements Configurable {
     private final TwoStepPreferences preferences;
     private final Repository repository;
 
+    private final AtomicBoolean updatingState = new AtomicBoolean(false);
+
     private JBTextField branchNameTextField;
     private JPanel mainPanel;
     private JLabel urlLabel;
     private JRadioButton automaticRadioButton;
     private JRadioButton fixedRadioButton;
-    private ComboBox bbReposComboBox;
+    private ComboBox<BitbucketRepository> bbReposComboBox;
 
     private BitbucketRepository currentBitbucketRepository;
-
-    private AtomicBoolean updatingState = new AtomicBoolean(false);
 
     LinkedRepositoryConfigurationForm(Project project, Repository repository) {
         this.project = project;
@@ -132,13 +132,25 @@ public class LinkedRepositoryConfigurationForm implements Configurable {
             }
         });
 
-        bbReposComboBox = new ComboBox();
-        bbReposComboBox.setRenderer(new ListCellRendererWrapper<BitbucketRepository>() {
-            @Override
-            public void customize(JList list, BitbucketRepository bbRepo, int index, boolean selected, boolean hasFocus) {
-                setText(String.format("<html><b>%s:</b> %s</html>", bbRepo.getClass().getSimpleName(), bbRepo.getFullSlug()));
-            }
-        });
+        bbReposComboBox = new ComboBox<>();
+        bbReposComboBox.setRenderer(new SimpleListCellRenderer<>() {
+                                        @Override
+                                        public void customize(@NotNull JList list,
+                                                              BitbucketRepository bbRepo,
+                                                              int index,
+                                                              boolean selected,
+                                                              boolean hasFocus) {
+                                            setText(
+                                                    String.format(
+                                                            "<html><b>%s:</b> %s</html>",
+                                                            bbRepo.getClass().getSimpleName(),
+                                                            bbRepo.getFullSlug()
+                                                    )
+                                            );
+                                        }
+                                    }
+
+        );
         bbReposComboBox.addActionListener(e -> remoteSelectionChanged());
 
         branchNameTextField = new JBTextField();
