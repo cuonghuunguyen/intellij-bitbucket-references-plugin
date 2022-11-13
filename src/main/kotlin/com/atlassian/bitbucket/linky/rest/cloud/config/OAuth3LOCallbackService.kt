@@ -149,6 +149,6 @@ private class HttpServer(
             status,
             MIME_HTML,
             javaClass.classLoader
-                .getResourceAsStream("/html/oauth/$template.html")
+                .getResourceAsStream("html/oauth/$template.html")
         )
 }

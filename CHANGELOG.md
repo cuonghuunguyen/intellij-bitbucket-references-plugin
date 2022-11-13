@@ -10,3 +10,4 @@
 ### Removed
 
 ### Fixed
+- Fix reading resource files: remove leading slash from path.

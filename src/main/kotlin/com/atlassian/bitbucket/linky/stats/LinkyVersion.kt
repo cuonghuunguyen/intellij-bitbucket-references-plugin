@@ -1,14 +1,14 @@
 package com.atlassian.bitbucket.linky.stats
 
+import com.intellij.ide.plugins.PluginManagerCore
+import com.intellij.openapi.extensions.PluginId
+
 object LinkyVersion {
-    val version: String = javaClass
-        .getResourceAsStream("/META-INF/plugin.xml")
-        ?.bufferedReader()
-        ?.lines()
-        ?.map { it.trim() }
-        ?.filter { it.startsWith("<version>") && it.endsWith("</version>") }
-        ?.findFirst()
-        ?.map { it.substring(9, it.length - 10) }
-        ?.orElse("unknown")
-        ?: "failed"
+    private const val ID: String = "com.atlassian.bitbucket.references"
+
+    val version: String =
+        PluginManagerCore
+            .getPlugin(PluginId.getId(ID))
+            ?.version
+            ?: "unknown"
 }
