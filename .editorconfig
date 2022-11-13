@@ -1,0 +1,5 @@
+[*.{kt,kts}]
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+ktlint_disabled_rules = trailing-comma-on-call-site,trailing-comma-on-declaration-site

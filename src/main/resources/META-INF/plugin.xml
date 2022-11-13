@@ -5,44 +5,6 @@
             url="https://bitbucket.org/atlassianlabs/intellij-bitbucket-references-plugin">Atlassian Labs
     </vendor>
 
-    <description><![CDATA[
-<p><strong>Bitbucket Linky</strong> provides easy navigation to and interaction with <a href="https://www.atlassian.com/software/bitbucket">Atlassian Bitbucket</a>.</p>
-
-<h3><strong>Please note that Linky is not officially supported by Atlassian.</strong></h3>
-
-<p>Linky automatically detects repositories hosted on <strong>Bitbucket Cloud</strong> or <strong>Bitbucket Server</strong> and enables relevant actions in various places of the UI.</p>
-
-<ul>
-  <li><strong>Copy the link / Open in the Browser.</strong> Copies or opens a link to the selected lines, files or commit in Bitbucket.
-    <ul>
-      <li>Copy link: <strong><tt>Ctrl+Shift+X,C</tt></strong> on Windows / <strong><tt>Cmd+Shift+X,C</tt></strong> on Mac</li>
-      <li>Open in Browser: <strong><tt>Ctrl+Shift+X,B</tt></strong> on Windows / <strong><tt>Cmd+Shift+X,B</tt></strong> on Mac</li>
-    </ul>
-  </li>
-  <li><strong>Find related Pull Requests.</strong> Shows a list of all Pull Requests which include the selected commit.
-  <li><strong>Open Pull Request creation page in the Browser.</strong></li> Opens the Pull Request creation page in Bitbucket with pre-filled source and target branches.
-    <ul>
-      <li><strong><tt>Ctrl+Shift+X,P</tt></strong> on Windows / <strong><tt>Cmd+Shift+X,P</tt></strong> on Mac</li>
-    </ul>
-  </li>
-  <li><strong>Create a Snippet.</strong> Creates a snippet in Bitbucket Cloud from selected text or files.
-    <ul>
-      <li><strong><tt>Ctrl+Shift+X,S</tt></strong> on Windows / <strong><tt>Cmd+Shift+X,S</tt></strong> on Mac</li>
-    </ul>
-  </li>
-</ul>
-
-<h3>Bitbucket Pipelines</h3>
-<p>Bitbucket Linky adds support for Bitbucket Pipelines configuration file <tt>bitbucket-pipelines.yml</tt> which includes auto-completion, navigation and validation.</p>
-
-<h3>Usage stats</h3>
-<p>Bitbucket Linky collects information about your usage of the features it provides and reports this information back to the author of the plugin via Amplitude. This information is used to get insights on how Linky is used so that it can be improved to provide better value in the future. This information is anonymous and doesn't contain any personal data.</p>
-
-<h3>Contributors</h3>
-<p>Huge thanks to <strong>Brent Plump</strong>, <strong>Zaki Salleh</strong> , <strong>Piotr Wilczyński</strong> and <strong>Gerry Tan</strong>!</p>
-]]>
-    </description>
-
     <depends>com.intellij.modules.lang</depends>
     <depends optional="true" config-file="linky-git.xml">Git4Idea</depends>
 

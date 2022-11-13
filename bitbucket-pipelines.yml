@@ -16,8 +16,6 @@ definitions:
             - gradle
           script:
             - ./gradlew --console plain build
-          artifacts:
-            - build/**
           after-script:
             # Remove the largest file to fit into Pipelines limit for a cache
             - find ~/.gradle/caches -type f -name 'ideaIC-*.zip' -delete
@@ -34,7 +32,8 @@ definitions:
       caches:
         - gradle
       script:
-        - ./gradlew --console plain publishPlugin
+        - ./gradlew --console plain patchChangelog
+        - ./gradlew --console plain clean publishPlugin
 
 pipelines:
   default:
@@ -55,3 +54,14 @@ pipelines:
           <<: *deploy
           name: Stable
           deployment: stable
+          artifacts:
+            - CHANGELOG.md
+      - step:
+          name: Update changelog
+          script:
+            - git config user.email "build-agent@atlassian.com"
+            - git config user.name "Release Bot"
+            - git add CHANGELOG.md
+            - git commit -m "[skip ci] Changelog update - ${project:version}"
+            # [skip ci] prevents Bitbucket Pipelines from kicking off another build on the new commit
+            - git push

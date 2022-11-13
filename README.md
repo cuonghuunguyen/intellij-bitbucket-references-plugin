@@ -1,27 +1,29 @@
 # Bitbucket Linky plugin for IntelliJ Platform #
 
-**Bitbucket/Stash References** plugin is now called **Bitbucket Linky**
+This is a plugin for [IntelliJ IDEA Platform](https://www.jetbrains.com/idea/plugins/).
+<!-- Plugin description -->
+Provides easy navigation and interaction with [Atlassian Bitbucket](https://www.atlassian.com/software/bitbucket).
 
-This is a plugin for [IntelliJ IDEA Platform](https://www.jetbrains.com/idea/plugins/) that provides a handy way to navigate to
-[Atlassian Bitbucket](https://www.atlassian.com/software/bitbucket).
+**Please note that Linky is not officially supported by Atlassian.**
 
-It adds following IDE actions for projects hosted on Bitbucket:
+Linky automatically detects repositories hosted on **Bitbucket Cloud** or **Bitbucket Server** and enables
+relevant actions in various places of the UI:
 
-* copy Bitbucket link to the selected file or selected lines in the file (`Ctrl+Shift+X,C` on Windows / `Cmd+Shift+X,C` on Mac)
-* open selected file or selected lines in the file in Bitbucket in your Browser (`Ctrl+Shift+X,B` on Windows / `Cmd+Shift+X,B` on Mac)
-* copy Bitbucket link to the selected commit
-* open selected commit in Bitbucket in your Browser
-* open _Create pull request_ form in Bitbucket for current branch (`Ctrl+Shift+X,P` on Windows / `Cmd+Shift+X,P` on Mac)
-* create Snippet in Bitbucket Cloud (`Ctrl+Shift+X,S` on Windows / `Cmd+Shift+X,S` on Mac)
-* look up Pull Requests which included the given commit
+* **Copy link / Open in Browser.** Works for files, text selections and commits.
+* **Find related Pull Requests.** Shows a list of all Pull Requests which include the selected commit.
+* **Open Pull Request creation page in the Browser.** Pre-fills source and target branches.
+* **Create a Snippet.** Takes selected text or files and creates a snippet in Bitbucket Cloud.
 
-Bitbucket Linky supports both **Bitbucket Cloud** and **Bitbucket Server** (formerly known as **Stash**).
+Linky also adds support for [**Bitbucket Pipelines**](https://bitbucket.org/product/features/pipelines) configuration
+file `bitbucket-pipelines.yml` which includes auto-completion, navigation and validation.
 
-The plugin uses your project's VCS settings to build links to the repository in Bitbucket,
-and in most cases doesn't require configuration. However, if Bitbucket hosting is not automatically
-recognized, it can be configured via IDE preferences.
+### Usage stats
 
-#### Please note that this plugin is not officially supported by Atlassian.
+Bitbucket Linky collects information about your usage of the features it provides and reports this information
+back to the author of the plugin via Amplitude. This information is used to get insights on how Linky is used so that
+it can be improved to provide better value in the future. This information is anonymous and doesn't contain
+any personal data.
+<!-- Plugin description end -->
 
 ## Development
 

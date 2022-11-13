@@ -12,7 +12,7 @@ import com.intellij.openapi.options.Configurable;
 import com.intellij.openapi.ui.ComboBox;
 import com.intellij.openapi.util.text.StringUtil;
 import com.intellij.ui.CollectionComboBoxModel;
-import com.intellij.ui.ListCellRendererWrapper;
+import com.intellij.ui.SimpleListCellRenderer;
 import com.intellij.ui.components.JBTextField;
 import org.jetbrains.annotations.Nls;
 import org.jetbrains.annotations.NotNull;
@@ -27,7 +27,7 @@ import java.util.Optional;
 import static com.atlassian.bitbucket.linky.configuration.UiUtil.repositoryRelativePath;
 
 public class LinkConfigurationForm implements Configurable {
-    private ManualRepositoryLinker repositoryLinker;
+    private final ManualRepositoryLinker repositoryLinker;
     private JPanel mainPanel;
     private ComboBox<RemoteUrl> remoteComboBox;
     private JBTextField repoUrlTextField;
@@ -127,9 +127,13 @@ public class LinkConfigurationForm implements Configurable {
 
     private void createUIComponents() {
         remoteComboBox = new ComboBox<>();
-        remoteComboBox.setRenderer(new ListCellRendererWrapper<RemoteUrl>() {
+        remoteComboBox.setRenderer(new SimpleListCellRenderer<>() {
             @Override
-            public void customize(JList list, RemoteUrl remoteUrl, int index, boolean selected, boolean hasFocus) {
+            public void customize(@NotNull JList list,
+                                  RemoteUrl remoteUrl,
+                                  int index,
+                                  boolean selected,
+                                  boolean hasFocus) {
                 StringBuilder sb = new StringBuilder();
                 sb.append(remoteUrl.getScheme()).append("://").append(remoteUrl.getHostname());
                 if (remoteUrl.getPort() > 0) {

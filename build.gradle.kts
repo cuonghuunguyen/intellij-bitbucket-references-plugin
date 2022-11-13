@@ -1,8 +1,12 @@
 import com.jayway.jsonpath.JsonPath
+import org.jetbrains.changelog.Changelog
+import org.jetbrains.changelog.markdownToHTML
 import java.nio.file.Files
 
 plugins {
+    id("org.jetbrains.changelog") version "2.0.0"
     id("org.jetbrains.intellij") version "1.9.0"
+    id("org.jlleitschuh.gradle.ktlint") version "11.0.0"
     kotlin("jvm") version "1.7.20"
 }
 
@@ -14,11 +18,28 @@ buildscript {
 
 val intellijBuild: String by project
 
+val releaseChannel = System.getenv("BITBUCKET_DEPLOYMENT_ENVIRONMENT")?.substringBefore('-') ?: "local"
+val stableRelease = "stable".equals(releaseChannel, ignoreCase = true)
+val buildNumber = System.getenv("BITBUCKET_BUILD_NUMBER") ?: "local"
+val buildSuffix = when (releaseChannel) {
+    "stable" -> ""
+    "eap" -> ".eap"
+    else -> ".${releaseChannel.substring(0, 1)}"
+}
+val pluginVersion = "$intellijBuild.$buildNumber$buildSuffix"
+
 group = "com.atlassian.bitbucket.pipelines"
-version = intellijBuild
+version = pluginVersion
 
 repositories {
     mavenCentral()
+}
+
+configurations.all {
+    // Dependencies provided by IntelliJ runtime
+    exclude(" com.google.code.gson", "gson")
+    // Junit 4 should not be used
+    exclude("junit", "junit")
 }
 
 dependencies {
@@ -44,24 +65,21 @@ dependencies {
 
     testImplementation("io.mockk", "mockk", mockkVersion)
     testImplementation("com.willowtreeapps.assertk", "assertk-jvm", assertkVersion)
-    testImplementation("org.skyscreamer", "jsonassert", jsonassertVersion) {
-        exclude("junit", "junit")
-    }
+    testImplementation("org.skyscreamer", "jsonassert", jsonassertVersion)
     testImplementation("org.junit.jupiter", "junit-jupiter-api", junitVersion)
     testImplementation("org.junit.jupiter", "junit-jupiter-params", junitVersion)
     testRuntimeOnly("org.junit.jupiter", "junit-jupiter-engine", junitVersion)
-    testImplementation("com.github.tomakehurst", "wiremock-jre8", wiremockVersion) {
-        exclude("junit", "junit")
-    }
+    testImplementation("com.github.tomakehurst", "wiremock-jre8", wiremockVersion)
     testRuntimeOnly("org.slf4j", "slf4j-simple", slf4jVersion)
 }
-
-val releaseChannel = System.getenv("BITBUCKET_DEPLOYMENT_ENVIRONMENT")?.substringBefore('-') ?: "local"
-val stableRelease = "stable".equals(releaseChannel, ignoreCase = true)
 
 intellij {
     version.set(intellijBuild)
     plugins.set(listOf("yaml", "sh", "Git4Idea"))
+}
+
+changelog {
+    groups.set(listOf("Added", "Changed", "Removed", "Fixed"))
 }
 
 kotlin {
@@ -82,23 +100,32 @@ kotlin {
 }
 
 tasks {
-    patchPluginXml {
-        val buildNumber = System.getenv("BITBUCKET_BUILD_NUMBER") ?: "local"
-        val buildSuffix = when (releaseChannel) {
-            "stable" -> ""
-            "eap" -> ".eap"
-            else -> ".${releaseChannel.substring(0, 1)}"
-        }
-        version.set("${project.version}.$buildNumber$buildSuffix")
-        untilBuild.set("")
+    val description = provider {
+        projectDir.resolve("README.md")
+            .readText().lines().run {
+                val start = "<!-- Plugin description -->"
+                val end = "<!-- Plugin description end -->"
 
+                if (!containsAll(listOf(start, end))) {
+                    throw GradleException("Plugin description section not found in README.md:\n$start ... $end")
+                }
+                subList(indexOf(start) + 1, indexOf(end))
+            }
+            .joinToString("\n")
+            .let { markdownToHTML(it) }
+    }
+
+    patchPluginXml {
+        version.set(pluginVersion)
+        untilBuild.set("")
+        pluginDescription.set(description)
         changeNotes.set(
-            """
-            <h5>Changed</h5>
-            <ul>
-              <li>Support for IntelliJ 2022.2 IDEs</li>
-            </ul>
-            """.trimIndent()
+            provider {
+                changelog.renderItem(
+                    changelog.getOrNull(pluginVersion) ?: changelog.getUnreleased(),
+                    Changelog.OutputType.HTML,
+                )
+            }
         )
     }
 
