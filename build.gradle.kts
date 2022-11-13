@@ -20,16 +20,10 @@ val intellijBuild: String by project
 
 val releaseChannel = System.getenv("BITBUCKET_DEPLOYMENT_ENVIRONMENT")?.substringBefore('-') ?: "local"
 val stableRelease = "stable".equals(releaseChannel, ignoreCase = true)
-val buildNumber = System.getenv("BITBUCKET_BUILD_NUMBER") ?: "local"
-val buildSuffix = when (releaseChannel) {
-    "stable" -> ""
-    "eap" -> ".eap"
-    else -> ".${releaseChannel.substring(0, 1)}"
-}
-val pluginVersion = "$intellijBuild.$buildNumber$buildSuffix"
+val buildNumber = System.getenv("BITBUCKET_BUILD_NUMBER") ?: "0"
 
 group = "com.atlassian.bitbucket.pipelines"
-version = pluginVersion
+version = "$intellijBuild.$buildNumber"
 
 repositories {
     mavenCentral()
@@ -116,13 +110,20 @@ tasks {
     }
 
     patchPluginXml {
+        val buildSuffix = when (releaseChannel) {
+            "stable" -> ""
+            "eap" -> ".eap"
+            else -> ".${releaseChannel.substring(0, 1)}"
+        }
+        val pluginVersion = "${project.version}$buildSuffix"
+
         version.set(pluginVersion)
         untilBuild.set("")
         pluginDescription.set(description)
         changeNotes.set(
             provider {
                 changelog.renderItem(
-                    changelog.getOrNull(pluginVersion) ?: changelog.getUnreleased(),
+                    changelog.getOrNull("${project.version}") ?: changelog.getUnreleased(),
                     Changelog.OutputType.HTML,
                 )
             }

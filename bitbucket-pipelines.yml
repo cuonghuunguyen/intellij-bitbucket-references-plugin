@@ -62,6 +62,6 @@ pipelines:
             - git config user.email "build-agent@atlassian.com"
             - git config user.name "Release Bot"
             - git add CHANGELOG.md
-            - git commit -m "[skip ci] Changelog update - ${project:version}"
             # [skip ci] prevents Bitbucket Pipelines from kicking off another build on the new commit
+            - git commit -m "[skip ci] Changelog update"
             - git push
