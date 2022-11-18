@@ -10,20 +10,18 @@ import com.intellij.openapi.options.BoundConfigurable
 import com.intellij.openapi.ui.DialogPanel
 import com.intellij.ui.EnumComboBoxModel
 import com.intellij.ui.SimpleListCellRenderer
-import com.intellij.ui.layout.panel
+import com.intellij.ui.dsl.builder.bindItem
+import com.intellij.ui.dsl.builder.panel
 import javax.swing.JList
 
 class LinkyConfigurable : BoundConfigurable(message("preferences.display.name")) {
 
-    @Suppress("DEPRECATION")
     override fun createPanel(): DialogPanel =
         panel {
-            titledRow(message("preferences.updates.title")) {
+            group(message("preferences.updates.title")) {
                 row(message("preferences.updates.channel.label")) {
                     comboBox(
                         model = EnumComboBoxModel(UpdateChannel::class.java),
-                        getter = UpdateChannelSelector::getUpdateChannel,
-                        setter = UpdateChannelSelector::setUpdateChannel,
                         renderer = object : SimpleListCellRenderer<UpdateChannel>() {
                             override fun customize(
                                 list: JList<out UpdateChannel>,
@@ -40,11 +38,11 @@ class LinkyConfigurable : BoundConfigurable(message("preferences.display.name"))
                                 }
                             }
                         }
-                    )
+                    ).bindItem(UpdateChannelProperty)
                 }
             }
-            titledRow(message("preferences.feedback.title")) {
-                noteRow(
+            row {
+                comment(
                     message(
                         "preferences.feedback.text",
                         "<a href=''>${message("preferences.feedback.link.text")}</a>"
