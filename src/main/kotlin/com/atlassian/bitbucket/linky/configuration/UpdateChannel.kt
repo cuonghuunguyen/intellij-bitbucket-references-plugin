@@ -3,6 +3,7 @@ package com.atlassian.bitbucket.linky.configuration
 import com.atlassian.bitbucket.linky.configuration.UpdateChannel.STABLE
 import com.intellij.openapi.components.service
 import com.intellij.openapi.updateSettings.impl.UpdateSettings
+import com.intellij.ui.dsl.builder.MutableProperty
 
 enum class UpdateChannel {
     STABLE, EAP, NIGHTLY;
@@ -15,11 +16,11 @@ enum class UpdateChannel {
     }
 }
 
-object UpdateChannelSelector {
-    fun getUpdateChannel() =
-        UpdateChannel.values().find { it.isInHosts() } ?: STABLE
+object UpdateChannelProperty : MutableProperty<UpdateChannel?> {
 
-    fun setUpdateChannel(channel: UpdateChannel?) {
+    override fun get(): UpdateChannel = UpdateChannel.values().find { it.isInHosts() } ?: STABLE
+
+    override fun set(channel: UpdateChannel?) {
         val ch = channel ?: STABLE
         val hosts = UpdateSettings.getInstance().storedPluginHosts
         hosts.removeIf {
