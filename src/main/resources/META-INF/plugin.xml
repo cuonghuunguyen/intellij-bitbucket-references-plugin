@@ -54,10 +54,13 @@
                                  id="com.atlassian.bitbucket.linky"/>
 
         <projectConfigurable instance="com.atlassian.bitbucket.linky.configuration.MainConfigurationForm"
+                             id="com.atlassian.bitbucket.linky.repositories.old"
+                             parentId="com.atlassian.bitbucket.linky"
+                             nonDefaultProject="true"/>
+        <projectConfigurable instance="com.atlassian.bitbucket.linky.configuration.RepositoriesConfigurable"
                              id="com.atlassian.bitbucket.linky.repositories"
                              parentId="com.atlassian.bitbucket.linky"
                              nonDefaultProject="true"/>
-
 
         <applicationService serviceInterface="com.atlassian.bitbucket.linky.rest.cloud.config.OAuthTokensHolder"
                             serviceImplementation="com.atlassian.bitbucket.linky.rest.cloud.config.DefaultOAuthTokensHolder"/>

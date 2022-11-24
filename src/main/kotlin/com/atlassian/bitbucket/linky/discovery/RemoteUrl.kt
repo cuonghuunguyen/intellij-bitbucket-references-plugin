@@ -33,7 +33,10 @@ private const val serverFullSlugPattern = "([^/]+)/([^/]+)"
 private val serverHttpPathPattern = "$serverAppPathPattern/scm/$serverFullSlugPattern".toPattern()
 private val serverSshPathPattern = "$serverAppPathPattern/$serverFullSlugPattern".toPattern()
 
-fun RemoteUrl.matchesCloudPattern() = cloudPathPattern.matcher(path).matches()
+fun RemoteUrl.matchesCloudPattern() =
+    hostname.contains("bitbucket", ignoreCase = true) &&
+        cloudPathPattern.matcher(path).matches()
+
 fun RemoteUrl.cloudWorkspaceAndSlug(): Pair<String, String> {
     val matcher = cloudPathPattern.matcher(path)
     if (matcher.matches()) {
@@ -44,7 +47,11 @@ fun RemoteUrl.cloudWorkspaceAndSlug(): Pair<String, String> {
     throw IllegalArgumentException("Path doesn't match Bitbucket Cloud pattern")
 }
 
-fun RemoteUrl.matchesServerPattern() = serverPathPattern.matcher(path).matches()
+fun RemoteUrl.matchesServerPattern() =
+    hostname.contains("github", ignoreCase = true).not() &&
+        hostname.contains("gitlab", ignoreCase = true).not() &&
+        serverPathPattern.matcher(path).matches()
+
 fun RemoteUrl.serverPathProjectAndSlug(): Triple<String, String, String> {
     val matcher = serverPathPattern.matcher(path)
     if (matcher.matches()) {
