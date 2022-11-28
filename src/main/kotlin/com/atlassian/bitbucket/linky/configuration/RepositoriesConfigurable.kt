@@ -6,6 +6,7 @@ import com.atlassian.bitbucket.linky.discovery.matchesCloudPattern
 import com.atlassian.bitbucket.linky.discovery.matchesServerPattern
 import com.atlassian.bitbucket.linky.repository.getRemoteUrls
 import com.atlassian.bitbucket.linky.repository.traverseRepositories
+import com.intellij.dvcs.repo.Repository
 import com.intellij.openapi.components.service
 import com.intellij.openapi.options.Configurable
 import com.intellij.openapi.options.SearchableConfigurable
@@ -17,7 +18,7 @@ import java.awt.Dimension
 
 class RepositoriesConfigurable(
     private val project: Project,
-) : MasterDetailsComponent(), SearchableConfigurable, Configurable.NoScroll {
+) : MasterDetailsComponent(), SearchableConfigurable, Configurable {
     private val linkedReposParentNode =
         MyNode(RepoGroupConfigurableItem(message("preferences.repositories.tree.node.linked.title")), true)
     private val linkableReposNode =
@@ -48,7 +49,6 @@ class RepositoriesConfigurable(
     override fun getComponentStateKey(): String = "BitbucketLinky.Repositories.UI"
 
     override fun reset() {
-        // TODO preserve selection
         reloadRepositories()
         super<MasterDetailsComponent>.reset()
 
@@ -56,9 +56,26 @@ class RepositoriesConfigurable(
         TreeUtil.expandAll(myTree)
     }
 
+    override fun apply() {
+        val selectedRepo = selectedObject
+        val oldNodePath = selectedNode?.path
+
+        super.apply()
+
+        project.service<BitbucketRepositoriesService>().configurationChanged()
+        reloadRepositories()
+
+        if (selectedRepo != null) {
+            val newRepoNode = findNodeByObject(myRoot, selectedRepo)
+            if (newRepoNode?.path.contentEquals(oldNodePath).not()) {
+                selectNodeInTree(newRepoNode)
+            }
+        }
+    }
+
     private fun reloadRepositories() {
         val bbRepoService = project.service<BitbucketRepositoriesService>()
-        val allRepos = project.traverseRepositories().sortedBy { it.root.name }
+        val allRepos = project.traverseRepositories()
 
         val linkedRepos = allRepos.filter { bbRepoService.getBitbucketRepositories(it).isNotEmpty() }
         val linkableRepos = allRepos
@@ -68,24 +85,41 @@ class RepositoriesConfigurable(
             .filterNot { it in linkedRepos }
             .filterNot { it in linkableRepos }
 
-        arrayOf(myRoot, linkedReposParentNode, linkableReposNode, unsupportedReposNode)
-            .forEach { it.removeAllChildren() }
+        linkedReposParentNode.update(linkedRepos) { LinkedRepoConfigurableItem(it) }
+        linkableReposNode.update(linkableRepos) { LinkableRepoConfigurableItem(it) }
+        unsupportedReposNode.update(unsupportedRepos) { UnsupportedRepoConfigurableItem(it) }
+    }
 
-        if (linkedRepos.isNotEmpty()) {
-            addNode(linkedReposParentNode, myRoot)
-            linkedRepos.forEach {
-                addNode(MyNode(LinkedRepoConfigurableItem(it)), linkedReposParentNode)
+    private fun MyNode.update(
+        repositories: List<Repository>,
+        createItem: (Repository) -> RepositoryConfigurableItem,
+    ) {
+        if (repositories.isEmpty()) {
+            removeNodes(listOf(this))
+        } else {
+            // Re-add to the root if hidden
+            if (parent == null) {
+                addNode(this, myRoot)
             }
-        }
-        if (linkableRepos.isNotEmpty()) {
-            addNode(linkableReposNode, myRoot)
-            // TODO add linkable repos
-        }
-        if (unsupportedRepos.isNotEmpty()) {
-            addNode(unsupportedReposNode, myRoot)
-            unsupportedRepos.forEach {
-                addNode(MyNode(UnsupportedRepoConfigurableItem(it)), unsupportedReposNode)
-            }
+
+            // Remove existing children which are not present in the new values
+            val obsolete = children()
+                .toList()
+                .filterIsInstance<MyNode>()
+                .filterNot { childNode ->
+                    val repo = (childNode.userObject as? RepositoryConfigurableItem)?.repository
+                    repo in repositories
+                }
+            removeNodes(obsolete)
+
+            val existing = children()
+                .toList()
+                .filterIsInstance<MyNode>()
+                .mapNotNull { it.userObject as? RepositoryConfigurableItem }
+                .map { it.repository }
+
+            // Add missing values from the new values list
+            (repositories - existing).forEach { addNode(MyNode(createItem(it)), this) }
         }
     }
 }

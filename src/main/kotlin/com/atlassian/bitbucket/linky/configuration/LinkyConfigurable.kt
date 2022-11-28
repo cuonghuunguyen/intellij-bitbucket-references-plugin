@@ -39,6 +39,7 @@ class LinkyConfigurable : BoundConfigurable(message("preferences.display.name"))
                     ).bindItem(UpdateChannelProperty)
                 }
             }
-            feedbackComment()
+
+            feedbackFooter()
         }
 }

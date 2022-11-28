@@ -31,7 +31,7 @@ class LinkedRepoConfigurableItem(
 ) : RepositoryConfigurableItem(repository, BitbucketLinkyIcons.Bitbucket) {
     private val panel: DialogPanel by lazy {
         panel {
-            row {
+            row(message("preferences.repositories.tree.node.linked.remote.url.label")) {
                 val bbRepos = repository.project.service<BitbucketRepositoriesService>()
                     .getBitbucketRepositories(repository)
 
@@ -45,7 +45,6 @@ class LinkedRepoConfigurableItem(
                     listCellRenderer { value, _, _ -> text = value.getDisplayName() },
                 )
                     .columns(COLUMNS_MEDIUM)
-                    .label(message("preferences.repositories.tree.node.linked.remote.url.label"))
                     .comment(message("preferences.repositories.tree.node.linked.remote.url.comment"))
                     .bindItem(RemoteUrlProperty(repository))
                     .component
@@ -64,10 +63,9 @@ class LinkedRepoConfigurableItem(
                 }
             }
 
-            row {
+            row(message("preferences.repositories.tree.node.linked.pr.default.branch.label")) {
                 textField()
                     .columns(COLUMNS_MEDIUM)
-                    .label(message("preferences.repositories.tree.node.linked.pr.default.branch.label"))
                     .comment(message("preferences.repositories.tree.node.linked.pr.default.branch.comment"))
                     // TODO 2022.2 introduced .bindText(property) syntax
                     .bind(JTextComponent::getText, JTextComponent::setText, PrBranchNameProperty(repository))
@@ -77,8 +75,7 @@ class LinkedRepoConfigurableItem(
                     }
             }
 
-            separator()
-            feedbackComment()
+            feedbackFooter()
         }.withBorder(JBEmptyBorder(UIUtil.getRegularPanelInsets()))
     }
 

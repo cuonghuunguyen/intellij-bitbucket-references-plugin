@@ -12,7 +12,7 @@ import javax.swing.JPanel
 import javax.swing.SwingConstants
 
 abstract class RepositoryConfigurableItem(
-    protected val repository: Repository,
+    val repository: Repository,
     private val icon: Icon,
 ) : NamedConfigurable<Repository>() {
     override fun getDisplayName(): String = repository.root.name

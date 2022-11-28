@@ -34,7 +34,8 @@ private val serverHttpPathPattern = "$serverAppPathPattern/scm/$serverFullSlugPa
 private val serverSshPathPattern = "$serverAppPathPattern/$serverFullSlugPattern".toPattern()
 
 fun RemoteUrl.matchesCloudPattern() =
-    hostname.contains("bitbucket", ignoreCase = true) &&
+    hostname.contains("github", ignoreCase = true).not() &&
+        hostname.contains("gitlab", ignoreCase = true).not() &&
         cloudPathPattern.matcher(path).matches()
 
 fun RemoteUrl.cloudWorkspaceAndSlug(): Pair<String, String> {
