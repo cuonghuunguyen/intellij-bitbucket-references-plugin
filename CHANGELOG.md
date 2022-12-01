@@ -5,10 +5,16 @@
 ### Added
 
 ### Changed
-- Configuration screens switched to the new IntelliJ UI framework.
-- Simplified automatic vs specific remote URL selection.
 
 ### Removed
+
+### Fixed
+
+## 2022.1.220 - 2022-12-01
+
+### Changed
+- Configuration screens switched to the new IntelliJ UI framework.
+- Simplified automatic vs specific remote URL selection.
 
 ### Fixed
 - Fixed the error raised in Search Everywhere dialog in 2022.3.
