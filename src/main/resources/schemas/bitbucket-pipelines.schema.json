@@ -326,7 +326,20 @@
           "description": "Environment variables passed to the pipe",
           "patternProperties": {
             "^.*$": {
-              "type": "string"
+              "oneOf": [
+                {
+                  "type": "string",
+                  "description": "Variable value"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "description": "Array variable item value"
+                  },
+                  "minItems": 1
+                }
+              ]
             }
           },
           "minProperties": 1
