@@ -348,6 +348,42 @@
       "required": [
         "pipe"
       ]
+    },
+    "cache_path": {
+      "type": "string",
+      "description": "Path to the directory to be cached, can be absolute or relative to the clone directory"
+    },
+    "cache_with_key": {
+      "type": "object",
+      "description": "Cache definition declaring a set of files as a key and path to the directory to be cached",
+      "properties": {
+        "key": {
+          "type": "object",
+          "description": "Cache key definition",
+          "properties": {
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "description": "Path to a file or glob pattern of files in the repository which form the cache key"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "files"
+          ],
+          "additionalProperties": false
+        },
+        "path": {
+          "$ref": "#/definitions/cache_path"
+        }
+      },
+      "required": [
+        "key",
+        "path"
+      ],
+      "additionalProperties": false
     }
   },
   "type": "object",
@@ -364,8 +400,14 @@
           "description": "Defines custom caches to be used by pipelines",
           "patternProperties": {
             "^[a-z0-9]([-a-z0-9]{0,48}[a-z0-9])?$": {
-              "type": "string",
-              "description": "Path to the directory to be cached, can be absolute or relative to the clone directory"
+              "oneOf": [
+                {
+                  "$ref": "#/definitions/cache_path"
+                },
+                {
+                  "$ref": "#/definitions/cache_with_key"
+                }
+              ]
             }
           },
           "not": {
