@@ -231,9 +231,16 @@
             "image": {
               "$ref": "#/definitions/image"
             },
+            "max-time": {
+              "$ref": "#/definitions/max_time"
+            },
             "name": {
               "type": "string",
               "description": "Name of the step"
+            },
+            "oidc": {
+              "type": "boolean",
+              "description": "Enable the use of OpenID Connect to connect a pipeline step to a resource server"
             },
             "script": {
               "$ref": "#/definitions/script",
