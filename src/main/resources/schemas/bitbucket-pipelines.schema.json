@@ -154,6 +154,9 @@
         }
       }
     },
+    "fail_fast": {
+      "type": "boolean"
+    },
     "step_condition": {
       "type": "object",
       "description": "Condition to execute a step",
@@ -221,6 +224,10 @@
               "type": "string",
               "description": "Type of environment for the deployment step, used in the Deployments dashboard"
             },
+            "fail-fast": {
+              "$ref": "#/definitions/fail_fast",
+              "description": "A flag reflecting whether other steps in a parallel group should be force stopped if this step fails"
+            },
             "image": {
               "$ref": "#/definitions/image"
             },
@@ -262,6 +269,14 @@
       },
       "additionalProperties": false
     },
+    "parallel_steps": {
+      "type": "array",
+      "description": "Set of steps to run concurrently",
+      "items": {
+        "$ref": "#/definitions/step"
+      },
+      "minItems": 2
+    },
     "steps_or_parallel_item": {
       "oneOf": [
         {
@@ -271,6 +286,27 @@
           "type": "object",
           "properties": {
             "parallel": {
+              "oneOf": [
+                {
+                  "$ref": "#/definitions/parallel_steps"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "fail-fast": {
+                      "$ref": "#/definitions/fail_fast",
+                      "description": "A flag reflecting whether all steps in a parallel group should be force stopped if any of its steps fails."
+                    },
+                    "steps": {
+                      "$ref": "#/definitions/parallel_steps"
+                    }
+                  },
+                  "required": [
+                    "steps"
+                  ],
+                  "additionalProperties": false
+                }
+              ],
               "type": "array",
               "description": "Set of steps to run concurrently",
               "items": {
