@@ -586,9 +586,27 @@
                           "properties": {
                             "name": {
                               "type": "string",
-                              "description": "Name of a variable for the custom pipeline"
+                              "description": "Name of a variable for the custom pipeline",
+                              "minLength": 1
+                            },
+                            "default": {
+                              "type": "string",
+                              "description": "Default value for the variable, used unless the value is manually set when the pipeline is run"
+                            },
+                            "allowed-values": {
+                              "type": "array",
+                              "description": "A list of values that are allowed for the variable",
+                              "items": {
+                                "type": "string",
+                                "description": "Allowed value for the variable"
+                              },
+                              "minItems": 1
                             }
-                          }
+                          },
+                          "required": [
+                            "name"
+                          ],
+                          "additionalProperties": false
                         },
                         "minItems": 1
                       }
