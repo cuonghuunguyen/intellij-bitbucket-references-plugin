@@ -35,6 +35,7 @@ object BitbucketCloud {
     val apiBaseUrl: URI by lazy {
         URI.create(System.getProperty(BBC_MOCK_URL) ?: "https://api.bitbucket.org/")
     }
+
     // Kept for backward dependency, used to store state
     const val name = "Production"
 }

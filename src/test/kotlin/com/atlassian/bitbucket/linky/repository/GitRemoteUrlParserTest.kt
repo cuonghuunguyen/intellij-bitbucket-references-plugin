@@ -19,15 +19,24 @@ internal class GitRemoteUrlParserTest {
     fun `test parse Cloud HTTP remote URL`() {
         assertUrlParsed(
             "https://user@staging.bb-inf.net/bitbucket/test.git",
-            HTTPS, "staging.bb-inf.net", -1, "/bitbucket/test"
+            HTTPS,
+            "staging.bb-inf.net",
+            -1,
+            "/bitbucket/test"
         )
         assertUrlParsed(
             "http://user@bitbucket.org/atlas/some-project.git",
-            HTTP, "bitbucket.org", -1, "/atlas/some-project"
+            HTTP,
+            "bitbucket.org",
+            -1,
+            "/atlas/some-project"
         )
         assertUrlParsed(
             "https://user@bitbucket.org/atlas/some-project.git",
-            HTTPS, "bitbucket.org", -1, "/atlas/some-project"
+            HTTPS,
+            "bitbucket.org",
+            -1,
+            "/atlas/some-project"
         )
     }
 
@@ -35,39 +44,66 @@ internal class GitRemoteUrlParserTest {
     fun `test parse Cloud SSH remote URL`() {
         assertUrlParsed(
             "git-staging@bitbucket.org:atlas/some-project",
-            SSH, "bitbucket.org", -1, "/atlas/some-project"
+            SSH,
+            "bitbucket.org",
+            -1,
+            "/atlas/some-project"
         )
         assertUrlParsed(
             "git@bitbucket.org:atlas/some-project.git",
-            SSH, "bitbucket.org", -1, "/atlas/some-project"
+            SSH,
+            "bitbucket.org",
+            -1,
+            "/atlas/some-project"
         )
         assertUrlParsed(
             "ssh://git@bitbucket.org:atlas/some-project.git",
-            SSH, "bitbucket.org", -1, "/atlas/some-project"
+            SSH,
+            "bitbucket.org",
+            -1,
+            "/atlas/some-project"
         )
         assertUrlParsed(
             "ssh://git@bitbucket.org:atlas/some-project",
-            SSH, "bitbucket.org", -1, "/atlas/some-project"
+            SSH,
+            "bitbucket.org",
+            -1,
+            "/atlas/some-project"
         )
         assertUrlParsed(
             "git-staging@staging.bitbucket.org:atlas/some-project",
-            SSH, "staging.bitbucket.org", -1, "/atlas/some-project"
+            SSH,
+            "staging.bitbucket.org",
+            -1,
+            "/atlas/some-project"
         )
         assertUrlParsed(
             "git@staging.bitbucket.org:atlas/some-project",
-            SSH, "staging.bitbucket.org", -1, "/atlas/some-project"
+            SSH,
+            "staging.bitbucket.org",
+            -1,
+            "/atlas/some-project"
         )
         assertUrlParsed(
             "git-staging@staging.bb-inf.net:bitbucket/test.git",
-            SSH, "staging.bb-inf.net", -1, "/bitbucket/test"
+            SSH,
+            "staging.bb-inf.net",
+            -1,
+            "/bitbucket/test"
         )
         assertUrlParsed(
             "git@bitbucket.org:1234/5678",
-            SSH, "bitbucket.org", -1, "/1234/5678",
+            SSH,
+            "bitbucket.org",
+            -1,
+            "/1234/5678",
         )
         assertUrlParsed(
             "git@bitbucket.org:/5678/1234",
-            SSH, "bitbucket.org", -1, "/5678/1234",
+            SSH,
+            "bitbucket.org",
+            -1,
+            "/5678/1234",
         )
     }
 
@@ -75,27 +111,45 @@ internal class GitRemoteUrlParserTest {
     fun `test parse server HTTP remote URL`() {
         assertUrlParsed(
             "http://user@some-host.com/atlas/some-project.git",
-            HTTP, "some-host.com", -1, "/atlas/some-project"
+            HTTP,
+            "some-host.com",
+            -1,
+            "/atlas/some-project"
         )
         assertUrlParsed(
             "http://user@some-host.com/atlas/some-project",
-            HTTP, "some-host.com", -1, "/atlas/some-project"
+            HTTP,
+            "some-host.com",
+            -1,
+            "/atlas/some-project"
         )
         assertUrlParsed(
             "http://git@some-host.com/some/path/atlas/some-project.git",
-            HTTP, "some-host.com", -1, "/some/path/atlas/some-project"
+            HTTP,
+            "some-host.com",
+            -1,
+            "/some/path/atlas/some-project"
         )
         assertUrlParsed(
             "http://git@some-host.com:7999/some/path/atlas/some-project.git",
-            HTTP, "some-host.com", 7999, "/some/path/atlas/some-project"
+            HTTP,
+            "some-host.com",
+            7999,
+            "/some/path/atlas/some-project"
         )
         assertUrlParsed(
             "https://git@some-host.com/atlas/some-project.git",
-            HTTPS, "some-host.com", -1, "/atlas/some-project"
+            HTTPS,
+            "some-host.com",
+            -1,
+            "/atlas/some-project"
         )
         assertUrlParsed(
             "https://some-host.com/some/path/",
-            HTTPS, "some-host.com", -1, "/some/path"
+            HTTPS,
+            "some-host.com",
+            -1,
+            "/some/path"
         )
     }
 
@@ -103,39 +157,66 @@ internal class GitRemoteUrlParserTest {
     fun `test parse server SSH remote URL`() {
         assertUrlParsed(
             "git://some-host.com/atlas/some-project.git",
-            GIT, "some-host.com", -1, "/atlas/some-project"
+            GIT,
+            "some-host.com",
+            -1,
+            "/atlas/some-project"
         )
         assertUrlParsed(
             "ssh://git@some-host.com/atlas/some-project.git",
-            SSH, "some-host.com", -1, "/atlas/some-project"
+            SSH,
+            "some-host.com",
+            -1,
+            "/atlas/some-project"
         )
         assertUrlParsed(
             "git@some-host.com/atlas/some-project.git",
-            SSH, "some-host.com", -1, "/atlas/some-project"
+            SSH,
+            "some-host.com",
+            -1,
+            "/atlas/some-project"
         )
         assertUrlParsed(
             "git@some-host.com/atlas/some-project.git",
-            SSH, "some-host.com", -1, "/atlas/some-project"
+            SSH,
+            "some-host.com",
+            -1,
+            "/atlas/some-project"
         )
         assertUrlParsed(
             "git@some-host.com/atlas/some-project.git",
-            SSH, "some-host.com", -1, "/atlas/some-project"
+            SSH,
+            "some-host.com",
+            -1,
+            "/atlas/some-project"
         )
         assertUrlParsed(
             "ssh://git@some-host.com/some/path/atlas/some-project.git",
-            SSH, "some-host.com", -1, "/some/path/atlas/some-project"
+            SSH,
+            "some-host.com",
+            -1,
+            "/some/path/atlas/some-project"
         )
         assertUrlParsed(
             "ssh://git@some-host.com:1234/some/path/atlas/some-project.git",
-            SSH, "some-host.com", 1234, "/some/path/atlas/some-project"
+            SSH,
+            "some-host.com",
+            1234,
+            "/some/path/atlas/some-project"
         )
         assertUrlParsed(
             "ssh://git@some-host.com:7999/some/path/~dpenkin/test-repository.git",
-            SSH, "some-host.com", 7999, "/some/path/~dpenkin/test-repository"
+            SSH,
+            "some-host.com",
+            7999,
+            "/some/path/~dpenkin/test-repository"
         )
         assertUrlParsed(
             "ssh://git@some-host.com:1234/some/path/atlas/some-project.git",
-            SSH, "some-host.com", 1234, "/some/path/atlas/some-project"
+            SSH,
+            "some-host.com",
+            1234,
+            "/some/path/atlas/some-project"
         )
     }
 
@@ -143,31 +224,52 @@ internal class GitRemoteUrlParserTest {
     fun `test parse other remote URLs`() {
         assertUrlParsed(
             "example",
-            SSH, "example", -1, "/"
+            SSH,
+            "example",
+            -1,
+            "/"
         )
         assertUrlParsed(
             "http://example",
-            HTTP, "example", -1, "/"
+            HTTP,
+            "example",
+            -1,
+            "/"
         )
         assertUrlParsed(
             "http://example.com",
-            HTTP, "example.com", -1, "/"
+            HTTP,
+            "example.com",
+            -1,
+            "/"
         )
         assertUrlParsed(
             "http://example.com/",
-            HTTP, "example.com", -1, "/"
+            HTTP,
+            "example.com",
+            -1,
+            "/"
         )
         assertUrlParsed(
             "http://example.com:239",
-            HTTP, "example.com", 239, "/"
+            HTTP,
+            "example.com",
+            239,
+            "/"
         )
         assertUrlParsed(
             "http://example.com:239/",
-            HTTP, "example.com", 239, "/"
+            HTTP,
+            "example.com",
+            239,
+            "/"
         )
         assertUrlParsed(
             "http://example.com:239/hello/world/",
-            HTTP, "example.com", 239, "/hello/world"
+            HTTP,
+            "example.com",
+            239,
+            "/hello/world"
         )
     }
 

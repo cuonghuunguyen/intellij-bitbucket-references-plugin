@@ -18,7 +18,8 @@ fun fetchRelatedPullRequests(
 
     val client = project.service<BitbucketRestClientProvider>()
         .bitbucketServerRestClient(
-            server, message("action.list.related.pull.requests.authentication.required.label")
+            server,
+            message("action.list.related.pull.requests.authentication.required.label")
         )
 
     return client.thenCompose {

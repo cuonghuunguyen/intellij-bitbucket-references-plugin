@@ -30,7 +30,9 @@ fun configureFuelHttpClient(baseUrl: URI): FuelManager =
                     else -> InetSocketAddress(PROXY_HOST, PROXY_PORT)
                 }
                 Proxy(Proxy.Type.HTTP, address)
-            } else null
+            } else {
+                null
+            }
         }
 
         baseHeaders = mapOf(

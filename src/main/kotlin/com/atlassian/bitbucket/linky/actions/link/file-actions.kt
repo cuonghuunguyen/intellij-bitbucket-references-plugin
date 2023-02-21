@@ -125,7 +125,9 @@ internal data class FileActionStats(
 }
 
 class CopyFileUrlInBitbucketAction : AbstractFileSourceViewAction(
-    "Copy Bitbucket link", "Copy URL for Bitbucket Source view of the current file", FileCopyUrl
+    "Copy Bitbucket link",
+    "Copy URL for Bitbucket Source view of the current file",
+    FileCopyUrl
 ) {
     override fun actionPerformed(project: Project, link: Link, warn: Boolean, stats: FileActionStats) {
         copyToClipboard(project, link, warn)
@@ -134,7 +136,9 @@ class CopyFileUrlInBitbucketAction : AbstractFileSourceViewAction(
 }
 
 class OpenFileInBitbucketAction : AbstractFileSourceViewAction(
-    "Open in Bitbucket", "Open Bitbucket Source view of the current file", FileOpen
+    "Open in Bitbucket",
+    "Open Bitbucket Source view of the current file",
+    FileOpen
 ) {
     override fun actionPerformed(project: Project, link: Link, warn: Boolean, stats: FileActionStats) {
         openUriInBrowser(project, link, warn)

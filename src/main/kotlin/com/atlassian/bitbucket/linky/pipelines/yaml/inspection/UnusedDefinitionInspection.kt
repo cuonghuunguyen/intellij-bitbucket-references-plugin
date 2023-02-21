@@ -50,7 +50,8 @@ class UnusedDefinitionInspection : LocalInspectionTool() {
 
         val anyReference =
             ReferencesSearch.search(
-                keyValue, GlobalSearchScope.fileScope(keyValue.containingFile)
+                keyValue,
+                GlobalSearchScope.fileScope(keyValue.containingFile)
             ).findFirst()
 
         if (anyReference == null) {

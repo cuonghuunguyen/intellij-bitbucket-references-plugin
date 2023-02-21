@@ -141,7 +141,9 @@ class ServerLinky(private val server: BitbucketRepository.Server) : BitbucketLin
                     linkyFile.virtualFile.extension in listOf("md", "mkd", "mkdn", "mdown", "markdown")
                 ) {
                     addParameter("useDefaultHandler", "true")
-                } else this
+                } else {
+                    this
+                }
             }
             .setFragment(linesSelections.compileStringReference("", ",", "-", ""))
             .build()

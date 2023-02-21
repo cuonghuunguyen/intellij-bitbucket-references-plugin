@@ -151,7 +151,9 @@ class CachingLinkyActionContextProvider(private val project: Project) : LinkyAct
                     currentChange.beforeRevision
                 } else if (indexOfCurrentContent == 1) {
                     currentChange.afterRevision
-                } else return null
+                } else {
+                    return null
+                }
 
             return createLinkyFileActionContext(contentRevision)
         }
@@ -196,7 +198,9 @@ class CachingLinkyActionContextProvider(private val project: Project) : LinkyAct
             val filePath = VcsUtil.getFilePath(commit.root.path)
             val repository = repositoryForFile(filePath) ?: return null
             LinkyCommitActionContext(repository, commit.hash.asString())
-        } else null
+        } else {
+            null
+        }
     }
 
     private fun repositoryForFile(filePath: FilePath) =

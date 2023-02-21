@@ -266,8 +266,10 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
 
     private class CopySelectedPullRequestUrlAction(pullRequestProvider: () -> RelatedPullRequest?) :
         SelectedPullRequestAction(
-            "Copy Bitbucket link", "Copy URL for the selected Pull Request",
-            PullRequestCopyUrl, pullRequestProvider
+            "Copy Bitbucket link",
+            "Copy URL for the selected Pull Request",
+            PullRequestCopyUrl,
+            pullRequestProvider
         ) {
         init {
             copyShortcutFrom(ActionManager.getInstance().getAction("Bitbucket.CopyFileUrlInBitbucket"))
@@ -281,8 +283,10 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
 
     private class OpenSelectedPullRequestInBrowserAction(pullRequestProvider: () -> RelatedPullRequest?) :
         SelectedPullRequestAction(
-            "Show in Bitbucket", "Open selected Pull Request in Bitbucket",
-            PullRequestOpen, pullRequestProvider
+            "Show in Bitbucket",
+            "Open selected Pull Request in Bitbucket",
+            PullRequestOpen,
+            pullRequestProvider
         ) {
         init {
             copyShortcutFrom(ActionManager.getInstance().getAction("Bitbucket.OpenFileInBitbucket"))

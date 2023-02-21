@@ -13,7 +13,9 @@ import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
 
 class BitbucketCreatePullRequestAction : DumbAwareAction(
-    "Bitbucket Pull Request", "Create Bitbucket Pull Request", PullRequestCreate
+    "Bitbucket Pull Request",
+    "Create Bitbucket Pull Request",
+    PullRequestCreate
 ) {
 
     override fun actionPerformed(event: AnActionEvent) {

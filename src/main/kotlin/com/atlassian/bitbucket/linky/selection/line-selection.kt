@@ -25,7 +25,6 @@ fun List<LinesSelection>.compileStringReference(
     intervalSign: CharSequence,
     suffix: CharSequence
 ): String? {
-
     val selections = mutableListOf<LinesSelection>()
     var currentSelection: LinesSelection? = null
 

@@ -2,4 +2,7 @@
 indent_style = space
 indent_size = 4
 insert_final_newline = true
-ktlint_disabled_rules = trailing-comma-on-call-site,trailing-comma-on-declaration-site
+ktlint_standard_trailing-comma-on-call-site = disabled
+ktlint_standard_trailing-comma-on-declaration-site = disabled
+# Temporarily disable filename rule until files are renamed accordingly
+ktlint_standard_filename = disabled

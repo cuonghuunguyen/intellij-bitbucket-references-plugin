@@ -85,7 +85,9 @@ abstract class CommitLinkAction(text: String, description: String, icon: Icon) :
 }
 
 open class CopyCommitLinkAction : CommitLinkAction(
-    "Copy Bitbucket Commit link", "Copy URL for Bitbucket Commit view of the selected commit", CommitCopyUrl
+    "Copy Bitbucket Commit link",
+    "Copy URL for Bitbucket Commit view of the selected commit",
+    CommitCopyUrl
 ) {
     override fun actionPerformed(
         project: Project,
@@ -100,7 +102,9 @@ open class CopyCommitLinkAction : CommitLinkAction(
 }
 
 open class OpenCommitInBitbucketAction : CommitLinkAction(
-    "Open Commit in Bitbucket", "Open selected Commit in Bitbucket", CommitOpen
+    "Open Commit in Bitbucket",
+    "Open selected Commit in Bitbucket",
+    CommitOpen
 ) {
     override fun actionPerformed(
         project: Project,

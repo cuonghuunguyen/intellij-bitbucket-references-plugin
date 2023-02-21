@@ -36,7 +36,9 @@ import java.util.concurrent.CompletableFuture
 private val log = logger()
 
 open class FindCommitRelatedPullRequestsAction : DumbAwareAction(
-    "Find related Pull Requests", "Find Pull Requests that reviewed the selected commit", PullRequestFind
+    "Find related Pull Requests",
+    "Find Pull Requests that reviewed the selected commit",
+    PullRequestFind
 ) {
 
     override fun update(event: AnActionEvent) {
