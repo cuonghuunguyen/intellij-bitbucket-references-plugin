@@ -188,9 +188,16 @@
       "minLength": 1,
       "maxLength": 50
     },
-    "step_condition": {
+    "trigger": {
+      "type": "string",
+      "enum": [
+        "automatic",
+        "manual"
+      ],
+      "default": "automatic"
+    },
+    "condition": {
       "type": "object",
-      "description": "Condition to execute a step",
       "properties": {
         "changesets": {
           "type": "object",
@@ -198,22 +205,25 @@
           "properties": {
             "includePaths": {
               "type": "array",
-              "description": "Condition which executes a step only if any of the modified files matches any of the defined patterns",
+              "description": "Condition which holds only if any of the modified files match any of the defined patterns",
               "items": {
                 "type": "string",
-                "description": "Glob pattern to match the file path"
+                "description": "Glob pattern to match the file path",
+                "minLength": 1
               },
               "minItems": 1
             }
           },
           "required": [
             "includePaths"
-          ]
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
         "changesets"
-      ]
+      ],
+      "additionalProperties": false
     },
     "step": {
       "type": "object",
@@ -249,11 +259,13 @@
               "$ref": "#/definitions/clone_properties"
             },
             "condition": {
-              "$ref": "#/definitions/step_condition"
+              "$ref": "#/definitions/condition",
+              "description": "Condition to execute the step"
             },
             "deployment": {
               "type": "string",
-              "description": "Type of environment for the deployment step, used in the Deployments dashboard"
+              "description": "Type of environment for the deployment step, used in the Deployments dashboard",
+              "minLength": 1
             },
             "fail-fast": {
               "$ref": "#/definitions/fail_fast",
@@ -267,7 +279,8 @@
             },
             "name": {
               "type": "string",
-              "description": "Name of the step"
+              "description": "Name of the step",
+              "minLength": 1
             },
             "oidc": {
               "type": "boolean",
@@ -306,18 +319,54 @@
               "$ref": "#/definitions/size"
             },
             "trigger": {
-              "type": "string",
-              "description": "Specifies if a step runs automatically or only after someone manually triggers it",
-              "enum": [
-                "automatic",
-                "manual"
-              ],
-              "default": "automatic"
+              "$ref": "#/definitions/trigger",
+              "description": "Specifies if a step runs automatically or only when manually triggered by a user"
             }
           },
           "required": [
             "script"
           ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "stage": {
+      "type": "object",
+      "properties": {
+        "stage": {
+          "type": "object",
+          "properties": {
+            "condition": {
+              "$ref": "#/definitions/condition",
+              "description": "Condition to execute the stage"
+            },
+            "deployment": {
+              "type": "string",
+              "description": "Type of environment for the deployment stage, used in the Deployments dashboard",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "description": "Name of the stage",
+              "minLength": 1
+            },
+            "steps": {
+              "type": "array",
+              "description": "List of steps in a stage",
+              "items": {
+                "$ref": "#/definitions/step"
+              },
+              "minItems": 1
+            },
+            "trigger": {
+              "$ref": "#/definitions/trigger",
+              "description": "Specifies if the stage runs automatically or only when manually triggered by a user"
+            }
+          },
+          "required": [
+            "steps"
+          ],
+          "additionalProperties": false
         }
       },
       "additionalProperties": false
@@ -330,10 +379,13 @@
       },
       "minItems": 2
     },
-    "steps_or_parallel_item": {
+    "step_or_stage_or_parallel_item": {
       "oneOf": [
         {
           "$ref": "#/definitions/step"
+        },
+        {
+          "$ref": "#/definitions/stage"
         },
         {
           "type": "object",
@@ -372,10 +424,10 @@
         }
       ]
     },
-    "steps_or_parallel": {
+    "actions_list": {
       "type": "array",
       "items": {
-        "$ref": "#/definitions/steps_or_parallel_item"
+        "$ref": "#/definitions/step_or_stage_or_parallel_item"
       },
       "minItems": 1
     },
@@ -383,7 +435,7 @@
       "type": "object",
       "patternProperties": {
         "^.*$": {
-          "$ref": "#/definitions/steps_or_parallel"
+          "$ref": "#/definitions/actions_list"
         }
       }
     },
@@ -561,7 +613,7 @@
       "type": "object",
       "properties": {
         "default": {
-          "$ref": "#/definitions/steps_or_parallel"
+          "$ref": "#/definitions/actions_list"
         },
         "branches": {
           "$ref": "#/definitions/named_pipelines",
@@ -614,7 +666,7 @@
                     "additionalProperties": false
                   },
                   {
-                    "$ref": "#/definitions/steps_or_parallel_item"
+                    "$ref": "#/definitions/step_or_stage_or_parallel_item"
                   }
                 ]
               },
