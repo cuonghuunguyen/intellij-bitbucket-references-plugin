@@ -149,6 +149,11 @@
             }
           ],
           "default": 50
+        },
+        "skip-ssl-verify": {
+          "type": "boolean",
+          "description": "Disables SSL verification during git clone, allowing the use of self-signed certificates",
+          "default": false
         }
       }
     },
