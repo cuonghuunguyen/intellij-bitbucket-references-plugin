@@ -5,7 +5,8 @@
     "image_name": {
       "type": "string",
       "description": "Name of the Docker image which may or may not include registry URL, tag, and digest value",
-      "default": "atlassian/default-image:latest"
+      "default": "atlassian/default-image:latest",
+      "minLength": 1
     },
     "complex_image": {
       "type": "object",
@@ -18,72 +19,91 @@
           "description": "Overrides image's default user, specified user UID must be an existing user in the image with a valid home directory"
         }
       },
+      "oneOf": [
+        {
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "username": {
+              "type": "string",
+              "description": "Username to use to fetch the Docker image",
+              "minLength": 1
+            },
+            "password": {
+              "type": "string",
+              "description": "Password to use to fetch the Docker image",
+              "minLength": 1
+            },
+            "email": {
+              "type": "string",
+              "description": "Email to use to fetch the Docker image",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "username",
+            "password"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "aws": {
+              "type": "object",
+              "oneOf": [
+                {
+                  "properties": {
+                    "access-key": {
+                      "type": "string",
+                      "description": "AWS access key for Amazon Elastic Container Registry (AWS ECR)",
+                      "minLength": 1
+                    },
+                    "secret-key": {
+                      "type": "string",
+                      "description": "AWS secret key for Amazon Elastic Container Registry (AWS ECR)",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "access-key",
+                    "secret-key"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "properties": {
+                    "oidc-role": {
+                      "type": "string",
+                      "description": "Provides Pipeline with access to private Docker images hosted in an Amazon Elastic Container Registry (AWS ECR)",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "oidc-role"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": [
+            "aws"
+          ],
+          "additionalProperties": false
+        }
+      ],
       "required": [
         "name"
       ]
     },
-    "complex_image_with_username_password": {
-      "allOf": [
-        {
-          "$ref": "#/definitions/complex_image"
-        },
-        {
-          "type": "object",
-          "properties": {
-            "username": {
-              "type": "string",
-              "description": "Username to use to fetch the Docker image"
-            },
-            "password": {
-              "type": "string",
-              "description": "Password to use to fetch the Docker image"
-            },
-            "email": {
-              "type": "string",
-              "description": "Email to use to fetch the Docker image"
-            }
-          }
-        }
-      ]
-    },
-    "complex_image_with_aws_credentials": {
-      "allOf": [
-        {
-          "$ref": "#/definitions/complex_image"
-        },
-        {
-          "type": "object",
-          "aws": {
-            "type": "object",
-            "properties": {
-              "access-key": {
-                "type": "string"
-              },
-              "secret-key": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "access-key",
-              "secret-key"
-            ]
-          }
-        }
-      ]
-    },
     "image": {
-      "anyOf": [
+      "oneOf": [
         {
           "$ref": "#/definitions/image_name"
         },
         {
           "$ref": "#/definitions/complex_image"
-        },
-        {
-          "$ref": "#/definitions/complex_image_with_username_password"
-        },
-        {
-          "$ref": "#/definitions/complex_image_with_aws_credentials"
         }
       ]
     },
