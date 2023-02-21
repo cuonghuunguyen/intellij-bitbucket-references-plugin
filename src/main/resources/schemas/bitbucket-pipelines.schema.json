@@ -157,6 +157,12 @@
     "fail_fast": {
       "type": "boolean"
     },
+    "runner_label": {
+      "type": "string",
+      "description": "Any label assigned to a self-hosted repository or workspace Pipeline runner",
+      "minLength": 1,
+      "maxLength": 50
+    },
     "step_condition": {
       "type": "object",
       "description": "Condition to execute a step",
@@ -241,6 +247,21 @@
             "oidc": {
               "type": "boolean",
               "description": "Enable the use of OpenID Connect to connect a pipeline step to a resource server"
+            },
+            "runs-on": {
+              "oneOf": [
+                {
+                  "$ref": "#/definitions/runner_label"
+                },
+                {
+                  "type": "array",
+                  "description": "List of labels assigned to Pipeline runner",
+                  "items": {
+                    "$ref": "#/definitions/runner_label"
+                  },
+                  "minItems": 1
+                }
+              ]
             },
             "script": {
               "$ref": "#/definitions/script",
