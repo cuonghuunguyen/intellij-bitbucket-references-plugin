@@ -70,7 +70,9 @@ object BitbucketServerProbe {
 
     private fun probe(url: URI): CompletableFuture<BitbucketServer?> =
         when {
-            blackList.contains(url) || triedRecently(url) -> CompletableFuture.completedFuture(null)
+            blackList.contains(url) -> CompletableFuture.completedFuture(null)
+            triedRecently(url) -> CompletableFuture.completedFuture(null)
+            url.host.isNullOrBlank() -> CompletableFuture.completedFuture(null)
             else -> {
                 log.debug("Probing for Bitbucket Server at '$url")
                 val server = BitbucketServer(url)
