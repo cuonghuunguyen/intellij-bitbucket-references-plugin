@@ -5,9 +5,15 @@
 ### Added
 
 ### Changed
-- Update Bitbucket Pipelines JSON schema with the latest features
 
 ### Removed
+
+### Fixed
+
+## 2022.1.223 - 2023-02-22
+
+### Changed
+- Update Bitbucket Pipelines JSON schema with the latest features
 
 ### Fixed
 - Fix NPE when probing for Bitbucket Server using specific Git remote URLs
