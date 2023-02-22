@@ -59,16 +59,19 @@ fun openUriInBrowser(project: Project, link: Link, warn: Boolean = false) {
 
 fun showStatusBarPopupMessage(project: Project, messageType: MessageType, message: String) {
     ApplicationManager.getApplication().invokeLater {
-        WindowManager.getInstance().getStatusBar(project)?.let { statusBar ->
-            JBPopupFactory.getInstance()
-                .createHtmlTextBalloonBuilder(message, messageType, null)
-                .setFadeoutTime(5000)
-                .createBalloon()
-                .show(
-                    RelativePoint.getCenterOf(statusBar.component),
-                    Balloon.Position.atRight
-                )
-        }
+        WindowManager.getInstance()
+            .getStatusBar(project)
+            .component
+            ?.let { statusBar ->
+                JBPopupFactory.getInstance()
+                    .createHtmlTextBalloonBuilder(message, messageType, null)
+                    .setFadeoutTime(5000)
+                    .createBalloon()
+                    .show(
+                        RelativePoint.getCenterOf(statusBar),
+                        Balloon.Position.atRight
+                    )
+            }
     }
 }
 
