@@ -411,13 +411,7 @@
                   ],
                   "additionalProperties": false
                 }
-              ],
-              "type": "array",
-              "description": "Set of steps to run concurrently",
-              "items": {
-                "$ref": "#/definitions/step"
-              },
-              "minItems": 2
+              ]
             }
           },
           "additionalProperties": false
