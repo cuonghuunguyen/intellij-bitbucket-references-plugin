@@ -9,6 +9,10 @@
 ### Removed
 
 ### Fixed
+
+## 2022.1.224 - 2023-03-30
+
+### Fixed
 - Make Bitbucket Pipelines configuration file JSON schema compatible
   with other linters. The old version likely exploited some implementation
   detail of the JSON/YAML validation engine used by IntelliJ.
