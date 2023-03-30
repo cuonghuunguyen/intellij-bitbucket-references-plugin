@@ -18,6 +18,7 @@ import com.atlassian.bitbucket.linky.rest.cloud.oauth.OAuthException
 import com.atlassian.bitbucket.linky.rest.onBitbucketError
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
+import com.intellij.openapi.actionSystem.UpdateInBackground
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.service
 import com.intellij.openapi.progress.ProgressIndicator
@@ -35,11 +36,13 @@ import java.util.concurrent.CompletableFuture
 
 private val log = logger()
 
-open class FindCommitRelatedPullRequestsAction : DumbAwareAction(
-    "Find related Pull Requests",
-    "Find Pull Requests that reviewed the selected commit",
-    PullRequestFind
-) {
+open class FindCommitRelatedPullRequestsAction :
+    DumbAwareAction(
+        "Find related Pull Requests",
+        "Find Pull Requests that reviewed the selected commit",
+        PullRequestFind
+    ),
+    UpdateInBackground {
 
     override fun update(event: AnActionEvent) {
         val repositoryRevision = getBitbucketRepositoryRevision(event)

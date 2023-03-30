@@ -12,6 +12,7 @@
 - Make Bitbucket Pipelines configuration file JSON schema compatible
   with other linters. The old version likely exploited some implementation
   detail of the JSON/YAML validation engine used by IntelliJ.
+- Fix the error reported for long calls on EDT by Linky actions.
 
 ## 2022.1.223 - 2023-02-22
 

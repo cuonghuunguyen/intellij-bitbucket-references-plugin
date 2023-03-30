@@ -19,6 +19,7 @@ import com.atlassian.bitbucket.linky.repository.hasRevisionBeenPushed
 import com.atlassian.bitbucket.linky.short
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
+import com.intellij.openapi.actionSystem.UpdateInBackground
 import com.intellij.openapi.progress.ProgressIndicator
 import com.intellij.openapi.progress.Task
 import com.intellij.openapi.project.DumbAwareAction
@@ -29,7 +30,7 @@ import java.net.URI
 import javax.swing.Icon
 
 abstract class CommitLinkAction(text: String, description: String, icon: Icon) :
-    DumbAwareAction(text, description, icon) {
+    DumbAwareAction(text, description, icon), UpdateInBackground {
 
     override fun actionPerformed(event: AnActionEvent) {
         val project = event.project ?: return
