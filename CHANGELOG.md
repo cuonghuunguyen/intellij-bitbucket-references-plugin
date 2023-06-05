@@ -10,6 +10,7 @@
 ### Removed
 
 ### Fixed
+- Fix the build against the latest EAP release.
 
 ## 2022.1.224 - 2023-03-30
 

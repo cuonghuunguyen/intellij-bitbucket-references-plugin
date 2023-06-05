@@ -4,15 +4,15 @@ import org.jetbrains.changelog.markdownToHTML
 import java.nio.file.Files
 
 plugins {
-    id("org.jetbrains.changelog") version "2.0.0"
-    id("org.jetbrains.intellij") version "1.13.3"
-    id("org.jlleitschuh.gradle.ktlint") version "11.0.0"
-    kotlin("jvm") version "1.7.20"
+    id("org.jetbrains.changelog") version "2.1.0"
+    id("org.jetbrains.intellij") version "1.14.0"
+    id("org.jlleitschuh.gradle.ktlint") version "11.1.0"
+    kotlin("jvm") version "1.8.21"
 }
 
 buildscript {
     dependencies {
-        classpath("com.jayway.jsonpath", "json-path", "2.7.0")
+        classpath("com.jayway.jsonpath", "json-path", "2.8.0")
     }
 }
 
@@ -94,6 +94,13 @@ kotlin {
 }
 
 tasks {
+    // Workaround for a bug (buildSearchableOptions stucks with no logs)
+    if (intellijBuild == "LATEST-EAP-SNAPSHOT") {
+        buildSearchableOptions {
+            enabled = false
+        }
+    }
+
     val description = provider {
         projectDir.resolve("README.md")
             .readText().lines().run {
