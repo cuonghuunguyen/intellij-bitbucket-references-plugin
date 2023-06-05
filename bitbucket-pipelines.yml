@@ -1,4 +1,4 @@
-image: openjdk:11.0-jdk
+image: amazoncorretto:11
 
 definitions:
   build: &build
