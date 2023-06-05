@@ -157,7 +157,7 @@ tasks {
             val internalSchemaFilename = "bitbucket-pipelines-internal.schema.json"
 
             val schema = JsonPath.parse(File(schemasDir, schemaFilename))
-            schema.set("$.definitions.size.enum", listOf("1x", "2x", "4x"))
+            schema.set("$.definitions.size.enum", listOf("1x", "2x", "4x", "8x", "16x"))
             Files.writeString(
                 schemasDir.toPath().resolve(internalSchemaFilename),
                 schema.jsonString(),
