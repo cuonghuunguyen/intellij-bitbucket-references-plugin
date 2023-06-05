@@ -1,5 +1,8 @@
 image: amazoncorretto:11
 
+options:
+  max-time: 30
+
 definitions:
   build: &build
     parallel:
@@ -19,12 +22,18 @@ definitions:
           after-script:
             # Remove the largest file to fit into Pipelines limit for a cache
             - find ~/.gradle/caches -type f -name 'ideaIC-*.zip' -delete
+          artifacts:
+            paths:
+              - build/reports/**
       - step:
           image: amazoncorretto:17
           name: Build against latest IntelliJ version
           size: 2x
           script:
             - ./gradlew --console plain -PintellijBuild=LATEST-EAP-SNAPSHOT build
+          artifacts:
+            paths:
+              - build/reports/**
   deploy:
     - &deploy
       trigger: manual
