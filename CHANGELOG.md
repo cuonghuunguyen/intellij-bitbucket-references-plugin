@@ -5,6 +5,7 @@
 ### Added
 
 ### Changed
+- Update Bitbucket Pipelines internal step sizes schema
 
 ### Removed
 
