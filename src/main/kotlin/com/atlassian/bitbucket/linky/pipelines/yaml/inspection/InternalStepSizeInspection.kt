@@ -19,6 +19,8 @@ import org.jetbrains.yaml.psi.YAMLValue
 import org.jetbrains.yaml.psi.YamlPsiElementVisitor
 
 class InternalStepSizeInspection : LocalInspectionTool() {
+    private val largeStepSizes = setOf("4x", "8x", "16x")
+
     private val stepSizePattern: ElementPattern<YAMLKeyValue> =
         psiElement(YAMLKeyValue::class.java)
             .and(inPipelinesFilePattern)
@@ -33,16 +35,13 @@ class InternalStepSizeInspection : LocalInspectionTool() {
             if (service<PipelinesPreferences>().useInternalJsonSchema()) return
 
             if (stepSizePattern.accepts(keyValue)) {
-                if (keyValue.valueText == "4x") {
+                if (largeStepSizes.contains(keyValue.valueText)) {
                     keyValue.value?.let { valueElement ->
                         holder.registerProblem(
                             valueElement,
                             message("inspections.internal.step.size.problem.text"),
                             LIKE_UNKNOWN_SYMBOL,
-                            UseInternalPipelinesJsonSchemaQuickFix(
-                                message("inspections.internal.step.size.problem.fix.family.name"),
-                                message("inspections.internal.step.size.problem.fix.name"),
-                            )
+                            UseInternalPipelinesJsonSchemaQuickFix(keyValue.valueText)
                         )
                     }
                 }
@@ -51,12 +50,9 @@ class InternalStepSizeInspection : LocalInspectionTool() {
     }
 }
 
-private class UseInternalPipelinesJsonSchemaQuickFix(
-    private val familyName: String,
-    private val name: String,
-) : LocalQuickFix {
-    override fun getFamilyName(): String = familyName
-    override fun getName(): String = name
+private class UseInternalPipelinesJsonSchemaQuickFix(private val stepSize: String) : LocalQuickFix {
+    override fun getFamilyName(): String = message("inspections.internal.step.size.problem.fix.family.name")
+    override fun getName(): String = message("inspections.internal.step.size.problem.fix.name", stepSize)
 
     override fun applyFix(project: Project, descriptor: ProblemDescriptor) {
         service<PipelinesPreferences>().doUseInternalJsonSchema()
