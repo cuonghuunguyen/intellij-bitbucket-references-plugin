@@ -11,6 +11,7 @@
 
 ### Fixed
 - Fix the build against the latest EAP release.
+- Add required properties to configurables.
 
 ## 2022.1.224 - 2023-03-30
 

@@ -67,6 +67,7 @@ pipelines:
             - CHANGELOG.md
       - step:
           name: Update changelog
+          image: bitnami/git:2.41.0
           script:
             - git config user.email "build-agent@atlassian.com"
             - git config user.name "Release Bot"
