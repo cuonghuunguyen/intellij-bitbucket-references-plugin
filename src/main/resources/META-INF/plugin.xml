@@ -51,12 +51,16 @@
                 implementation="com.atlassian.bitbucket.linky.actions.prlinks.FindCommitRelatedPullRequestsGutterActionProvider"/>
 
         <applicationConfigurable instance="com.atlassian.bitbucket.linky.configuration.LinkyConfigurable"
-                                 id="com.atlassian.bitbucket.linky"/>
+                                 id="com.atlassian.bitbucket.linky"
+                                 bundle="messages.BitbucketLinkyBundle"
+                                 key="preferences.display.name"/>
 
         <projectConfigurable instance="com.atlassian.bitbucket.linky.configuration.RepositoriesConfigurable"
                              id="com.atlassian.bitbucket.linky.repositories"
                              parentId="com.atlassian.bitbucket.linky"
-                             nonDefaultProject="true"/>
+                             nonDefaultProject="true"
+                             bundle="messages.BitbucketLinkyBundle"
+                             key="preferences.repositories.title"/>
 
         <applicationService serviceInterface="com.atlassian.bitbucket.linky.rest.cloud.config.OAuthTokensHolder"
                             serviceImplementation="com.atlassian.bitbucket.linky.rest.cloud.config.DefaultOAuthTokensHolder"/>
