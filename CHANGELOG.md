@@ -5,9 +5,15 @@
 ### Added
 
 ### Changed
-- Update Bitbucket Pipelines internal step sizes schema
 
 ### Removed
+
+### Fixed
+
+## 2022.1.242 - 2023-08-01
+
+### Changed
+- Update Bitbucket Pipelines internal step sizes schema
 
 ### Fixed
 - Fix the build against the latest EAP release.
