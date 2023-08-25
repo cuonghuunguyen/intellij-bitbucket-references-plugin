@@ -4,10 +4,10 @@ import org.jetbrains.changelog.markdownToHTML
 import java.nio.file.Files
 
 plugins {
-    id("org.jetbrains.changelog") version "2.1.0"
-    id("org.jetbrains.intellij") version "1.14.0"
-    id("org.jlleitschuh.gradle.ktlint") version "11.1.0"
-    kotlin("jvm") version "1.8.21"
+    id("org.jetbrains.changelog") version "2.1.2"
+    id("org.jetbrains.intellij") version "1.15.0"
+    id("org.jlleitschuh.gradle.ktlint") version "11.5.1"
+    kotlin("jvm") version "1.9.10"
 }
 
 buildscript {
@@ -41,7 +41,7 @@ dependencies {
     implementation(kotlin("stdlib-jdk8"))
     implementation(kotlin("stdlib-common"))
 
-    val commonmarkVersion = "0.19.0"
+    val commonmarkVersion = "0.21.0"
     val fuelVersion = "2.3.1"
     val nanoHttpdVersion = "2.3.1"
 
@@ -52,10 +52,10 @@ dependencies {
 
     val assertkVersion = "0.25"
     val jsonassertVersion = "1.5.1"
-    val junitVersion = "5.9.1"
-    val mockkVersion = "1.13.2"
+    val junitVersion = "5.10.0"
+    val mockkVersion = "1.13.7"
     val slf4jVersion = "1.7.36"
-    val wiremockVersion = "2.34.0"
+    val wiremockVersion = "2.35.0"
 
     testImplementation("io.mockk", "mockk", mockkVersion)
     testImplementation("com.willowtreeapps.assertk", "assertk-jvm", assertkVersion)
