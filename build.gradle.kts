@@ -1,4 +1,5 @@
 import com.jayway.jsonpath.JsonPath
+import de.undercouch.gradle.tasks.download.Download
 import org.jetbrains.changelog.Changelog
 import org.jetbrains.changelog.markdownToHTML
 import java.nio.file.Files
@@ -7,6 +8,7 @@ plugins {
     id("org.jetbrains.changelog") version "2.1.2"
     id("org.jetbrains.intellij") version "1.15.0"
     id("org.jlleitschuh.gradle.ktlint") version "11.5.1"
+    id("de.undercouch.download") version "5.4.0"
     kotlin("jvm") version "1.9.10"
 }
 
@@ -170,5 +172,15 @@ tasks {
                 schema.jsonString(),
             )
         }
+    }
+
+    register<Download>("downloadPipelinesJsonSchema") {
+        val schemaFile = sourceSets.main.get().resources.sourceDirectories
+            .map { it.resolve("schemas/bitbucket-pipelines.schema.json") }
+            .first { it.exists() }
+
+        src("https://bitbucket.org/atlassianlabs/atlascode/raw/master/resources/schemas/pipelines-schema.json")
+        dest(schemaFile)
+        overwrite(true)
     }
 }
