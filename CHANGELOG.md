@@ -3,8 +3,12 @@
 ## Unreleased
 
 ### Added
+- Support the syntax for importing pipelines from external repositories, see
+  [shared pipelines workflow configurations](https://bitbucket.org/blog/share-ci-config).
 
 ### Changed
+- Use the same JSON schema for Pipelines configuration YAML file that is shipped with
+  [AtlasCode](https://bitbucket.org/atlassianlabs/atlascode).
 
 ### Removed
 
