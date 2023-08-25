@@ -78,18 +78,20 @@ changelog {
     groups.set(listOf("Added", "Changed", "Removed", "Fixed"))
 }
 
+java {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+}
+
 kotlin {
     target {
         compilations.all {
             kotlinOptions {
                 // Do not treat warnings as errors when building against the latest version
                 allWarningsAsErrors = intellijBuild != "LATEST-EAP-SNAPSHOT"
-                jvmTarget =
-                    if (intellijBuild == "LATEST-EAP-SNAPSHOT" || intellijBuild > "2022.3") {
-                        "17"
-                    } else {
-                        "11"
-                    }
+                jvmTarget = intellijBuild
+                    .takeIf { it == "LATEST-EAP-SNAPSHOT" || it > "2022.3" }
+                    ?.let { "17" } ?: "11"
             }
         }
     }
