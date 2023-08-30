@@ -21,9 +21,13 @@ import com.intellij.openapi.project.Project
 import java.util.concurrent.CompletableFuture
 
 interface BitbucketRestClientProvider {
+    fun isCloudAuthenticationConfigured(): Boolean
+
     fun bitbucketCloudRestClient(
         authenticatedActionDescription: String? = null,
     ): CompletableFuture<BitbucketCloudApi?>
+
+    fun isServerAuthenticationConfigured(server: BitbucketServer): Boolean
 
     fun bitbucketServerRestClient(
         server: BitbucketServer,
@@ -34,6 +38,9 @@ interface BitbucketRestClientProvider {
 class DefaultBitbucketRestClientProvider(
     private val project: Project
 ) : BitbucketRestClientProvider {
+
+    override fun isCloudAuthenticationConfigured(): Boolean =
+        service<OAuthTokensHolder>().getOAuthTokens() != null
 
     override fun bitbucketCloudRestClient(
         authenticatedActionDescription: String?,
@@ -54,6 +61,9 @@ class DefaultBitbucketRestClientProvider(
             }
         }
     }
+
+    override fun isServerAuthenticationConfigured(server: BitbucketServer): Boolean =
+        service<PersonalAccessTokenHolder>().getPersonalAccessToken(server) != null
 
     override fun bitbucketServerRestClient(
         server: BitbucketServer,
@@ -124,5 +134,3 @@ class DefaultBitbucketRestClientProvider(
         }
     }
 }
-
-open class BitbucketAuthenticationException(message: String) : RuntimeException(message)

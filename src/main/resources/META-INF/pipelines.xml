@@ -11,6 +11,8 @@
 
         <completion.contributor language="yaml"
                                 implementationClass="com.atlassian.bitbucket.linky.pipelines.yaml.completion.DefinitionCompletionContributor"/>
+        <completion.contributor language="yaml"
+                                implementationClass="com.atlassian.bitbucket.linky.pipelines.yaml.completion.ImportPipelineCompletionContributor"/>
 
         <liveTemplateContext implementation="com.atlassian.bitbucket.linky.pipelines.yaml.template.PipelinesContextType"/>
         <liveTemplateContext implementation="com.atlassian.bitbucket.linky.pipelines.yaml.template.PipelinesListObjectContextType"/>
@@ -97,8 +99,11 @@
                          level="ERROR"
                          implementationClass="com.atlassian.bitbucket.linky.pipelines.yaml.inspection.InternalStepSizeInspection"/>
 
-        <psi.referenceContributor
-                implementation="com.atlassian.bitbucket.linky.pipelines.yaml.reference.DefinitionReferenceContributor"/>
+        <psi.referenceContributor language="yaml"
+                                  implementation="com.atlassian.bitbucket.linky.pipelines.yaml.reference.DefinitionReferenceContributor"/>
+
+        <projectService serviceInterface="com.atlassian.bitbucket.linky.pipelines.yaml.completion.ImportSegmentOptionsProvider"
+                        serviceImplementation="com.atlassian.bitbucket.linky.pipelines.yaml.completion.DefaultImportSegmentOptionsProvider"/>
     </extensions>
 
     <extensions defaultExtensionNs="JavaScript.JsonSchema">
