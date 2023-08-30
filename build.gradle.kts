@@ -19,6 +19,7 @@ buildscript {
 }
 
 val intellijBuild: String by project
+val isEapBuild = intellijBuild == "LATEST-EAP-SNAPSHOT"
 
 val releaseChannel = System.getenv("BITBUCKET_DEPLOYMENT_ENVIRONMENT")?.substringBefore('-') ?: "local"
 val stableRelease = "stable".equals(releaseChannel, ignoreCase = true)
@@ -79,8 +80,9 @@ changelog {
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_11
-    targetCompatibility = JavaVersion.VERSION_11
+    val javaVersion = if (isEapBuild) JavaVersion.VERSION_17 else JavaVersion.VERSION_11
+    sourceCompatibility = javaVersion
+    targetCompatibility = javaVersion
 }
 
 kotlin {
@@ -88,10 +90,8 @@ kotlin {
         compilations.all {
             kotlinOptions {
                 // Do not treat warnings as errors when building against the latest version
-                allWarningsAsErrors = intellijBuild != "LATEST-EAP-SNAPSHOT"
-                jvmTarget = intellijBuild
-                    .takeIf { it == "LATEST-EAP-SNAPSHOT" || it > "2022.3" }
-                    ?.let { "17" } ?: "11"
+                allWarningsAsErrors = !isEapBuild
+                jvmTarget = if (isEapBuild || intellijBuild > "2022.3") "17" else "11"
             }
         }
     }
@@ -103,7 +103,7 @@ ktlint {
 
 tasks {
     // Workaround for a bug (buildSearchableOptions stucks with no logs)
-    if (intellijBuild == "LATEST-EAP-SNAPSHOT") {
+    if (isEapBuild) {
         buildSearchableOptions {
             enabled = false
         }
