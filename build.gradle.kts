@@ -97,6 +97,10 @@ kotlin {
     }
 }
 
+ktlint {
+    version.set("0.50.0")
+}
+
 tasks {
     // Workaround for a bug (buildSearchableOptions stucks with no logs)
     if (intellijBuild == "LATEST-EAP-SNAPSHOT") {
