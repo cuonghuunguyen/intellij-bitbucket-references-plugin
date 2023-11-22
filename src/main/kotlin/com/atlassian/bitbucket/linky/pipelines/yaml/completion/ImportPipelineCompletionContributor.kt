@@ -62,7 +62,7 @@ private object ImportCompletionProvider : CompletionProvider<CompletionParameter
         context: ProcessingContext,
         result: CompletionResultSet,
     ) {
-        try  {
+        try {
             val cloudRepo = getBitbucketRepository(parameters) ?: return
             val segment = getImportSegment(parameters) ?: return
 
@@ -83,9 +83,8 @@ private object ImportCompletionProvider : CompletionProvider<CompletionParameter
                 prefixedResult.restartCompletionOnAnyPrefixChange()
             }
         } catch (e: AuthenticationNotConfiguredException) {
-            parameters.editor.project?.let { showNotificationForRepoAuthentication(it) };
+            parameters.editor.project?.let { showNotificationForRepoAuthentication(it) }
         }
-
     }
 
     /**

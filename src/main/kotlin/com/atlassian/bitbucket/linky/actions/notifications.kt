@@ -51,4 +51,3 @@ fun showNotificationForRepoAuthentication(project: Project) {
         .setImportant(true)
         .notify(project)
 }
-
