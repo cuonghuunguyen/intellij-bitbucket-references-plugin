@@ -15,6 +15,7 @@ import java.util.concurrent.CompletableFuture
 
 interface OAuth3LOConfigurer {
     fun configureOAuth3LO(actionDescription: String): CompletableFuture<RefreshAndAccessTokens?>
+    fun configureOAuthFlow(): CompletableFuture<RefreshAndAccessTokens?>
 }
 
 class DefaultOAuth3LOConfigurer(private val project: Project) : OAuth3LOConfigurer {
@@ -24,19 +25,29 @@ class DefaultOAuth3LOConfigurer(private val project: Project) : OAuth3LOConfigur
 
         ApplicationManager.getApplication().invokeLater {
             if (userWantsToConfigureOAuth(actionDescription)) {
-                getAuthorizationCode()
-                    .thenApply { authCode ->
-                        if (authCode != null) {
-                            requestOAuthTokens(authCode)
-                                .thenApply {
-                                    future.complete(it)
-                                }
-                        }
-                    }
+                configureOAuthFlow().thenApply { tokens -> future.complete(tokens) }
             } else {
                 future.complete(null)
             }
         }
+        return future
+    }
+
+    override fun configureOAuthFlow(): CompletableFuture<RefreshAndAccessTokens?> {
+        val future = CompletableFuture<RefreshAndAccessTokens?>()
+
+        getAuthorizationCode()
+            .thenApply { authCode ->
+                if (authCode != null) {
+                    requestOAuthTokens(authCode)
+                        .thenApply { tokens ->
+                            future.complete(tokens)
+                        }
+                } else {
+                    future.complete(null)
+                }
+            }
+
         return future
     }
 

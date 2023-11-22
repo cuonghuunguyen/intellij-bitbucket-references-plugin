@@ -23,7 +23,14 @@ class PipelinesPreferences : PersistentStateComponent<PipelinesPreferences.State
         state.useInternalJsonSchema = true
     }
 
+    fun oathConfigCancelled(): Boolean = state.oathConfigCancelled
+
+    fun setOathConfigCancelled() {
+        state.oathConfigCancelled = true
+    }
+
     class State {
         var useInternalJsonSchema: Boolean = false
+        var oathConfigCancelled: Boolean = false
     }
 }

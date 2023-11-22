@@ -2,7 +2,8 @@ package com.atlassian.bitbucket.linky.actions
 
 import com.atlassian.bitbucket.linky.LinkyBundle.message
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons
-import com.atlassian.bitbucket.linky.rest.cloud.config.DefaultOAuth3LOConfigurer
+import com.atlassian.bitbucket.linky.pipelines.yaml.schema.PipelinesPreferences
+import com.atlassian.bitbucket.linky.rest.cloud.config.OAuth3LOConfigurer
 import com.intellij.dvcs.push.ui.VcsPushDialog
 import com.intellij.dvcs.repo.Repository
 import com.intellij.notification.Notification
@@ -11,6 +12,7 @@ import com.intellij.notification.NotificationGroup
 import com.intellij.notification.NotificationGroupManager
 import com.intellij.notification.NotificationType
 import com.intellij.openapi.actionSystem.AnActionEvent
+import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 
 val notificationGroup: NotificationGroup =
@@ -35,19 +37,26 @@ fun showLinkToLocalRevisionError(project: Project, repository: Repository) {
 }
 
 fun showNotificationForRepoAuthentication(project: Project) {
-    val defaultOAuth3LOConfigurer = DefaultOAuth3LOConfigurer(project)
-    stickyNotificationGroup.createNotification(
-        message("authentication.required.title"),
-        message("oauth.authentication.required.notification.text"),
-        NotificationType.WARNING
-    )
-        .addAction(object : NotificationAction(message("oauth.authentication.required.configure.button.label")) {
-            override fun actionPerformed(e: AnActionEvent, notification: Notification) {
-                defaultOAuth3LOConfigurer.configureOAuth3LO("")
-                notification.expire()
-            }
-        })
-        .setIcon(BitbucketLinkyIcons.Bitbucket)
-        .setImportant(true)
-        .notify(project)
+    if (!service<PipelinesPreferences>().oathConfigCancelled()) {
+        stickyNotificationGroup.createNotification(
+            message("authentication.required.title"),
+            message("oauth.authentication.required.notification.text"),
+            NotificationType.WARNING,
+        )
+            .addAction(object : NotificationAction(message("oauth.authentication.required.configure.button.label")) {
+                override fun actionPerformed(e: AnActionEvent, notification: Notification) {
+                    project.service<OAuth3LOConfigurer>().configureOAuthFlow()
+                    notification.expire()
+                }
+            })
+            .addAction(object : NotificationAction(message("authentication.required.cancel.button.label")) {
+                override fun actionPerformed(e: AnActionEvent, notification: Notification) {
+                    service<PipelinesPreferences>().setOathConfigCancelled()
+                    notification.expire()
+                }
+            })
+            .setIcon(BitbucketLinkyIcons.Bitbucket)
+            .setImportant(true)
+            .notify(project)
+    }
 }
