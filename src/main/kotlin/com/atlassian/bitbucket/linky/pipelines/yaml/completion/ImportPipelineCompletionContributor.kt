@@ -2,6 +2,7 @@ package com.atlassian.bitbucket.linky.pipelines.yaml.completion
 
 import com.atlassian.bitbucket.linky.BitbucketRepository
 import com.atlassian.bitbucket.linky.LinkyBundle.message
+import com.atlassian.bitbucket.linky.actions.showNotificationForRepoAuthentication
 import com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesService
 import com.atlassian.bitbucket.linky.logger
 import com.atlassian.bitbucket.linky.pipelines.yaml.pattern.inPipelinesFilePattern
@@ -61,25 +62,30 @@ private object ImportCompletionProvider : CompletionProvider<CompletionParameter
         context: ProcessingContext,
         result: CompletionResultSet,
     ) {
-        val cloudRepo = getBitbucketRepository(parameters) ?: return
-        val segment = getImportSegment(parameters) ?: return
+        try  {
+            val cloudRepo = getBitbucketRepository(parameters) ?: return
+            val segment = getImportSegment(parameters) ?: return
 
-        val prefixedResult = result.withPrefixMatcher(segment.prefix).caseInsensitive()
+            val prefixedResult = result.withPrefixMatcher(segment.prefix).caseInsensitive()
 
-        val indicator = service<ProgressManager>().progressIndicator
-        indicator.text = message("completion.fetching.options")
+            val indicator = service<ProgressManager>().progressIndicator
+            indicator.text = message("completion.fetching.options")
 
-        val options = ApplicationUtil.runWithCheckCanceled(
-            getOptions(cloudRepo.repository.project, cloudRepo.workspaceId, segment),
-            indicator,
-        )
+            val options = ApplicationUtil.runWithCheckCanceled(
+                getOptions(cloudRepo.repository.project, cloudRepo.workspaceId, segment),
+                indicator,
+            )
 
-        prefixedResult.addAllElements(options)
+            prefixedResult.addAllElements(options)
 
-        // We fetch a single page with max size of 100, assume there are more items if page is full
-        if (options.size == 100) {
-            prefixedResult.restartCompletionOnAnyPrefixChange()
+            // We fetch a single page with max size of 100, assume there are more items if page is full
+            if (options.size == 100) {
+                prefixedResult.restartCompletionOnAnyPrefixChange()
+            }
+        } catch (e: AuthenticationNotConfiguredException) {
+            parameters.editor.project?.let { showNotificationForRepoAuthentication(it) };
         }
+
     }
 
     /**

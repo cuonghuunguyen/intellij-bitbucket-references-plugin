@@ -2,6 +2,7 @@ package com.atlassian.bitbucket.linky.actions
 
 import com.atlassian.bitbucket.linky.LinkyBundle.message
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons
+import com.atlassian.bitbucket.linky.rest.cloud.config.DefaultOAuth3LOConfigurer
 import com.intellij.dvcs.push.ui.VcsPushDialog
 import com.intellij.dvcs.repo.Repository
 import com.intellij.notification.Notification
@@ -32,3 +33,22 @@ fun showLinkToLocalRevisionError(project: Project, repository: Repository) {
         .setImportant(true)
         .notify(project)
 }
+
+fun showNotificationForRepoAuthentication(project: Project) {
+    val defaultOAuth3LOConfigurer = DefaultOAuth3LOConfigurer(project)
+    stickyNotificationGroup.createNotification(
+        message("authentication.required.title"),
+        message("oauth.authentication.required.notification.text"),
+        NotificationType.WARNING
+    )
+        .addAction(object : NotificationAction(message("oauth.authentication.required.configure.button.label")) {
+            override fun actionPerformed(e: AnActionEvent, notification: Notification) {
+                defaultOAuth3LOConfigurer.configureOAuth3LO("")
+                notification.expire()
+            }
+        })
+        .setIcon(BitbucketLinkyIcons.Bitbucket)
+        .setImportant(true)
+        .notify(project)
+}
+
