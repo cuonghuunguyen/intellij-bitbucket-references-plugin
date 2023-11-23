@@ -4,6 +4,7 @@ import com.atlassian.bitbucket.linky.LinkyBundle.message
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons
 import com.atlassian.bitbucket.linky.pipelines.yaml.schema.PipelinesPreferences
 import com.atlassian.bitbucket.linky.rest.cloud.config.OAuth3LOConfigurer
+import com.atlassian.bitbucket.linky.rest.cloud.config.OAuthTokensHolder
 import com.intellij.dvcs.push.ui.VcsPushDialog
 import com.intellij.dvcs.repo.Repository
 import com.intellij.notification.Notification
@@ -19,6 +20,8 @@ val notificationGroup: NotificationGroup =
     NotificationGroupManager.getInstance().getNotificationGroup("linky.balloon")
 val stickyNotificationGroup: NotificationGroup =
     NotificationGroupManager.getInstance().getNotificationGroup("linky.sticky.balloon")
+private val displayedIds = mutableSetOf<String>()
+private const val oauthNotificationDisplayID = "OAUTH_CONFIG_NOTIFICATION"
 
 fun showLinkToLocalRevisionError(project: Project, repository: Repository) {
     stickyNotificationGroup.createNotification(
@@ -37,7 +40,8 @@ fun showLinkToLocalRevisionError(project: Project, repository: Repository) {
 }
 
 fun showNotificationForRepoAuthentication(project: Project) {
-    if (!service<PipelinesPreferences>().oathConfigCancelled()) {
+    if (!service<PipelinesPreferences>().oathConfigCancelled() && !displayedIds.contains(oauthNotificationDisplayID)) {
+        displayedIds.add(oauthNotificationDisplayID)
         stickyNotificationGroup.createNotification(
             message("authentication.required.title"),
             message("oauth.authentication.required.notification.text"),
@@ -45,7 +49,10 @@ fun showNotificationForRepoAuthentication(project: Project) {
         )
             .addAction(object : NotificationAction(message("oauth.authentication.required.configure.button.label")) {
                 override fun actionPerformed(e: AnActionEvent, notification: Notification) {
-                    project.service<OAuth3LOConfigurer>().configureOAuthFlow()
+                    val oAuthTokensHolder = service<OAuthTokensHolder>()
+                    service<OAuth3LOConfigurer>()
+                        .configureOAuthFlow()
+                        .thenApply { null != it?.also { tokens -> oAuthTokensHolder.saveOAuthTokens(tokens) } }
                     notification.expire()
                 }
             })
@@ -57,6 +64,7 @@ fun showNotificationForRepoAuthentication(project: Project) {
             })
             .setIcon(BitbucketLinkyIcons.Bitbucket)
             .setImportant(true)
+            .setDisplayId(oauthNotificationDisplayID)
             .notify(project)
     }
 }
