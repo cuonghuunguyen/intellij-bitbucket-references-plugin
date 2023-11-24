@@ -50,7 +50,7 @@ fun showNotificationForRepoAuthentication(project: Project) {
             .addAction(object : NotificationAction(message("oauth.authentication.required.configure.button.label")) {
                 override fun actionPerformed(e: AnActionEvent, notification: Notification) {
                     val oAuthTokensHolder = service<OAuthTokensHolder>()
-                    service<OAuth3LOConfigurer>()
+                    project.service<OAuth3LOConfigurer>()
                         .configureOAuthFlow()
                         .thenApply { null != it?.also { tokens -> oAuthTokensHolder.saveOAuthTokens(tokens) } }
                     notification.expire()
