@@ -102,6 +102,9 @@
         <psi.referenceContributor language="yaml"
                                   implementation="com.atlassian.bitbucket.linky.pipelines.yaml.reference.DefinitionReferenceContributor"/>
 
+        <psi.referenceContributor language="yaml"
+                                  implementation="com.atlassian.bitbucket.linky.pipelines.yaml.reference.YAMLWebReferenceContributor"/>
+
         <projectService serviceInterface="com.atlassian.bitbucket.linky.pipelines.yaml.completion.ImportSegmentOptionsProvider"
                         serviceImplementation="com.atlassian.bitbucket.linky.pipelines.yaml.completion.DefaultImportSegmentOptionsProvider"/>
     </extensions>
