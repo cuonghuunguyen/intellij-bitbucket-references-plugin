@@ -5,10 +5,11 @@
 ### Added
 - Support the syntax for importing pipelines from external repositories, see
   [shared pipelines workflow configurations](https://bitbucket.org/blog/share-ci-config).
+- Auto-completion for import pipeline statement segments.
+- Link import pipeline statement to the imported Pipeline configuration file.
 
 ### Changed
-- Use the same JSON schema for Pipelines configuration YAML file that is shipped with
-  [AtlasCode](https://bitbucket.org/atlassianlabs/atlascode).
+- Use the generated JSON schema for Pipelines configuration YAML file.
 
 ### Removed
 
