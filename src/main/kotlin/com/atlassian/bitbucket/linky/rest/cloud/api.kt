@@ -7,6 +7,7 @@ import java.net.URI
 import java.util.concurrent.CompletableFuture
 
 interface BitbucketCloudApi {
+    fun workspace(workspaceId: WorkspaceId): WorkspaceApi
     fun repository(repositoryId: RepositoryId): RepositoryApi
     fun snippets(workspaceId: String? = null): SnippetsApi
 }
@@ -15,6 +16,8 @@ typealias CloudPage<T> = Page<BitbucketCloudApi, T>
 
 interface RepositoryApi {
     fun commit(commit: String): CommitApi
+    fun refs(): RefsApi
+    fun source(): SourceApi
     fun pipelines(): PipelinesApi
 }
 
@@ -40,4 +43,5 @@ object BitbucketCloud {
     const val name = "Production"
 }
 
+data class WorkspaceId(val workspace: String)
 data class RepositoryId(val workspace: String, val slug: String)

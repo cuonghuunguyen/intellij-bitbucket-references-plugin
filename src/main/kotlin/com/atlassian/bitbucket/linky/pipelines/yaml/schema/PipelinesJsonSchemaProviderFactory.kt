@@ -9,7 +9,7 @@ import com.jetbrains.jsonSchema.extension.JsonSchemaFileProvider
 import com.jetbrains.jsonSchema.extension.JsonSchemaProviderFactory
 import com.jetbrains.jsonSchema.extension.SchemaType
 
-object PipelinesJsonSchemaProviderFactory : JsonSchemaProviderFactory {
+class PipelinesJsonSchemaProviderFactory : JsonSchemaProviderFactory {
     override fun getProviders(project: Project) = listOf(PipelinesJsonSchemaProvider)
 }
 
@@ -20,7 +20,6 @@ object PipelinesJsonSchemaProvider : JsonSchemaFileProvider {
     override fun isAvailable(file: VirtualFile) =
         file.fileType == BitbucketPipelinesYamlFileType
 
-    @Suppress("CanBeVal")
     override fun getSchemaFile(): VirtualFile? {
         val path = if (service<PipelinesPreferences>().useInternalJsonSchema()) {
             "/schemas/bitbucket-pipelines-internal.schema.json"

@@ -5,11 +5,11 @@ import org.jetbrains.changelog.markdownToHTML
 import java.nio.file.Files
 
 plugins {
-    id("org.jetbrains.changelog") version "2.1.2"
-    id("org.jetbrains.intellij") version "1.15.0"
-    id("org.jlleitschuh.gradle.ktlint") version "11.5.1"
-    id("de.undercouch.download") version "5.4.0"
-    kotlin("jvm") version "1.9.10"
+    id("org.jetbrains.changelog") version "2.2.0"
+    id("org.jetbrains.intellij") version "1.16.0"
+    id("org.jlleitschuh.gradle.ktlint") version "11.6.1"
+    id("de.undercouch.download") version "5.5.0"
+    kotlin("jvm") version "1.9.21"
 }
 
 buildscript {
@@ -53,12 +53,12 @@ dependencies {
     implementation("com.github.kittinunf.fuel", "fuel", fuelVersion)
     implementation("com.github.kittinunf.fuel", "fuel-gson", fuelVersion)
 
-    val assertkVersion = "0.25"
+    val assertkVersion = "0.27.0"
     val jsonassertVersion = "1.5.1"
-    val junitVersion = "5.10.0"
-    val mockkVersion = "1.13.7"
+    val junitVersion = "5.10.1"
+    val mockkVersion = "1.13.8"
     val slf4jVersion = "1.7.36"
-    val wiremockVersion = "2.35.0"
+    val wiremockVersion = "2.35.1"
 
     testImplementation("io.mockk", "mockk", mockkVersion)
     testImplementation("com.willowtreeapps.assertk", "assertk-jvm", assertkVersion)
@@ -172,7 +172,7 @@ tasks {
             val internalSchemaFilename = "bitbucket-pipelines-internal.schema.json"
 
             val schema = JsonPath.parse(File(schemasDir, schemaFilename))
-            schema.set("$.definitions.size.enum", listOf("1x", "2x", "4x", "8x", "16x"))
+            schema.set("$.components.schemas.size", listOf("1x", "2x", "4x", "8x", "16x"))
             Files.writeString(
                 schemasDir.toPath().resolve(internalSchemaFilename),
                 schema.jsonString(),

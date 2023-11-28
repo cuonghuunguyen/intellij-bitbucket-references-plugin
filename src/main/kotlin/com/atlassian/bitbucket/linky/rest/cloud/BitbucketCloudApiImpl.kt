@@ -39,6 +39,9 @@ class BitbucketCloudApiImpl(
         }
     }
 
+    override fun workspace(workspaceId: WorkspaceId): WorkspaceApi =
+        WorkspaceApiImpl(fuel, gson, workspaceId)
+
     override fun repository(repositoryId: RepositoryId): RepositoryApi =
         RepositoryApiImpl(fuel, gson, repositoryId)
 

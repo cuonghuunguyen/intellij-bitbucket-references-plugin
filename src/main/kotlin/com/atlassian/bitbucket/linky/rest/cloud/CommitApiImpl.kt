@@ -63,13 +63,6 @@ private fun BitbucketCloud.relatedPullRequestsUrl(
     commitHash: String,
     pageNumber: Int
 ): URI {
-    val paginationFields = listOf(
-        "page",
-        "pagelen",
-        "size",
-        "previous",
-        "next"
-    )
     val pullRequestFields = listOf(
         "id",
         "title",
@@ -93,7 +86,7 @@ private fun BitbucketCloud.relatedPullRequestsUrl(
             commitHash,
             "pullrequests",
         )
-        .addParameter("fields", (paginationFields + pullRequestFields).joinToString(separator = ","))
+        .addParameter("fields", (PagedBean.paginationFields + pullRequestFields).joinToString(separator = ","))
         .addParameter("page", "$pageNumber")
         .build()
 }
