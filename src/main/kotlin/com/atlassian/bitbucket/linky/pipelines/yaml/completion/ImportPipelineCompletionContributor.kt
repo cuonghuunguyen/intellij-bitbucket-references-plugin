@@ -5,6 +5,7 @@ import com.atlassian.bitbucket.linky.LinkyBundle.message
 import com.atlassian.bitbucket.linky.actions.showNotificationForRepoAuthentication
 import com.atlassian.bitbucket.linky.discovery.BitbucketRepositoriesService
 import com.atlassian.bitbucket.linky.logger
+import com.atlassian.bitbucket.linky.pipelines.yaml.config.SharedPipelineDefinitionsProvider
 import com.atlassian.bitbucket.linky.pipelines.yaml.pattern.inPipelinesFilePattern
 import com.atlassian.bitbucket.linky.pipelines.yaml.pattern.withinYamlObject
 import com.atlassian.bitbucket.linky.rest.cloud.Reference.Type.BRANCH
@@ -71,15 +72,16 @@ private object ImportCompletionProvider : CompletionProvider<CompletionParameter
             val indicator = service<ProgressManager>().progressIndicator
             indicator.text = message("completion.fetching.options")
 
-            val options = ApplicationUtil.runWithCheckCanceled(
+            val lookupResult = ApplicationUtil.runWithCheckCanceled(
                 getOptions(cloudRepo.repository.project, cloudRepo.workspaceId, segment),
                 indicator,
             )
 
-            prefixedResult.addAllElements(options)
+            prefixedResult.addAllElements(lookupResult.items)
+            lookupResult.hint?.let { prefixedResult.addLookupAdvertisement(it) }
 
             // We fetch a single page with max size of 100, assume there are more items if page is full
-            if (options.size == 100) {
+            if (lookupResult.items.size == 100) {
                 prefixedResult.restartCompletionOnAnyPrefixChange()
             }
         } catch (e: AuthenticationNotConfiguredException) {
@@ -146,7 +148,7 @@ private object ImportCompletionProvider : CompletionProvider<CompletionParameter
         project: Project,
         workspaceId: String,
         segment: ImportSegment,
-    ): CompletableFuture<List<LookupElement>> {
+    ): CompletableFuture<LookupResult> {
         val optionsProvider = project.service<ImportSegmentOptionsProvider>()
         return when (segment) {
             is ImportSegment.Repository ->
@@ -159,6 +161,7 @@ private object ImportCompletionProvider : CompletionProvider<CompletionParameter
                                 .withTypeText(it.name)
                         }
                     }
+                    .thenApply { LookupResult(it) }
 
             is ImportSegment.Ref ->
                 optionsProvider.fetchRepositoryRefs(workspaceId, segment.repoSlug, segment.prefix)
@@ -174,19 +177,21 @@ private object ImportCompletionProvider : CompletionProvider<CompletionParameter
                                 )
                         }
                     }
+                    .thenApply { LookupResult(it) }
 
             is ImportSegment.PipelineName ->
-                optionsProvider.fetchSharedPipelines(
-                    workspaceId,
-                    segment.repoSlug,
-                    segment.ref,
-                    segment.prefix,
-                ).thenApply { pipelines ->
-                    pipelines.map {
-                        LookupElementBuilder.create(it)
-                            .withIcon(AllIcons.Toolwindows.ToolWindowTodo)
+                project.service<SharedPipelineDefinitionsProvider>()
+                    .getSharedPipelineDefinitions(workspaceId, segment.repoSlug, segment.ref)
+                    .thenApply { pipelineDefinitions ->
+                        LookupResult(
+                            pipelineDefinitions.definitions
+                                .map {
+                                    LookupElementBuilder.create(it.name)
+                                        .withIcon(AllIcons.Toolwindows.ToolWindowTodo)
+                                },
+                            if (pipelineDefinitions.exportFlagSet) "Export flag not set" else null
+                        )
                     }
-                }
         }
     }
 }
@@ -209,3 +214,8 @@ private sealed class ImportSegment {
         override val prefix: String,
     ) : ImportSegment()
 }
+
+private data class LookupResult(
+    val items: List<LookupElement>,
+    val hint: String? = null,
+)

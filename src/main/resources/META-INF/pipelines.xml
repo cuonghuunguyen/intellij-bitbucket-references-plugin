@@ -103,10 +103,14 @@
                                   implementation="com.atlassian.bitbucket.linky.pipelines.yaml.reference.DefinitionReferenceContributor"/>
 
         <psi.referenceContributor language="yaml"
-                                  implementation="com.atlassian.bitbucket.linky.pipelines.yaml.reference.YAMLWebReferenceContributor"/>
+                                  implementation="com.atlassian.bitbucket.linky.pipelines.yaml.reference.ImportPipelineWebReferenceContributor"/>
 
         <projectService serviceInterface="com.atlassian.bitbucket.linky.pipelines.yaml.completion.ImportSegmentOptionsProvider"
                         serviceImplementation="com.atlassian.bitbucket.linky.pipelines.yaml.completion.DefaultImportSegmentOptionsProvider"/>
+        <projectService serviceInterface="com.atlassian.bitbucket.linky.pipelines.yaml.config.PipelinesConfigurationProvider"
+                        serviceImplementation="com.atlassian.bitbucket.linky.pipelines.yaml.config.CachingPipelinesConfigurationProvider"/>
+        <projectService serviceInterface="com.atlassian.bitbucket.linky.pipelines.yaml.config.SharedPipelineDefinitionsProvider"
+                        serviceImplementation="com.atlassian.bitbucket.linky.pipelines.yaml.config.CachingSharedPipelineDefinitionsProvider"/>
     </extensions>
 
     <extensions defaultExtensionNs="JavaScript.JsonSchema">
