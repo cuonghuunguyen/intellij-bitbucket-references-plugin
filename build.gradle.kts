@@ -101,6 +101,12 @@ ktlint {
     version.set("0.50.0")
 }
 
+idea {
+    module {
+        isDownloadSources = true
+    }
+}
+
 tasks {
     // Workaround for a bug (buildSearchableOptions stucks with no logs)
     if (isEapBuild) {
