@@ -106,7 +106,7 @@ class CachingLinkyActionContextProvider(private val project: Project) : LinkyAct
         val repository: Repository?
         val fileRevision: String?
         if (file is VcsVirtualFile) {
-            filePath = VcsUtil.getFilePath(file.path)
+            filePath = VcsUtil.getFilePath(file)
             repository = repositoryForFile(filePath)
             fileRevision = file.fileRevision?.revisionNumber?.revisionHash
         } else if (file is ContentRevisionVirtualFile) {
@@ -114,7 +114,7 @@ class CachingLinkyActionContextProvider(private val project: Project) : LinkyAct
             repository = repositoryForFile(filePath)
             fileRevision = file.contentRevision.revisionNumber.revisionHash
         } else {
-            filePath = VcsUtil.getFilePath(file.path)
+            filePath = VcsUtil.getFilePath(file)
             repository = repositoryForFile(filePath)
             fileRevision = VcsDataKeys.VCS_FILE_REVISION.getData(context)?.revisionNumber?.revisionHash
                 ?: repository?.let { it.currentRevision ?: it.currentBranchName }
@@ -188,20 +188,17 @@ class CachingLinkyActionContextProvider(private val project: Project) : LinkyAct
         )
     }
 
-    private fun gatherVcsLogActionContext(context: DataContext): LinkyCommitActionContext? {
+    private fun gatherVcsLogActionContext(context: DataContext): LinkyCommitActionContext? =
         // Try to get commit from the VCS log
-        val vcsLog = VcsLogDataKeys.VCS_LOG.getData(context) ?: return null
-        val selectedCommits = vcsLog.selectedCommits
-
-        return if (selectedCommits.size == 1) {
-            val commit = selectedCommits.first()
-            val filePath = VcsUtil.getFilePath(commit.root.path)
-            val repository = repositoryForFile(filePath) ?: return null
-            LinkyCommitActionContext(repository, commit.hash.asString())
-        } else {
-            null
-        }
-    }
+        VcsLogDataKeys.VCS_LOG_COMMIT_SELECTION.getData(context)
+            ?.commits
+            ?.singleOrNull()
+            ?.let { commit ->
+                val filePath = VcsUtil.getFilePath(commit.root)
+                repositoryForFile(filePath)?.let { repository ->
+                    LinkyCommitActionContext(repository, commit.hash.asString())
+                }
+            }
 
     private fun repositoryForFile(filePath: FilePath) =
         VcsRepositoryManager.getInstance(project).getRepositoryForRootQuick(

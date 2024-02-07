@@ -21,10 +21,10 @@ import com.intellij.ui.components.JBTextField
 import com.intellij.ui.dsl.builder.COLUMNS_MEDIUM
 import com.intellij.ui.dsl.builder.Cell
 import com.intellij.ui.dsl.builder.columns
+import com.intellij.ui.dsl.builder.listCellRenderer
 import com.intellij.ui.dsl.builder.panel
 import com.intellij.ui.dsl.builder.text
 import com.intellij.ui.layout.ValidationInfoBuilder
-import com.intellij.ui.layout.listCellRenderer
 import com.intellij.util.text.nullize
 import com.intellij.util.ui.JBEmptyBorder
 import com.intellij.util.ui.UIUtil
@@ -50,7 +50,7 @@ class LinkableRepoConfigurableItem(
                     .filter { url -> url.matchesCloudPattern() || url.matchesServerPattern() }
                 remoteUrlComboBox = comboBox(
                     CollectionComboBoxModel(remoteUrlOptions),
-                    listCellRenderer { value, _, _ -> text = value.serialize() },
+                    listCellRenderer { value -> text = value.serialize() },
                 )
                     .columns(COLUMNS_MEDIUM)
                     .comment(message("preferences.repositories.tree.node.linkable.remote.url.comment"))
