@@ -13,9 +13,9 @@ import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.FileCopyU
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.FileOpen
 import com.atlassian.bitbucket.linky.repository.hasRevisionBeenPushed
 import com.atlassian.bitbucket.linky.selection.LinesSelection
+import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.CommonDataKeys
-import com.intellij.openapi.actionSystem.UpdateInBackground
 import com.intellij.openapi.editor.Document
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.DumbAwareAction
@@ -27,7 +27,8 @@ import kotlin.math.max
 private const val LINK_TEXT_MAX_LENGTH = 100
 
 abstract class AbstractFileSourceViewAction(text: String, description: String, icon: Icon) :
-    DumbAwareAction(text, description, icon), UpdateInBackground {
+    DumbAwareAction(text, description, icon) {
+    override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.BGT
 
     override fun actionPerformed(event: AnActionEvent) {
         val ctx = event.linkyActionContext()

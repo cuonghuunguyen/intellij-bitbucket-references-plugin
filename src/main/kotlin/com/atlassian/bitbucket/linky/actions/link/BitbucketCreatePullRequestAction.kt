@@ -8,8 +8,8 @@ import com.atlassian.bitbucket.linky.actions.linkyActionContext
 import com.atlassian.bitbucket.linky.actions.logActionUsage
 import com.atlassian.bitbucket.linky.actions.openUriInBrowser
 import com.atlassian.bitbucket.linky.icons.BitbucketLinkyIcons.Actions.PullRequestCreate
+import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnActionEvent
-import com.intellij.openapi.actionSystem.UpdateInBackground
 import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
 
@@ -18,8 +18,8 @@ class BitbucketCreatePullRequestAction :
         "Bitbucket Pull Request",
         "Create Bitbucket Pull Request",
         PullRequestCreate
-    ),
-    UpdateInBackground {
+    ) {
+    override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.BGT
 
     override fun actionPerformed(event: AnActionEvent) {
         when (val ctx = event.linkyActionContext()) {
