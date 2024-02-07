@@ -7,13 +7,13 @@ import com.intellij.openapi.components.State
 import com.intellij.openapi.components.Storage
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.startup.StartupActivity
+import com.intellij.openapi.startup.ProjectActivity
 import com.intellij.openapi.util.text.StringUtil
 import org.jdom.Element
 
-class RepositoryPropertiesMigration : StartupActivity.Background {
+class RepositoryPropertiesMigration : ProjectActivity {
 
-    override fun runActivity(project: Project) {
+    override suspend fun execute(project: Project) {
         val legacyProperties = project.service<RepositoryPreferencesState>().properties
         if (legacyProperties.isEmpty()) {
             return
