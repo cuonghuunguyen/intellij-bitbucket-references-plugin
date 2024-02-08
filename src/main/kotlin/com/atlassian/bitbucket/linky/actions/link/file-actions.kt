@@ -20,7 +20,7 @@ import com.intellij.openapi.editor.Document
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
-import org.apache.commons.text.StringEscapeUtils.escapeHtml4
+import org.apache.commons.lang.StringEscapeUtils
 import javax.swing.Icon
 import kotlin.math.max
 
@@ -93,7 +93,7 @@ abstract class AbstractFileSourceViewAction(text: String, description: String, i
                 text.length <= LINK_TEXT_MAX_LENGTH &&
                 !text.contains(Regex("[^ -~]+"))
             ) {
-                return escapeHtml4(text)
+                return StringEscapeUtils.escapeHtml(text)
             }
         }
         return linkyFile.name
@@ -107,7 +107,7 @@ abstract class AbstractFileSourceViewAction(text: String, description: String, i
     ): FileActionStats {
         val multipleLines = linesSelections.size > 1 ||
             linesSelections.firstOrNull()?.let { it.lastLineNumber > it.firstLineNumber } ?: false
-        val multipleCarets = editor?.caretModel?.caretCount ?: 0 > 1
+        val multipleCarets = (editor?.caretModel?.caretCount ?: 0) > 1
         return FileActionStats(place, repository, editor != null, multipleLines, multipleCarets)
     }
 }

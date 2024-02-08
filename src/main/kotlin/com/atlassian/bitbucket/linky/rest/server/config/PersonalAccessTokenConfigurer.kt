@@ -3,6 +3,7 @@ package com.atlassian.bitbucket.linky.rest.server.config
 import com.atlassian.bitbucket.linky.LinkyBundle.message
 import com.atlassian.bitbucket.linky.rest.auth.PersonalAccessToken
 import com.atlassian.bitbucket.linky.rest.server.BitbucketServer
+import com.atlassian.bitbucket.linky.rest.server.config.BitbucketServerLoginDialogModel.TokenVerificationState.Verified
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
@@ -26,13 +27,17 @@ class DefaultPersonalAccessTokenConfigurer(private val project: Project) : Perso
 
         ApplicationManager.getApplication().invokeLater ui@{
             if (userWantsToConfigureAuth(actionDescription)) {
-                val dialog = BitbucketServerLoginDialog(project, server)
+                val dialogModel = BitbucketServerLoginDialogModel()
+                val dialog = BitbucketServerLoginDialog(project, server, dialogModel)
                 if (dialog.showAndGet()) {
-                    val personalAccessToken = PersonalAccessToken(dialog.token)
-                    val personalAccessTokenHolder = service<PersonalAccessTokenHolder>()
-                    personalAccessTokenHolder.savePersonalAccessToken(server, personalAccessToken)
-                    future.complete(personalAccessToken)
-                    return@ui
+                    (dialogModel.verificationState.get() as? Verified)
+                        ?.token
+                        ?.let { personalAccessToken ->
+                            val personalAccessTokenHolder = service<PersonalAccessTokenHolder>()
+                            personalAccessTokenHolder.savePersonalAccessToken(server, personalAccessToken)
+                            future.complete(personalAccessToken)
+                            return@ui
+                        }
                 }
             }
             future.complete(null)

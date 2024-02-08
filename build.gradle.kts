@@ -6,10 +6,10 @@ import java.nio.file.Files
 
 plugins {
     id("org.jetbrains.changelog") version "2.2.0"
-    id("org.jetbrains.intellij") version "1.16.0"
-    id("org.jlleitschuh.gradle.ktlint") version "11.6.1"
+    id("org.jetbrains.intellij") version "1.17.1"
+    id("org.jlleitschuh.gradle.ktlint") version "12.1.0"
     id("de.undercouch.download") version "5.5.0"
-    kotlin("jvm") version "1.9.21"
+    kotlin("jvm") version "1.9.22"
 }
 
 buildscript {
@@ -53,10 +53,10 @@ dependencies {
     implementation("com.github.kittinunf.fuel", "fuel", fuelVersion)
     implementation("com.github.kittinunf.fuel", "fuel-gson", fuelVersion)
 
-    val assertkVersion = "0.27.0"
+    val assertkVersion = "0.28.0"
     val jsonassertVersion = "1.5.1"
-    val junitVersion = "5.10.1"
-    val mockkVersion = "1.13.8"
+    val junitVersion = "5.10.2"
+    val mockkVersion = "1.13.9"
     val slf4jVersion = "1.7.36"
     val wiremockVersion = "2.35.1"
 
@@ -79,8 +79,9 @@ changelog {
     groups.set(listOf("Added", "Changed", "Removed", "Fixed"))
 }
 
+val javaVersion = JavaVersion.VERSION_17
+
 java {
-    val javaVersion = if (isEapBuild) JavaVersion.VERSION_17 else JavaVersion.VERSION_11
     sourceCompatibility = javaVersion
     targetCompatibility = javaVersion
 }
@@ -91,7 +92,7 @@ kotlin {
             kotlinOptions {
                 // Do not treat warnings as errors when building against the latest version
                 allWarningsAsErrors = !isEapBuild
-                jvmTarget = if (isEapBuild || intellijBuild > "2022.3") "17" else "11"
+                jvmTarget = javaVersion.majorVersion
             }
         }
     }
