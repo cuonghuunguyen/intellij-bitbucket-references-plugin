@@ -35,11 +35,11 @@ class DefaultGutterCommitDataProvider(private val annotation: FileAnnotation) : 
         ShowAnnotateOperationsPopup
             .getAnnotationLineNumber(dataContext)
             .takeIf { it >= 0 }?.let {
-            annotation.getLineRevisionNumber(it)?.revisionHash?.let { revision ->
-                Pair(
-                    it,
-                    revision
-                )
+                annotation.getLineRevisionNumber(it)?.revisionHash?.let { revision ->
+                    Pair(
+                        it,
+                        revision
+                    )
+                }
             }
-        }
 }
