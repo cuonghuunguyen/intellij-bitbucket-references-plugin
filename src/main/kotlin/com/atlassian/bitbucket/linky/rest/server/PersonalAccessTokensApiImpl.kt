@@ -34,7 +34,7 @@ private fun BitbucketServer.personalAccessTokensUrl(username: String) =
 
 private data class CreatePersonalAccessTokenBean(
     val name: String,
-    val permissions: Iterable<String>
+    val permissions: List<String>
 )
 
 private data class PersonalAccessTokenBean(

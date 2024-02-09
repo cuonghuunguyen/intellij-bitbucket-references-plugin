@@ -10,7 +10,7 @@ import com.intellij.openapi.components.State
 import com.intellij.openapi.components.Storage
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.startup.StartupActivity
+import com.intellij.openapi.startup.ProjectActivity
 import com.intellij.openapi.util.SystemInfo
 import com.intellij.util.concurrency.AppExecutorUtil
 import org.jdom.Element
@@ -21,9 +21,8 @@ import java.util.concurrent.TimeUnit
 
 private val log = logger()
 
-class LinkyAnalyticsStartupActivity : StartupActivity.Background {
-
-    override fun runActivity(project: Project) {
+class LinkyAnalyticsStartupActivity : ProjectActivity {
+    override suspend fun execute(project: Project) {
         AppExecutorUtil.getAppScheduledExecutorService()
             .scheduleWithFixedDelay(
                 {

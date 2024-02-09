@@ -5,10 +5,11 @@ import com.atlassian.bitbucket.linky.actions.LinkyFileActionContext
 import com.atlassian.bitbucket.linky.actions.linkyActionContext
 import com.atlassian.bitbucket.linky.revisionHash
 import com.intellij.openapi.actionSystem.AnActionEvent
+import com.intellij.openapi.actionSystem.DataContext
+import com.intellij.openapi.vcs.actions.ShowAnnotateOperationsPopup
 import com.intellij.openapi.vcs.annotate.FileAnnotation
-import com.intellij.openapi.vcs.annotate.UpToDateLineNumberListener
 
-interface GutterCommitDataProvider : UpToDateLineNumberListener {
+interface GutterCommitDataProvider {
     fun getGutterCommitData(event: AnActionEvent): GutterCommitData?
 }
 
@@ -19,16 +20,10 @@ data class GutterCommitData(
 )
 
 class DefaultGutterCommitDataProvider(private val annotation: FileAnnotation) : GutterCommitDataProvider {
-    private var lineNumber: Int = -1
-
-    override fun consume(lineNumber: Int) {
-        this.lineNumber = lineNumber
-    }
-
     override fun getGutterCommitData(event: AnActionEvent): GutterCommitData? {
         val ctx = event.linkyActionContext()
         return if (ctx is LinkyFileActionContext) {
-            getLineNumberAndRevision()
+            getLineNumberAndRevision(event.dataContext)
                 ?.let { (line, revision) -> GutterCommitData(ctx, line, revision) }
                 ?: GutterCommitData(ctx)
         } else {
@@ -36,8 +31,15 @@ class DefaultGutterCommitDataProvider(private val annotation: FileAnnotation) : 
         }
     }
 
-    private fun getLineNumberAndRevision(): Pair<Int, Revision>? =
-        lineNumber.takeIf { it >= 0 }?.let {
-            annotation.getLineRevisionNumber(it)?.revisionHash?.let { revision -> Pair(it, revision) }
-        }
+    private fun getLineNumberAndRevision(dataContext: DataContext): Pair<Int, Revision>? =
+        ShowAnnotateOperationsPopup
+            .getAnnotationLineNumber(dataContext)
+            .takeIf { it >= 0 }?.let {
+                annotation.getLineRevisionNumber(it)?.revisionHash?.let { revision ->
+                    Pair(
+                        it,
+                        revision
+                    )
+                }
+            }
 }

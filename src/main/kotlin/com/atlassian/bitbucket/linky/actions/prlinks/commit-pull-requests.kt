@@ -16,9 +16,9 @@ import com.atlassian.bitbucket.linky.rest.cloud.PullRequestLinksIndexingExceptio
 import com.atlassian.bitbucket.linky.rest.cloud.PullRequestLinksNotEnabledException
 import com.atlassian.bitbucket.linky.rest.cloud.oauth.OAuthException
 import com.atlassian.bitbucket.linky.rest.onBitbucketError
+import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
-import com.intellij.openapi.actionSystem.UpdateInBackground
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.service
 import com.intellij.openapi.progress.ProgressIndicator
@@ -41,8 +41,8 @@ open class FindCommitRelatedPullRequestsAction :
         "Find related Pull Requests",
         "Find Pull Requests that reviewed the selected commit",
         PullRequestFind
-    ),
-    UpdateInBackground {
+    ) {
+    override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.BGT
 
     override fun update(event: AnActionEvent) {
         val repositoryRevision = getBitbucketRepositoryRevision(event)

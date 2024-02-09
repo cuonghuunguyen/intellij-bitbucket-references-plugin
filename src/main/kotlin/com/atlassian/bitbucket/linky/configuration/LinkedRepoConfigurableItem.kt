@@ -18,8 +18,8 @@ import com.intellij.ui.dsl.builder.COLUMNS_MEDIUM
 import com.intellij.ui.dsl.builder.MutableProperty
 import com.intellij.ui.dsl.builder.bindItem
 import com.intellij.ui.dsl.builder.columns
+import com.intellij.ui.dsl.builder.listCellRenderer
 import com.intellij.ui.dsl.builder.panel
-import com.intellij.ui.layout.listCellRenderer
 import com.intellij.ui.layout.selectedValueMatches
 import com.intellij.util.ui.JBEmptyBorder
 import com.intellij.util.ui.UIUtil
@@ -42,7 +42,7 @@ class LinkedRepoConfigurableItem(
 
                 val remoteUrlComboBox = comboBox(
                     CollectionComboBoxModel(remoteUrlOptions),
-                    listCellRenderer { value, _, _ -> text = value.getDisplayName() },
+                    listCellRenderer { value -> text = value.getDisplayName() },
                 )
                     .columns(COLUMNS_MEDIUM)
                     .comment(message("preferences.repositories.tree.node.linked.remote.url.comment"))
