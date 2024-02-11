@@ -81,7 +81,7 @@
                 implementation="com.atlassian.bitbucket.linky.discovery.DiscoveryStartupActivity"/>
         <backgroundPostStartupActivity
                 implementation="com.atlassian.bitbucket.linky.stats.LinkyAnalyticsStartupActivity"/>
-        <projectActivity
+        <backgroundPostStartupActivity
           implementation="com.atlassian.bitbucket.linky.utils.PipelineSchemaStartupActivity"/>
 
         <registryKey key="bitbucket.linky.pipelines.tool.window.enabled" defaultValue="false" restartRequired="false"

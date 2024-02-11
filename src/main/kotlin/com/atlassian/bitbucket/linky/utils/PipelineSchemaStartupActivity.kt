@@ -1,72 +1,84 @@
 package com.atlassian.bitbucket.linky.utils
 
 import com.atlassian.bitbucket.linky.logger
-import com.intellij.openapi.application.PathManager.getConfigDir
+import com.atlassian.bitbucket.linky.rest.cloud.BitbucketCloud
+import com.atlassian.bitbucket.linky.rest.configureFuelHttpClient
+import com.github.kittinunf.fuel.core.awaitResult
+import com.github.kittinunf.fuel.core.deserializers.EmptyDeserializer
+import com.intellij.openapi.application.PathManager
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.startup.ProjectActivity
-import com.intellij.openapi.util.io.FileUtil.createTempFile
-import com.intellij.util.concurrency.AppExecutorUtil
-import java.io.File
-import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.apache.http.client.utils.URIBuilder
 import java.nio.file.Files
+import java.nio.file.Path
 import java.nio.file.StandardCopyOption
-import java.time.Duration
-import java.util.concurrent.TimeUnit
+import kotlin.io.path.createDirectories
+import kotlin.io.path.exists
 
-private val log = logger()
-const val SCHEMA_URL = "https://api.bitbucket.org/schemas/pipelines-configuration"
-const val SCHEMA_FILE_NAME = "bitbucket-pipelines.schema.json"
-
+/**
+ * Downloads Pipelines JSON schema from Bitbucket and updates the locally stored
+ * schema file if the newly downloaded version differs from it.
+ *
+ * Local copy is stored in `schemas` directory under IntelliJ configuration directory.
+ */
 class PipelineSchemaStartupActivity : ProjectActivity {
+    private val log = logger()
+
+    private val schemaDirName = "schemas"
+    private val schemaFileName = "bitbucket-pipelines.schema.json"
 
     override suspend fun execute(project: Project) {
-        createLocalSchemaFile()
-        AppExecutorUtil.getAppScheduledExecutorService()
-            .scheduleWithFixedDelay(
-                { fetchAndUpdateSchema() },
-                0,
-                Duration.ofDays(1).toMinutes(),
-                TimeUnit.MINUTES
-            )
-    }
-
-    private fun createLocalSchemaFile() {
-        try {
-            val configDir = getConfigDir().resolve("schemas").toFile()
-            if (!configDir.exists()) {
-                configDir.mkdir()
-            }
-            val file = File(configDir, SCHEMA_FILE_NAME)
-            if (!file.exists()) {
-                file.createNewFile()
-            }
-        } catch (e: Exception) {
-            log.warn("Failed to create bitbucket-pipelines.schema.json locally: ${e.message}")
+        val localSchemaFile = getLocalSchemaFilePath()
+        val freshSchemaFile = fetchSchemaFromBitbucket() ?: return
+        if (localSchemaFile.differsFrom(freshSchemaFile)) {
+            updateLocalSchema(localSchemaFile, freshSchemaFile)
         }
     }
 
-    private fun fetchAndUpdateSchema() {
-        try {
-            val localSchemaVersion = getConfigDir().resolve("schemas").resolve(SCHEMA_FILE_NAME).toFile()
-            if (!localSchemaVersion.exists()) return
+    private fun Path.differsFrom(anotherSchemaFile: Path): Boolean =
+        this.exists().not() || Files.mismatch(this, anotherSchemaFile) >= 0
 
-            val downloadedSchemaFile = createTempFile(
-                File("src/main/resources/schemas"),
-                "bitbucket-pipelines-live",
-                ".json"
-            )
+    private suspend fun updateLocalSchema(localSchemaFile: Path, freshSchemaFile: Path) =
+        withContext(Dispatchers.IO) {
+            localSchemaFile.createContainingDirectory()
+            Files.copy(freshSchemaFile, localSchemaFile, StandardCopyOption.REPLACE_EXISTING)
+        }
 
-            with(URL(SCHEMA_URL).openConnection() as HttpURLConnection) {
-                downloadedSchemaFile.writeText(inputStream.bufferedReader().use { it.readText() })
-            }
-
-            if (Files.mismatch(downloadedSchemaFile.toPath(), localSchemaVersion.toPath()) != -1L) {
-                Files.copy(downloadedSchemaFile.toPath(), localSchemaVersion.toPath(), StandardCopyOption.REPLACE_EXISTING)
-            }
-        } catch (e: IOException) {
-            log.warn("Failed to update bitbucket-pipelines.schema.json locally: ${e.message}")
+    private fun Path.createContainingDirectory() {
+        if (parent.exists().not()) {
+            parent.createDirectories()
         }
     }
+
+    private suspend fun fetchSchemaFromBitbucket(): Path? =
+        withContext(Dispatchers.IO) {
+            val downloadedSchemaFile = Files.createTempFile("bitbucket-pipelines-fresh", ".json")
+
+            val client = configureFuelHttpClient(BitbucketCloud.apiBaseUrl)
+            val result = client.download(BitbucketCloud.pipelinesJsonSchemaUrl().toString())
+                .fileDestination { _, _ -> downloadedSchemaFile.toFile() }
+                // Wait for the file download attempt to complete
+                .awaitResult(EmptyDeserializer)
+
+            result.fold(
+                success = {
+                    log.debug("Downloaded fresh Pipelines JSON schema to $downloadedSchemaFile")
+                    downloadedSchemaFile
+                },
+                failure = {
+                    log.info("Failed to download Pipelines JSON schema", it)
+                    null
+                }
+            )
+        }
+
+    private fun getLocalSchemaFilePath() =
+        PathManager.getConfigDir().resolve(schemaDirName).resolve(schemaFileName)
+
+    private fun BitbucketCloud.pipelinesJsonSchemaUrl() =
+        URIBuilder(apiBaseUrl)
+            .setPathSegments("schemas", "pipelines-configuration")
+            .build()
 }
