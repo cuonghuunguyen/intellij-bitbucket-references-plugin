@@ -47,11 +47,13 @@ dependencies {
     val commonmarkVersion = "0.21.0"
     val fuelVersion = "2.3.1"
     val nanoHttpdVersion = "2.3.1"
+    val jsonPathVersion = "2.6.0"
 
     implementation("org.commonmark", "commonmark", commonmarkVersion)
     implementation("org.nanohttpd", "nanohttpd", nanoHttpdVersion)
     implementation("com.github.kittinunf.fuel", "fuel", fuelVersion)
     implementation("com.github.kittinunf.fuel", "fuel-gson", fuelVersion)
+    implementation("com.jayway.jsonpath", "json-path", jsonPathVersion)
 
     val assertkVersion = "0.28.0"
     val jsonassertVersion = "1.5.1"
