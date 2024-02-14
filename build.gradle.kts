@@ -14,7 +14,7 @@ plugins {
 
 buildscript {
     dependencies {
-        classpath("com.jayway.jsonpath", "json-path", "2.8.0")
+        classpath("com.jayway.jsonpath", "json-path", "2.9.0")
     }
 }
 
@@ -47,7 +47,7 @@ dependencies {
     val commonmarkVersion = "0.21.0"
     val fuelVersion = "2.3.1"
     val nanoHttpdVersion = "2.3.1"
-    val jsonPathVersion = "2.6.0"
+    val jsonPathVersion = "2.9.0"
 
     implementation("org.commonmark", "commonmark", commonmarkVersion)
     implementation("org.nanohttpd", "nanohttpd", nanoHttpdVersion)
