@@ -9,11 +9,13 @@
 - Link import pipeline statement to the imported Pipeline configuration file.
 
 ### Changed
-- Use the generated JSON schema for Pipelines configuration YAML file.
+- Use the public JSON schema for Pipelines configuration YAML file,
+  automatically update it.
 
 ### Removed
 
 ### Fixed
+- Compatibility issues with recent IntelliJ releases (settings screens, etc.).
 
 ## 2022.1.242 - 2023-08-01
 
