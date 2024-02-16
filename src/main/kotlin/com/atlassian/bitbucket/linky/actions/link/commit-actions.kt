@@ -1,6 +1,7 @@
 package com.atlassian.bitbucket.linky.actions.link
 
 import com.atlassian.bitbucket.linky.BitbucketRepository
+import com.atlassian.bitbucket.linky.LinkyScope
 import com.atlassian.bitbucket.linky.Revision
 import com.atlassian.bitbucket.linky.actions.Link
 import com.atlassian.bitbucket.linky.actions.LinkyCommitActionContext
@@ -26,6 +27,7 @@ import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vcs.annotate.AnnotationGutterActionProvider
 import com.intellij.openapi.vcs.annotate.FileAnnotation
+import kotlinx.coroutines.launch
 import java.net.URI
 import javax.swing.Icon
 
@@ -115,7 +117,9 @@ open class OpenCommitInBitbucketAction : CommitLinkAction(
         place: String,
         repository: BitbucketRepository
     ) {
-        openUriInBrowser(project, link, warn)
+        LinkyScope.scope(project).launch {
+            openUriInBrowser(project, link, warn)
+        }
         logActionUsage("OpenCommit", place, repository)
     }
 }

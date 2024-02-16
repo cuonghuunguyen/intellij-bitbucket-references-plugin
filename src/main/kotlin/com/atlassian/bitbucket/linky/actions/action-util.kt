@@ -1,6 +1,7 @@
 package com.atlassian.bitbucket.linky.actions
 
 import com.atlassian.bitbucket.linky.BitbucketRepository
+import com.atlassian.bitbucket.linky.LinkyBundle.message
 import com.atlassian.bitbucket.linky.clipboard.TransferableLink
 import com.atlassian.bitbucket.linky.stats.UsageLog
 import com.atlassian.bitbucket.linky.stats.cloudEventAttributes
@@ -15,18 +16,16 @@ import com.intellij.openapi.actionSystem.Presentation
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.service
 import com.intellij.openapi.ide.CopyPasteManager
-import com.intellij.openapi.progress.ProgressIndicator
-import com.intellij.openapi.progress.util.ProgressIndicatorUtils
-import com.intellij.openapi.progress.util.ReadTask
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.MessageType
 import com.intellij.openapi.ui.popup.Balloon
 import com.intellij.openapi.ui.popup.JBPopupFactory
 import com.intellij.openapi.wm.WindowManager
 import com.intellij.ui.awt.RelativePoint
-import com.intellij.util.TimeoutUtil
+import kotlinx.coroutines.delay
 import java.net.URI
-import java.time.Duration
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 data class Link(val uri: URI, val text: String)
 
@@ -49,12 +48,12 @@ fun logActionUsage(
     service<UsageLog>().event(name, place, attributes + bitbucket)
 }
 
-fun openUriInBrowser(project: Project, link: Link, warn: Boolean = false) {
+suspend fun openUriInBrowser(project: Project, link: Link, warn: Boolean = false) {
     val messageType = if (warn) MessageType.WARNING else MessageType.INFO
-    showStatusBarPopupMessage(project, messageType, "<b>${link.text}</b> is now being opened in browser")
-
-    val delay = if (warn) Duration.ofSeconds(2) else Duration.ZERO
-    delayAction(delay) { BrowserUtil.browse(link.uri) }
+    showStatusBarPopupMessage(project, messageType, message("action.open.link.in.browser.popup.text", link.text))
+    val delayDuration = if (warn) 2.seconds else Duration.ZERO
+    delay(delayDuration)
+    BrowserUtil.browse(link.uri)
 }
 
 fun showStatusBarPopupMessage(project: Project, messageType: MessageType, message: String) {
@@ -84,19 +83,6 @@ fun triggerAction(action: AnAction) {
             val actionEvent = AnActionEvent(null, ctx, ActionPlaces.UNKNOWN, Presentation(), actionManager, 0)
             action.actionPerformed(actionEvent)
         }
-}
-
-private fun delayAction(delay: Duration, action: () -> Unit) {
-    ProgressIndicatorUtils.scheduleWithWriteActionPriority(object : ReadTask() {
-        override fun performInReadAction(indicator: ProgressIndicator): Continuation? {
-            TimeoutUtil.sleep(delay.toMillis())
-            return Continuation(action)
-        }
-
-        override fun onCanceled(indicator: ProgressIndicator) {
-            ProgressIndicatorUtils.scheduleWithWriteActionPriority(this)
-        }
-    })
 }
 
 private fun triggerAction(actionId: String) {

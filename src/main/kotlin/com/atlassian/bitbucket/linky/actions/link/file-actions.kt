@@ -2,6 +2,7 @@ package com.atlassian.bitbucket.linky.actions.link
 
 import com.atlassian.bitbucket.linky.BitbucketRepository
 import com.atlassian.bitbucket.linky.LinkyFile
+import com.atlassian.bitbucket.linky.LinkyScope
 import com.atlassian.bitbucket.linky.actions.Link
 import com.atlassian.bitbucket.linky.actions.LinkyFileActionContext
 import com.atlassian.bitbucket.linky.actions.copyToClipboard
@@ -20,7 +21,8 @@ import com.intellij.openapi.editor.Document
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
-import org.apache.commons.lang.StringEscapeUtils
+import kotlinx.coroutines.launch
+import org.apache.commons.text.StringEscapeUtils
 import javax.swing.Icon
 import kotlin.math.max
 
@@ -93,7 +95,7 @@ abstract class AbstractFileSourceViewAction(text: String, description: String, i
                 text.length <= LINK_TEXT_MAX_LENGTH &&
                 !text.contains(Regex("[^ -~]+"))
             ) {
-                return StringEscapeUtils.escapeHtml(text)
+                return StringEscapeUtils.escapeHtml4(text)
             }
         }
         return linkyFile.name
@@ -143,7 +145,9 @@ class OpenFileInBitbucketAction : AbstractFileSourceViewAction(
     FileOpen
 ) {
     override fun actionPerformed(project: Project, link: Link, warn: Boolean, stats: FileActionStats) {
-        openUriInBrowser(project, link, warn)
+        LinkyScope.scope(project).launch {
+            openUriInBrowser(project, link, warn)
+        }
         logActionUsage("OpenFile", stats.place, stats.repository, stats.attributesMap())
     }
 }

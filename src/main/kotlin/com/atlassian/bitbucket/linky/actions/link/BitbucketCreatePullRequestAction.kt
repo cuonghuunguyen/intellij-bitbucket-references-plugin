@@ -1,6 +1,7 @@
 package com.atlassian.bitbucket.linky.actions.link
 
 import com.atlassian.bitbucket.linky.BitbucketLinky
+import com.atlassian.bitbucket.linky.LinkyScope
 import com.atlassian.bitbucket.linky.actions.Link
 import com.atlassian.bitbucket.linky.actions.LinkyFileActionContext
 import com.atlassian.bitbucket.linky.actions.LinkyRepositoryActionContext
@@ -12,6 +13,7 @@ import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
+import kotlinx.coroutines.launch
 
 class BitbucketCreatePullRequestAction :
     DumbAwareAction(
@@ -51,7 +53,9 @@ class BitbucketCreatePullRequestAction :
 
     private fun navigateToBitbucket(linky: BitbucketLinky?, project: Project, eventPlace: String) =
         linky?.getPullRequestUri()?.ifPresent {
-            openUriInBrowser(project, Link(it, "Create Pull Request form"))
+            LinkyScope.scope(project).launch {
+                openUriInBrowser(project, Link(it, "Create Pull Request form"))
+            }
             logActionUsage("CreatePullRequest", eventPlace, linky.getRepository())
         }
 }

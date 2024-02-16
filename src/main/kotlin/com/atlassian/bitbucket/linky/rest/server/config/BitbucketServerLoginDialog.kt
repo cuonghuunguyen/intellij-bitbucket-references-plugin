@@ -48,7 +48,7 @@ class BitbucketServerLoginDialog(
     private val project: Project,
     private val server: BitbucketServer,
     private val model: BitbucketServerLoginDialogModel,
-) : DialogWrapper(project, null, false, IdeModalityType.PROJECT) {
+) : DialogWrapper(project, null, false, IdeModalityType.IDE) {
     private val serverTextField = ExtendableTextField().apply {
         isEditable = false
         isFocusable = false

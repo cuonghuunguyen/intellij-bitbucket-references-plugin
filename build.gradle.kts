@@ -44,11 +44,13 @@ dependencies {
     implementation(kotlin("stdlib-jdk8"))
     implementation(kotlin("stdlib-common"))
 
+    val commonsTextVersion = "1.11.0"
     val commonmarkVersion = "0.21.0"
     val fuelVersion = "2.3.1"
     val nanoHttpdVersion = "2.3.1"
     val jsonPathVersion = "2.9.0"
 
+    implementation("org.apache.commons", "commons-text", commonsTextVersion)
     implementation("org.commonmark", "commonmark", commonmarkVersion)
     implementation("org.nanohttpd", "nanohttpd", nanoHttpdVersion)
     implementation("com.github.kittinunf.fuel", "fuel", fuelVersion)

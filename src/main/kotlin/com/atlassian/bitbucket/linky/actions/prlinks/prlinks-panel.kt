@@ -2,6 +2,7 @@ package com.atlassian.bitbucket.linky.actions.prlinks
 
 import com.atlassian.bitbucket.linky.BitbucketRepository
 import com.atlassian.bitbucket.linky.LINKY_ISSUES_URL
+import com.atlassian.bitbucket.linky.LinkyScope
 import com.atlassian.bitbucket.linky.Revision
 import com.atlassian.bitbucket.linky.actions.Link
 import com.atlassian.bitbucket.linky.actions.copyToClipboard
@@ -29,6 +30,7 @@ import com.intellij.ui.SimpleTextAttributes
 import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.content.ContentManager
 import com.intellij.ui.table.JBTable
+import kotlinx.coroutines.launch
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.html.HtmlRenderer
 import java.awt.BorderLayout
@@ -293,7 +295,9 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
         }
 
         override fun actionPerformed(event: AnActionEvent, project: Project, link: Link) {
-            openUriInBrowser(project, link)
+            LinkyScope.scope(project).launch {
+                openUriInBrowser(project, link)
+            }
             service<UsageLog>().event("OpenPullRequest", event.place, cloudEventAttributes)
         }
     }

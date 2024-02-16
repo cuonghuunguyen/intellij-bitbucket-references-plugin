@@ -1,6 +1,7 @@
 package com.atlassian.bitbucket.linky.actions.snippet
 
 import com.atlassian.bitbucket.linky.LinkyBundle.message
+import com.atlassian.bitbucket.linky.LinkyScope
 import com.atlassian.bitbucket.linky.actions.Link
 import com.atlassian.bitbucket.linky.actions.notificationGroup
 import com.atlassian.bitbucket.linky.actions.openUriInBrowser
@@ -31,6 +32,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.TextRange
 import com.intellij.openapi.vcs.changes.ChangeListManager
 import com.intellij.openapi.vfs.VirtualFile
+import kotlinx.coroutines.launch
 import java.io.IOException
 
 private val log = logger()
@@ -62,7 +64,11 @@ class CreateSnippetAction : DumbAwareAction("Create Snippet...", "Create Bitbuck
                                     files = snippetFiles(context),
                                     title = dialog.getSnippetTitle(),
                                 )
-                                .thenAccept { snippet -> openUriInBrowser(project, Link(snippet.link, "Snippet")) }
+                                .thenAccept { snippet ->
+                                    LinkyScope.scope(project).launch {
+                                        openUriInBrowser(project, Link(snippet.link, "Snippet"))
+                                    }
+                                }
                                 .thenAccept {
                                     service<UsageLog>().event(
                                         "CreateSnippet",
