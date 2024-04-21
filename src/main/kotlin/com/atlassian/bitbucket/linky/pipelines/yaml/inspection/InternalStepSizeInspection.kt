@@ -19,7 +19,7 @@ import org.jetbrains.yaml.psi.YAMLValue
 import org.jetbrains.yaml.psi.YamlPsiElementVisitor
 
 class InternalStepSizeInspection : LocalInspectionTool() {
-    private val largeStepSizes = setOf("4x", "8x", "16x")
+    private val largeStepSizes = setOf("16x")
 
     private val stepSizePattern: ElementPattern<YAMLKeyValue> =
         psiElement(YAMLKeyValue::class.java)
