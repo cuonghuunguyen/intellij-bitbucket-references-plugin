@@ -10,6 +10,8 @@
 
 ### Fixed
 
+- Set action update thread for _Create snippet_ action
+
 ## 2023.1.281 - 2024-02-19
 
 ### Added
