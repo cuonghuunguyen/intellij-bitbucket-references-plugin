@@ -18,8 +18,13 @@ import org.jetbrains.yaml.psi.YAMLKeyValue
 import org.jetbrains.yaml.psi.YAMLValue
 import org.jetbrains.yaml.psi.YamlPsiElementVisitor
 
+private const val LARGEST_GA_SIZE_MULTIPLIER = 8
+private const val LARGEST_INTERNAL_SIZE_MULTIPLIER = 32
+
 class InternalStepSizeInspection : LocalInspectionTool() {
-    private val largeStepSizes = setOf("4x", "8x", "16x")
+    private val sizePattern = "(?<multiplier>\\d+)x".toPattern()
+    private val internalSizeMultiplierRange =
+        LARGEST_GA_SIZE_MULTIPLIER + 1..LARGEST_INTERNAL_SIZE_MULTIPLIER
 
     private val stepSizePattern: ElementPattern<YAMLKeyValue> =
         psiElement(YAMLKeyValue::class.java)
@@ -35,11 +40,12 @@ class InternalStepSizeInspection : LocalInspectionTool() {
             if (service<PipelinesPreferences>().useInternalJsonSchema()) return
 
             if (stepSizePattern.accepts(keyValue)) {
-                if (largeStepSizes.contains(keyValue.valueText)) {
+                val sizeMultiplier = getSizeMultiplier(keyValue.valueText)
+                if (sizeMultiplier in internalSizeMultiplierRange) {
                     keyValue.value?.let { valueElement ->
                         holder.registerProblem(
                             valueElement,
-                            message("inspections.internal.step.size.problem.text"),
+                            message("inspections.internal.step.size.problem.text", valueElement.text),
                             LIKE_UNKNOWN_SYMBOL,
                             UseInternalPipelinesJsonSchemaQuickFix(keyValue.valueText)
                         )
@@ -48,6 +54,17 @@ class InternalStepSizeInspection : LocalInspectionTool() {
             }
         }
     }
+
+    private fun getSizeMultiplier(sizeValue: String) =
+        sizePattern.matcher(sizeValue)
+            .takeIf { it.matches() }
+            ?.group("multiplier")
+            ?.toIntOrNull()
+            ?.takeIf { isPositivePowerOfTwo(it) }
+            ?: -1
+
+    private fun isPositivePowerOfTwo(value: Int) =
+        (value > 0) && ((value and (value - 1)) == 0)
 }
 
 private class UseInternalPipelinesJsonSchemaQuickFix(private val stepSize: String) : LocalQuickFix {
