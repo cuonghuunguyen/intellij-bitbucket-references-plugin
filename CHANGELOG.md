@@ -6,14 +6,20 @@
 
 ### Changed
 
+### Removed
+
+### Fixed
+
+## 2023.1.292 - 2024-06-18
+
+### Changed
+
 - Bundle the latest official Pipelines JSON schema, which serves a fallback for the case
   when that schema couldn't be fetched from Bitbucket.
 
 ### Removed
 
 - Internal version of the Pipelines JSON schema. Instead, internal-only values are highlighted by means of inspection.
-
-### Fixed
 
 ## 2023.1.282 - 2024-04-21
 
