@@ -30,7 +30,7 @@ definitions:
           name: Build against latest IntelliJ version
           size: 2x
           script:
-            - ./gradlew --console plain -PintellijBuild=LATEST-EAP-SNAPSHOT build
+            - ./gradlew --console plain -PintellijBuild=2024.1 build
           artifacts:
             paths:
               - build/reports/**

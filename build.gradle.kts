@@ -6,10 +6,10 @@ import java.nio.file.Files
 
 plugins {
     id("org.jetbrains.changelog") version "2.2.0"
-    id("org.jetbrains.intellij") version "1.17.1"
-    id("org.jlleitschuh.gradle.ktlint") version "12.1.0"
-    id("de.undercouch.download") version "5.5.0"
-    kotlin("jvm") version "1.9.22"
+    id("org.jetbrains.intellij") version "1.17.3"
+    id("org.jlleitschuh.gradle.ktlint") version "12.1.1"
+    id("de.undercouch.download") version "5.6.0"
+    kotlin("jvm") version "2.0.0"
 }
 
 buildscript {
