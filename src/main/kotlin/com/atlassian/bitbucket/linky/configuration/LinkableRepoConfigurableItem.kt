@@ -48,6 +48,8 @@ class LinkableRepoConfigurableItem(
             row(message("preferences.repositories.tree.node.linkable.remote.url.label")) {
                 val remoteUrlOptions = repository.getRemoteUrls()
                     .filter { url -> url.matchesCloudPattern() || url.matchesServerPattern() }
+
+                @Suppress("DEPRECATION")
                 remoteUrlComboBox = comboBox(
                     CollectionComboBoxModel(remoteUrlOptions),
                     listCellRenderer { value -> text = value.serialize() },

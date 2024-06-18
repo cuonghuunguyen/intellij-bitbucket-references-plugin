@@ -40,6 +40,7 @@ class LinkedRepoConfigurableItem(
                         .sortedBy { it.serialize() }
                         .map { Fixed(it) }
 
+                @Suppress("DEPRECATION")
                 val remoteUrlComboBox = comboBox(
                     CollectionComboBoxModel(remoteUrlOptions),
                     listCellRenderer { value -> text = value.getDisplayName() },
