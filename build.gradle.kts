@@ -1,8 +1,6 @@
-import com.jayway.jsonpath.JsonPath
 import de.undercouch.gradle.tasks.download.Download
 import org.jetbrains.changelog.Changelog
 import org.jetbrains.changelog.markdownToHTML
-import java.nio.file.Files
 
 plugins {
     id("org.jetbrains.changelog") version "2.2.0"
@@ -10,12 +8,6 @@ plugins {
     id("org.jlleitschuh.gradle.ktlint") version "12.1.1"
     id("de.undercouch.download") version "5.6.0"
     kotlin("jvm") version "2.0.0"
-}
-
-buildscript {
-    dependencies {
-        classpath("com.jayway.jsonpath", "json-path", "2.9.0")
-    }
 }
 
 val intellijBuild: String by project
@@ -48,14 +40,12 @@ dependencies {
     val commonmarkVersion = "0.21.0"
     val fuelVersion = "2.3.1"
     val nanoHttpdVersion = "2.3.1"
-    val jsonPathVersion = "2.9.0"
 
     implementation("org.apache.commons", "commons-text", commonsTextVersion)
     implementation("org.commonmark", "commonmark", commonmarkVersion)
     implementation("org.nanohttpd", "nanohttpd", nanoHttpdVersion)
     implementation("com.github.kittinunf.fuel", "fuel", fuelVersion)
     implementation("com.github.kittinunf.fuel", "fuel-gson", fuelVersion)
-    implementation("com.jayway.jsonpath", "json-path", jsonPathVersion)
 
     val assertkVersion = "0.28.0"
     val jsonassertVersion = "1.5.1"
@@ -171,23 +161,6 @@ tasks {
         useJUnitPlatform()
         testLogging {
             events("passed", "skipped", "failed")
-        }
-    }
-
-    processResources {
-        doLast {
-            val schemasDir = sourceSets.main.get().output.resourcesDir
-                ?.resolve("schemas")
-                ?: throw IllegalStateException("No resources output directory")
-            val schemaFilename = "bitbucket-pipelines.schema.json"
-            val internalSchemaFilename = "bitbucket-pipelines-internal.schema.json"
-
-            val schema = JsonPath.parse(File(schemasDir, schemaFilename))
-            schema.set("$.components.schemas.size", listOf("1x", "2x", "4x", "8x", "16x"))
-            Files.writeString(
-                schemasDir.toPath().resolve(internalSchemaFilename),
-                schema.jsonString(),
-            )
         }
     }
 
