@@ -6,7 +6,12 @@
 
 ### Changed
 
+- Bundle the latest official Pipelines JSON schema, which serves a fallback for the case
+  when that schema couldn't be fetched from Bitbucket.
+
 ### Removed
+
+- Internal version of the Pipelines JSON schema. Instead, internal-only values are highlighted by means of inspection.
 
 ### Fixed
 
