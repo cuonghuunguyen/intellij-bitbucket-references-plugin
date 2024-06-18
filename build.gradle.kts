@@ -169,7 +169,7 @@ tasks {
             .map { it.resolve("schemas/bitbucket-pipelines.schema.json") }
             .first { it.exists() }
 
-        src("https://bitbucket.org/atlassianlabs/atlascode/raw/master/resources/schemas/pipelines-schema.json")
+        src("https://api.bitbucket.org/schemas/pipelines-configuration")
         dest(schemaFile)
         overwrite(true)
     }
