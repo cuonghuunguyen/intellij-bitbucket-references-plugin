@@ -150,6 +150,7 @@ java {
 kotlin {
     compilerOptions {
         jvmToolchain(JavaVersion.VERSION_17.majorVersion.toInt())
+        allWarningsAsErrors = true
     }
 }
 

@@ -17,26 +17,27 @@ object RepositoryAnalyzer {
 }
 
 object RemoteUrlAnalyzer {
-    private val cloudRegistry = service<BitbucketCloudRegistry>()
-    private val serverRegistry = service<BitbucketServerRegistry>()
-
     fun analyzeRemoteUrl(remoteUrl: RemoteUrl) {
         knownCloud(remoteUrl)?.let { return }
         knownServer(remoteUrl)?.let { return }
 
         if (remoteUrl.matchesCloudPattern()) {
-            BitbucketCloudProbe.probeBitbucketCloud(remoteUrl.hostname)
+            BitbucketCloudProbe
+                .probeBitbucketCloud(remoteUrl.hostname)
                 ?.let { cloud ->
-                    cloudRegistry.add(remoteUrl.scheme, remoteUrl.hostname, remoteUrl.port, cloud)
+                    service<BitbucketCloudRegistry>()
+                        .add(remoteUrl.scheme, remoteUrl.hostname, remoteUrl.port, cloud)
                     return
                 }
         }
         if (remoteUrl.matchesServerPattern()) {
             val (appPath, _, _) = remoteUrl.serverPathProjectAndSlug()
-            BitbucketServerProbe.probeBitbucketServer(remoteUrl.scheme, remoteUrl.hostname, remoteUrl.port, appPath)
+            BitbucketServerProbe
+                .probeBitbucketServer(remoteUrl.scheme, remoteUrl.hostname, remoteUrl.port, appPath)
                 .thenApply {
                     it?.let { server ->
-                        serverRegistry.add(remoteUrl.scheme, remoteUrl.hostname, remoteUrl.port, appPath, server)
+                        service<BitbucketServerRegistry>()
+                            .add(remoteUrl.scheme, remoteUrl.hostname, remoteUrl.port, appPath, server)
                     }
                 }
         }
@@ -44,7 +45,8 @@ object RemoteUrlAnalyzer {
 
     private fun knownCloud(remoteUrl: RemoteUrl): BitbucketCloud? =
         if (remoteUrl.matchesCloudPattern()) {
-            cloudRegistry.lookup(remoteUrl.scheme, remoteUrl.hostname, remoteUrl.port)
+            service<BitbucketCloudRegistry>()
+                .lookup(remoteUrl.scheme, remoteUrl.hostname, remoteUrl.port)
         } else {
             null
         }
@@ -52,7 +54,8 @@ object RemoteUrlAnalyzer {
     private fun knownServer(remoteUrl: RemoteUrl): BitbucketServer? =
         if (remoteUrl.matchesServerPattern()) {
             val (appPath, _, _) = remoteUrl.serverPathProjectAndSlug()
-            serverRegistry.lookup(remoteUrl.scheme, remoteUrl.hostname, remoteUrl.port, appPath)
+            service<BitbucketServerRegistry>()
+                .lookup(remoteUrl.scheme, remoteUrl.hostname, remoteUrl.port, appPath)
         } else {
             null
         }
