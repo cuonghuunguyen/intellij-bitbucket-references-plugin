@@ -1,13 +1,14 @@
 import de.undercouch.gradle.tasks.download.Download
 import org.jetbrains.changelog.Changelog
 import org.jetbrains.changelog.markdownToHTML
+import org.jetbrains.intellij.platform.gradle.TestFrameworkType
 
 plugins {
-    id("org.jetbrains.changelog") version "2.2.0"
-    id("org.jetbrains.intellij") version "1.17.3"
+    id("org.jetbrains.changelog") version "2.2.1"
+    id("org.jetbrains.intellij.platform") version "2.0.1"
     id("org.jlleitschuh.gradle.ktlint") version "12.1.1"
     id("de.undercouch.download") version "5.6.0"
-    kotlin("jvm") version "2.0.0"
+    kotlin("jvm") version "2.0.10"
 }
 
 val intellijBuild: String by project
@@ -22,6 +23,9 @@ version = "$intellijBuild.$buildNumber"
 
 repositories {
     mavenCentral()
+    intellijPlatform {
+        defaultRepositories()
+    }
 }
 
 configurations.all {
@@ -32,6 +36,17 @@ configurations.all {
 }
 
 dependencies {
+    intellijPlatform {
+        intellijIdeaCommunity(intellijBuild)
+        bundledPlugin("org.jetbrains.plugins.yaml")
+        bundledPlugin("com.jetbrains.sh")
+        bundledPlugin("Git4Idea")
+        pluginVerifier()
+        instrumentationTools()
+
+        testFramework(TestFrameworkType.JUnit5)
+    }
+
     implementation(kotlin("stdlib"))
     implementation(kotlin("stdlib-jdk8"))
     implementation(kotlin("stdlib-common"))
@@ -64,9 +79,59 @@ dependencies {
     testRuntimeOnly("org.slf4j", "slf4j-simple", slf4jVersion)
 }
 
-intellij {
-    version.set(intellijBuild)
-    plugins.set(listOf("yaml", "sh", "Git4Idea"))
+intellijPlatform {
+    pluginConfiguration {
+        ideaVersion {
+            untilBuild = ""
+        }
+
+        val buildSuffix = when (releaseChannel) {
+            "stable" -> ""
+            "eap" -> ".eap"
+            else -> ".${releaseChannel.substring(0, 1)}"
+        }
+        version = "${project.version}$buildSuffix"
+
+        description = provider {
+            projectDir.resolve("README.md")
+                .readText().lines().run {
+                    val start = "<!-- Plugin description -->"
+                    val end = "<!-- Plugin description end -->"
+
+                    if (!containsAll(listOf(start, end))) {
+                        throw GradleException("Plugin description section not found in README.md:\n$start ... $end")
+                    }
+                    subList(indexOf(start) + 1, indexOf(end))
+                }
+                .joinToString("\n")
+                .let { markdownToHTML(it) }
+        }
+
+        changeNotes.set(
+            provider {
+                changelog.renderItem(
+                    changelog.getOrNull("${project.version}") ?: changelog.getUnreleased(),
+                    Changelog.OutputType.HTML,
+                )
+            }
+        )
+    }
+
+    // Workaround for a bug (buildSearchableOptions stucks with no logs)
+    buildSearchableOptions = isEapBuild.not()
+
+    pluginVerification {
+        ides {
+            recommended()
+        }
+    }
+
+    publishing {
+        token.set(System.getenv("JB_API_TOKEN"))
+        if (stableRelease.not()) {
+            channels.set(listOf(releaseChannel))
+        }
+    }
 }
 
 changelog {
@@ -81,19 +146,13 @@ java {
 }
 
 kotlin {
-    target {
-        compilations.all {
-            kotlinOptions {
-                // Do not treat warnings as errors when building against the latest version
-                allWarningsAsErrors = !isEapBuild
-                jvmTarget = javaVersion.majorVersion
-            }
-        }
+    compilerOptions {
+        jvmToolchain(JavaVersion.VERSION_17.majorVersion.toInt())
     }
 }
 
 ktlint {
-    version.set("0.50.0")
+    version = "1.3.1"
 }
 
 idea {
@@ -103,67 +162,6 @@ idea {
 }
 
 tasks {
-    // Workaround for a bug (buildSearchableOptions stucks with no logs)
-    if (isEapBuild) {
-        buildSearchableOptions {
-            enabled = false
-        }
-    }
-
-    val description = provider {
-        projectDir.resolve("README.md")
-            .readText().lines().run {
-                val start = "<!-- Plugin description -->"
-                val end = "<!-- Plugin description end -->"
-
-                if (!containsAll(listOf(start, end))) {
-                    throw GradleException("Plugin description section not found in README.md:\n$start ... $end")
-                }
-                subList(indexOf(start) + 1, indexOf(end))
-            }
-            .joinToString("\n")
-            .let { markdownToHTML(it) }
-    }
-
-    patchPluginXml {
-        val buildSuffix = when (releaseChannel) {
-            "stable" -> ""
-            "eap" -> ".eap"
-            else -> ".${releaseChannel.substring(0, 1)}"
-        }
-        val pluginVersion = "${project.version}$buildSuffix"
-
-        version.set(pluginVersion)
-        untilBuild.set("")
-        pluginDescription.set(description)
-        changeNotes.set(
-            provider {
-                changelog.renderItem(
-                    changelog.getOrNull("${project.version}") ?: changelog.getUnreleased(),
-                    Changelog.OutputType.HTML,
-                )
-            }
-        )
-    }
-
-    runPluginVerifier {
-        ideVersions.set(listOf(intellijBuild, "LATEST-EAP-SNAPSHOT"))
-    }
-
-    publishPlugin {
-        token.set(System.getenv("JB_API_TOKEN"))
-        if (stableRelease.not()) {
-            channels.set(listOf(releaseChannel))
-        }
-    }
-
-    test {
-        useJUnitPlatform()
-        testLogging {
-            events("passed", "skipped", "failed")
-        }
-    }
-
     register<Download>("downloadPipelinesJsonSchema") {
         val schemaFile = sourceSets.main.get().resources.sourceDirectories
             .map { it.resolve("schemas/bitbucket-pipelines.schema.json") }
