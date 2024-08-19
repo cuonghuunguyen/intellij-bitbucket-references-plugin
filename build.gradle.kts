@@ -12,7 +12,6 @@ plugins {
 }
 
 val intellijBuild: String by project
-val isEapBuild = intellijBuild == "LATEST-EAP-SNAPSHOT"
 
 val releaseChannel = System.getenv("BITBUCKET_DEPLOYMENT_ENVIRONMENT")?.substringBefore('-') ?: "local"
 val stableRelease = "stable".equals(releaseChannel, ignoreCase = true)
@@ -44,7 +43,7 @@ dependencies {
         pluginVerifier()
         instrumentationTools()
 
-        testFramework(TestFrameworkType.JUnit5)
+        testFramework(TestFrameworkType.Platform)
     }
 
     implementation(kotlin("stdlib"))
@@ -85,27 +84,31 @@ intellijPlatform {
             untilBuild = ""
         }
 
-        val buildSuffix = when (releaseChannel) {
-            "stable" -> ""
-            "eap" -> ".eap"
-            else -> ".${releaseChannel.substring(0, 1)}"
-        }
+        val buildSuffix =
+            when (releaseChannel) {
+                "stable" -> ""
+                "eap" -> ".eap"
+                else -> ".${releaseChannel.substring(0, 1)}"
+            }
         version = "${project.version}$buildSuffix"
 
-        description = provider {
-            projectDir.resolve("README.md")
-                .readText().lines().run {
-                    val start = "<!-- Plugin description -->"
-                    val end = "<!-- Plugin description end -->"
+        description =
+            provider {
+                projectDir
+                    .resolve("README.md")
+                    .readText()
+                    .lines()
+                    .run {
+                        val start = "<!-- Plugin description -->"
+                        val end = "<!-- Plugin description end -->"
 
-                    if (!containsAll(listOf(start, end))) {
-                        throw GradleException("Plugin description section not found in README.md:\n$start ... $end")
-                    }
-                    subList(indexOf(start) + 1, indexOf(end))
-                }
-                .joinToString("\n")
-                .let { markdownToHTML(it) }
-        }
+                        if (!containsAll(listOf(start, end))) {
+                            throw GradleException("Plugin description section not found in README.md:\n$start ... $end")
+                        }
+                        subList(indexOf(start) + 1, indexOf(end))
+                    }.joinToString("\n")
+                    .let { markdownToHTML(it) }
+            }
 
         changeNotes.set(
             provider {
@@ -117,8 +120,7 @@ intellijPlatform {
         )
     }
 
-    // Workaround for a bug (buildSearchableOptions stucks with no logs)
-    buildSearchableOptions = isEapBuild.not()
+    buildSearchableOptions = true
 
     pluginVerification {
         ides {
@@ -152,7 +154,7 @@ kotlin {
 }
 
 ktlint {
-    version = "1.3.1"
+    version = "0.50.0"
 }
 
 idea {
@@ -163,9 +165,12 @@ idea {
 
 tasks {
     register<Download>("downloadPipelinesJsonSchema") {
-        val schemaFile = sourceSets.main.get().resources.sourceDirectories
-            .map { it.resolve("schemas/bitbucket-pipelines.schema.json") }
-            .first { it.exists() }
+        val schemaFile =
+            sourceSets.main
+                .get()
+                .resources.sourceDirectories
+                .map { it.resolve("schemas/bitbucket-pipelines.schema.json") }
+                .first { it.exists() }
 
         src("https://api.bitbucket.org/schemas/pipelines-configuration")
         dest(schemaFile)
