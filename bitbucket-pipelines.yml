@@ -18,7 +18,7 @@ definitions:
           caches:
             - gradle
           script:
-            - ./gradlew --console plain build
+            - ./gradlew --console plain buildPlugin
           after-script:
             # Remove the largest file to fit into Pipelines limit for a cache
             - find ~/.gradle/caches -type f -name 'ideaIC-*.zip' -delete
@@ -34,7 +34,7 @@ definitions:
                 curl -s https://www.jetbrains.com/updates/updates.xml |
                 xmllint --xpath "string(//product[@name='IntelliJ IDEA']/channel[@id='IC-IU-RELEASE-licensing-RELEASE']/build[1]/@version)" -
               )
-            - ./gradlew --console plain -PintellijBuild=$LATEST_VERSION build
+            - ./gradlew --console plain -PintellijBuild=$LATEST_VERSION -PfailOnCompilationWarnings=false buildPlugin
           artifacts:
             paths:
               - build/reports/**

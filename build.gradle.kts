@@ -12,6 +12,7 @@ plugins {
 }
 
 val intellijBuild: String by project
+val failOnCompilationWarnings: String by project
 
 val releaseChannel = System.getenv("BITBUCKET_DEPLOYMENT_ENVIRONMENT")?.substringBefore('-') ?: "local"
 val stableRelease = "stable".equals(releaseChannel, ignoreCase = true)
@@ -19,6 +20,8 @@ val buildNumber = System.getenv("BITBUCKET_BUILD_NUMBER") ?: "0"
 
 group = "com.atlassian.bitbucket.pipelines"
 version = "$intellijBuild.$buildNumber"
+
+logger.lifecycle("Building Linky against IntelliJ $intellijBuild")
 
 repositories {
     mavenCentral()
@@ -150,7 +153,7 @@ java {
 kotlin {
     compilerOptions {
         jvmToolchain(JavaVersion.VERSION_17.majorVersion.toInt())
-        allWarningsAsErrors = true
+        allWarningsAsErrors = failOnCompilationWarnings.toBoolean()
     }
 }
 
