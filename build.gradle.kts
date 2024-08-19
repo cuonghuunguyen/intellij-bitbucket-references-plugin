@@ -84,7 +84,7 @@ dependencies {
 intellijPlatform {
     pluginConfiguration {
         ideaVersion {
-            untilBuild = ""
+            untilBuild = provider { null }
         }
 
         val buildSuffix =
