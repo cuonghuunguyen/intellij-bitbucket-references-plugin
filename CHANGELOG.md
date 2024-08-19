@@ -10,6 +10,10 @@
 
 ### Fixed
 
+## 2023.1.301 - 2024-08-19
+
+### Fixed
+
 - Fix error reported on startup in IntelliJ 2024.2: use services on-demand.
 
 ## 2023.1.292 - 2024-06-18
