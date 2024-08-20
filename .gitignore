@@ -2,6 +2,7 @@
 .gradle
 .idea
 .intellijPlatform/
+.kotlin
 *.ipr
 *.iws
 build/
