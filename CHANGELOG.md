@@ -19,6 +19,7 @@
 ### Fixed
 
 - Fix error reported on startup in IntelliJ 2024.2: use services on-demand.
+- Fix missing progress indicator error reported on project open or external update.
 
 ## 2023.1.292 - 2024-06-18
 
