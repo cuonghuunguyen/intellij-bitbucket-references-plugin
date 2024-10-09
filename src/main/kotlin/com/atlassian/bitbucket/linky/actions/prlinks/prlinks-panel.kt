@@ -17,6 +17,7 @@ import com.atlassian.bitbucket.linky.stats.UsageLog
 import com.atlassian.bitbucket.linky.stats.cloudEventAttributes
 import com.intellij.ide.BrowserUtil
 import com.intellij.openapi.actionSystem.ActionManager
+import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.CommonDataKeys
 import com.intellij.openapi.actionSystem.DefaultActionGroup
@@ -64,32 +65,33 @@ private const val TITLE_COLUMN = "Title"
 private val dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 private val centeredCellRenderer = DefaultTableCellRenderer().apply { horizontalAlignment = JLabel.CENTER }
 
-class CommitPullRequestsPanel(contentManager: ContentManager?) :
-    PanelWithActionsAndCloseButton(contentManager, null) {
-
+class CommitPullRequestsPanel(
+    contentManager: ContentManager?
+) : PanelWithActionsAndCloseButton(contentManager, null) {
     private val prDetailsPane = JEditorPane("text/html", "")
     private val prDetailsPanel = JPanel(BorderLayout()).apply { add(JBScrollPane(prDetailsPane)) }
 
     private val prTableModel = PullRequestTableModel()
-    private val prTable = JBTable(prTableModel).apply {
-        showVerticalLines = false
-        showHorizontalLines = false
-        setSelectionMode(ListSelectionModel.SINGLE_SELECTION)
-        selectionModel.addListSelectionListener {
-            if (selectedRow > -1) {
-                val pr = prTableModel.pullRequests[selectedRow]
-                prDetailsPane.text = "<html><head>${prDetailsStyle()}</head><body>${pr.html()}</body></html>"
-                prDetailsPane.caretPosition = 0
-            } else {
-                prDetailsPane.text = ""
+    private val prTable =
+        JBTable(prTableModel).apply {
+            showVerticalLines = false
+            showHorizontalLines = false
+            setSelectionMode(ListSelectionModel.SINGLE_SELECTION)
+            selectionModel.addListSelectionListener {
+                if (selectedRow > -1) {
+                    val pr = prTableModel.pullRequests[selectedRow]
+                    prDetailsPane.text = "<html><head>${prDetailsStyle()}</head><body>${pr.html()}</body></html>"
+                    prDetailsPane.caretPosition = 0
+                } else {
+                    prDetailsPane.text = ""
+                }
             }
+            autoResizeMode = JTable.AUTO_RESIZE_LAST_COLUMN
+            getColumn(ID_COLUMN).fixedWidthCentered(50)
+            getColumn(CREATED_COLUMN).fixedWidthCentered(90)
+            getColumn(STATE_COLUMN).fixedWidthCentered(90)
+            getColumn(AUTHOR_COLUMN).fixedWidthCentered(180)
         }
-        autoResizeMode = JTable.AUTO_RESIZE_LAST_COLUMN
-        getColumn(ID_COLUMN).fixedWidthCentered(50)
-        getColumn(CREATED_COLUMN).fixedWidthCentered(90)
-        getColumn(STATE_COLUMN).fixedWidthCentered(90)
-        getColumn(AUTHOR_COLUMN).fixedWidthCentered(180)
-    }
     private val pullRequestProvider = {
         prTable.selectedRow
             .takeIf { it > -1 }
@@ -116,15 +118,17 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
         // Removing help action added by superclass
         actionGroup?.apply { remove(ActionManager.getInstance().getAction(IdeActions.ACTION_CONTEXT_HELP)) }
 
-        prTable.addMouseListener(object : MouseAdapter() {
-            override fun mouseClicked(e: MouseEvent) {
-                if (prTable.rowAtPoint(e.point) < 0) {
-                    prTable.clearSelection()
-                } else if (SwingUtilities.isLeftMouseButton(e) && e.clickCount == 2) {
-                    triggerAction(openSelectedPullRequestAction)
+        prTable.addMouseListener(
+            object : MouseAdapter() {
+                override fun mouseClicked(e: MouseEvent) {
+                    if (prTable.rowAtPoint(e.point) < 0) {
+                        prTable.clearSelection()
+                    } else if (SwingUtilities.isLeftMouseButton(e) && e.clickCount == 2) {
+                        triggerAction(openSelectedPullRequestAction)
+                    }
                 }
             }
-        })
+        )
     }
 
     override fun addActionsTo(group: DefaultActionGroup?) {
@@ -135,6 +139,7 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
     }
 
     override fun createCenterPanel() = mainPanel
+
     override fun dispose() = Unit
 
     fun showLoading() {
@@ -154,29 +159,35 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
     }
 
     fun showPullRequestsAreBeingIndexed() {
-        prTable.emptyText.clear()
+        prTable.emptyText
+            .clear()
             .appendText("Pull Requests are being indexed now, please try again after a while")
         prTable.setPaintBusy(false)
     }
 
-    fun showPullRequestsNeedToBeIndexed(repository: BitbucketRepository.Cloud, commit: Revision) {
-        prTable.emptyText.clear()
+    fun showPullRequestsNeedToBeIndexed(
+        repository: BitbucketRepository.Cloud,
+        commit: Revision
+    ) {
+        prTable.emptyText
+            .clear()
             .appendText("Enable lookup by clicking on \"Pull Requests\" link on ")
             .appendText("Bitbucket commit view", SimpleTextAttributes.LINK_ATTRIBUTES) {
                 BrowserUtil.browse(repository.commit(commit))
-            }
-            .appendText(". You need to do this only once for ${repository.workspaceId} workspace.")
+            }.appendText(". You need to do this only once for ${repository.workspaceId} workspace.")
         prTable.setPaintBusy(false)
     }
 
     fun showAuthenticationRequiredError() {
-        prTable.emptyText.clear()
+        prTable.emptyText
+            .clear()
             .appendText("Authentication required to find related Pull Requests")
         prTable.setPaintBusy(false)
     }
 
     fun showGenericError() {
-        prTable.emptyText.clear()
+        prTable.emptyText
+            .clear()
             .appendText("Failed to lookup related Pull Requests, please ")
             .appendText("check the log", SimpleTextAttributes.LINK_ATTRIBUTES) { showLogInFileManager() }
             .appendText(" and ")
@@ -185,7 +196,8 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
     }
 
     fun showNetworkError() {
-        prTable.emptyText.clear()
+        prTable.emptyText
+            .clear()
             .appendText("Bitbucket seems unreachable, check your network connection")
         prTable.setPaintBusy(false)
     }
@@ -213,7 +225,10 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
                 else -> "".also { log.error("Unexpected column index '$columnIndex' in the pull requests table") }
             }
 
-        override fun getValueAt(rowIndex: Int, columnIndex: Int): Any {
+        override fun getValueAt(
+            rowIndex: Int,
+            columnIndex: Int
+        ): Any {
             val pullRequest = pullRequests[rowIndex]
             return when (columnIndex) {
                 idColumn -> pullRequest.id
@@ -235,13 +250,14 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
         maxWidth = width
     }
 
-    private fun prDetailsStyle() = """
+    private fun prDetailsStyle() =
+        """
         <style>
         body, div, td, p, a {margin: 10; font-family:'Dialog'; font-size:13pt;}
         pre {background: #f5f5f5;}
         code {background: #f5f5f5; border-radius: 3px; font-size: 85%; padding-top: 0.2em; padding-bottom: 0.2em;}
         </style>
-    """.trimIndent()
+        """.trimIndent()
 
     private abstract class SelectedPullRequestAction(
         text: String,
@@ -249,6 +265,7 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
         icon: Icon,
         private val pullRequestProvider: () -> RelatedPullRequest?
     ) : DumbAwareAction(text, description, icon) {
+        override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.BGT
 
         override fun update(event: AnActionEvent) {
             val pr = pullRequestProvider()
@@ -263,11 +280,16 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
             actionPerformed(event, project, Link(pullRequest.link, "Pull Request #${pullRequest.id}"))
         }
 
-        protected abstract fun actionPerformed(event: AnActionEvent, project: Project, link: Link)
+        protected abstract fun actionPerformed(
+            event: AnActionEvent,
+            project: Project,
+            link: Link
+        )
     }
 
-    private class CopySelectedPullRequestUrlAction(pullRequestProvider: () -> RelatedPullRequest?) :
-        SelectedPullRequestAction(
+    private class CopySelectedPullRequestUrlAction(
+        pullRequestProvider: () -> RelatedPullRequest?
+    ) : SelectedPullRequestAction(
             "Copy Bitbucket link",
             "Copy URL for the selected Pull Request",
             PullRequestCopyUrl,
@@ -277,14 +299,19 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
             copyShortcutFrom(ActionManager.getInstance().getAction("Bitbucket.CopyFileUrlInBitbucket"))
         }
 
-        override fun actionPerformed(event: AnActionEvent, project: Project, link: Link) {
+        override fun actionPerformed(
+            event: AnActionEvent,
+            project: Project,
+            link: Link
+        ) {
             copyToClipboard(project, link)
             service<UsageLog>().event("LinkToPullRequest", event.place, cloudEventAttributes)
         }
     }
 
-    private class OpenSelectedPullRequestInBrowserAction(pullRequestProvider: () -> RelatedPullRequest?) :
-        SelectedPullRequestAction(
+    private class OpenSelectedPullRequestInBrowserAction(
+        pullRequestProvider: () -> RelatedPullRequest?
+    ) : SelectedPullRequestAction(
             "Show in Bitbucket",
             "Open selected Pull Request in Bitbucket",
             PullRequestOpen,
@@ -294,7 +321,11 @@ class CommitPullRequestsPanel(contentManager: ContentManager?) :
             copyShortcutFrom(ActionManager.getInstance().getAction("Bitbucket.OpenFileInBitbucket"))
         }
 
-        override fun actionPerformed(event: AnActionEvent, project: Project, link: Link) {
+        override fun actionPerformed(
+            event: AnActionEvent,
+            project: Project,
+            link: Link
+        ) {
             LinkyScope.scope(project).launch {
                 openUriInBrowser(project, link)
             }
@@ -308,11 +339,12 @@ private fun BitbucketRepository.Cloud.commit(commit: Revision) = baseUri.resolve
 private val commonmarkHtmlRenderer = HtmlRenderer.builder().build()
 private val commonmarkParser = Parser.builder().build()
 
-private fun RelatedPullRequest.html(): String = """
-        <h4>$title</h4>
-        <div class="branches">
-            <code>$sourceBranchName</code> &rArr; <code>$destinationBranchName</code>
-        </div>
-        <hr/>
-        ${description?.let { commonmarkHtmlRenderer.render(commonmarkParser.parse(it)) } ?: ""}
-""".trimIndent()
+private fun RelatedPullRequest.html(): String =
+    """
+    <h4>$title</h4>
+    <div class="branches">
+        <code>$sourceBranchName</code> &rArr; <code>$destinationBranchName</code>
+    </div>
+    <hr/>
+    ${description?.let { commonmarkHtmlRenderer.render(commonmarkParser.parse(it)) } ?: ""}
+    """.trimIndent()

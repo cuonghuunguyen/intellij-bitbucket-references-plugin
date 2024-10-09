@@ -13,17 +13,21 @@ interface RepositoryPreferences {
 }
 
 private object EmptyPreferences : Preferences {
-    override fun getProperty(key: String, defaultValue: String?): String? = null
+    override fun getProperty(
+        key: String,
+        defaultValue: String?
+    ): String? = null
 
-    override fun setProperty(key: String, value: String) {}
+    override fun setProperty(
+        key: String,
+        value: String
+    ) {}
 
     override fun removeProperty(key: String) {}
 }
 
 fun Repository.preferences(): Preferences =
-    RepositoryPreferences.EP_NAME.extensions
-        .mapNotNull { it.preferences(this) }
-        .firstOrNull()
+    RepositoryPreferences.EP_NAME.extensions.firstNotNullOfOrNull { it.preferences(this) }
         ?: EmptyPreferences
 
 fun String.parseKeyValue(): Pair<String, String>? {

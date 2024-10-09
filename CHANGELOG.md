@@ -10,6 +10,8 @@
 
 ### Fixed
 
+- Fix action update thread error shown for Open selected pull request... actions
+
 ## 2023.1.301 - 2024-08-19
 
 ### Fixed
