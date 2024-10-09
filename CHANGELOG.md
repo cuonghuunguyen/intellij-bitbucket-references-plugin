@@ -6,6 +6,8 @@
 
 ### Changed
 
+- Updated bundled Bitbucket Pipelines schema to the latest available.
+
 ### Removed
 
 ### Fixed
