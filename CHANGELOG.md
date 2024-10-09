@@ -6,9 +6,15 @@
 
 ### Changed
 
-- Updated bundled Bitbucket Pipelines schema to the latest available.
-
 ### Removed
+
+### Fixed
+
+## 2023.1.304 - 2024-10-09
+
+### Changed
+
+- Updated bundled Bitbucket Pipelines schema to the latest available.
 
 ### Fixed
 
